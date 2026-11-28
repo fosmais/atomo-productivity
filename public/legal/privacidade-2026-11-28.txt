@@ -1,0 +1,23 @@
+# Aviso de Privacidade — minuta para homologação
+Versão 2026-11-28
+
+## Controladora
+MYRYRA TECNOLOGIA LTDA, nome fantasia MYRYRA SYNC 1618, CNPJ 70.331.835/0001-00, atua como controladora quando determina finalidades e meios de tratamento. Canal: support@myryra.com.
+
+## Dados e finalidades
+Conforme os recursos utilizados, podem ser tratados dados cadastrais, autenticação, registros técnicos, tarefas, agenda, conteúdo enviado à MIKA, preferências e informações fornecidas aos módulos financeiros e de bem-estar. As finalidades incluem prestar o serviço, proteger contas, atender solicitações e cumprir obrigações legais.
+
+## Bases legais
+Cada tratamento deve observar sua base legal aplicável, incluindo execução contratual, obrigação legal, legítimo interesse quando cabível e consentimento quando necessário. Dados sensíveis exigem hipótese específica do artigo 11 da LGPD. A ciência deste aviso não constitui autorização genérica.
+
+## Compartilhamento e transferências
+Fornecedores de infraestrutura, autenticação, IA e integrações podem tratar dados necessários aos recursos utilizados. Transferências internacionais devem observar os mecanismos legais aplicáveis. O inventário efetivo de fornecedores e fluxos deve ser confirmado antes da publicação.
+
+## Retenção e segurança
+Dados devem ser conservados pelo período necessário às finalidades e obrigações aplicáveis, com controles de acesso e medidas de segurança. Os prazos específicos precisam ser confirmados no inventário de tratamento.
+
+## Direitos
+O titular pode solicitar confirmação, acesso, correção, informações sobre compartilhamento, eliminação ou bloqueio quando cabíveis, portabilidade nos termos da regulamentação, revogação de consentimento e revisão de decisões automatizadas nos termos legais. Contato: support@myryra.com. Também pode peticionar à ANPD.
+
+## Escolhas
+Autorizações opcionais devem ser independentes e revogáveis. Integrações externas podem exigir revogação junto ao fornecedor. Alterações relevantes serão comunicadas.
