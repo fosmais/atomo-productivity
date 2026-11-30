@@ -9,6 +9,7 @@ export type JourneyMission = {
   title: string;
   week: number;
   status: "pending";
+  assessmentRequirement?: "required" | "unclassified";
 };
 
 export type JourneyDraft = {
@@ -172,8 +173,8 @@ export function createJourneyDraft(goal: JourneyGoal, today = new Date()): Journ
       const indices = last > first ? Array.from({ length: last - first }, (_, offset) => first + offset) : [Math.min(aiLessons.length - 1, first)];
       for (const lessonIndex of indices) {
         const lesson = aiLessons[lessonIndex];
-        missions.push({ id: `week-${week}-module-${lessonIndex}-lesson`, title: `Semana ${week}: Aula prática — ${lesson[0]}`, week, status: "pending" });
-        missions.push({ id: `week-${week}-module-${lessonIndex}-exercise`, title: `Semana ${week}: Exercício — ${lesson[1]}`, week, status: "pending" });
+        missions.push({ id: `week-${week}-module-${lessonIndex}-lesson`, title: `Semana ${week}: Aula prática — ${lesson[0]}`, week, status: "pending", assessmentRequirement: "required" });
+        missions.push({ id: `week-${week}-module-${lessonIndex}-exercise`, title: `Semana ${week}: Exercício — ${lesson[1]}`, week, status: "pending", assessmentRequirement: "required" });
       }
     } else {
       missions.push({ id: `week-${week}-plan`, title: isStudyAbroad || isTravel ? `Semana ${week}: ${travelStep[0]}` : `Semana ${week}: ${stage}. ${weeklyAction} (${days} dia(s) disponíveis)`.slice(0, 160), week, status: "pending" });
