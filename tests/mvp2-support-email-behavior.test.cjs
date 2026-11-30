@@ -10,11 +10,11 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
 }).outputText;
 
-async function invoke({ key, fetchImpl, timeoutImpl = () => ({}) }) {
+async function invoke({ key, fetchImpl, timeoutImpl = () => ({}), allowed = "recipient@example.invalid", environment = "preview", idempotencyKey }) {
   const exports = {};
   const context = {
     exports,
-    process: { env: key ? { RESEND_API_KEY: key } : {} },
+    process: { env: { VERCEL_ENV: environment, MIKA_SUPPORT_TEST_RECIPIENTS: allowed, ...(key ? { RESEND_API_KEY: key } : {}) } },
     fetch: fetchImpl,
     AbortSignal: { timeout: timeoutImpl }
   };
@@ -23,7 +23,7 @@ async function invoke({ key, fetchImpl, timeoutImpl = () => ({}) }) {
     to: "recipient@example.invalid",
     subject: "Teste",
     ticketId: "abcdef12-1234",
-    message: "Mensagem de teste"
+    message: "Mensagem de teste", idempotencyKey
   });
 }
 
@@ -71,4 +71,19 @@ test("support email handles network failure and timeout without throwing", async
     assert.match(result.reason, /Falha de comunicação/);
     assert.doesNotMatch(result.reason, /synthetic-test-key/);
   }
+});
+
+test("preview rejects unauthorized recipients before contacting Resend", async () => {
+  let calls = 0;
+  const result = await invoke({ key: "synthetic-test-key", allowed: "", fetchImpl: async () => { calls++; return { ok: true }; } });
+  assert.equal(result.sent, false);
+  assert.match(result.reason, /não autorizado/);
+  assert.equal(calls, 0);
+});
+
+test("support email forwards the idempotency key", async () => {
+  let headers;
+  const result = await invoke({ key: "synthetic-test-key", idempotencyKey: "support-outbox/test", fetchImpl: async (_, options) => { headers = options.headers; return { ok: true }; } });
+  assert.equal(result.sent, true);
+  assert.equal(headers["Idempotency-Key"], "support-outbox/test");
 });
