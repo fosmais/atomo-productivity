@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 
-export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store" };
 
 export async function GET() {
+  await connection();
   const supabase = await createClient();
   const { data: auth, error } = await supabase.auth.getUser();
   if (error || !auth.user) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401, headers });
