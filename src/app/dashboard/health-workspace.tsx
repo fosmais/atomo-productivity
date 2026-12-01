@@ -114,7 +114,7 @@ export default function HealthWorkspace() {
   return <div className="space-y-5">
     <div className="rounded-2xl border border-violet-400/25 bg-gradient-to-r from-violet-950/40 to-slate-900/70 p-5">
       <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">MYRYRA Saúde · Avaliação inicial</p>
-      <h3 className="mt-2 text-xl font-semibold text-white">Seu bem-estar, no seu ritmo.</h3>
+      <h3 className="mt-2 text-xl font-semibold text-white">Seu bem-estar, no seu ritmo.</h3><p className="mt-2 text-sm text-slate-300">Informe seus objetivos e preferências para organizar sua rotina de bem-estar. Revise as sugestões da MIKA e adapte as atividades ao seu ritmo.</p>
       <p className="mt-2 text-sm text-slate-300">Conte à MIKA o que você gosta de fazer e o que deseja melhorar. Ela ajuda a organizar uma rotina realista.</p>
       <p className="mt-2 text-xs text-slate-400">Seu perfil só será salvo quando você autorizar. Você pode editá-lo ou excluí-lo quando quiser.</p>
     </div>
