@@ -4,10 +4,10 @@ import { useEffect, useState, type ReactNode } from "react";
 
 type Section = "appearance" | "security" | "integrations" | "data";
 const sections: { id: Section; icon: string; title: string; description: string }[] = [
-  { id: "appearance", icon: "◐", title: "Aparência", description: "Cores e personalização" },
-  { id: "security", icon: "◇", title: "Conta e segurança", description: "Senha e proteção" },
-  { id: "integrations", icon: "▦", title: "Integrações", description: "Calendário e aplicativos" },
-  { id: "data", icon: "✦", title: "Dados e suporte", description: "Lixeira e feedback" },
+  { id: "appearance", icon: "◐", title: "Aparência", description: "Personalize as cores e o visual da plataforma." },
+  { id: "security", icon: "◇", title: "Conta e segurança", description: "Altere sua senha e proteja o acesso à sua conta." },
+  { id: "integrations", icon: "▦", title: "Google Calendar", description: "Conecte sua agenda Google e gerencie permissões." },
+  { id: "data", icon: "✦", title: "Dados e suporte", description: "Recupere itens excluídos e envie sugestões." },
 ];
 
 export default function SettingsCards({ appearance, security, integrations, data, footer }: {
@@ -24,10 +24,10 @@ export default function SettingsCards({ appearance, security, integrations, data
   }, []);
   const panels = { appearance, security, integrations, data };
   return <div className="w-full min-w-0 space-y-4">
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Categorias de preferências">
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Categorias de preferências">
       {sections.map(section => <button key={section.id} type="button" aria-expanded={active === section.id} onClick={() => setActive(current => current === section.id ? null : section.id)}
-        className={`flex min-h-36 flex-col items-start justify-between gap-3 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-violet-400 ${active === section.id ? "border-violet-400 bg-violet-500/15 shadow-lg shadow-violet-950/20" : "border-white/15 bg-slate-900/75 hover:border-violet-400/50"}`}>
-        <span className="text-3xl text-violet-300" aria-hidden="true">{section.icon}</span>
+        className={`flex min-h-24 flex-col items-start justify-start gap-2 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-violet-400 ${active === section.id ? "border-violet-400 bg-violet-500/15 shadow-lg shadow-violet-950/20" : "border-white/15 bg-slate-900/75 hover:border-violet-400/50"}`}>
+        <span className="text-xl text-violet-300" aria-hidden="true">{section.icon}</span>
         <span className="block"><span className="block text-sm font-semibold text-white">{section.title}</span><span className="mt-1 block text-xs leading-relaxed text-slate-400">{section.description}</span></span>
       </button>)}
     </div>
