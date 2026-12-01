@@ -9,3 +9,7 @@ Os titulares de dados pessoais poderão exercer seus direitos, solicitar esclare
 ## Aplicação
 
 Texto de identificação aprovado para incorporação aos Termos de Uso e ao Aviso de Privacidade. Este arquivo não substitui os documentos integrais nem constitui uma versão publicada para aceite. Preservar os registros históricos e separar autorizações opcionais do aceite contratual.
+
+## Evidência cadastral e autorização
+
+Dados transcritos do comprovante apresentado pelo responsável, que autorizou sua utilização: estabelecimento matriz, porte ME, CNAE principal 62.03-1-00 — Desenvolvimento e licenciamento de programas de computador não-customizáveis. O CNPJ foi preservado exatamente como apresentado. A validação matemática dos dígitos verificadores diverge; a autenticidade cadastral não foi confirmada independentemente. Esta autorização não substitui a revisão dos documentos integrais nem ativa o aceite obrigatório.
