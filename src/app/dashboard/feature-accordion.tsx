@@ -21,7 +21,9 @@ const helpExamples: Record<string, string> = {
   weekly: "Exemplo: analise a semana para identificar prioridades e pontos de atenção.",
   performance: "Exemplo: acompanhe a evolução das tarefas concluídas e dos seus indicadores.",
   mfa: "Exemplo: ative uma segunda etapa de verificação para proteger sua conta.",
-  "external-integrations": "Exemplo: confira quais serviços estão disponíveis e quais conexões ainda estão em desenvolvimento.",
+  "external-integrations": "Conecte sua conta Google, autorize a criação de eventos e consulte seus compromissos. Você pode revogar a conexão quando quiser.",
+  appearance: "Escolha uma paleta para alterar fundo, cartões e destaques. A preferência é recuperada neste navegador.",
+  trash: "Abra a lixeira, localize uma tarefa ou compromisso excluído e escolha restaurar quando disponível.",
   feedback: "Exemplo: relate uma dificuldade ou sugira uma melhoria para a plataforma.",
 };
 
@@ -69,17 +71,17 @@ export function FeatureAccordion({ id, title, description, userId, defaultOpen =
     if (!event.currentTarget.isConnected) return;
     try { localStorage.setItem(prefix + userId + ":" + id, String(event.currentTarget.open)); } catch { /* optional */ }
   }} className="group relative min-w-0 overflow-visible rounded-2xl border border-white/15 bg-slate-900/75 shadow-sm transition-all duration-200 hover:border-violet-400/50 hover:bg-slate-800/80 open:border-violet-400/70 open:bg-violet-600/10 open:shadow-lg open:shadow-violet-950/20">
-    <summary className="flex min-h-[112px] cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 pr-20 text-left marker:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 sm:px-5 sm:py-5 sm:pr-28 [&::-webkit-details-marker]:hidden">
+    <summary className="flex min-h-[88px] cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 pr-20 text-left marker:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 sm:px-5 sm:py-5 sm:pr-28 [&::-webkit-details-marker]:hidden">
       <span className="min-w-0"><span className="block text-[15px] font-semibold tracking-tight text-white sm:text-base">{title}</span><span className="mt-1.5 block text-sm leading-relaxed text-slate-400">{description}</span></span>
-      <span aria-hidden="true" className="absolute right-4 top-[30px] flex h-8 w-8 sm:right-5 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-500/10 text-xl text-violet-200 transition-all duration-200 group-hover:bg-violet-500/20 group-open:rotate-45 group-open:border-violet-400/50">+</span>
+      <span aria-hidden="true" className="absolute right-4 top-[22px] flex h-8 w-8 sm:right-5 sm:h-9 sm:w-9 items-center justify-center rounded-xl border border-violet-400/25 bg-violet-500/10 text-xl text-violet-200 transition-all duration-200 group-hover:bg-violet-500/20 group-open:rotate-45 group-open:border-violet-400/50">+</span>
     </summary>
     <div ref={helpRef} className="absolute right-14 top-[30px] z-20 sm:right-16">
       <button type="button" aria-label={`Como funciona: ${title}`} aria-expanded={helpOpen} aria-controls={helpOpen ? helpId : undefined}
         onClick={() => setHelpOpen((value) => !value)}
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-violet-400/45 bg-violet-500/10 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/25 focus-visible:outline-2 focus-visible:outline-violet-400">i</button>
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-violet-400/45 bg-violet-500/10 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/25 focus-visible:outline-2 focus-visible:outline-violet-400">?</button>
       {helpOpen && <div id={helpId} role="region" aria-label={`Sobre ${title}`}
-        className="absolute right-0 top-full z-30 mt-2 w-[min(19rem,calc(100vw-3rem))] rounded-xl border border-violet-400/50 bg-slate-950 p-4 text-left shadow-2xl">
-        <strong className="block text-sm font-semibold text-violet-200">{title}</strong>
+        className="absolute right-0 top-full z-30 mt-2 w-[min(19rem,calc(100vw-6rem))] rounded-xl border border-violet-400/50 bg-slate-950 p-4 text-left shadow-2xl">
+        <div className="flex items-center justify-between gap-2"><strong className="text-sm font-semibold text-violet-200">Como funciona: {title}</strong><button type="button" onClick={() => setHelpOpen(false)} aria-label="Fechar explicação" className="rounded border border-white/20 px-2 py-1 text-xs text-white">Fechar</button></div>
         <p className="mt-2 text-sm leading-relaxed text-slate-200">{description}</p>
         <p className="mt-2 text-xs leading-relaxed text-violet-200">{helpExamples[id] ?? "Abra a ferramenta para explorar seus recursos."}</p>
         <p className="mt-2 text-xs text-slate-400">Toque no cartão para abrir a ferramenta.</p>
