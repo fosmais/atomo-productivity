@@ -1,0 +1,4 @@
+ALTER TABLE public.mika_teacher_sessions ALTER COLUMN journey_id DROP NOT NULL;
+ALTER POLICY "teacher sessions insert own journey" ON public.mika_teacher_sessions WITH CHECK (auth.uid()=owner_id AND (journey_id IS NULL OR EXISTS (SELECT 1 FROM public.myryra_journeys j WHERE j.id=mika_teacher_sessions.journey_id AND j.owner_id=auth.uid() AND j.status='active')));
+INSERT INTO public.events(user_id,title,starts_at,ends_at,category,blocks_time,teacher_session_id)
+SELECT s.owner_id,'MIKA Professora: '||s.topic,s.scheduled_at,s.scheduled_at+make_interval(mins=>s.duration_minutes),'study',true,s.id FROM public.mika_teacher_sessions s WHERE s.status='active' AND s.scheduled_at>now() AND NOT EXISTS(SELECT 1 FROM public.events e WHERE e.teacher_session_id=s.id) ON CONFLICT(teacher_session_id) DO NOTHING;
