@@ -10,6 +10,13 @@ export async function hasCurrentLegalAcceptance(userId: string): Promise<boolean
   if (!userId) return false;
   try {
     const supabase = await createClient();
+    // Grandfather existing accounts using the verified Auth creation timestamp.
+    const { data: auth, error: authError } = await supabase.auth.getUser();
+    if (authError || !auth.user || auth.user.id !== userId) return false;
+    const cutoff = Date.parse(process.env.MYRYRA_LEGAL_ACCEPTANCE_NEW_USERS_FROM ?? "");
+    const created = Date.parse(auth.user.created_at);
+    if (!Number.isFinite(cutoff) || !Number.isFinite(created)) return false;
+    if (created < cutoff) return true;
     const now = new Date().toISOString();
     const { data: versions, error: versionError } = await supabase
       .from("myryra_privacy_document_versions")
