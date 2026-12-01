@@ -185,7 +185,7 @@ export default function MikaProfessorPage() {
           </label>
           <label className="block text-sm">Agendar para (opcional)
             <input type="datetime-local" disabled={chatBusy || busy || historyBusy} value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} className="mt-1 w-full rounded-lg bg-slate-800 p-3" />
-            <span className="mt-1 block text-xs text-slate-400">Salva a data da aula; ainda não cria evento no calendário nem envia lembrete.</span>
+            <span className="mt-1 block text-xs text-slate-400">Ao salvar uma data, a aula será incluída na Agenda MYRYRA. Você pode reagendar ou remover o horário sem perder a aula. Lembretes automáticos ainda não estão disponíveis.</span>
           </label>
           <button type="button" onClick={propose} disabled={!journeyId || busy || chatBusy || historyBusy || !historyReady || historyLoading} className="w-full rounded-xl bg-violet-600 p-3 font-semibold disabled:opacity-50">
             {busy ? "Preparando..." : "Preparar minha aula"}
@@ -215,7 +215,7 @@ export default function MikaProfessorPage() {
           <p className="text-sm text-slate-300">{lesson.objective} · {lesson.durationMinutes} minutos</p>
           <ol className="list-inside list-decimal space-y-2 text-sm">{lesson.activities.map((a, i) => <li key={i}>{a}</li>)}</ol>
           <p className="text-sm text-violet-200">{lesson.assessment}</p>
-          <p className="text-xs text-slate-400">A conversa é interativa, mas não salva progresso nem agenda compromissos.</p>
+          <p className="text-xs text-slate-400">A conversa é interativa. Para agendar a aula, utilize os controles de data e horário acima.</p>
         </section>}
         {lesson && <section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
           <h2 className="font-semibold">Conversar com a MIKA Professora</h2>
