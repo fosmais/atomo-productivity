@@ -5,6 +5,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 const prefix = "myryra:expanded:v1:";
 const eventName = "myryra:accordion-all";
 const helpExamples: Record<string, string> = {
+  "planning-focus": "Escolha uma tarefa, defina a duração da sessão e inicie o temporizador para trabalhar com concentração.",
+  "planning-performance": "Consulte os indicadores de tarefas e acompanhe sua evolução ao longo do tempo.",
   briefing: "Exemplo: confira seus compromissos e as tarefas prioritárias antes de começar o dia.",
   focus: "Exemplo: escolha uma tarefa, ajuste o temporizador para 25 minutos e inicie uma sessão sem distrações.",
   "planning-settings": "Exemplo: defina seus horários de trabalho para receber sugestões compatíveis com sua rotina.",
