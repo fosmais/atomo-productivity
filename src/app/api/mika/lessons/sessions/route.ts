@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   if (journeyError) return NextResponse.json({ error: "Falha ao consultar jornada." }, { status: 500 });
   if (!journey) return NextResponse.json({ error: "Jornada não encontrada." }, { status: 404 });
   const { data, error } = await supabase.from("mika_teacher_sessions")
-    .select("id,journey_id,mission_id,topic,level,status,scheduled_at,created_at,updated_at")
+    .select("id,journey_id,mission_id,topic,level,status,scheduled_at,duration_minutes,created_at,updated_at")
     .eq("owner_id", user.id).eq("journey_id", journeyId)
     .order("created_at", { ascending: false }).limit(30);
   if (error) return NextResponse.json({ error: "Histórico indisponível. Verifique se a migração foi aplicada." }, { status: 503 });
@@ -57,6 +57,7 @@ export async function POST(request: Request) {
     body = parsed as Record<string, unknown>;
   } catch { return NextResponse.json({ error: "JSON inválido." }, { status: 400 }); }
   if (typeof body.journeyId !== "string" || !uuid.test(body.journeyId) ||
+      (body.durationMinutes !== undefined && (typeof body.durationMinutes !== "number" || ![15,20,30,45,60].includes(body.durationMinutes))) ||
       typeof body.topic !== "string" || !body.topic.trim() || body.topic.length > 120 ||
       (body.missionId !== undefined && (typeof body.missionId !== "string" || !uuid.test(body.missionId))) ||
       (body.scheduledAt !== undefined && (typeof body.scheduledAt !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(body.scheduledAt) || !Number.isFinite(Date.parse(body.scheduledAt)) || Date.parse(body.scheduledAt) < Date.now() + 60000 || Date.parse(body.scheduledAt) > Date.now() + 366 * 86400000)) ||
@@ -75,8 +76,8 @@ export async function POST(request: Request) {
     if (!mission) return NextResponse.json({ error: "Missão não pertence a esta jornada." }, { status: 404 });
   }
   const { data, error } = await supabase.from("mika_teacher_sessions")
-    .insert({ owner_id: user.id, journey_id: journey.id, ...(typeof body.missionId === "string" ? { mission_id: body.missionId } : {}), topic: body.topic.trim(), level: typeof body.level === "string" ? body.level.trim() : "iniciante", scheduled_at: typeof body.scheduledAt === "string" ? body.scheduledAt : null })
-    .select("id,journey_id,mission_id,topic,level,status,scheduled_at,created_at").single();
+    .insert({ owner_id: user.id, journey_id: journey.id, ...(typeof body.missionId === "string" ? { mission_id: body.missionId } : {}), topic: body.topic.trim(), duration_minutes: typeof body.durationMinutes === "number" ? body.durationMinutes : 30, level: typeof body.level === "string" ? body.level.trim() : "iniciante", scheduled_at: typeof body.scheduledAt === "string" ? body.scheduledAt : null })
+    .select("id,journey_id,mission_id,topic,level,status,scheduled_at,duration_minutes,created_at").single();
   if (error) return NextResponse.json({ error: "Não foi possível criar sessão. Verifique se a migração foi aplicada." }, { status: 503 });
   return NextResponse.json({ session: data }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
 }
