@@ -10,6 +10,7 @@ const readiness = source("src/app/api/privacy/readiness/route.ts");
 const acceptance = source("src/app/api/privacy/accept/route.ts");
 const page = source("src/app/privacy/accept/page.tsx");
 const dashboard = source("src/app/dashboard/page.tsx");
+const sharedGuard = source("src/lib/privacy/legal-acceptance.ts");
 
 test("legal readiness requires authentication and current published versions of both documents", () => {
   assert.match(readiness, /auth\.getUser\(\)/);
@@ -43,7 +44,13 @@ test("acceptance UI is opt-in and separates each document", () => {
 test("dashboard legal gate stays off by default and sends unaccepted users to the consent page", () => {
   assert.match(dashboard, /process\.env\.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
   assert.match(dashboard, /redirect\("\/privacy\/accept"\)/);
-  assert.match(dashboard, /\.eq\("user_id", user\.id\)/);
+  assert.match(dashboard, /hasCurrentLegalAcceptance\(user\.id\)/);
+  assert.match(sharedGuard, /\.eq\("user_id", userId\)/);
+  assert.match(sharedGuard, /auth\.user\.id !== userId/);
+  assert.match(sharedGuard, /auth\.user\.created_at/);
+  assert.match(sharedGuard, /MYRYRA_LEGAL_ACCEPTANCE_NEW_USERS_FROM/);
+  assert.match(sharedGuard, /if \(created < cutoff\) return true;/);
+  assert.match(sharedGuard, /!Number\.isFinite\(cutoff\) \|\| !Number\.isFinite\(created\)/);
 });
 
 test("MIKA event confirmation enforces legal readiness when rollout is enabled", () => {
@@ -62,7 +69,7 @@ test("legal acceptance rejects stale published versions and refreshes latest ver
   assert.match(acceptance, /Uma nova versão foi publicada/);
   assert.match(acceptance, /\.order\("published_at", \{ ascending: false \}\)/);
   assert.match(readiness, /\.order\("published_at", \{ ascending: false \}\)/);
-  assert.match(dashboard, /\.order\("published_at", \{ ascending: false \}\)/);
+  assert.match(sharedGuard, /\.order\("published_at", \{ ascending: false \}\)/);
 });
 
 test("consent submission stays disabled when either legal document is missing", () => {
