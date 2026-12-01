@@ -2,6 +2,9 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 export function createSupabaseAdmin() {
+  if (process.env.SUPABASE_ADMIN_DISABLED === "true") {
+    throw new Error("Acesso administrativo do Supabase desabilitado neste ambiente.");
+  }
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const secretKey = process.env.SUPABASE_SECRET_KEY;
 
@@ -9,7 +12,8 @@ export function createSupabaseAdmin() {
   // Reject production, other projects and malformed URLs before admin access.
   if (
     process.env.VERCEL_ENV === "preview" &&
-    process.env.VERCEL_GIT_COMMIT_REF === "feat/mvp2-professora-journey-myra-26"
+    (process.env.VERCEL_GIT_COMMIT_REF === "feat/mvp2-professora-journey-myra-26" ||
+      process.env.VERCEL_GIT_COMMIT_REF === "release/mvp2-public-baseline-20261130")
   ) {
     let stagingUrl: URL;
     try {
