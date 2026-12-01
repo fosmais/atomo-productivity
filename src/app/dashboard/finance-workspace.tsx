@@ -22,7 +22,7 @@ export default function FinanceWorkspace() {
     <div className="min-w-0 space-y-4">
       <div className="rounded-2xl border border-violet-400/25 bg-gradient-to-r from-violet-950/40 to-slate-900/70 p-4 sm:p-5">
         <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">MYRYRA Finance · Fase 1</p>
-        <h3 className="mt-1 text-lg font-semibold text-white">Seu dinheiro, suas decisões.</h3>
+        <h3 className="mt-1 text-lg font-semibold text-white">Seu dinheiro, suas decisões.</h3><p className="mt-2 text-sm text-slate-300">Registre receitas e despesas na visão geral, organize metas no planejamento, acompanhe assinaturas nas projeções e explore simulações educativas em investimentos.</p>
         <p className="mt-2 text-sm leading-6 text-slate-300">Organize saldos e movimentações manuais, acompanhe metas, planeje despesas e simule cenários. Comece por Visão geral para registrar sua situação atual.</p>
         <details className="mt-3 text-sm text-slate-300">
           <summary className="cursor-pointer font-medium text-violet-200">O que posso fazer em cada área?</summary>
