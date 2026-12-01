@@ -23,7 +23,6 @@ import PlanningSettings from "./planning-settings";
 import MfaSettings from "./mfa-settings";
 import ChangePassword from "./change-password";
 import GoogleCalendarSettings from "./google-calendar-settings";
-import ExternalIntegrations from "./external-integrations";
 import SmartSchedulingPanel from "./smart-scheduling-panel";
 import AutoPilot from "./auto-pilot";
 import TaskKanban from "./task-kanban";
@@ -233,9 +232,9 @@ async function DashboardContent() {
         description="Gerencie sua conta, conecte aplicativos e compartilhe sugestões."
       >
         <SettingsCards
-          appearance={<FeatureAccordion id="appearance" title="Aparência" description="Escolha a cor do fundo da MYRYRA" userId={user.id}><ThemePreferences /></FeatureAccordion>}
+          appearance={<FeatureAccordion id="appearance" title="Aparência" description="Personalize as cores da MYRYRA e escolha a aparência mais confortável para você." userId={user.id}><ThemePreferences /></FeatureAccordion>}
           security={<FeatureAccordion id="mfa" title="Segurança da conta" description="Senha e autenticação em dois fatores" userId={user.id}><div className="space-y-4"><MfaSettings /><ChangePassword /></div></FeatureAccordion>}
-          integrations={<FeatureAccordion id="external-integrations" title="Aplicativos conectados" description="Google Calendar, Google Tasks, Todoist e Outlook" userId={user.id}><div className="min-w-0 space-y-4"><GoogleCalendarSettings /><ExternalIntegrations /></div></FeatureAccordion>}
+          integrations={<FeatureAccordion id="external-integrations" title="Google Calendar" description="Conecte sua conta Google para consultar compromissos e autorizar o envio de eventos." userId={user.id}><div className="min-w-0 space-y-4"><GoogleCalendarSettings /></div></FeatureAccordion>}
           data={<div className="space-y-3">
             <FeatureAccordion id="trash" title="Lixeira" description="Recupere tarefas e compromissos excluídos" userId={user.id}><MyryraTrash /></FeatureAccordion>
             <FeatureAccordion id="feedback" title="Feedback" description="Sugestões e relatos sobre a plataforma" userId={user.id}><BetaFeedback /></FeatureAccordion>
