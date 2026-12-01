@@ -97,11 +97,15 @@ export default function TaskKanban() {
   const [favoriteSavingId, setFavoriteSavingId] = useState<string | null>(null);
   const [googleSavingId, setGoogleSavingId] = useState<string | null>(null);
   const [googleNotice, setGoogleNotice] = useState("");
+  const [googleNoticeTaskId, setGoogleNoticeTaskId] = useState<string | null>(null);
+  const [googleEventUrl, setGoogleEventUrl] = useState("");
   const [googleConsentRequired, setGoogleConsentRequired] = useState(false);
   async function sendTaskToGoogle(task: KanbanTask) {
     if (googleSavingId || !task.due_date || task.status === "done") return;
     if (!window.confirm(`Enviar a tarefa "${task.title}" ao Google Calendar como lembrete de dia inteiro em ${task.due_date}?`)) return;
     setGoogleSavingId(task.id);
+    setGoogleNoticeTaskId(task.id);
+    setGoogleEventUrl("");
     setGoogleNotice("");
     setGoogleConsentRequired(false);
     try {
@@ -110,11 +114,13 @@ export default function TaskKanban() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ taskId: task.id }),
       });
-      const result = await response.json() as { error?: string; code?: string; alreadyExists?: boolean; updated?: boolean };
+      const result = await response.json() as { error?: string; code?: string; alreadyExists?: boolean; updated?: boolean; id?: string; url?: string };
       if (!response.ok) {
         if (result.code === "GOOGLE_WRITE_CONSENT_REQUIRED" || result.code === "GOOGLE_CALENDAR_RECONNECT_REQUIRED") setGoogleConsentRequired(true);
         throw new Error(result.error || "Falha na sincronização com Google Calendar.");
       }
+      if (!result.id) throw new Error("O Google não confirmou o evento. Tente novamente.");
+      if (result.url && /^https:\/\/calendar\.google\.com\//.test(result.url)) setGoogleEventUrl(result.url);
       setGoogleNotice(result.updated ? "Lembrete atualizado no Google Calendar com o título e prazo atuais." : result.alreadyExists ? "Esta tarefa já está no Google Calendar." : "Tarefa enviada ao Google Calendar como lembrete de dia inteiro.");
     } catch (err) {
       setGoogleNotice(err instanceof Error ? err.message : "Falha ao enviar tarefa ao Google.");
@@ -685,6 +691,7 @@ export default function TaskKanban() {
                           {googleSavingId === task.id ? "Enviando..." : "Enviar ao Google Calendar"}
                         </button>
                       )}
+                      {googleNoticeTaskId === task.id && googleNotice && <div role="status" className="mt-2 rounded-lg border border-violet-400/40 p-2 text-sm text-violet-100">{googleNotice}{googleEventUrl && <a href={googleEventUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block underline">Abrir evento no Google Calendar</a>}{googleConsentRequired && <a href="/api/google/connect?allow_event_creation=1" className="mt-2 block underline">Autorizar ou reconectar Google Calendar</a>}</div>}
                       {task.status !== "done" && task.due_date && task.due_date < localDateKey(new Date()) && (
                         <div className="mt-2 flex flex-wrap gap-2">
                           <button type="button" disabled={savingId !== null} onClick={() => void rescheduleTask(task.id, localDateKey(new Date()))} className="rounded-md border border-violet-400/40 px-2 py-1 text-xs text-violet-200 hover:bg-violet-500/15 disabled:opacity-50">Reagendar para hoje</button>
