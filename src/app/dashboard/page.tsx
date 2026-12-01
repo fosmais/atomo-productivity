@@ -44,7 +44,7 @@ import FinanceInvestments from "./finance-investments";
 import FinanceSubscriptions from "./finance-subscriptions";
 import FinanceWorkspace from "./finance-workspace";
 import HealthWorkspace from "./health-workspace";
-import ThemePreferences from "./theme-preferences";
+import ThemePreferences, { DashboardThemeInitializer } from "./theme-preferences";
 import MikaResolveMyDay from "./mika-resolve-my-day";
 import MikaJourneyPlanner from "./mika-journey-planner";
 
@@ -101,6 +101,7 @@ async function DashboardContent() {
       id="dashboard-top"
       className="mx-auto w-full max-w-[1600px] space-y-6"
     >
+      <DashboardThemeInitializer />
       <VyraWorkspace>
       <VyraHome />
       <VyraModule id="home">
