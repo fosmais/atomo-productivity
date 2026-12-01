@@ -161,7 +161,7 @@ export default function MikaProfessorPage() {
         <header className="rounded-2xl border border-violet-400/30 bg-violet-950/40 p-5">
           <p className="text-xs uppercase tracking-widest text-violet-300">MYRYRA · MIKA</p>
           <h1 className="mt-2 text-2xl font-semibold">Sua professora, seu ritmo</h1>
-          <p className="mt-2 text-sm text-slate-300">Prepare uma aula personalizada a partir de uma jornada. Nenhuma aula será agendada automaticamente.</p>
+          <p className="mt-2 text-sm text-slate-300">Prepare uma aula personalizada a partir de uma jornada. Escolha uma data e horário apenas quando desejar agendar a aula.</p>
         </header>
         <section className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
           <label className="block text-sm">Jornada
@@ -198,13 +198,13 @@ export default function MikaProfessorPage() {
           {historyLoading && <p className="text-sm text-slate-400">Carregando aulas...</p>}
           {!historyLoading && !historyError && sessions.length === 0 && <p className="text-sm text-slate-400">Nenhuma aula salva nesta jornada.</p>}
           {sessions.map((session) => <div key={session.id} className="flex flex-col gap-3 rounded-xl bg-slate-800 p-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0"><p className="truncate text-sm font-medium">{session.topic}</p><p className="text-xs text-slate-400">{new Date(session.created_at).toLocaleDateString("pt-BR")} · {session.status}{session.scheduled_at ? " · Agendada: " + new Date(session.scheduled_at).toLocaleString("pt-BR") : ""}</p></div>
+            <div className="min-w-0"><p className="truncate text-sm font-medium">{session.topic}</p><p className="text-xs text-slate-400">{new Date(session.created_at).toLocaleDateString("pt-BR")} · {({active:"Ativa",completed:"Concluída",cancelled:"Cancelada"} as Record<string,string>)[session.status] ?? session.status}{session.scheduled_at ? " · Agendada: " + new Date(session.scheduled_at).toLocaleString("pt-BR") : ""}</p></div>
             <div className="flex w-full flex-col gap-2 sm:w-52 sm:shrink-0">
               <label className="text-xs text-slate-300">Reagendar
                 <input type="datetime-local" aria-label={"Nova data de " + session.topic} value={rescheduleInputs[session.id] ?? ""} onChange={(e) => setRescheduleInputs((current) => ({ ...current, [session.id]: e.target.value }))} disabled={historyBusy || busy || chatBusy || session.status !== "active"} className="mt-1 w-full rounded-lg bg-slate-700 p-2 text-xs" />
               </label>
               <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active" || !rescheduleInputs[session.id]} onClick={() => void updateSchedule(session)} className="rounded-lg border border-violet-400/60 px-3 py-2 text-xs disabled:opacity-40">Salvar horário</button>
-              {session.scheduled_at && <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active"} onClick={() => void updateSchedule(session, true)} className="rounded-lg border border-slate-400/50 px-3 py-2 text-xs disabled:opacity-40">Remover data (manter aula)</button>}
+              {session.scheduled_at && <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active"} onClick={() => void updateSchedule(session, true)} className="rounded-lg border border-slate-400/50 px-3 py-2 text-xs disabled:opacity-40">Remover agendamento (manter aula)</button>}
               <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active"} onClick={() => void resumeSession(session)} className="rounded-lg border border-violet-400 px-3 py-2 text-sm disabled:opacity-40">Continuar aula</button>
               <button type="button" disabled={historyBusy || busy || chatBusy} onClick={() => void deleteSession(session)} className="rounded-lg border border-rose-400/50 px-3 py-2 text-xs text-rose-200 disabled:opacity-40">Excluir aula</button>
             </div>
