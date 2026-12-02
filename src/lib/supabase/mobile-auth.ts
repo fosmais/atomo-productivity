@@ -16,7 +16,7 @@ function failure(message:string,status:number) {
   };
 }
 
-export async function authenticateMobile(request:Request) {
+export async function authenticateMobile(request: Request, requireLegalAcceptance = true) {
   const authorization = request.headers.get("authorization") ?? "";
 
   const match = /^Bearer ([^\s]+)$/i.exec(authorization);
@@ -73,11 +73,7 @@ export async function authenticateMobile(request:Request) {
     }
 
     if (gate==="true") {
-      const allowed = await hasCurrentLegalAcceptance(
-        data.user.id,
-        supabase,
-        token
-      );
+      const allowed = await (requireLegalAcceptance ? hasCurrentLegalAcceptance(data.user.id, supabase, token) : true);
 
       if (!allowed) {
         return failure("Aceite legal necessario.",403);

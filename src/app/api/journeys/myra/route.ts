@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
   const mobile = request.headers.has("authorization")
-    ? await authenticateMobile(request)
+    ? await authenticateMobile(request, false)
     : null;
 
   if (mobile && !mobile.ok) return mobile.response;

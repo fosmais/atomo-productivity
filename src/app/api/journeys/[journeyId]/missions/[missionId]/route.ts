@@ -31,7 +31,7 @@ export async function PATCH(request: Request, context: Context) {
   }
   const status = (body as { status: "pending" | "completed" }).status;
   const mobile = request.headers.has("authorization")
-    ? await authenticateMobile(request)
+    ? await authenticateMobile(request, status === "completed")
     : null;
 
   if (mobile && !mobile.ok) return mobile.response;

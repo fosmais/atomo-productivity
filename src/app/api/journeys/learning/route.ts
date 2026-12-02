@@ -8,7 +8,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 async function authenticate(request: Request) {
   if (request.headers.has("authorization")) {
-    const mobile = await authenticateMobile(request);
+    const mobile = await authenticateMobile(request, request.method !== "GET");
 
     if (!mobile.ok) {
       return {
