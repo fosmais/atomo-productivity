@@ -6,12 +6,12 @@ import { createClient } from "@/lib/supabase/server";
  * read check for transaction-level authorization of a specific MIKA action.
  * Fail closed on missing documents, missing acceptance, or query errors.
  */
-export async function hasCurrentLegalAcceptance(userId: string): Promise<boolean> {
+export async function hasCurrentLegalAcceptance(userId: string, authenticatedClient?: Awaited<ReturnType<typeof createClient>>, accessToken?: string): Promise<boolean> {
   if (!userId) return false;
   try {
-    const supabase = await createClient();
+    const supabase = authenticatedClient ?? await createClient();
     // Grandfather existing accounts using the verified Auth creation timestamp.
-    const { data: auth, error: authError } = await supabase.auth.getUser();
+    const { data: auth, error: authError } = await supabase.auth.getUser(accessToken);
     if (authError || !auth.user || auth.user.id !== userId) return false;
     const cutoff = Date.parse(process.env.MYRYRA_LEGAL_ACCEPTANCE_NEW_USERS_FROM ?? "");
     const created = Date.parse(auth.user.created_at);

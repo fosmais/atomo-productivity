@@ -1,3 +1,4 @@
+import { authenticateMobile } from "@/lib/supabase/mobile-auth";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -5,10 +6,18 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 /** Reschedule or clear a reminder-free lesson date. Does not create calendar events. */
 export async function PATCH(request: Request) {
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const mobile = request.headers.has("authorization")
+    ? await authenticateMobile(request)
+    : null;
+
+  if (mobile && !mobile.ok) return mobile.response;
+
+  const supabase = mobile
+    ? mobile.supabase
+    : await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser(mobile?.token);
   if (authError || !user) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
-  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(mobile?.token);
   if (assurance.error) return NextResponse.json({ error: "Verificação indisponível." }, { status: 503 });
   if (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2")
     return NextResponse.json({ error: "Verificação adicional necessária." }, { status: 403 });

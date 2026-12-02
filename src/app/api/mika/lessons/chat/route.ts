@@ -1,3 +1,4 @@
+import { authenticateMobile } from "@/lib/supabase/mobile-auth";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { createClient } from "@/lib/supabase/server";
@@ -5,10 +6,18 @@ import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
 /** Interactive teaching only. Does not save progress, create events or award MYRAs. */
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const mobile = request.headers.has("authorization")
+    ? await authenticateMobile(request)
+    : null;
+
+  if (mobile && !mobile.ok) return mobile.response;
+
+  const supabase = mobile
+    ? mobile.supabase
+    : await createClient();
+  const { data: { user }, error } = await supabase.auth.getUser(mobile?.token);
   if (error || !user) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
-  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(mobile?.token);
   if (assurance.error) return NextResponse.json({ error: "Verificação indisponível." }, { status: 503 });
   if (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2")
     return NextResponse.json({ error: "Verificação adicional necessária." }, { status: 403 });
@@ -22,36 +31,127 @@ export async function POST(request: Request) {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid body");
     input = parsed as Record<string, unknown>;
   } catch { return NextResponse.json({ error: "JSON inválido." }, { status: 400 }); }
-  if (typeof input.journeyId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.journeyId) ||
+  if (
+    (input.journeyId !== undefined &&
+      input.journeyId !== null &&
+      (typeof input.journeyId !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.journeyId))) ||
     typeof input.message !== "string" || !input.message.trim() || input.message.length > 2000 ||
     (typeof input.sessionId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.sessionId)) ||
     (input.topic !== undefined && (typeof input.topic !== "string" || input.topic.length > 120)) ||
     (input.level !== undefined && (typeof input.level !== "string" || input.level.length > 40)) ||
     input.history !== undefined)
     return NextResponse.json({ error: "Dados da aula inválidos." }, { status: 400 });
-  const { data: journey, error: queryError } = await supabase.from("myryra_journeys")
-    .select("id,title,status").eq("id", input.journeyId).eq("owner_id", user.id).maybeSingle();
-  if (queryError) return NextResponse.json({ error: "Falha ao consultar jornada." }, { status: 500 });
-  if (!journey || journey.status === "archived") return NextResponse.json({ error: "Jornada não encontrada." }, { status: 404 });
-  if (journey.status !== "active") return NextResponse.json({ error: "Retome a jornada para iniciar a aula." }, { status: 409 });
-  if (!process.env.OPENAI_API_KEY) return NextResponse.json({ error: "Professora indisponível: configuração de IA ausente." }, { status: 503 });
-  let history: Array<{ role: "user" | "assistant"; content: string }> = [];
+
   const sessionId = input.sessionId as string;
-  {
-    const { data: session, error: sessionError } = await supabase.from("mika_teacher_sessions")
-      .select("id,topic,level,status").eq("id", sessionId).eq("owner_id", user.id)
-      .eq("journey_id", journey.id).maybeSingle();
-    if (sessionError) return NextResponse.json({ error: "Histórico indisponível." }, { status: 503 });
-    if (!session) return NextResponse.json({ error: "Aula não encontrada." }, { status: 404 });
-    if (session.status !== "active") return NextResponse.json({ error: "Aula não está ativa." }, { status: 409 });
-    const { data: stored, error: storedError } = await supabase.from("mika_teacher_messages")
-      .select("role,content").eq("session_id", sessionId).eq("owner_id", user.id)
-      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(12);
-    if (storedError) return NextResponse.json({ error: "Não foi possível recuperar a aula." }, { status: 503 });
-    history = (stored ?? []).reverse() as Array<{ role: "user" | "assistant"; content: string }>;
-    input.topic = session.topic;
-    input.level = session.level;
+
+  const {data:session,error:sessionError} = await supabase
+    .from("mika_teacher_sessions")
+    .select("id,journey_id,topic,level,status")
+    .eq("id",sessionId)
+    .eq("owner_id",user.id)
+    .maybeSingle();
+
+  if (sessionError) {
+    return NextResponse.json(
+      {error:"Historico indisponivel."},
+      {status:503}
+    );
   }
+
+  if (!session) {
+    return NextResponse.json(
+      {error:"Aula nao encontrada."},
+      {status:404}
+    );
+  }
+
+  if (session.status !== "active") {
+    return NextResponse.json(
+      {error:"Aula nao esta ativa."},
+      {status:409}
+    );
+  }
+
+  if (
+    input.journeyId !== undefined &&
+    input.journeyId !== session.journey_id
+  ) {
+    return NextResponse.json(
+      {error:"Jornada incompativel com a aula."},
+      {status:400}
+    );
+  }
+
+  let journey = {
+    id:session.journey_id as string|null,
+    title:session.topic as string,
+    status:"active"
+  };
+
+  if (session.journey_id) {
+    const {data,error:queryError} = await supabase
+      .from("myryra_journeys")
+      .select("id,title,status")
+      .eq("id",session.journey_id)
+      .eq("owner_id",user.id)
+      .maybeSingle();
+
+    if (queryError) {
+      return NextResponse.json(
+        {error:"Falha ao consultar jornada."},
+        {status:500}
+      );
+    }
+
+    if (!data || data.status==="archived") {
+      return NextResponse.json(
+        {error:"Jornada nao encontrada."},
+        {status:404}
+      );
+    }
+
+    if (data.status!=="active") {
+      return NextResponse.json(
+        {error:"Retome a jornada para iniciar a aula."},
+        {status:409}
+      );
+    }
+
+    journey = data;
+  }
+
+  if (!process.env.OPENAI_API_KEY) {
+    return NextResponse.json(
+      {error:"Professora indisponivel."},
+      {status:503}
+    );
+  }
+
+  const {data:stored,error:storedError} = await supabase
+    .from("mika_teacher_messages")
+    .select("role,content")
+    .eq("session_id",sessionId)
+    .eq("owner_id",user.id)
+    .order("created_at",{ascending:false})
+    .order("id",{ascending:false})
+    .limit(12);
+
+  if (storedError) {
+    return NextResponse.json(
+      {error:"Nao foi possivel recuperar a aula."},
+      {status:503}
+    );
+  }
+
+  const history = (stored ?? []).reverse() as Array<{
+    role:"user"|"assistant";
+    content:string;
+  }>;
+
+  input.topic = session.topic;
+  input.level = session.level;
+
   // Fail before incurring model costs if the trusted persistence client is unavailable.
   let admin: ReturnType<typeof createSupabaseAdmin>;
   try {

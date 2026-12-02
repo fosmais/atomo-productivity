@@ -1,0 +1,97 @@
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
+
+function failure(message:string,status:number) {
+  return {
+    ok:false as const,
+    response:NextResponse.json(
+      {error:message},
+      {
+        status,
+        headers:{"Cache-Control":"private, no-store"}
+      }
+    )
+  };
+}
+
+export async function authenticateMobile(request:Request) {
+  const authorization = request.headers.get("authorization") ?? "";
+
+  const match = /^Bearer ([^\s]+)$/i.exec(authorization);
+
+  if (!match || match[1].length>16384) {
+    return failure("Autenticacao necessaria.",401);
+  }
+
+  const token = match[1];
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!url || !key) {
+    return failure("Servico indisponivel.",503);
+  }
+
+  try {
+    const supabase = createClient(url,key,{
+      global:{
+        headers:{Authorization:"Bearer "+token}
+      },
+      auth:{
+        persistSession:false,
+        autoRefreshToken:false,
+        detectSessionInUrl:false
+      }
+    });
+
+    const {data,error} = await supabase.auth.getUser(token);
+
+    if (error || !data.user) {
+      return failure("Sessao invalida ou expirada.",401);
+    }
+
+    const assurance = await supabase.auth.mfa
+      .getAuthenticatorAssuranceLevel(token);
+
+    if (assurance.error || !assurance.data.currentLevel) {
+      return failure("Verificacao indisponivel.",503);
+    }
+
+    if (
+      assurance.data.nextLevel==="aal2" &&
+      assurance.data.currentLevel!=="aal2"
+    ) {
+      return failure("Verificacao adicional necessaria.",403);
+    }
+
+    const gate = process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED;
+
+    if (gate!=="true" && gate!=="false") {
+      return failure("Configuracao indisponivel.",503);
+    }
+
+    if (gate==="true") {
+      const allowed = await hasCurrentLegalAcceptance(
+        data.user.id,
+        supabase,
+        token
+      );
+
+      if (!allowed) {
+        return failure("Aceite legal necessario.",403);
+      }
+    }
+
+    return {
+      ok:true as const,
+      user:data.user,
+      supabase,
+      token
+    };
+
+  } catch {
+    return failure("Servico de autenticacao indisponivel.",503);
+  }
+}
