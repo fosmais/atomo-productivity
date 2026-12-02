@@ -5,8 +5,9 @@
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "typecheck": "tsc --noEmit"
+    "android": "expo run:android",
+    "typecheck": "tsc --noEmit",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -28,11 +29,11 @@
   "overrides": {
     "postcss": "8.5.23",
     "image-size": "2.0.3",
-    "@expo/cli": {
-      "tar": "8.0.5"
-    },
     "glob@13.0.7": "14.0.6",
     "minimatch@9.0.9": "11.0.8",
-    "minimatch@10.2.6": "11.0.8"
+    "minimatch@10.2.6": "11.0.8",
+    "@expo/cli": {
+      "tar": "8.0.5"
+    }
   }
 }
