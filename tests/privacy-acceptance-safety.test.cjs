@@ -61,7 +61,7 @@ test("acceptance UI is opt-in and separates each document", () => {
 test("dashboard legal gate stays off by default and sends unaccepted users to the consent page", () => {
   assert.match(dashboard, /process\.env\.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
   assert.match(dashboard, /redirect\("\/privacy\/accept"\)/);
-  assert.match(dashboard, /hasCurrentLegalAcceptance\(user\.id\)/);
+  assert.match(dashboard, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
   assert.match(sharedGuard, /\.eq\("user_id", userId\)/);
   assert.match(sharedGuard, /auth\.user\.id !== userId/);
   assert.match(sharedGuard, /auth\.user\.created_at/);
@@ -115,7 +115,7 @@ test("Journey confirmation and replan mutations enforce legal acceptance on roll
   ]) {
     const code = source(route);
     assert.match(code, /MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
-    assert.match(code, /hasCurrentLegalAcceptance\(user\.id\)/);
+    assert.match(code, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
     assert.match(code, /LEGAL_ACCEPTANCE_REQUIRED/);
   }
 });
@@ -127,7 +127,7 @@ test("MIKA action proposals and authorizations require current legal acceptance 
   const patch = code.split("export async function PATCH")[1];
   for (const handler of [post, patch]) {
     assert.match(handler, /MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
-    assert.match(handler, /hasCurrentLegalAcceptance\(user\.id\)/);
+    assert.match(handler, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
     assert.match(handler, /LEGAL_ACCEPTANCE_REQUIRED/);
   }
   assert.match(patch, /if \(decision === "authorize"\)/);
@@ -138,7 +138,7 @@ test("MIKA action proposals and authorizations require current legal acceptance 
 test("Journey mission completion gates new MYRA awards without blocking undo", () => {
   const code = source("src/app/api/journeys/[journeyId]/missions/[missionId]/route.ts");
   assert.match(code, /status === "completed" &&\s*process\.env\.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
-  assert.match(code, /hasCurrentLegalAcceptance\(user\.id\)/);
+  assert.match(code, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
   assert.match(code, /LEGAL_ACCEPTANCE_REQUIRED/);
   assert.match(code, /status === "completed" \? new Date\(\)\.toISOString\(\) : null/);
 });
@@ -150,7 +150,7 @@ test("Journey achievement creation is gated while viewing and deleting memories 
   const get = create.split("export async function GET")[1].split("export async function POST")[0];
   const deletion = source("src/app/api/journeys/[journeyId]/achievements/[achievementId]/route.ts");
   assert.match(post, /MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
-  assert.match(post, /hasCurrentLegalAcceptance\(user\.id\)/);
+  assert.match(post, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
   assert.match(post, /LEGAL_ACCEPTANCE_REQUIRED/);
   assert.doesNotMatch(get, /LEGAL_ACCEPTANCE_REQUIRED/);
   assert.doesNotMatch(deletion, /LEGAL_ACCEPTANCE_REQUIRED/);
@@ -162,7 +162,7 @@ test("Journey edit and resume require legal acceptance while pause and archive r
   const mutation = code.split("async function changeJourney")[1];
   assert.match(mutation, /!archive && updates\.status !== "paused"/);
   assert.match(mutation, /MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
-  assert.match(mutation, /hasCurrentLegalAcceptance\(user\.id\)/);
+  assert.match(mutation, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
   assert.match(mutation, /LEGAL_ACCEPTANCE_REQUIRED/);
   assert.match(mutation, /export async function DELETE/);
 });
@@ -177,7 +177,7 @@ test("Journey learning and review writes enforce legal acceptance without blocki
     const get = code.split("export async function GET")[1].split("export async function PUT")[0];
     const put = code.split("export async function PUT")[1];
     assert.match(put, /MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
-    assert.match(put, /hasCurrentLegalAcceptance\(user\.id\)/);
+    assert.match(put, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
     assert.match(put, /LEGAL_ACCEPTANCE_REQUIRED/);
     assert.doesNotMatch(get, /LEGAL_ACCEPTANCE_REQUIRED/);
   }
@@ -187,7 +187,7 @@ test("Journey learning and review writes enforce legal acceptance without blocki
 test("MIKA learning assessment requires current acceptance before calling OpenAI", () => {
   const code = source("src/app/api/journeys/feedback/route.ts");
   assert.match(code, /MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
-  assert.match(code, /hasCurrentLegalAcceptance\(user\.id\)/);
+  assert.match(code, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
   assert.match(code, /LEGAL_ACCEPTANCE_REQUIRED/);
   assert.ok(code.indexOf("LEGAL_ACCEPTANCE_REQUIRED") < code.indexOf("client.responses.create("));
 });
@@ -215,7 +215,7 @@ test("MIKA Concierge cancellation stays available without new legal acceptance",
   const patch = source("src/app/api/mika/actions/route.ts").split("export async function PATCH")[1];
   const gate = patch.split("const admin = createSupabaseAdmin()")[0];
   assert.match(gate, /if \(decision === "authorize"\)/);
-  assert.match(gate, /hasCurrentLegalAcceptance\(user\.id\)/);
+  assert.match(gate, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
   assert.match(patch, /decision === "authorize" \? "authorized" : "cancelled"/);
 });
 
@@ -253,7 +253,7 @@ test("MIKA task confirmation preflights legal status on flagged clients", () => 
 test("AI task generation requires current legal acceptance before sending user text to provider", () => {
   const code = source("src/app/api/tasks/route.ts");
   assert.match(code, /MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
-  assert.match(code, /hasCurrentLegalAcceptance\(user\.id\)/);
+  assert.match(code, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
   assert.match(code, /LEGAL_ACCEPTANCE_REQUIRED/);
   assert.ok(code.indexOf("LEGAL_ACCEPTANCE_REQUIRED") < code.indexOf("client.responses.create("));
 });

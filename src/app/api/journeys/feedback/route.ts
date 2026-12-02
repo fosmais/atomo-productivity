@@ -1,3 +1,4 @@
+import { authenticateMobile } from "@/lib/supabase/mobile-auth";
 import { educationalLessonFor } from "@/lib/journey/lesson-topics";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
@@ -16,18 +17,26 @@ export async function POST(request: Request) {
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   if (typeof journeyId !== "string" || !uuid.test(journeyId) || typeof missionId !== "string" || !uuid.test(missionId) || typeof answer !== "string" || answer.trim().length < 30 || answer.length > 2000 || typeof exercise !== "string" || exercise.trim().length < 10 || exercise.length > 600 || (sessionId !== undefined && (typeof sessionId !== "string" || !uuid.test(sessionId))))
     return NextResponse.json({ error: "Informe uma resposta de 30 a 2000 caracteres para uma missão válida." }, { status: 400 });
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const mobile = request.headers.has("authorization")
+    ? await authenticateMobile(request)
+    : null;
+
+  if (mobile && !mobile.ok) return mobile.response;
+
+  const supabase = mobile
+    ? mobile.supabase
+    : await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser(mobile?.token);
   if (authError || !user) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
   // Prevent AI assessment and personal-data processing before current legal acceptance.
   if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" &&
-      !(await hasCurrentLegalAcceptance(user.id))) {
+      !(await hasCurrentLegalAcceptance(user.id, supabase, mobile?.token))) {
     return NextResponse.json(
       { error: "Aceite dos documentos legais vigentes necessário.", code: "LEGAL_ACCEPTANCE_REQUIRED" },
       { status: 403, headers: { "Cache-Control": "private, no-store" } },
     );
   }
-  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(mobile?.token);
   if (assurance.error || (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2"))
     return NextResponse.json({ error: "Verificação adicional necessária." }, { status: 403 });
   const { data: journey, error: journeyError } = await supabase.from("myryra_journeys").select("id,title").eq("id", journeyId).eq("owner_id", user.id).maybeSingle();

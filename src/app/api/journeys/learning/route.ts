@@ -1,3 +1,4 @@
+import { authenticateMobile } from "@/lib/supabase/mobile-auth";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
@@ -5,20 +6,39 @@ import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-async function authenticate() {
+async function authenticate(request: Request) {
+  if (request.headers.has("authorization")) {
+    const mobile = await authenticateMobile(request);
+
+    if (!mobile.ok) {
+      return {
+        supabase: await createClient(),
+        user:null,
+        status:mobile.response.status,
+        token:undefined
+      };
+    }
+
+    return {
+      supabase:mobile.supabase,
+      user:mobile.user,
+      status:200,
+      token:mobile.token
+    };
+  }
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return { supabase, user: null, status: 401 };
   const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (assurance.error || (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2"))
     return { supabase, user: null, status: 403 };
-  return { supabase, user, status: 200 };
+  return { supabase, user, status: 200, token: undefined };
 }
 
 export async function GET(request: Request) {
   const journeyId = new URL(request.url).searchParams.get("journeyId");
   if (!journeyId || !uuid.test(journeyId)) return NextResponse.json({ error: "Jornada inválida." }, { status: 400 });
-  const { supabase, user, status } = await authenticate();
+  const { supabase, user, status, token } = await authenticate(request);
   if (!user) return NextResponse.json({ error: "Acesso não autorizado." }, { status });
   const { data: journey, error } = await supabase.from("myryra_journeys").select("id").eq("id", journeyId).eq("owner_id", user.id).maybeSingle();
   if (error) return NextResponse.json({ error: "Erro ao consultar a jornada." }, { status: 500 });
@@ -41,10 +61,10 @@ export async function PUT(request: Request) {
   const { journeyId, missionId, answer } = body as Record<string, unknown>;
   if (typeof journeyId !== "string" || !uuid.test(journeyId) || typeof missionId !== "string" || !uuid.test(missionId) || typeof answer !== "string" || answer.length > 2000)
     return NextResponse.json({ error: "Dados inválidos." }, { status: 400 });
-  const { supabase, user, status } = await authenticate();
+  const { supabase, user, status, token } = await authenticate(request);
   if (!user) return NextResponse.json({ error: "Acesso não autorizado." }, { status });
   if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" &&
-      !(await hasCurrentLegalAcceptance(user.id))) {
+      !(await hasCurrentLegalAcceptance(user.id, supabase, token))) {
     return NextResponse.json(
       { error: "Aceite dos documentos legais vigentes necessário.", code: "LEGAL_ACCEPTANCE_REQUIRED" },
       { status: 403, headers: { "Cache-Control": "private, no-store" } },

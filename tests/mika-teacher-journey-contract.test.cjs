@@ -181,9 +181,9 @@ test("MYRA account deletion and owner RLS remain in force", () => {
 
 test("MYRA balance API requires authentication and MFA and does not cache rewards", () => {
   const api = read("src/app/api/journeys/myra/route.ts");
-  assert.match(api, /supabase\.auth\.getUser\(\)/);
+  assert.match(api, /supabase\.auth\.getUser\(mobile\?\.token\)/);
   assert.match(api, /status: 401/);
-  assert.match(api, /getAuthenticatorAssuranceLevel\(\)/);
+  assert.match(api, /getAuthenticatorAssuranceLevel\(mobile\?\.token\)/);
   assert.match(api, /nextLevel === "aal2"/);
   assert.match(api, /status: 403/);
   assert.match(api, /\.eq\("owner_id", user\.id\)/);
@@ -338,7 +338,7 @@ test("database rejects cross-owner and mutable official exercise assignments", (
 test("Journey displays the latest owner-scoped official exercise before grading", () => {
   const route = read("src/app/api/journeys/exercise/route.ts");
   const ui = read("src/app/journey/journey-trail.tsx");
-  assert.match(route, /supabase\.auth\.getUser\(\)/);
+  assert.match(route, /supabase\.auth\.getUser\(mobile\?\.token\)/);
   assert.match(route, /\.eq\("owner_id", user\.id\)/);
   assert.match(route, /\.eq\("journey_id", journeyId\)/);
   assert.match(route, /\.order\("version", \{ ascending: false \}\)/);
@@ -370,8 +370,10 @@ test("MIKA issues the canonical exercise before the learner answers", () => {
   assert.match(route, /const lesson = educationalLessonFor\(mission\.title\)/);
   assert.match(route, /exercise: lesson\.exercise/);
   assert.match(route, /insertError\.code !== "23505"/);
-  assert.match(route, /hasCurrentLegalAcceptance\(user\.id\)/);
-  assert.match(route, /getAuthenticatorAssuranceLevel\(\)/);
+  assert.match(route, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
+  assert.match(route, /getAuthenticatorAssuranceLevel\(mobile\?\.token\)/);
+    assert.match(route, /getUser\(mobile\?\.token\)/);
+    assert.match(route, /assurance\.data\.nextLevel === "aal2" && assurance\.data\.currentLevel !== "aal2"/);
   assert.match(ui, /const exercise = data\.assignment\?\.exercise;/);
   assert.doesNotMatch(ui, /data\.assignment\?\.exercise \?\? lessonFor/);
 });
@@ -381,8 +383,10 @@ test("official exercise GET and POST both enforce legal acceptance and MFA", () 
   const get = route.slice(route.indexOf("export async function GET"), route.indexOf("export async function POST"));
   const post = route.slice(route.indexOf("export async function POST"));
   for (const handler of [get, post]) {
-    assert.match(handler, /hasCurrentLegalAcceptance\(user\.id\)/);
-    assert.match(handler, /getAuthenticatorAssuranceLevel\(\)/);
+    assert.match(handler, /hasCurrentLegalAcceptance\(user\.id(?:,\s*supabase,\s*(?:mobile\?\.token|token))?\)/);
+    assert.match(handler, /getAuthenticatorAssuranceLevel\(mobile\?\.token\)/);
+    assert.match(handler, /getUser\(mobile\?\.token\)/);
+    assert.match(handler, /assurance\.data\.nextLevel === "aal2" && assurance\.data\.currentLevel !== "aal2"/);
     assert.match(handler, /\.eq\("owner_id", user\.id\)/);
   }
 });

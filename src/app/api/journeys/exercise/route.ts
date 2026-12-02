@@ -1,3 +1,4 @@
+import { authenticateMobile } from "@/lib/supabase/mobile-auth";
 import { educationalLessonFor } from "@/lib/journey/lesson-topics";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
@@ -11,13 +12,21 @@ export async function GET(request: Request) {
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   if (!journeyId || !uuid.test(journeyId) || !missionId || !uuid.test(missionId))
     return NextResponse.json({ error: "Missão inválida." }, { status: 400 });
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const mobile = request.headers.has("authorization")
+    ? await authenticateMobile(request)
+    : null;
+
+  if (mobile && !mobile.ok) return mobile.response;
+
+  const supabase = mobile
+    ? mobile.supabase
+    : await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser(mobile?.token);
   if (authError || !user) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
   if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" &&
-      !(await hasCurrentLegalAcceptance(user.id)))
+      !(await hasCurrentLegalAcceptance(user.id, supabase, mobile?.token)))
     return NextResponse.json({ error: "Aceite dos documentos legais vigentes necessário." }, { status: 403 });
-  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(mobile?.token);
   if (assurance.error || (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2"))
     return NextResponse.json({ error: "Verificação adicional necessária." }, { status: 403 });
   const { data: journey, error: journeyError } = await supabase.from("myryra_journeys")
@@ -48,13 +57,21 @@ export async function POST(request: Request) {
   if (typeof journeyId !== "string" || !uuid.test(journeyId) ||
       typeof missionId !== "string" || !uuid.test(missionId))
     return NextResponse.json({ error: "Missão inválida." }, { status: 400 });
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const mobile = request.headers.has("authorization")
+    ? await authenticateMobile(request)
+    : null;
+
+  if (mobile && !mobile.ok) return mobile.response;
+
+  const supabase = mobile
+    ? mobile.supabase
+    : await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser(mobile?.token);
   if (authError || !user) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
   if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" &&
-      !(await hasCurrentLegalAcceptance(user.id)))
+      !(await hasCurrentLegalAcceptance(user.id, supabase, mobile?.token)))
     return NextResponse.json({ error: "Aceite dos documentos legais vigentes necessário." }, { status: 403 });
-  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(mobile?.token);
   if (assurance.error || (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2"))
     return NextResponse.json({ error: "Verificação adicional necessária." }, { status: 403 });
   const { data: journey, error: journeyError } = await supabase.from("myryra_journeys")

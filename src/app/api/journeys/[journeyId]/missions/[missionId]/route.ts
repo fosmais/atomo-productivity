@@ -1,3 +1,4 @@
+import { authenticateMobile } from "@/lib/supabase/mobile-auth";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
@@ -29,19 +30,27 @@ export async function PATCH(request: Request, context: Context) {
     return NextResponse.json({ error: "Status inválido." }, { status: 400 });
   }
   const status = (body as { status: "pending" | "completed" }).status;
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const mobile = request.headers.has("authorization")
+    ? await authenticateMobile(request)
+    : null;
+
+  if (mobile && !mobile.ok) return mobile.response;
+
+  const supabase = mobile
+    ? mobile.supabase
+    : await createClient();
+  const { data: { user }, error: authError } = await supabase.auth.getUser(mobile?.token);
   if (authError || !user) return NextResponse.json({ error: "Autenticação necessária." }, { status: 401 });
   // Allow undoing a completion even without acceptance; new rewards require current consent.
   if (status === "completed" &&
       process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" &&
-      !(await hasCurrentLegalAcceptance(user.id))) {
+      !(await hasCurrentLegalAcceptance(user.id, supabase, mobile?.token))) {
     return NextResponse.json(
       { error: "Aceite dos documentos legais vigentes necessário.", code: "LEGAL_ACCEPTANCE_REQUIRED" },
       { status: 403, headers: { "Cache-Control": "private, no-store" } },
     );
   }
-  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(mobile?.token);
   if (assurance.error || (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2"))
     return NextResponse.json({ error: "Verificação adicional necessária." }, { status: 403 });
 
