@@ -8,6 +8,7 @@ function source(file) {
 }
 const readiness = source("src/app/api/privacy/readiness/route.ts");
 const acceptance = source("src/app/api/privacy/accept/route.ts");
+const rpc = source("supabase/migrations/20261202000100_legal_acceptance_rpc.sql");
 const page = source("src/app/privacy/accept/page.tsx");
 const dashboard = source("src/app/dashboard/page.tsx");
 const sharedGuard = source("src/lib/privacy/legal-acceptance.ts");
@@ -27,10 +28,26 @@ test("legal acceptance requires explicit affirmative user action and does not tr
   assert.match(acceptance, /getAuthenticatorAssuranceLevel\(\)/);
   assert.match(acceptance, /data\.accepted !== true/);
   assert.match(acceptance, /requestId/);
-  assert.match(acceptance, /user_id: auth\.user\.id/);
-  assert.match(acceptance, /\.eq\("status", "published"\)/);
-  assert.match(acceptance, /\.lte\("published_at", now\)/);
-  assert.match(acceptance, /\.lte\("effective_at", now\)/);
+  assert.match(acceptance, /supabase\.rpc\("myryra_accept_legal_document"/);
+  assert.match(acceptance, /p_document_version_id: data\.documentVersionId/);
+  assert.match(acceptance, /p_request_id: data\.requestId/);
+  assert.match(acceptance, /p_accepted: true/);
+  assert.doesNotMatch(acceptance, /p_user_id:/);
+  assert.match(rpc, /v_user uuid := auth\.uid\(\)/);
+  assert.match(rpc, /IF v_user IS NULL THEN/);
+  assert.match(rpc, /FROM auth\.mfa_factors/);
+  assert.match(rpc, /user_id = v_user/);
+  assert.match(rpc, /status = 'verified'/);
+  assert.match(rpc, /IS DISTINCT FROM 'aal2'/);
+  assert.match(rpc, /p_accepted IS DISTINCT FROM TRUE/);
+  assert.match(rpc, /ON CONFLICT \(user_id, request_id\)/);
+  assert.match(rpc, /RAISE EXCEPTION 'Request conflict'/);
+  assert.match(rpc, /SET search_path TO ''/);
+  assert.match(rpc, /FROM PUBLIC, anon/);
+  assert.match(rpc, /TO authenticated/);
+  assert.match(rpc, /d\.status = 'published'/);
+  assert.match(rpc, /d\.published_at <= now\(\)/);
+  assert.match(rpc, /d\.effective_at <= now\(\)/);
 });
 
 test("acceptance UI is opt-in and separates each document", () => {
@@ -65,9 +82,10 @@ test("MIKA event confirmation enforces legal readiness when rollout is enabled",
 });
 
 test("legal acceptance rejects stale published versions and refreshes latest version deterministically", () => {
-  assert.match(acceptance, /latest\.id !== document\.id/);
+  assert.match(rpc, /v_document IS DISTINCT FROM p_document_version_id/);
+  assert.match(rpc, /RAISE EXCEPTION 'Invalid document version'/);
   assert.match(acceptance, /Uma nova versão foi publicada/);
-  assert.match(acceptance, /\.order\("published_at", \{ ascending: false \}\)/);
+  assert.match(rpc, /ORDER BY d\.effective_at DESC,\s*d\.published_at DESC,\s*d\.id DESC/);
   assert.match(readiness, /\.order\("published_at", \{ ascending: false \}\)/);
   assert.match(sharedGuard, /\.order\("published_at", \{ ascending: false \}\)/);
 });
