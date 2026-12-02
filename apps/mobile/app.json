@@ -8,7 +8,8 @@
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.myryra.app",
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "versionCode": 2
     },
     "ios": {
       "supportsTablet": true

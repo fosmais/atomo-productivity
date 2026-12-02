@@ -20,7 +20,9 @@
     "production": {
       "android": {
         "buildType": "app-bundle"
-      }
+      },
+      "environment": "production",
+      "node": "24.22.1"
     }
   }
 }
