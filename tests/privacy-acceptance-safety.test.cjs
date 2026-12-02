@@ -239,14 +239,14 @@ test("MIKA action handlers enforce streaming byte limit before authentication", 
 });
 
 
-test("MIKA task confirmation preflights legal readiness on flagged clients", () => {
+test("MIKA task confirmation preflights legal status on flagged clients", () => {
   const code = source("src/app/dashboard/task-confirmation.tsx");
   const confirm = code.split("async function handleConfirm")[1].split("async function handleCancel")[0];
   assert.match(confirm, /NEXT_PUBLIC_MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true"/);
-  assert.match(confirm, /fetch\("\/api\/privacy\/readiness"/);
-  assert.match(confirm, /readiness\.ready !== true/);
-  assert.ok(confirm.indexOf("readiness.ready !== true") < confirm.indexOf("myka_confirm_task_item"));
-  assert.ok(confirm.indexOf("readiness.ready !== true") < confirm.indexOf('saveCloudPlan("Tarefas do Concierge"'));
+  assert.match(confirm, /fetch\("\/api\/privacy\/status"/);
+  assert.match(confirm, /readiness\.allowed !== true/);
+  assert.ok(confirm.indexOf("readiness.allowed !== true") < confirm.indexOf("myka_confirm_task_item"));
+  assert.ok(confirm.indexOf("readiness.allowed !== true") < confirm.indexOf('saveCloudPlan("Tarefas do Concierge"'));
 });
 
 
