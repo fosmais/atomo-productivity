@@ -33,15 +33,18 @@ export async function GET(request: Request) {
   const { supabase, user } = auth;
   const url = new URL(request.url);
   const journeyId = url.searchParams.get("journeyId");
-  if (!journeyId || !uuid.test(journeyId))
+  if (journeyId !== null && !uuid.test(journeyId))
     return NextResponse.json({ error: "Jornada inválida." }, { status: 400 });
+  if (journeyId !== null) {
   const { data: journey, error: journeyError } = await supabase.from("myryra_journeys")
     .select("id").eq("id", journeyId).eq("owner_id", user.id).maybeSingle();
   if (journeyError) return NextResponse.json({ error: "Falha ao consultar jornada." }, { status: 500 });
   if (!journey) return NextResponse.json({ error: "Jornada não encontrada." }, { status: 404 });
-  const { data, error } = await supabase.from("mika_teacher_sessions")
+  }
+  const query = supabase.from("mika_teacher_sessions")
     .select("id,journey_id,mission_id,topic,level,status,scheduled_at,duration_minutes,created_at,updated_at")
-    .eq("owner_id", user.id).eq("journey_id", journeyId)
+    .eq("owner_id", user.id);
+  const { data, error } = await (journeyId === null ? query.is("journey_id", null) : query.eq("journey_id", journeyId))
     .order("created_at", { ascending: false }).limit(30);
   if (error) return NextResponse.json({ error: "Histórico indisponível. Verifique se a migração foi aplicada." }, { status: 503 });
   return NextResponse.json({ sessions: data ?? [] }, { headers: { "Cache-Control": "private, no-store" } });

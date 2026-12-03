@@ -39,6 +39,7 @@ export async function POST(request: Request) {
     p_accepted: true,
   });
   if (error) {
+    console.error("[LGPD QA]", { code: error.code, message: error.message });
     if (error.message === "MFA_REQUIRED") return NextResponse.json({ error: "Segundo fator obrigatório.", code: "MFA_REQUIRED" }, { status: 403, headers });
     if (error.message === "Invalid document version") return NextResponse.json({ error: "Uma nova versão foi publicada ou o documento não está vigente. Atualize a página." }, { status: 409, headers });
     if (error.message === "Request conflict") return NextResponse.json({ error: "Identificador de requisição já utilizado." }, { status: 409, headers });

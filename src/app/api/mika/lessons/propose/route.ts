@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   if (!input || typeof input !== "object" || Array.isArray(input))
     return NextResponse.json({ error: "Dados inválidos." }, { status: 400 });
   const data = input as Record<string, unknown>;
-  if (typeof data.journeyId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.journeyId) ||
+  if ((data.journeyId != null && (typeof data.journeyId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.journeyId))) ||
     (data.topic !== undefined && (typeof data.topic !== "string" || data.topic.length > 120)) ||
     (data.level !== undefined && (typeof data.level !== "string" || data.level.length > 40)) ||
     (data.language !== undefined && (typeof data.language !== "string" || data.language.length > 40)) ||
@@ -30,6 +30,38 @@ export async function POST(request: Request) {
     (data.completedTopics !== undefined && (!Array.isArray(data.completedTopics) ||
       data.completedTopics.length > 30 || !data.completedTopics.every((x: unknown) => typeof x === "string" && x.length <= 120))))
     return NextResponse.json({ error: "Dados da aula inválidos." }, { status: 400 });
+  if (data.journeyId == null) {
+    if (typeof data.topic !== "string" || !data.topic.trim()) {
+      return NextResponse.json({
+        error: "Informe o assunto da aula."
+      }, { status: 400 });
+    }
+
+    try {
+      const lesson = proposeMikaLesson({
+        journeyId: "independent",
+        goal: data.topic.trim(),
+        topic: data.topic.trim(),
+        level: data.level as string | undefined,
+        durationMinutes: data.durationMinutes as number | undefined,
+        language: data.language as string | undefined,
+        completedTopics: data.completedTopics as string[] | undefined,
+      });
+
+      return NextResponse.json({
+        lesson: { ...lesson, journeyId: null },
+        saved: false,
+        scheduled: false
+      }, {
+        headers: { "Cache-Control": "private, no-store" }
+      });
+    } catch {
+      return NextResponse.json({
+        error: "Dados da aula invalidos."
+      }, { status: 400 });
+    }
+  }
+
   const { data: journey, error: queryError } = await supabase.from("myryra_journeys")
     .select("id,title,status").eq("id", data.journeyId).eq("owner_id", user.id).maybeSingle();
   if (queryError) return NextResponse.json({ error: "Não foi possível consultar a jornada." }, { status: 500 });
