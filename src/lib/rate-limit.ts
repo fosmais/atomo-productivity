@@ -48,7 +48,13 @@ export async function checkConciergeRateLimit(userId: string) {
       p_daily_limit: dailyLimit,
     });
     if (error || !data || typeof data.allowed !== "boolean" || typeof data.reset !== "number") {
-      console.error("[MYKA] Limite de mensagens do Supabase indisponível.");
+      console.error("[MYKA] QUOTA ERROR", {
+    code: error?.code ?? "INVALID_RESPONSE",
+    dailyLimit,
+    hasData: Boolean(data),
+    allowedType: typeof data?.allowed,
+    resetType: typeof data?.reset
+});
       throw new Error("Rate limiting indisponível.");
     }
     return { allowed: data.allowed, reset: data.reset, reason: data.allowed ? null : (data.reset <= Date.now() + 65000 ? "minute" as const : "daily" as const), dailyLimit };

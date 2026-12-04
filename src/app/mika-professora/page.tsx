@@ -152,6 +152,7 @@ export default function MikaProfessorPage() {
     setChatBusy(true); setError(""); setSaveWarning(""); setAnswer("");
     try {
       const response = await fetch("/api/mika/lessons/chat", {
+        signal: AbortSignal.timeout(45000),
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...(journeyId ? { journeyId } : {}), message, sessionId }),
       });
@@ -163,7 +164,12 @@ export default function MikaProfessorPage() {
         setSaveWarning(json.warning || "Não foi possível salvar esta resposta no histórico. Copie a resposta antes de sair.");
       }
     } catch (e) {
-      if (!initialMessage) setAnswer(message);
+      setAnswer(message);
+      if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError")) {
+        setHistoryOutOfSync(true);
+        setError("A MIKA demorou para responder. Reabra a aula pelo historico antes de tentar novamente.");
+        return;
+      }
       setError(e instanceof Error ? e.message : "Falha na conversa.");
     } finally { setChatBusy(false); }
   }

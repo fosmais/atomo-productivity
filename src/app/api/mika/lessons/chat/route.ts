@@ -208,7 +208,7 @@ export async function POST(request: Request) {
         const { error: saveError } = await admin.from("mika_teacher_messages").insert([
           { session_id: sessionId, owner_id: user.id, role: "user", content: input.message.trim() },
           { session_id: sessionId, owner_id: user.id, role: "assistant", content: reply },
-        ]);
+        ]).abortSignal(AbortSignal.timeout(10000));
         if (saveError) throw saveError;
       } catch {
         return NextResponse.json({ reply, saved: false, progressUpdated: false, warning: "A resposta foi gerada, mas o histórico não pôde ser salvo. Copie a resposta antes de sair." }, { headers: { "Cache-Control": "private, no-store" } });
