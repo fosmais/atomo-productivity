@@ -20,7 +20,8 @@
           "microphonePermission": "Permita que a MYKA use o microfone para gravar suas mensagens de voz.",
           "recordAudioAndroid": true
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "owner": "myryras-team",
     "extra": {
