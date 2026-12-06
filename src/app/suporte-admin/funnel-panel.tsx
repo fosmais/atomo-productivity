@@ -22,7 +22,7 @@ export default function FunnelPanel() {
   return (
     <section aria-labelledby="funnel-title" className="rounded-2xl border border-violet-400/30 bg-[#120f2a] p-5 text-white">
       <h2 id="funnel-title" className="text-lg font-semibold">📊 Funil (últimas 8 semanas)</h2>
-      <p className="mt-1 text-xs text-slate-400">Somente totais por semana de cadastro. "Voltou em 7 dias" = entrou de novo 7 ou mais dias após o cadastro.</p>
+      <p className="mt-1 text-xs text-slate-400">Somente totais por semana de cadastro. “Voltou em 7 dias” = entrou de novo 7 ou mais dias após o cadastro.</p>
       {error && <p role="alert" className="mt-3 text-sm text-rose-200">{error}</p>}
       {!rows && !error && <p className="mt-3 text-sm text-slate-400">Carregando...</p>}
       {rows && <>
