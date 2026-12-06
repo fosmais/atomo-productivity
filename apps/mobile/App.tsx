@@ -1,3 +1,9 @@
+import { MobileHome } from "./src/components/MobileHome";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { LoginExperience } from "./src/components/LoginExperience";
+import { MikaWelcome } from "./src/components/MikaWelcome";
+import { MyryraLogo } from "./src/components/MyryraLogo";
+import { Image } from "react-native";
 import { MikaTeacherScreen } from "./src/components/MikaTeacherScreen";
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View, Pressable } from "react-native";
@@ -25,7 +31,7 @@ export default function App() {
     const token = session.access_token;
     supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data, error }) => {
       if (!cancelled) {
-        setRequiresMfa(Boolean(error || data?.currentLevel !== "aal2"));
+        setRequiresMfa(Boolean(error || !data || (data.nextLevel === "aal2" && data.currentLevel !== "aal2")));
         setVerifiedToken(token);
       }
     }).catch(() => { if (!cancelled) { setRequiresMfa(true); setVerifiedToken(token); } });
@@ -38,14 +44,43 @@ export default function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => { if (mounted) setSession(next); });
     return () => { mounted = false; subscription.unsubscribe(); unregisterLifecycle(); };
   }, []);
+  if (!loading && session &&
+      verifiedToken === session.access_token &&
+      !requiresMfa) {
+    return (
+      <SafeAreaProvider>
+        <StatusBar barStyle="light-content" />
+        <MobileHome
+          key={session.user.id}
+          userId={session.user.id}
+          onSignOut={() => void supabase.auth.signOut()}
+        />
+      </SafeAreaProvider>
+    );
+  }
+
+  if (!loading && !session) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#0C0816" }}>
+        <StatusBar barStyle="light-content" backgroundColor="#0C0816" />
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <LoginExperience />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   return <SafeAreaView style={styles.page}>
     <StatusBar barStyle="light-content" />
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text style={styles.brand}>M</Text><Text style={styles.title}>MYRYRA</Text>
+      <MyryraLogo />
       <Text style={styles.subtitle}>Your life. In sync.</Text>
       {loading || (session && verifiedToken !== session.access_token) ? <ActivityIndicator style={{ marginTop: 36 }} color="#B98AFF" /> : session && requiresMfa ? <MfaChallenge onVerified={() => { setVerifiedToken(null); void supabase.auth.getSession().then(async ({ data, error }) => { if (error || !data.session) throw new Error("Sessão indisponível."); const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(); if (assurance.error || assurance.data.currentLevel !== "aal2") throw new Error("Segundo fator não confirmado."); setSession(data.session); setRequiresMfa(false); setVerifiedToken(data.session.access_token); }).catch(() => { setRequiresMfa(true); setVerifiedToken(session.access_token); }); }} /> : session ?
         <View style={styles.welcome}><Text style={styles.message}>Olá, {session.user.email}</Text><AgendaScreen userId={session.user.id} /><MykaHistory userId={session.user.id} /><MikaTeacherScreen key={session.user.id} /><Pressable onPress={() => void supabase.auth.signOut()} accessibilityRole="button"><Text style={styles.signout}>Sair</Text></Pressable></View>
-        : <AuthScreen />}
+        : <View style={{ width: "100%", alignItems: "center" }}><MikaWelcome /><AuthScreen /></View>}
     </ScrollView>
   </SafeAreaView>;
 }

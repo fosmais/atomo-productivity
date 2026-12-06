@@ -61,7 +61,7 @@ export function MykaHistory({ userId }: { userId: string }) {
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token || data.session?.user.id !== userId) throw new Error("Sua sessão expirou.");
-      const base = process.env.EXPO_PUBLIC_MYRYRA_API_URL;
+      const base = process.env.EXPO_PUBLIC_MYRYRA_API_URL?.trim();
       if (!base || !/^https:\/\//.test(base)) throw new Error("Configure a URL HTTPS do backend.");
       const form = new FormData();
       form.append("file", { uri: voiceUri, name: "myka-voice.m4a", type: "audio/mp4" } as unknown as Blob);
@@ -88,7 +88,7 @@ export function MykaHistory({ userId }: { userId: string }) {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (sessionError || !token || sessionData.session?.user.id !== userId) throw new Error("Sessão inválida");
-      const base = process.env.EXPO_PUBLIC_MYRYRA_API_URL;
+      const base = process.env.EXPO_PUBLIC_MYRYRA_API_URL?.trim();
       if (!base || !/^https:\/\//.test(base)) throw new Error("Configure a URL HTTPS do backend MYRYRA.");
       const endpoint = attachment ? "/api/myka/analyze-file" : "/api/concierge";
       let body: FormData | string;
@@ -130,7 +130,33 @@ export function MykaHistory({ userId }: { userId: string }) {
     {voiceUri ? <View style={styles.message}><Text style={styles.content}>Áudio gravado, aguardando transcrição.</Text><Pressable accessibilityRole="button" disabled={transcribing || sending} onPress={() => void transcribeVoice()}><Text style={styles.action}>{transcribing ? "Transcrevendo..." : "Transcrever áudio"}</Text></Pressable><Pressable accessibilityRole="button" onPress={() => setVoiceUri(null)}><Text style={styles.action}>Descartar áudio</Text></Pressable></View> : null}
     <Pressable accessibilityRole="button" onPress={() => void chooseAttachment()}><Text style={styles.action}>Selecionar anexo (PDF, imagem ou TXT)</Text></Pressable>
     {attachment ? <View style={styles.message}><Text style={styles.content}>{attachment.name} · {Math.ceil((attachment.size ?? 0) / 1024)} KB</Text><Pressable accessibilityRole="button" onPress={() => setAttachment(null)}><Text style={styles.action}>Remover anexo</Text></Pressable></View> : null}
-    <Pressable accessibilityRole="button" disabled={sending || transcribing || (!draft.trim() && !attachment)} onPress={() => void send()}><Text style={styles.action}>{sending ? "Enviando..." : "Enviar para MYKA"}</Text></Pressable>
+    <Pressable
+  accessibilityRole="button"
+  accessibilityLabel="Enviar mensagem para MIKA"
+  disabled={sending || transcribing || (!draft.trim() && !attachment)}
+  onPress={() => void send()}
+  style={{
+    backgroundColor: "#793DE5",
+    borderRadius: 14,
+    minHeight: 54,
+    padding: 16,
+    alignItems: "center",
+    justifyContent: "center",
+    opacity: sending || transcribing || (!draft.trim() && !attachment) ? 0.5 : 1
+  }}
+>
+  {sending ? (
+    <ActivityIndicator color="#FFFFFF" />
+  ) : (
+    <Text style={{
+      color: "#FFFFFF",
+      fontSize: 16,
+      fontWeight: "700"
+    }}>
+      Enviar mensagem
+    </Text>
+  )}
+</Pressable>
     {reply ? <View style={styles.message}><Text style={styles.role}>MYKA · resposta recente</Text><Text style={styles.content}>{reply}</Text></View> : null}
     <Pressable accessibilityRole="button" onPress={() => void load()}><Text style={styles.action}>Atualizar mensagens</Text></Pressable>
     {error ? <Text style={styles.caption}>{error}</Text> : null}

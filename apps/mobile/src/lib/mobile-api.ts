@@ -4,7 +4,9 @@ export async function mobileApi<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const base = process.env.EXPO_PUBLIC_MYRYRA_API_URL;
+  const base =
+    process.env.EXPO_PUBLIC_MYRYRA_API_URL?.trim() ||
+    "https://www.myryra.com";
 
   if (!base || (!/^https:\/\//i.test(base) && !(__DEV__ && /^http:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2)(:\d+)?\/?$/i.test(base)))) {
     throw new Error("API MYRYRA nao configurada.");
