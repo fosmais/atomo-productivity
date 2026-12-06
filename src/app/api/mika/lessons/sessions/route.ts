@@ -19,7 +19,7 @@ async function authenticatedClient(request: Request) {
   }
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) return { error: NextResponse.json({ error: "Autenticação necessária." }, { status: 401 }) };
+  if (error || !user) return { error: NextResponse.json({ error: "Autenticação necessária.", code: "COOKIE_SESSION_REQUIRED" }, { status: 401, headers: { "Cache-Control": "private, no-store" } }) };
   const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (assurance.error) return { error: NextResponse.json({ error: "Verificação indisponível." }, { status: 503 }) };
   if (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2")
