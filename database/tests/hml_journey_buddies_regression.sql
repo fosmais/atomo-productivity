@@ -74,10 +74,16 @@ begin
 
   err := null;
   begin perform set_config('request.jwt.claims', ca, true); set local role authenticated;
+    -- 1 active (accepted) + 2 new = 3 allowed; the 4th must be refused
     perform public.myryra_create_buddy_invite(j, 'Ana', false);
     perform public.myryra_create_buddy_invite(j, 'Ana', false);
   exception when others then err := sqlstate; end; reset role;
-  insert into buddy_results(test, actual, pass) values ('D10 limit of 3 active invites', coalesce(err,'NO ERROR'), err = '23514');
+  insert into buddy_results(test, actual, pass) values ('D10a up to 3 active invites allowed', coalesce(err,'ok'), err is null);
+  err := null;
+  begin perform set_config('request.jwt.claims', ca, true); set local role authenticated;
+    perform public.myryra_create_buddy_invite(j, 'Ana', false);
+  exception when others then err := sqlstate; end; reset role;
+  insert into buddy_results(test, actual, pass) values ('D10b 4th active invite refused', coalesce(err,'NO ERROR'), err = '23514');
 
   perform set_config('request.jwt.claims', cc, true); set local role authenticated;
   ok := public.myryra_end_buddy(pid);
