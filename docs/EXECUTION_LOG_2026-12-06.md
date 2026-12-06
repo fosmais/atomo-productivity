@@ -381,3 +381,8 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Pesquisa: API de pedido de corrida da Uber exige aprovação comercial; deep link oficial (pré-preenchido) disponível sem aprovação. WhatsApp Cloud API: lembrete = template de utilidade (~USD 0,0068/msg no Brasil). Reservas automáticas exigem parcerias (fase 3); afiliados de hotel como receita futura.
 - Feito: "Meus gostos" (/meus-gostos; tabela myryra_user_tastes, RLS+MFA, RPC, 8 KB; HML T1–T8 PASS); concierge usa gostos (sem endereços); ações de 1 toque em compromissos com endereço (Uber deep link, rota no modo preferido, WhatsApp, comida por perto). Regra: MIKA prepara, usuário confirma; nada pago/reservado automaticamente.
 - Aguardando autorização para publicar (inclui migração user_tastes em PROD).
+- 16h25: #120 publicado com autorização do dono (resposta "Sim, publicar o #120"): migração user_tastes APLICADA em PROD; merge 4a297e5 → dpl_EBy5xxLQTMMAxmSWAKmk81QJznjA promovido. Rollback: dpl_57uz3EvxejBpRnQbsnsnehzb5uhP.
+
+## 35. Universo MYRYRA (PR #121, 06/12, ~16h40)
+- Pedido do dono: consolidar tudo num universo com o usuário no núcleo (organiza, ensina, planeja e faz). Decisões via perguntas: tela inicial = Você; Finanças/Saúde dentro de Organiza; planeta executor = "Resolve".
+- Feito: /hoje (Você, nova HOME_PATH), /resolve (pedir à MIKA, ir a um lugar, hotéis, onde comer, Meus gostos), UniverseNav única em todas as telas de planeta, painel vira "Organiza" (ferramentas listadas), "/", login e confirmação de e-mail levam a /hoje, botão flutuante único "✦ MIKA". Nada removido. CI verde (corrigido erro de lint de aspas). Aguardando autorização para publicar.
