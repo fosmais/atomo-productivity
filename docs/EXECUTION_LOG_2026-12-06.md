@@ -319,3 +319,11 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Feito: passos com foco em resultado; pilares = evolução comprovada x sequência de dias, prova que se pode mostrar (certificado verificável /c/[token] + portfólio /p/[handle]), IA só age com o seu sim; privacidade como linha de confiança; destaque Modo Concurso (cadastro → /concurso, incluído na allowlist de retorno); "Your life. In sync." → "Sua vida em sintonia".
 - CI verde; preview dpl_GizQVUkq6PMHJTAGWVSMuMyaQCbw. Aguardando aprovação visual para publicar.
 - Nota: dono não via o botão Voltar em /termos após #111; servidor confirmado na versão nova (dpl_62Br…) → cache/aba antiga do navegador; orientado Ctrl+Shift+R / janela anônima.
+
+## 27. Divisão Free/Pro/Premium para qualquer sonho (06/12, ~14h10)
+- Dono concordou com a priorização (planos → retenção) e definiu: "a MIKA deve estar preparada para qualquer sonho e projeto" — planos diferem por quanto a MIKA faz, não pelo tipo de meta.
+- Limites (commit 343746e no PR #110): Free 1 jornada ativa + dupla 1 pessoa; Pro 5 jornadas + dupla 3 + plano a partir de documento; Premium jornadas ilimitadas. Mensagens MIKA/dia inalteradas (10/100/250). Certificado, portfólio e retrospectiva continuam no Free (crescimento/viral).
+- Aplicação só no servidor, só com BILLING_ENTITLEMENTS_ENABLED=true (produção inalterada até a cobrança real); plano vem só do registro verificado; erro de banco → 503 (fecha). Pausar jornada libera vaga; nada é apagado ao cancelar. Retry idempotente da confirmação continua funcionando.
+- Atualizados: /planos (tabela, destaques, FAQ "qualquer meta"), conhecimento da MIKA (ajuda e pública), link "Ver planos" nas mensagens de limite. Teste tests/plan-limits.test.cjs (4 pass). CI verde.
+- Página inicial (#112, commit 5b34c88): destaque "Para qualquer sonho" com exemplos; concurso vira um exemplo.
+- Limitação conhecida: contagem antes da gravação pode permitir 1 jornada a mais em cliques simultâneos (impacto baixo).
