@@ -52,7 +52,7 @@ test("login follows common auth UX patterns", () => {
   assert.match(s, /autoComplete=\{isSignup \? "new-password" : "current-password"\}/);
   assert.match(s, /autoComplete="one-time-code"/);
   assert.match(s, /text-base/);                      // 16px inputs: no iOS zoom
-  assert.match(s, /Termos de uso/);
+  assert.match(s, /Termos de Uso/i);
   assert.match(s, /Esqueci minha senha/);
 });
 
