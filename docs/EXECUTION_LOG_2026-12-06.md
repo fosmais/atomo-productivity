@@ -189,3 +189,34 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Pendências:
   - Homologação visual com uma conta real: criar convite, aceitar com uma segunda conta, emitir certificado.
   - As RPCs novas, chamadas diretamente pela API REST do Supabase, não passam pelo gate de MFA/aceite legal das rotas web. O mesmo padrão já existe nas RPCs anteriores. Avaliar checar `aal` dentro das funções numa próxima rodada.
+
+## 16. Erro "Não foi possível atualizar a missão" em produção (06/12, 09:43)
+- **Causa confirmada:** o `PATCH` do servidor em `myryra_journey_missions` com a chave administrativa recebe **401** no Supabase às 12:42 UTC (logs `edge_logs`). As leituras com a sessão do usuário funcionam normalmente.
+  - Simulação no banco PROD da conclusão da mesma missão como service_role, dentro de uma transação desfeita: **OK**. Não é problema de código nem de banco.
+  - A `SUPABASE_SECRET_KEY` de Production no Vercel foi atualizada depois da recriação da chave e está inválida.
+- **Ação do responsável:** colar a chave secreta ativa (`sb_secret_…`) do projeto `qothgddrvrpeqsprslqk` em Vercel → `SUPABASE_SECRET_KEY` (Production). Em seguida é preciso um novo deploy.
+
+## 17. PR #101: Jornada como tela inicial e login redesenhado
+- `HOME_PATH=/journey` após login, Google, confirmação de e-mail e MFA. `/journey` aplica o mesmo aceite legal do painel.
+- Topo compacto para quem já tem jornada. Erros de missão em uma frase, como aviso fixo e fechável.
+- **Login** no padrão de mercado:
+  - abas Entrar / Criar conta;
+  - Google primeiro;
+  - campos de 48 px com texto de 16 px;
+  - mostrar/ocultar senha;
+  - "Esqueci minha senha" junto ao campo de senha;
+  - erros em português (`friendlyAuthError`);
+  - consentimento: concorda com os Termos e declara ciência da Política de Privacidade (LGPD);
+  - selo: conexão criptografada e verificação em duas etapas.
+- Correção: o MFA respeitava o destino fixo `/dashboard` e perdia o link de convite da Dupla. Agora volta para o retorno permitido.
+- Captcha: o preview não tinha a site key de homologação. Agora mostra estado de carregamento.
+- CI verde. **Publicação em produção bloqueada** pela política de ações (merge negado). Aguarda confirmação explícita do responsável.
+
+## 18. PRs #102 a #104: Retrospectiva, Portfólio e Modo Concurso
+- **#102 Retrospectiva:** somente leitura, só o dono, sem migração. Testes 4/4. CI verde. Preview: API e imagem respondem 401 sem sessão.
+- **#103 Portfólio:** migração `20261206140000_public_portfolio.sql` aplicada **só no HML**. Regressão HML **P1–P9 pass**; um teste ajustado para a regra de tamanho do exercício. Contratos 3/3. CI verde.
+- **#104 Modo Concurso:** leitura do edital pela IA com saída validada; plano determinístico (testes 5/5); prévia assinada; confirmação explícita pela rota já existente. Sem migração. CI verde.
+- **Para PROD:**
+  - publicar #101 → #104 em sequência;
+  - aplicar a migração do Portfólio;
+  - corrigir a chave secreta de produção (item 16).

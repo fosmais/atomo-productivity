@@ -68,3 +68,16 @@ Ideia central: se a MYRYRA é o único lugar onde progresso é **verificado** (a
 Ordem recomendada: E1 → E5 → E4 → E2 → E3 → E6. E1 é a fundação de todos os outros e entra logo depois do ciclo central (seção 5, item 2).
 
 Por que isso é defensável: copiar telas é fácil; copiar uma base de progresso **verificado** com histórico, parceiros que confiam no selo e empresas que pagam por ele não é. Esse efeito de rede é o caminho realista para R$1 milhão/mês.
+
+## 9. Novos diferenciais aprovados (06/12, "pode implantar as sugestões")
+
+| # | Diferencial | O que é | Dinheiro | Status |
+|---|---|---|---|---|
+| E7 | **Modo Concurso** | A MIKA lê o edital (PDF ou texto), a pessoa revisa, e o app monta o plano pelo peso das matérias até a data da prova, com simulados no fim | Pro + parceria com cursinhos (E2) | PR #104 |
+| E8 | **Retrospectiva "Seu ano provado"** | Resumo anual em stories com imagem pronta para Instagram e WhatsApp; só números e o perfil do ano | Aquisição viral em dezembro e janeiro | PR #102 |
+| E9 | **MIKA no WhatsApp** | Lembrete da missão do dia, concluir e conversar pelo WhatsApp | Benefício Pro (a API é paga por conversa) | **Aguarda decisão do responsável**: conta Meta Business e custo |
+| E10 | **Portfólio de conquistas** | Página pública opcional `/p/<endereço>` com os certificados ativos, para currículo e LinkedIn | Pro + marca empregadora (E3) | PR #103 |
+
+Decisões de produto registradas:
+- Exemplos de meta do site: concurso público, ONG, negócio. "Prova de inglês" é território do Duolingo.
+- Sem selo "Feito no Brasil": a confiança vem de LGPD, conexão criptografada e verificação em duas etapas.
