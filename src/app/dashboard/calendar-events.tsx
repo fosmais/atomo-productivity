@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import QuickTripActions from "@/components/quick-trip-actions";
 import { createClient } from "@/lib/supabase/client";
 import { useVyraNavigation } from "./vyra-module-context";
 import EventReminderControl from "./event-reminder-control";
@@ -880,9 +881,12 @@ export default function CalendarEvents() {
                                   : "Abrir link do evento"}
                           </a>
                         ) : (
-                          <p className="mt-1 break-words text-sm text-slate-400 [overflow-wrap:anywhere]">
-                            Local: {event.location}
-                          </p>
+                          <>
+                            <p className="mt-1 break-words text-sm text-slate-400 [overflow-wrap:anywhere]">
+                              Local: {event.location}
+                            </p>
+                            <QuickTripActions title={event.title} location={event.location} />
+                          </>
                         )
                       )}
                     </div>
@@ -971,9 +975,12 @@ export default function CalendarEvents() {
                   </button>}
 
                   {event.location && (
-                    <p className="mt-1 text-sm text-slate-400">
-                      Local: {event.location}
-                    </p>
+                    <>
+                      <p className="mt-1 text-sm text-slate-400">
+                        Local: {event.location}
+                      </p>
+                      <QuickTripActions title={event.title} location={event.location} />
+                    </>
                   )}
                   {event.concierge && <div className="mt-3 rounded-xl border border-violet-500/30 bg-violet-500/10 p-3 text-sm">
                     <p className="font-semibold text-violet-200">MIKA Concierge · Planejamento ativo</p>
