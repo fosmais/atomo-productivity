@@ -6,6 +6,8 @@ import Link from "next/link";
 type Session = { id: string; journey_id: string | null; topic: string; level: string; status: string; created_at: string; duration_minutes?: number; scheduled_at?: string | null };
 type Message = { role: "user" | "assistant"; content: string };
 type Journey = { id: string; title: string; status: string };
+type Review = { id: string; stage: number; dueAt: string; sessionId: string; topic: string; level: string; journeyId: string | null; durationMinutes: number | null };
+const REVIEW_DAYS: Record<number, number> = { 1: 1, 2: 3, 3: 7 };
 type Lesson = { title: string; objective: string; durationMinutes: number; activities: string[]; assessment: string };
 
 export default function MikaProfessorPage() {
@@ -32,6 +34,8 @@ export default function MikaProfessorPage() {
   const [answer, setAnswer] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [error, setError] = useState("");
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [activeReview, setActiveReview] = useState<Review | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/journeys", { cache: "no-store", signal: controller.signal })
@@ -41,6 +45,9 @@ export default function MikaProfessorPage() {
         setJourneys((json.journeys ?? []).filter((j: Journey) => j.status === "active"));
       })
       .catch((e) => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Falha ao carregar jornadas."); });
+    fetch("/api/mika/lessons/reviews", { cache: "no-store", signal: controller.signal })
+      .then(async (r) => { const json = await r.json(); if (r.ok) setReviews(json.reviews ?? []); })
+      .catch(() => { /* Reviews are optional; the page works without them. */ });
     return () => controller.abort();
   }, []);
   useEffect(() => {
@@ -109,6 +116,41 @@ export default function MikaProfessorPage() {
     finally { setHistoryBusy(false); }
   }
 
+  async function startReview(review: Review) {
+    if (historyBusy || chatBusy || busy) return;
+    setHistoryBusy(true); setChatBusy(true); setError(""); setSaveWarning(""); setHistoryOutOfSync(false);
+    try {
+      const history = await fetch("/api/mika/lessons/messages?sessionId=" + encodeURIComponent(review.sessionId), { cache: "no-store" });
+      const historyJson = await history.json();
+      if (!history.ok) throw new Error(historyJson.error || "Não foi possível abrir a aula para revisar.");
+      const prior: Message[] = (historyJson.messages ?? []).map((m: Message) => ({ role: m.role, content: m.content }));
+      setTopic(review.topic); setLevel(review.level); setSessionId(review.sessionId); setJourneyId(review.journeyId ?? ""); setActiveReview(review);
+      setLesson({ title: "Revisão: " + review.topic, objective: "Lembrar o que você estudou (" + REVIEW_DAYS[review.stage] + " dia(s) depois)", durationMinutes: 5, activities: [], assessment: "Responda às perguntas da MIKA sem consultar o material." });
+      setMessages(prior);
+      const prompt = "Modo revisão: faça 3 perguntas curtas, uma por vez, para eu lembrar o que estudamos sobre este assunto. Comece agora pela primeira pergunta, sem explicar a matéria antes. Depois que eu responder as 3, diga se estou pronto ou se vale revisar de novo.";
+      const response = await fetch("/api/mika/lessons/chat", { signal: AbortSignal.timeout(45000), method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...(review.journeyId ? { journeyId: review.journeyId } : {}), message: prompt, sessionId: review.sessionId }) });
+      const json = await response.json();
+      if (!response.ok || typeof json.reply !== "string") throw new Error(json.error || "A MIKA não conseguiu iniciar a revisão.");
+      setMessages([...prior, { role: "user", content: "Quero revisar esta aula." }, { role: "assistant", content: json.reply }]);
+      if (!json.saved) { setHistoryOutOfSync(true); setSaveWarning(json.warning || "Não foi possível salvar esta resposta no histórico."); }
+      requestAnimationFrame(() => document.getElementById("mika-lesson-chat")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    } catch (e) { setError(e instanceof Error ? e.message : "Falha ao iniciar a revisão."); setActiveReview(null); }
+    finally { setHistoryBusy(false); setChatBusy(false); }
+  }
+
+  async function finishReview(retry: boolean) {
+    if (!activeReview) return;
+    const review = activeReview;
+    try {
+      const response = await fetch("/api/mika/lessons/reviews/complete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reviewId: review.id, retry }) });
+      const json = await response.json();
+      if (!response.ok) throw new Error(json.error || "Não foi possível registrar a revisão.");
+      setReviews((current) => current.filter((r) => r.id !== review.id));
+      setActiveReview(null);
+      setCopyFeedback(retry ? "Combinado: a MIKA traz esta revisão de novo amanhã." : "Revisão concluída. Isso é memória de verdade! 💜");
+    } catch (e) { setError(e instanceof Error ? e.message : "Falha ao registrar a revisão."); }
+  }
+
   async function propose() {
     if ((learningMode === "existing" && !journeyId) || (!journeyId && !topic.trim()) || busy || chatBusy || historyBusy || !historyReady) return;
     if (scheduledAt) {
@@ -118,7 +160,7 @@ export default function MikaProfessorPage() {
         return;
       }
     }
-    setBusy(true); setError(""); setSaveWarning(""); setHistoryOutOfSync(false); setHistoryError(""); setLesson(null); setMessages([]); setAnswer(""); setSessionId("");
+    setActiveReview(null); setBusy(true); setError(""); setSaveWarning(""); setHistoryOutOfSync(false); setHistoryError(""); setLesson(null); setMessages([]); setAnswer(""); setSessionId("");
     try {
       const response = await fetch("/api/mika/lessons/propose", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -182,169 +224,31 @@ export default function MikaProfessorPage() {
           <h1 className="mt-2 text-2xl font-semibold">Sua professora, seu ritmo</h1>
           <p className="mt-2 text-sm text-slate-300">Aprenda qualquer assunto com a MIKA, com ou sem uma jornada. Escolha uma data e horário apenas quando desejar agendar a aula.</p>
         </header>
-        <section className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
-
-          <div className="space-y-3">
-            <h2 className="font-semibold">Como você deseja aprender?</h2>
-            <p className="text-xs text-slate-400">
-              Escolha como deseja estudar com a MIKA.
-            </p>
-
-            <button
-              type="button"
-              disabled={busy || chatBusy || historyBusy}
-              aria-pressed={learningMode === "independent"}
-              onClick={() => {
-                setLearningMode("independent");
-                setJourneyId("");
-                setLesson(null);
-                setMessages([]);
-                setSessionId("");
-              }}
-              className={`w-full rounded-xl border p-4 text-left ${learningMode === "independent" ? "border-violet-400 bg-violet-950/60" : "border-white/10 bg-slate-800"}`}
-            >
-
-    <span className="flex items-center gap-3">
-      <span
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-        style={{ backgroundColor: "#35205e", color: "#c4a1ff" }}
-      >
-        <svg
-          width="25"
-          height="25"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v7"/>
-        </svg>
-      </span>
-      <strong className="flex-1">Iniciar uma aula independente</strong>
-      <span aria-hidden="true" className="text-slate-400">
-        &#8250;
-      </span>
-    </span>
-              <p className="mt-1 text-xs text-slate-300">
-                Aprenda qualquer assunto sem precisar criar uma jornada.
-              </p>
-            </button>
-
-            <button
-              type="button"
-              disabled={busy || chatBusy || historyBusy}
-              aria-pressed={learningMode === "existing"}
-              onClick={() => {
-                setLearningMode("existing");
-                setLesson(null);
-                setMessages([]);
-                setSessionId("");
-              }}
-              className={`w-full rounded-xl border p-4 text-left ${learningMode === "existing" ? "border-violet-400 bg-violet-950/60" : "border-white/10 bg-slate-800"}`}
-            >
-
-    <span className="flex items-center gap-3">
-      <span
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-        style={{ backgroundColor: "#17364d", color: "#7dd3fc" }}
-      >
-        <svg
-          width="25"
-          height="25"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M9 18h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h6"/>
-        </svg>
-      </span>
-      <strong className="flex-1">Continuar uma jornada existente</strong>
-      <span aria-hidden="true" className="text-slate-400">
-        &#8250;
-      </span>
-    </span>
-              <p className="mt-1 text-xs text-slate-300">
-                Continue seu plano de aprendizagem com a MIKA.
-              </p>
-            </button>
-
-            {learningMode === "existing" && (
-              <div className="space-y-2">
-                <label className="block text-sm">
-                  Selecione sua jornada
-                  <select
-                    disabled={busy || chatBusy || historyBusy}
-                    value={journeyId}
-                    onChange={(e) => {
-                      setJourneyId(e.target.value);
-                      setLesson(null);
-                      setMessages([]);
-                      setSessionId("");
-                    }}
-                    className="mt-1 w-full rounded-lg bg-slate-800 p-3"
-                  >
-                    <option value="">Selecione uma jornada</option>
-                    {journeys.map((j) => (
-                      <option key={j.id} value={j.id}>
-                        {j.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                {journeys.length === 0 && (
-                  <p className="text-xs text-amber-300">
-                    Você ainda não possui jornadas ativas.
-                    Inicie uma aula independente ou crie uma jornada.
-                  </p>
-                )}
-              </div>
-            )}
-
-            <Link
-              href="/journey"
-              className="block w-full rounded-xl border border-white/10 bg-slate-800 p-4"
-            >
-
-    <span className="flex items-center gap-3">
-      <span
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-        style={{ backgroundColor: "#163d35", color: "#6ee7b7" }}
-      >
-        <svg
-          width="25"
-          height="25"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v8M8 12h8"/>
-        </svg>
-      </span>
-      <strong className="flex-1">Criar uma nova jornada</strong>
-      <span aria-hidden="true" className="text-slate-400">
-        &#8250;
-      </span>
-    </span>
-              <p className="mt-1 text-xs text-slate-300">
-                Defina um objetivo e organize seu aprendizado.
-              </p>
-            </Link>
+        {reviews.length > 0 && <section aria-labelledby="reviews-title" className="space-y-3 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-5">
+          <div>
+            <h2 id="reviews-title" className="font-semibold text-emerald-100">🔁 Revisões de hoje ({reviews.length})</h2>
+            <p className="mt-1 text-xs text-emerald-50/80">Lembrar alguns dias depois é o que fixa o aprendizado. Leva uns 5 minutos.</p>
           </div>
-          <label className="block text-sm">Assunto da aula
-            <input disabled={chatBusy || busy || historyBusy} value={topic} onChange={(e) => { setTopic(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} maxLength={120} placeholder="Ex.: cumprimentos em italiano" className="mt-1 w-full rounded-lg bg-slate-800 p-3" />
-          </label>
+          <ul className="space-y-2">
+            {reviews.map((review) => <li key={review.id} className="flex items-center justify-between gap-3 rounded-xl bg-slate-900/60 p-3">
+              <span className="min-w-0"><span className="block truncate text-sm font-medium">{review.topic}</span><span className="text-xs text-slate-400">Revisão {review.stage} de 3 · {REVIEW_DAYS[review.stage]} dia(s) depois da aula</span></span>
+              <button type="button" disabled={busy || chatBusy || historyBusy} onClick={() => void startReview(review)} className="min-h-10 shrink-0 rounded-lg bg-emerald-500 px-3 text-sm font-semibold text-emerald-950 disabled:opacity-50">Revisar</button>
+            </li>)}
+          </ul>
+        </section>}
+        <section className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
+          <label htmlFor="lesson-topic" className="block text-lg font-semibold">O que você quer aprender hoje?</label>
+          <input id="lesson-topic" disabled={chatBusy || busy || historyBusy} value={topic} onChange={(e) => { setTopic(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} maxLength={120} placeholder="Ex.: cumprimentos em italiano" className="mt-1 w-full rounded-lg bg-slate-800 p-3" />
+          {journeys.length > 0 && <div className="space-y-2">
+            <p className="text-xs text-slate-400">Ou aprenda algo para uma das suas jornadas:</p>
+            <div className="flex flex-wrap gap-2">
+              {journeys.map((j) => <button key={j.id} type="button" disabled={busy || chatBusy || historyBusy} aria-pressed={journeyId === j.id} onClick={() => { const on = journeyId !== j.id; setJourneyId(on ? j.id : ""); setLearningMode(on ? "existing" : "independent"); setLesson(null); setMessages([]); setSessionId(""); }} className={`min-h-10 max-w-full truncate rounded-full border px-3 text-sm ${journeyId === j.id ? "border-violet-400 bg-violet-500/25 text-white" : "border-white/15 bg-slate-800 text-slate-200 hover:border-violet-400/50"}`}>{journeyId === j.id ? "✓ " : "◇ "}{j.title}</button>)}
+            </div>
+            {journeyId && <p className="text-xs text-violet-200">A aula será ligada a esta jornada. Se deixar o assunto em branco, a MIKA escolhe o próximo tema do seu plano.</p>}
+          </div>}
+          <details className="rounded-xl border border-white/10 bg-slate-900/50 p-3">
+            <summary className="cursor-pointer text-sm text-slate-200">Ajustar nível, duração ou agendar <span className="text-slate-400">· {level}, {durationMinutes} min{scheduledAt ? ", agendada" : ""}</span></summary>
+            <div className="mt-3 space-y-4">
           <label className="block text-sm">Nível
             <select disabled={chatBusy || busy || historyBusy} value={level} onChange={(e) => { setLevel(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} className="mt-1 w-full rounded-lg bg-slate-800 p-3">
               <option value="iniciante">Iniciante</option><option value="intermediário">Intermediário</option><option value="avançado">Avançado</option>
@@ -359,29 +263,14 @@ export default function MikaProfessorPage() {
             <input type="datetime-local" disabled={chatBusy || busy || historyBusy} value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} className="mt-1 w-full rounded-lg bg-slate-800 p-3" />
             <span className="mt-1 block text-xs text-slate-400">Ao salvar uma data, a aula será incluída na Agenda MYRYRA. Você pode reagendar ou remover o horário sem perder a aula. Lembretes automáticos ainda não estão disponíveis.</span>
           </label>
+            </div>
+          </details>
           <button type="button" onClick={propose} disabled={(learningMode === "existing" && !journeyId) || (!journeyId && !topic.trim()) || busy || chatBusy || historyBusy || !historyReady || historyLoading} className="w-full rounded-xl bg-violet-600 p-3 font-semibold disabled:opacity-50">
             {busy ? "Preparando..." : "Preparar minha aula"}
           </button>
+          <p className="text-center text-xs text-slate-400">Quer um objetivo maior? <Link href="/journey#journey-create" className="text-violet-300 underline">Crie uma jornada</Link>.</p>
         </section>
         {error && <p role="alert" className="rounded-lg border border-rose-400/50 p-3 text-sm text-rose-300">{error}</p>}
-        {<section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
-          <h2 className="font-semibold">Minhas aulas anteriores</h2>
-          {historyError && <p className="text-sm text-amber-300">{historyError}</p>}
-          {historyLoading && <p className="text-sm text-slate-400">Carregando aulas...</p>}
-          {!historyLoading && !historyError && sessions.length === 0 && <p className="text-sm text-slate-400">Nenhuma aula salva nesta categoria.</p>}
-          {sessions.map((session) => <div key={session.id} className="flex flex-col gap-3 rounded-xl bg-slate-800 p-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0"><p className="truncate text-sm font-medium">{session.topic}</p><p className="text-xs text-slate-400">{new Date(session.created_at).toLocaleDateString("pt-BR")} · {({active:"Ativa",completed:"Concluída",cancelled:"Cancelada"} as Record<string,string>)[session.status] ?? session.status}{session.scheduled_at ? " · Agendada: " + new Date(session.scheduled_at).toLocaleString("pt-BR") : ""}</p></div>
-            <div className="flex w-full flex-col gap-2 sm:w-52 sm:shrink-0">
-              <label className="text-xs text-slate-300">Reagendar
-                <input type="datetime-local" aria-label={"Nova data de " + session.topic} value={rescheduleInputs[session.id] ?? ""} onChange={(e) => setRescheduleInputs((current) => ({ ...current, [session.id]: e.target.value }))} disabled={historyBusy || busy || chatBusy || session.status !== "active"} className="mt-1 w-full rounded-lg bg-slate-700 p-2 text-xs" />
-              </label>
-              <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active" || !rescheduleInputs[session.id]} onClick={() => void updateSchedule(session)} className="rounded-lg border border-violet-400/60 px-3 py-2 text-xs disabled:opacity-40">Salvar horário</button>
-              {session.scheduled_at && <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active"} onClick={() => void updateSchedule(session, true)} className="rounded-lg border border-slate-400/50 px-3 py-2 text-xs disabled:opacity-40">Remover agendamento (manter aula)</button>}
-              <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active"} onClick={() => void resumeSession(session)} className="rounded-lg border border-violet-400 px-3 py-2 text-sm disabled:opacity-40">Continuar aula</button>
-              <button type="button" disabled={historyBusy || busy || chatBusy} onClick={() => void deleteSession(session)} className="rounded-lg border border-rose-400/50 px-3 py-2 text-xs text-rose-200 disabled:opacity-40">Excluir aula</button>
-            </div>
-          </div>)}
-        </section>}
         {lesson && <section className="space-y-3 rounded-2xl border border-violet-400/30 p-5" aria-live="polite">
           <h2 className="text-lg font-semibold">{lesson.title}</h2>
           <p className="text-sm text-slate-300">{lesson.objective} · {lesson.durationMinutes} minutos</p>
@@ -389,8 +278,14 @@ export default function MikaProfessorPage() {
           <p className="text-sm text-violet-200">{lesson.assessment}</p>
           <p className="text-xs text-slate-400">A conversa é interativa. Para agendar a aula, utilize os controles de data e horário acima.</p>
         </section>}
-        {lesson && <section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
-          <h2 className="font-semibold">Conversar com a MIKA Professora</h2>
+        {lesson && <section id="mika-lesson-chat" className="scroll-mt-6 space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
+          <h2 className="font-semibold">{activeReview ? "Revisão com a MIKA" : "Conversar com a MIKA Professora"}</h2>
+          {activeReview && messages.length > 2 && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-300/40 bg-emerald-500/10 p-3">
+            <span className="flex-1 text-sm text-emerald-50">Terminou as perguntas?</span>
+            <button type="button" onClick={() => void finishReview(false)} className="min-h-10 rounded-lg bg-emerald-500 px-3 text-sm font-semibold text-emerald-950">✓ Concluí a revisão</button>
+            <button type="button" onClick={() => void finishReview(true)} className="min-h-10 rounded-lg border border-emerald-200/40 px-3 text-sm text-emerald-50">↻ Revisar de novo amanhã</button>
+          </div>}
+          {!activeReview && copyFeedback && !saveWarning && <p role="status" className="text-sm text-emerald-200">{copyFeedback}</p>}
           <p className="text-xs text-slate-400">{sessionId ? "Histórico associado à sua conta. A gravação de cada resposta será confirmada pelo servidor." : "Conversa indisponível até que seja possível salvar o histórico da aula."}</p>
           {saveWarning && <div className="space-y-2 rounded-lg border border-amber-500/50 p-3 text-sm text-amber-200" role="alert">
             <p>{saveWarning} Novas mensagens ficam bloqueadas até você reabrir a aula pelo histórico.</p>
@@ -495,6 +390,24 @@ export default function MikaProfessorPage() {
             <button type="submit" disabled={!answer.trim() || chatBusy || !sessionId || historyOutOfSync} className="w-full rounded-xl bg-violet-600 p-3 font-semibold disabled:opacity-50">{chatBusy ? "MIKA está respondendo..." : "Enviar para a MIKA"}</button>
           </form>)}
         </section>}
+        {<details className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
+          <summary className="cursor-pointer font-semibold">Minhas aulas {sessions.length > 0 ? `(${sessions.length})` : ""}</summary>
+          {historyError && <p className="text-sm text-amber-300">{historyError}</p>}
+          {historyLoading && <p className="text-sm text-slate-400">Carregando aulas...</p>}
+          {!historyLoading && !historyError && sessions.length === 0 && <p className="text-sm text-slate-400">Nenhuma aula salva nesta categoria.</p>}
+          {sessions.map((session) => <div key={session.id} className="flex flex-col gap-3 rounded-xl bg-slate-800 p-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0"><p className="truncate text-sm font-medium">{session.topic}</p><p className="text-xs text-slate-400">{new Date(session.created_at).toLocaleDateString("pt-BR")} · {({active:"Ativa",completed:"Concluída",cancelled:"Cancelada"} as Record<string,string>)[session.status] ?? session.status}{session.scheduled_at ? " · Agendada: " + new Date(session.scheduled_at).toLocaleString("pt-BR") : ""}</p></div>
+            <div className="flex w-full flex-col gap-2 sm:w-52 sm:shrink-0">
+              <label className="text-xs text-slate-300">Reagendar
+                <input type="datetime-local" aria-label={"Nova data de " + session.topic} value={rescheduleInputs[session.id] ?? ""} onChange={(e) => setRescheduleInputs((current) => ({ ...current, [session.id]: e.target.value }))} disabled={historyBusy || busy || chatBusy || session.status !== "active"} className="mt-1 w-full rounded-lg bg-slate-700 p-2 text-xs" />
+              </label>
+              <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active" || !rescheduleInputs[session.id]} onClick={() => void updateSchedule(session)} className="rounded-lg border border-violet-400/60 px-3 py-2 text-xs disabled:opacity-40">Salvar horário</button>
+              {session.scheduled_at && <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active"} onClick={() => void updateSchedule(session, true)} className="rounded-lg border border-slate-400/50 px-3 py-2 text-xs disabled:opacity-40">Remover agendamento (manter aula)</button>}
+              <button type="button" disabled={historyBusy || busy || chatBusy || session.status !== "active"} onClick={() => void resumeSession(session)} className="rounded-lg border border-violet-400 px-3 py-2 text-sm disabled:opacity-40">Continuar aula</button>
+              <button type="button" disabled={historyBusy || busy || chatBusy} onClick={() => void deleteSession(session)} className="rounded-lg border border-rose-400/50 px-3 py-2 text-xs text-rose-200 disabled:opacity-40">Excluir aula</button>
+            </div>
+          </div>)}
+        </details>}
       </div>
     </main>
   );
