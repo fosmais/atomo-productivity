@@ -284,3 +284,25 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - **Verificado:** a versão vigente no banco é 2026-12-06, apontando para `/termos` e `/privacidade`; `www.myryra.com/api/support/tickets` responde 401. PR #109 mergeado. Rollback do app: `dpl_5kHx4P6X6Tps8vkcT9fqBy5japez`; o rollback do banco seria marcar a v2 como não publicada.
 - **Asaas (diagnóstico do código):** o cliente HTTP aponta só para o sandbox e `POST /api/billing/checkout` ainda devolve 501. **Falta implementar** cadastro de cliente, assinatura, link de pagamento hospedado, ativação do plano pelo webhook, cancelamento e reembolso.
   - **Plano:** implementar e homologar tudo no sandbox; depois conta de produção, chaves e autorização explícita para cobrança real.
+
+## 24. Assinaturas Asaas no sandbox (PR #110, 06/12)
+- **Decisões do responsável:** Pix, cartão e boleto; plano anual com desconto, definido como "2 meses grátis" (Pro R$ 299/ano, Premium R$ 499/ano).
+- **Chaves:** o responsável colou 3 chaves sandbox no chat.
+  - Configurada só a correta: `ASAAS_API_KEY` sensível, Production+Preview. `ASAAS_ENVIRONMENT=sandbox`.
+  - Orientado a revogar as 2 chaves extras. As chaves de produção nunca devem passar pelo chat.
+- **Banco:** migração `20261206160000_billing_checkout.sql` aplicada só no HML. Regressão B1–B9 **PASS** (ativação, idempotência, extensão, anual, cancelamento com acesso até o fim, bloqueios de usuário e anon, assinatura desconhecida, tabela fechada).
+- **App:**
+  - checkout com `billingType UNDEFINED`, em que a pessoa escolhe a forma de pagamento na página do Asaas;
+  - ativação só após reler o pagamento no Asaas e casar o vínculo, por webhook ou pela sincronização ao voltar;
+  - cancelamento;
+  - escolha Mensal/Anual e janela de checkout com CPF/CNPJ validado e consentimento de renovação.
+  - Contrato 9/9; CI verde.
+- **Decisão técnica:** não criei bypass de proteção dos previews (liberaria todos os previews do projeto). O teste no sandbox usa a sincronização ao voltar.
+- **Preview** (`feat/asaas-checkout-20261206`, banco HML, checkout ligado só nesta branch): `/planos` mostra "Assinar Pro" e "Assinar Premium".
+- **Produção:** checkout fechado (`BILLING_CHECKOUT_ENABLED` ausente).
+- **Pendente para produção:**
+  - teste ponta a ponta pelo responsável;
+  - migração em PROD;
+  - conta Asaas de produção aprovada;
+  - chaves e webhook de produção;
+  - `BILLING_LIVE_CHARGES_AUTHORIZED=true` com autorização explícita.
