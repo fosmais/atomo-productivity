@@ -17,11 +17,23 @@ export async function mobileApi<T>(
   }
 
   const { data, error } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
+  let session = data.session;
 
-  if (error || !token) {
+  if (error || !session?.access_token) {
     throw new Error("Sessao indisponivel.");
   }
+
+  if (session.expires_at && session.expires_at <= Math.floor(Date.now() / 1000) + 60) {
+    const previousUser = session.user.id;
+    const refreshed = await supabase.auth.refreshSession();
+    if (refreshed.error || !refreshed.data.session?.access_token ||
+        refreshed.data.session.user.id !== previousUser) {
+      throw new Error("Nao foi possivel renovar a sessao. Entre novamente.");
+    }
+    session = refreshed.data.session;
+  }
+
+  const token = session.access_token;
 
   const headers = new Headers(options.headers);
   headers.set("Authorization", `Bearer ${token}`);
