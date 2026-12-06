@@ -169,3 +169,23 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
   - Resultado final: success (`afc322c`).
 - Preview (banco HML): APIs 401 + `no-store` sem sessão; página do convite renderiza.
 - Para PROD: aplicar a migração no banco de produção (só adiciona objetos novos) junto com #96–#98. Aguarda homologação visual e autorização.
+
+## 15. Release de produção: Meta→Agenda, Certificado, Plano Realista e Dupla (06/12)
+- Autorização do responsável: “Seguir em produção” (02:38) e “Pode aplicar” (09:32), após a primeira confirmação do Supabase expirar sem efeito. Conferido que nada tinha sido aplicado.
+- **PR #100** `release/prod-20261206-b`: junta #96–#99 com a linha já em produção (`044c5a0`/`bdd9322`, landing + policy + MIKA). Merge sem conflitos. CI: quality, myka-regression, expo-validation e Vercel = success. Merge do #100 concluído (`2468c5c`). PRs #96–#99 fechados como incluídos.
+- **Banco PROD** (`qothgddrvrpeqsprslqk`), aplicado antes do app:
+  - Antes de aplicar: dependências presentes; tabelas novas ausentes; 13 jornadas existentes, que não foram alteradas.
+  - Migrações `progress_certificates` e `journey_buddies` aplicadas, só com objetos novos.
+  - Verificado depois:
+    - RLS ativo nas duas tabelas novas; anon sem SELECT; `authenticated` sem INSERT direto.
+    - Todas as funções novas são `SECURITY DEFINER` com `search_path=""`.
+    - Anon só executa `myryra_get_public_certificate`, que é intencional e lê apenas por token.
+    - `myryra_journey_verified_counts` é exclusiva do service_role.
+  - Advisors: os alertas sobre as funções novas são de desenho (cada uma valida `auth.uid()` internamente). Pré-existente: proteção contra senha vazada está desligada no Auth (recomendado ligar).
+- **App**: `dpl_EQKFXFgV3Q82emFVD6xbK11LuJrH` (commit `adcf52d`), promovido para produção.
+  - Smoke antes da promoção: `/api/buddies` 401 + no-store; `/c/<token>` consulta o banco PROD e responde “não encontrado”; landing com MIKA ok.
+  - Smoke depois da promoção: `www.myryra.com/api/buddies` 401.
+- **Rollback do app**: `dpl_B8JHHp5S8w1QcDo1fMgj8u8bRQS6`. As tabelas novas podem ficar no banco sem efeito.
+- Pendências:
+  - Homologação visual com uma conta real: criar convite, aceitar com uma segunda conta, emitir certificado.
+  - As RPCs novas, chamadas diretamente pela API REST do Supabase, não passam pelo gate de MFA/aceite legal das rotas web. O mesmo padrão já existe nas RPCs anteriores. Avaliar checar `aal` dentro das funções numa próxima rodada.
