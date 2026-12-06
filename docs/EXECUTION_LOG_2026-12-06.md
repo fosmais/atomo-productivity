@@ -42,6 +42,7 @@ Status usa quatro níveis: **implementado**, **testado tecnicamente**, **homolog
 | `5cbe706` | Gate de sessão por `userId` (1ª checagem fail-closed; refresh do mesmo usuário não desmonta; exigência de AAL2 leva ao MFA); rascunho/anexo/áudio por usuário em memória, apagado no logout/troca; sem reenvio automático; remove tela legada MYKA inalcançável; rótulo `vX · sha · HML · host` | implementado, testado (unit) |
 | `1de711c` | Cadastro TOTP guiado no app quando não há fator; avança só com AAL2 confirmado pelo Supabase; fator abandonado é removido | implementado, **sem teste em aparelho** |
 | `6ce6a98` | Testes unitários + `mobile-validation.yml` passa a rodar em PR e em `fix/android-**` (inclui `npm test`) | implementado |
+| `3fc164f`, `0940de9` | tsconfig exclui testes Node; correções de lint de hooks; logout zera a admissão | implementado, CI verde |
 | `efdeeaf` | Professora: criar aula (assunto, nível, duração) via `POST /api/mika/lessons/sessions`, com guarda single-flight | implementado, testado (unit); **depende do backend `fix/mobile-auth-diagnostics-20261206`** |
 
 Nenhuma política de MFA, RLS ou backend foi relaxada.
@@ -50,7 +51,11 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - `node --test --experimental-strip-types apps/mobile/tests/*.test.mts` → **12/12 pass** (gate de sessão, isolamento de rascunho, base da API, erros tipados, formulário da aula).
 - `tsc --strict` nos módulos puros (`build-info`, `session-gate`, `draft-store`, `api-errors`, `lesson-form`) → OK.
 - Verificação sintática TSX (transpile) de `App.tsx` e de todos os componentes → OK.
-- **Não executados aqui** (o ambiente não tem acesso ao registro npm): `npm run typecheck` completo, `expo-doctor`, `expo install --check`, `expo export`, lint do Next. Eles passam a rodar no CI do PR; o resultado do CI vale como evidência.
+- **CI do PR #91** (commit `0940de9`):
+  - `MYRYRA Android validation` → **success**: `npm install`, `expo install --check`, `npm run typecheck` (strict), `npm test` 12/12 e `expo export --platform android` (bundle gerado). Runs 47606077621 (PR) e 47606073464 (push).
+  - `MYRYRA regression checks` → success.
+  - `MVP1 Quality and Security` → failure **preexistente**: 10 erros de lint em arquivos não alterados neste bloco (`AgendaScreen`, `LoginExperience`, `MikaWelcome`, `require()` de imagem em `MobileHome`, `analyze-file`, `transcribe`, `validate-generated-journey` e páginas do dashboard). Os 3 erros introduzidos por este bloco (`App.tsx`, `MikaTeacherScreen`) foram corrigidos em `0940de9`.
+- Executado localmente nesta sessão (sem npm): os testes unitários e o `tsc --strict` dos módulos puros. `expo-doctor` não foi executado.
 
 ## 5. Pendências e decisões que precisam do responsável
 1. **Política de MFA no mobile** (decisão de produto/segurança): (a) manter AAL2 obrigatório para todo acesso nativo (o app agora oferece o cadastro TOTP), ou (b) alinhar `authenticateRequest` ao web (AAL2 só com fator cadastrado). Este bloco segue (a), sem tocar o backend. A Professora (`authenticateMobile`) continua aceitando AAL1, o que gera inconsistência a resolver.
