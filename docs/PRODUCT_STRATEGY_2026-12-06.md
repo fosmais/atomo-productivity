@@ -1,0 +1,54 @@
+# MYRYRA — estratégia de produto e monetização (06/12/2026)
+
+Aprovada pelo responsável em 06/12/2026 ("vamos com a nova estratégia"). Complementa `AI_HANDOVER_2026-12-06.md` e `EXECUTION_LOG_2026-12-06.md`.
+
+## 1. Diagnóstico honesto
+- **"App tudo-em-um com IA" não é diferencial.** Em dezembro de 2026 as lojas têm vários apps que prometem metas + agenda + finanças + coach de IA num só lugar (ex.: Todai, Y-Pod, Brighter Daily, goals.ai, Hero). Competir por "mais módulos" não funciona.
+- **Referências de preço**: Motion custa US$29–49/mês (foco em trabalho, créditos de IA); goals.ai, US$4,99–12,99; Tiimo, no Brasil, R$15–30. Há espaço para um plano entre **R$19,90 e R$29,90/mês**.
+- **Risco interno**: escopo largo demais para 3–4h/dia e R$0–3 mil. Hoje são 10 PRs abertos, 5 bancos de HML quebrados e módulos paralelos (Saúde, Concierge, Finance, Insights, Professora, Android).
+
+## 2. Posicionamento: "Metas que viram agenda — e progresso que se prova"
+O que o MYRYRA já tem e os concorrentes citados não mostram juntos:
+1. **Prova de progresso**: recompensa (MYRA) só depois de avaliação aprovada. A regra fica no banco (`myryra_validate_mission_completion`), não na interface. Concorrentes medem *streak* (frequência); o MYRYRA mede **evolução verificada**.
+2. **Agente com autorização**: a MIKA propõe e só executa depois da aprovação do usuário (agenda, tarefas, aulas), com trilha de auditoria (MVP3).
+3. **Brasil nativo**: português, Asaas/PIX, LGPD com aceite versionado, contexto financeiro brasileiro.
+
+Frase de produto: *"Diga o que você quer conquistar. A MIKA transforma em plano, coloca na sua agenda, ensina o que falta e só comemora quando você realmente evoluiu."*
+
+## 3. Ciclo central (o único foco até o fechamento da MVP2)
+```
+Meta (Jornada) → plano de missões → aulas/blocos de foco na Agenda
+   → Professora ensina → avaliação → missão concluída → MYRA + Certificado de Progresso
+   → compartilhar (aquisição orgânica) → nova meta
+```
+Módulos do ciclo: **Agenda, MIKA (chat/agente), Jornada, Professora, Billing (sandbox)**, em web e Android.
+
+**Congelados** (mantidos como estão; sem novas funcionalidades até haver receita): Saúde, Concierge (rotas/restaurantes/hotéis), Finance avançado (upload de planilha, gráficos novos), Insights avançado, roadmap P2 (AutoPilot, Energy Planner, etc.). Correções de bug e segurança continuam permitidas.
+
+## 4. Monetização (em ordem de chegada)
+| Etapa | Oferta | Base técnica já existente | Gate |
+|---|---|---|---|
+| 1 | **Grátis**: 1 jornada ativa, cota diária de IA limitada, Professora com 3 aulas/mês | `mika_consume_ai_quota`, `myka_usage_windows` | — |
+| 2 | **MYRYRA Pro** (R$24,90/mês ou R$199/ano — hipótese a testar): jornadas ilimitadas, IA ampliada, Professora ilimitada, certificados | Asaas sandbox, `billing_subscriptions`, entitlements | Cobrança real **só com autorização expressa** |
+| 3 | **Trilhas premium** avulsas (ex.: "Inglês para entrevista em 30 dias") | Jornada + Professora + avaliação | Após Pro estável |
+| 4 | **MYRYRA para Equipes/Escolas** (B2B2C): empresa ou escola paga por pessoa; painel de evolução agregado e anonimizado | Certificados verificáveis + RLS por organização | Após 100 usuários Pro |
+
+Métrica norte: **missões concluídas com avaliação aprovada por usuário ativo/semana**. Métricas de negócio: ativação (1ª jornada com aula agendada em 24 h), conversão grátis → Pro, retenção na semana 4.
+
+## 5. Funcionalidades novas, em ordem
+1. **Meta → Agenda em 1 toque**: ao confirmar a jornada, a MIKA propõe horários livres para as aulas/missões (usa a disponibilidade da Agenda) e só agenda com aprovação.
+2. **Certificado de Progresso**: página pública opcional (opt-in, sem dados pessoais além do primeiro nome) com a meta, as missões aprovadas e a data. Link compartilhável = marketing orgânico.
+3. **Resumo semanal da MIKA**: e-mail (Resend) com o que evoluiu, o que travou e a próxima ação. Retenção.
+4. **Paywall Pro** em sandbox com entitlements, ligado às cotas.
+
+## 6. Plano técnico imediato
+1. CI verde (lint) — pré-requisito para tudo.
+2. Backend mobile único em HML (consolidar `fix/mobile-auth-diagnostics-20261206` + `fix/mika-professora-hml-20261203`).
+3. Banco HML funcional (as branches Supabase estão em MIGRATIONS_FAILED).
+4. Homologar o PR #91 em aparelho.
+5. Itens 1 e 2 da seção 5.
+
+## 7. Decisões registradas
+- MFA no app: **AAL2 obrigatório** para acesso nativo, com cadastro TOTP guiado no app (PR #91). Revisar se a conversão de novos usuários cair.
+- Diferencial = prova de progresso + agente com autorização + Brasil nativo; **não** a quantidade de módulos.
+- Nenhuma cobrança real e nenhum deploy em produção sem validação e autorização.
