@@ -9,6 +9,13 @@ import MikaHelpDesk from "@/components/mika-help-desk";
 import TodayBriefing from "../journey/today-briefing";
 import { PLANETS } from "@/lib/universe/planets";
 import ReferralClaimer from "@/components/referral-claimer";
+import WeeklyReview from "./weekly-review";
+
+/** Weekly ritual from Saturday to Monday (São Paulo, UTC-03:00). Request-time only. */
+function isWeeklyRitualDay(): boolean {
+  const weekday = new Date(new Date().getTime() - 3 * 3_600_000).getUTCDay();
+  return weekday === 6 || weekday === 0 || weekday === 1;
+}
 
 async function HomeContent() {
   await connection();
@@ -21,6 +28,7 @@ async function HomeContent() {
   const { count } = await supabase.from("myryra_journeys").select("id", { count: "exact", head: true }).eq("owner_id", user.id).neq("status", "archived");
   const firstName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim().split(/\s+/)[0] : "";
   const planets = PLANETS.filter(p => p.id !== "voce");
+  const showWeekly = (count ?? 0) > 0 && isWeeklyRitualDay();
   return (
     <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="voce" />
@@ -41,6 +49,7 @@ async function HomeContent() {
             <Link href="/journey#journey-create" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-orange-500 px-5 text-sm font-semibold text-[#1a0d00] hover:bg-orange-400">Começar meu primeiro sonho</Link>
           </section>
         )}
+        {showWeekly && <WeeklyReview />}
         <section aria-labelledby="planets-title">
           <h2 id="planets-title" className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-violet-300">Seus planetas</h2>
           <div className="grid gap-3 sm:grid-cols-2">

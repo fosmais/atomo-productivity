@@ -8,7 +8,6 @@ import CalendarEvents from "./calendar-events";
 import DueReminders from "./due-reminders";
 import CloudPlans from "./cloud-plans";
 import CopilotChat from "./copilot-chat";
-import DailyCopilot from "./daily-copilot";
 import WhatNow from "./what-now";
 import FocusMode from "./focus-mode";
 import QuickCapture from "./quick-capture";
@@ -139,7 +138,7 @@ async function DashboardContent() {
         <MyDay />
       </div>}
       intelligence={<div id="planner-intelligence" className="grid min-w-0 gap-4 scroll-mt-8 lg:grid-cols-2">
-        <FeatureAccordion id="daily-copilot" title="Copiloto diário" description="Planeje com a MIKA" userId={user.id}><DailyCopilot /></FeatureAccordion>
+        
         <FeatureAccordion id="replan" title="Replanejamento" description="Reorganize tarefas atrasadas" userId={user.id}><SmartReplan /></FeatureAccordion>
         <div className="lg:col-span-2"><FeatureAccordion id="planning-settings" title="Preferências de planejamento" description="Horários e regras da rotina" userId={user.id}><PlanningSettings /></FeatureAccordion></div>
       </div>}
@@ -211,7 +210,7 @@ async function DashboardContent() {
         description="Gerencie sua conta, conecte aplicativos e compartilhe sugestões."
       >
         <SettingsCards
-          appearance={<FeatureAccordion id="appearance" title="Aparência" description="Personalize as cores da MYRYRA e escolha a aparência mais confortável para você." userId={user.id}><ThemePreferences /></FeatureAccordion>}
+          appearance={null}
           security={<FeatureAccordion id="mfa" title="Segurança da conta" description="Senha e autenticação em dois fatores" userId={user.id}><div className="space-y-4"><MfaSettings /><ChangePassword /></div></FeatureAccordion>}
           integrations={<FeatureAccordion id="external-integrations" title="Google Calendar" description="Conecte sua conta Google para consultar compromissos e autorizar o envio de eventos." userId={user.id}><div className="min-w-0 space-y-4"><GoogleCalendarSettings /></div></FeatureAccordion>}
           data={<div className="space-y-3">
