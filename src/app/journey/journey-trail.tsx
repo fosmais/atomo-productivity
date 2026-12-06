@@ -459,48 +459,36 @@ export default function JourneyTrail() {
   }
   return (
     <section id="journey-map" aria-label="Mapa da minha jornada" className="overflow-hidden rounded-3xl border border-violet-400/30 bg-gradient-to-b from-violet-950/80 via-slate-900 to-slate-950 p-4 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-300">✦ Meu universo em evolução</p><h2 className="mt-2 text-2xl font-bold">O mapa da sua jornada</h2><p className="mt-2 text-sm text-slate-300">Transforme um objetivo em missões, acompanhe seu progresso e conclua as etapas. Nas missões educacionais, responda ao exercício e obtenha aprovação antes de concluir.</p></div>
-        <div className="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm font-semibold text-amber-200" title="Moedas virtuais de conquistas, sem valor monetário">◈ {myraBalance === null ? "MYRA · Carregando" : myraBalance + " MYRAs"}</div>
+      <div className="flex justify-end">
+        <div className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200" title="Moedas virtuais de conquistas, sem valor monetário">◈ {myraBalance === null ? "MYRA · Carregando" : myraBalance + " MYRAs"}</div>
       </div>
-      {journeys.length > 1 && <div className="mt-5">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[.16em] text-violet-200">Escolha sua jornada</p>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Suas jornadas">
-          {journeys.map(j => <button type="button" key={j.id} aria-pressed={selected === j.id} onClick={() => { setSelected(j.id); setReplan(null); setEditing(false); setShowAllMissions(false); }} className={`min-w-0 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-violet-300 ${selected === j.id ? "border-violet-400 bg-violet-500/20 shadow-[0_0_24px_rgba(139,92,246,.12)]" : "border-white/10 bg-white/5 hover:border-violet-400/40 hover:bg-violet-500/10"}`}>
-            <span className="text-xl text-violet-200" aria-hidden="true">◇</span>
-            <span className="mt-2 block truncate text-sm font-semibold text-white">{j.title}</span>
-            <span className="mt-1 block text-[11px] text-slate-300">{j.target_date ? "Até " + j.target_date.slice(0,10).split("-").reverse().join("/") : "Sem prazo definido"}</span>
-            <span className="mt-2 block text-[11px] font-medium text-violet-300">{selected === j.id ? "● Jornada selecionada" : "Ver meu caminho →"}</span>
-          </button>)}
-        </div>
+      {journeys.length > 1 && <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Suas jornadas">
+        {journeys.map(j => <button type="button" key={j.id} aria-pressed={selected === j.id} onClick={() => { setSelected(j.id); setReplan(null); setEditing(false); setShowAllMissions(false); }} className={`min-h-10 max-w-[70%] shrink-0 truncate rounded-full border px-4 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-violet-300 ${selected === j.id ? "border-violet-400 bg-violet-500/25 text-white" : "border-white/10 bg-white/5 text-slate-300 hover:border-violet-400/40 hover:text-white"}`}>{j.title}</button>)}
       </div>}
       {current && <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4">
-        <p className="text-xs uppercase tracking-widest text-violet-300">Destino escolhido</p>
-        <h3 className="mt-1 text-2xl font-bold">✧ {current.title}</h3>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0"><p className="text-xs uppercase tracking-widest text-violet-300">Sua jornada</p>
+          <h3 className="mt-1 text-xl font-bold sm:text-2xl">✧ {current.title}</h3></div>
+          <button type="button" disabled={!!busy} aria-expanded={editing} onClick={() => { setGoalTitle(current.title); setGoalDate(current.target_date ?? ""); setEditing(v => !v); }} className="shrink-0 rounded-lg border border-violet-300/30 px-3 py-1.5 text-xs font-semibold text-violet-100">✎ Editar</button>
+        </div>
         <p className="mt-1 text-sm text-slate-300">{current.target_date ? "Meta: " + current.target_date.slice(0, 10).split("-").reverse().join("/") : "Uma conquista de cada vez"}</p>
         <div className="mt-4 rounded-xl border border-violet-400/20 bg-slate-950/40 p-3" aria-label="Progresso desta jornada">
           <div className="flex items-center justify-between gap-3 text-xs"><span className="font-semibold text-violet-100">Seu progresso</span><span className="font-bold text-white">{loading ? "Carregando..." : percent + "%"}</span></div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Missões concluídas" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all" style={{ width: percent + "%" }} /></div>
           <p className="mt-2 text-[11px] text-slate-300">{done} de {missions.length} missões concluídas{finished ? " · Jornada conquistada!" : ""}</p>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={!!busy} onClick={() => { setGoalTitle(current.title); setGoalDate(current.target_date ?? ""); setEditing(v => !v); }} className="rounded-lg border border-violet-300/40 px-3 py-2 text-xs font-semibold text-violet-100">✎ Editar meta</button>
-          <button type="button" disabled={!!busy} onClick={() => void changeGoal(true)} className="rounded-lg border border-rose-300/40 px-3 py-2 text-xs font-semibold text-rose-200">Excluir meta</button>
-        </div>
         {editing && <div className="mt-3 space-y-3 rounded-xl border border-violet-300/20 bg-slate-950/70 p-3">
           <label className="block text-xs text-slate-200">Nome da meta<input value={goalTitle} maxLength={120} onChange={e => setGoalTitle(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white" /></label>
           <label className="block text-xs text-slate-200">Data-alvo (opcional)<input type="date" value={goalDate} onChange={e => setGoalDate(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white" /></label>
           <p className="text-xs text-slate-400">Alterar o nome ou a data não modifica as missões existentes. Para isso, use o replanejamento.</p>
-          <div className="flex gap-2"><button type="button" disabled={!!busy || !goalTitle.trim()} onClick={() => void changeGoal(false)} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Salvar alterações</button><button type="button" onClick={() => setEditing(false)} className="rounded-lg border border-white/20 px-3 py-2 text-xs text-white">Cancelar</button></div>
+          <div className="flex gap-2"><button type="button" disabled={!!busy || !goalTitle.trim()} onClick={() => void changeGoal(false)} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Salvar alterações</button><button type="button" onClick={() => setEditing(false)} className="rounded-lg border border-white/20 px-3 py-2 text-xs text-white">Cancelar</button><button type="button" disabled={!!busy} onClick={() => void changeGoal(true)} className="ml-auto rounded-lg border border-rose-300/40 px-3 py-2 text-xs font-semibold text-rose-200">Excluir meta</button></div>
         </div>}
-        <div className="mt-4 flex items-center justify-between text-sm"><span>{done} de {missions.length} missões</span><strong>{percent}%</strong></div>
-        <div className="mt-2 h-3 overflow-hidden rounded-full bg-slate-700" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da jornada"><div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all duration-500" style={{ width: percent + "%" }} /></div>
       </div>}
       {current && life.show && !lifeDismissed[current.id] && !replan && <div role="status" className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-400/10 p-4">
         <p className="text-base font-bold text-amber-50">💜 A vida aconteceu? Tudo bem.</p>
         <p className="mt-1 text-sm text-amber-50/90">{life.daysAway !== null && life.daysAway >= 4 ? `Faz ${life.daysAway} dias desde sua última missão` : "Algumas missões ficaram para trás"}{life.overdue > 0 ? ` e ${life.overdue} estão atrasadas` : ""}. A MIKA pode reorganizar o caminho a partir de hoje, sem apagar nada do que você já conquistou.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={!!busy} onClick={() => { void previewReplan(); document.getElementById("journey-replan")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="min-h-11 rounded-xl bg-amber-400 px-4 text-sm font-semibold text-amber-950 hover:bg-amber-300 disabled:opacity-50">{busy === "replan" ? "Reorganizando..." : "Reorganizar com a MIKA"}</button>
+          <button type="button" disabled={!!busy} onClick={() => { void previewReplan(); const tools = document.getElementById("journey-tools"); if (tools instanceof HTMLDetailsElement) tools.open = true; document.getElementById("journey-replan")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="min-h-11 rounded-xl bg-amber-400 px-4 text-sm font-semibold text-amber-950 hover:bg-amber-300 disabled:opacity-50">{busy === "replan" ? "Reorganizando..." : "Reorganizar com a MIKA"}</button>
           <button type="button" onClick={() => setLifeDismissed(d => ({ ...d, [current.id]: true }))} className="min-h-11 rounded-xl border border-amber-200/40 px-4 text-sm text-amber-50 hover:bg-amber-400/10">Vou seguir do meu jeito</button>
         </div>
       </div>}
@@ -509,30 +497,6 @@ export default function JourneyTrail() {
         <p className="mt-2 text-base font-semibold text-white">{missions[firstPending].title}</p>
         <p className="mt-1 text-xs text-slate-300">Missão {firstPending + 1} de {missions.length} · {percent}% da jornada concluída</p>
       </div>}
-      {current && missions.length > 0 && <div id="journey-replan" className="mt-4 scroll-mt-6 rounded-2xl border border-violet-400/30 bg-slate-900/70 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><p className="text-sm font-bold text-violet-100">✨ Replanejar com a MIKA</p><p className="mt-1 text-xs text-slate-300">Veja uma proposta mais objetiva sem alterar seu progresso.</p></div>
-          <button type="button" disabled={!!busy} onClick={() => void previewReplan()} className="rounded-xl border border-violet-300/40 bg-violet-700/50 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy === "replan" ? "Preparando..." : "Visualizar novo caminho"}</button>
-        </div>
-        {replan && <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
-          <p className="text-sm font-semibold text-emerald-200">🔒 Prévia segura: {replan.preserved.completed.length} conquista(s) preservada(s). Nenhuma MYRA foi alterada.</p>
-          <p className="text-xs text-slate-300">Jornada atual: {replan.preserved.existingMissionCount} missões · Proposta: {replan.proposed.length} missões. Esta visualização não substitui a jornada existente.</p>
-          {replan.planning?.deadlineNeedsReview && <p role="alert" className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-xs text-amber-100">⚠ O prazo original já passou. Esta prévia foi criada sem data-alvo. Edite a data da meta antes de decidir sobre um novo planejamento.</p>}
-          {replan.planning?.targetDate && <p className="text-xs text-violet-200">Prazo considerado: {replan.planning.targetDate} · Missões ainda não concluídas: {replan.planning.remainingMissions}</p>}
-          <ol className="max-h-72 space-y-2 overflow-y-auto pr-1">{replan.proposed.map((m, i) => <li key={i} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100"><span className="mr-2 text-violet-300">{i + 1}.</span>{m.title}</li>)}</ol>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={!!busy || !replan.revision || !!replan.planning?.deadlineNeedsReview || replan.proposed.length === 0} onClick={() => void applyReplan()} className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{busy === "apply-replan" ? "Confirmando..." : "Confirmar novo caminho"}</button>
-            <button type="button" disabled={!!busy} onClick={() => setReplan(null)} className="rounded-lg border border-white/20 px-3 py-2 text-xs text-slate-200">Fechar prévia</button>
-          </div>
-          <p className="text-xs text-slate-400">A confirmação preserva conquistas, MYRAs e missões vinculadas. Missões pendentes sem vínculos poderão ser substituídas.</p>
-        </div>}
-      </div>}
-      {current && !finished && current.status === "active" && <JourneyPacePanel key={"pace-" + current.id + (current.target_date ?? "")} journeyId={current.id} title={current.title} onTargetDateChanged={date => setJourneys(old => old.map(j => j.id === current.id ? { ...j, target_date: date } : j))} />}
-      {current && !finished && current.status === "active" && <JourneyAgendaPlanner key={current.id} journeyId={current.id} />}
-      {current && done > 0 && <JourneyCertificatePanel key={"cert-" + current.id} journeyId={current.id} />}
-      {current && current.status !== "archived" && <JourneyBuddyPanel key={"buddy-" + current.id} journeyId={current.id} />}
-      <JourneyFollowingPanel />
-      <JourneyPortfolioPanel />
       {celebratedMission && !finished && <div role="status" className="mt-5 rounded-2xl border border-amber-300/50 bg-gradient-to-r from-violet-900/90 to-fuchsia-900/80 p-4 text-center shadow-[0_0_35px_rgba(232,121,249,0.2)]"><div aria-hidden="true" className="relative mx-auto flex h-20 w-28 items-center justify-center"><span className="absolute left-0 top-2 text-2xl motion-safe:animate-bounce">✨</span><span className="text-5xl motion-safe:animate-bounce">🪙</span><span className="absolute right-0 top-0 text-2xl motion-safe:animate-pulse">⭐</span><span className="absolute bottom-0 right-3 text-xl motion-safe:animate-bounce">✨</span></div><p className="mt-2 text-lg font-bold text-amber-200">Missão conquistada!</p>{earnedMyra && <p className="mt-2 text-2xl font-black text-amber-300 motion-safe:animate-pulse">+10 MYRAs 🪙</p>}<p className="mt-1 text-sm text-violet-100">A MIKA está celebrando seu progresso. Continue avançando pelo mapa!</p><button type="button" onClick={() => setCelebratedMission(null)} className="mt-3 rounded-xl border border-white/30 px-4 py-2 text-xs font-semibold text-white">Continuar minha aventura</button></div>}
       {current && finished && !loading && (
         <div role="status" aria-label="Jornada concluída" className="relative mt-6 overflow-hidden rounded-3xl border border-amber-300/50 bg-gradient-to-br from-amber-500/25 via-fuchsia-700/25 to-violet-900/80 p-6 text-center shadow-[0_0_60px_rgba(217,70,239,0.18)] sm:p-9">
@@ -647,6 +611,44 @@ export default function JourneyTrail() {
             <span className="mt-1 block text-sm font-bold text-amber-100">{finished ? "Destino conquistado!" : "O destino dos seus sonhos"}</span>
           </div>
         </div>}
+      {error && (
+        <div role="alert" className="fixed inset-x-3 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-xl items-start gap-3 rounded-2xl border border-rose-400/40 bg-[#2a0f1f]/95 p-4 text-sm text-rose-100 shadow-2xl shadow-black/50 backdrop-blur lg:bottom-6">
+          <span aria-hidden="true">⚠️</span>
+          <p className="min-w-0 flex-1 leading-5">{error}</p>
+          <button type="button" onClick={() => setError("")} aria-label="Fechar aviso" className="-m-1 rounded-lg px-2 py-1 text-rose-200 hover:bg-white/10">✕</button>
+        </div>
+      )}
+      {current && <details id="journey-tools" className="mt-6 rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+        <summary className="cursor-pointer list-none">
+          <span className="flex items-center justify-between gap-3"><span><span className="block text-sm font-bold text-violet-100">🧰 Ferramentas da jornada</span><span className="mt-1 block text-xs text-slate-400">Agenda, prazo realista, replanejar, dupla de meta, certificado e portfólio.</span></span><span aria-hidden="true" className="text-violet-300">▾</span></span>
+        </summary>
+        <div className="mt-2">
+      {current && missions.length > 0 && <div id="journey-replan" className="mt-4 scroll-mt-6 rounded-2xl border border-violet-400/30 bg-slate-900/70 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><p className="text-sm font-bold text-violet-100">✨ Replanejar com a MIKA</p><p className="mt-1 text-xs text-slate-300">Veja uma proposta mais objetiva sem alterar seu progresso.</p></div>
+          <button type="button" disabled={!!busy} onClick={() => void previewReplan()} className="rounded-xl border border-violet-300/40 bg-violet-700/50 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy === "replan" ? "Preparando..." : "Visualizar novo caminho"}</button>
+        </div>
+        {replan && <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+          <p className="text-sm font-semibold text-emerald-200">🔒 Prévia segura: {replan.preserved.completed.length} conquista(s) preservada(s). Nenhuma MYRA foi alterada.</p>
+          <p className="text-xs text-slate-300">Jornada atual: {replan.preserved.existingMissionCount} missões · Proposta: {replan.proposed.length} missões. Esta visualização não substitui a jornada existente.</p>
+          {replan.planning?.deadlineNeedsReview && <p role="alert" className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-xs text-amber-100">⚠ O prazo original já passou. Esta prévia foi criada sem data-alvo. Edite a data da meta antes de decidir sobre um novo planejamento.</p>}
+          {replan.planning?.targetDate && <p className="text-xs text-violet-200">Prazo considerado: {replan.planning.targetDate} · Missões ainda não concluídas: {replan.planning.remainingMissions}</p>}
+          <ol className="max-h-72 space-y-2 overflow-y-auto pr-1">{replan.proposed.map((m, i) => <li key={i} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100"><span className="mr-2 text-violet-300">{i + 1}.</span>{m.title}</li>)}</ol>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={!!busy || !replan.revision || !!replan.planning?.deadlineNeedsReview || replan.proposed.length === 0} onClick={() => void applyReplan()} className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{busy === "apply-replan" ? "Confirmando..." : "Confirmar novo caminho"}</button>
+            <button type="button" disabled={!!busy} onClick={() => setReplan(null)} className="rounded-lg border border-white/20 px-3 py-2 text-xs text-slate-200">Fechar prévia</button>
+          </div>
+          <p className="text-xs text-slate-400">A confirmação preserva conquistas, MYRAs e missões vinculadas. Missões pendentes sem vínculos poderão ser substituídas.</p>
+        </div>}
+      </div>}
+      {current && !finished && current.status === "active" && <JourneyPacePanel key={"pace-" + current.id + (current.target_date ?? "")} journeyId={current.id} title={current.title} onTargetDateChanged={date => setJourneys(old => old.map(j => j.id === current.id ? { ...j, target_date: date } : j))} />}
+      {current && !finished && current.status === "active" && <JourneyAgendaPlanner key={current.id} journeyId={current.id} />}
+      {current && done > 0 && <JourneyCertificatePanel key={"cert-" + current.id} journeyId={current.id} />}
+      {current && current.status !== "archived" && <JourneyBuddyPanel key={"buddy-" + current.id} journeyId={current.id} />}
+      <JourneyPortfolioPanel />
+        </div>
+      </details>}
+      <JourneyFollowingPanel />
       <details className="mt-5 rounded-2xl border border-amber-300/25 bg-amber-300/5 p-4">
         <summary className="cursor-pointer text-sm font-semibold text-amber-200">🪙 Meu tesouro MYRA · Histórico de conquistas</summary>
         <p className="mt-2 text-xs text-violet-200">Cada missão pode render 10 MYRAs apenas uma vez. Moedas virtuais, sem valor monetário.</p>
@@ -660,13 +662,6 @@ export default function JourneyTrail() {
           </ol>}
         {myraHistory.length === 10 && <p className="mt-2 text-xs text-slate-400">Exibindo as 10 conquistas mais recentes.</p>}
       </details>
-      {error && (
-        <div role="alert" className="fixed inset-x-3 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-xl items-start gap-3 rounded-2xl border border-rose-400/40 bg-[#2a0f1f]/95 p-4 text-sm text-rose-100 shadow-2xl shadow-black/50 backdrop-blur lg:bottom-6">
-          <span aria-hidden="true">⚠️</span>
-          <p className="min-w-0 flex-1 leading-5">{error}</p>
-          <button type="button" onClick={() => setError("")} aria-label="Fechar aviso" className="-m-1 rounded-lg px-2 py-1 text-rose-200 hover:bg-white/10">✕</button>
-        </div>
-      )}
       <p className="mt-5 text-center text-xs text-slate-400">Cada missão concluída vale 10 MYRAs virtuais, uma única vez. As moedas não possuem valor monetário.</p>
     </section>
   );

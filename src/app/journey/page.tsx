@@ -28,7 +28,6 @@ async function JourneyContent() {
       <div className="mx-auto max-w-7xl space-y-5">
         <nav className="flex items-center justify-between gap-3">
           <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-violet-400/20 bg-violet-500/10 px-3 text-sm text-violet-200 hover:bg-violet-500/20">← Meu universo</Link>
-          <span className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300">MYRYRA · JOURNEY</span>
         </nav>
         {returning ? (
           <header className="relative isolate flex items-center gap-4 overflow-hidden rounded-[24px] border border-violet-400/30 bg-gradient-to-br from-[#26104d] via-[#151330] to-[#0b1124] p-4 sm:p-6">
@@ -40,7 +39,6 @@ async function JourneyContent() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <a href="#journey-trail" className="inline-flex min-h-10 items-center rounded-xl bg-violet-500 px-4 text-sm font-semibold text-white hover:bg-violet-400">Ver minha próxima missão ↓</a>
                 <a href="#journey-create-details" className="inline-flex min-h-10 items-center rounded-xl border border-violet-300/30 bg-white/5 px-4 text-sm font-semibold text-violet-100 hover:bg-white/10">＋ Nova jornada</a>
-                <Link href="/concurso" className="inline-flex min-h-10 items-center rounded-xl border border-orange-300/40 bg-orange-400/10 px-4 text-sm font-semibold text-orange-100 hover:bg-orange-400/20">📄 Modo Concurso</Link>
               </div>
             </div>
           </header>
@@ -56,7 +54,6 @@ async function JourneyContent() {
                 <div className="mt-5 flex flex-wrap gap-3">
                   <a href="#journey-create" className="inline-flex min-h-11 items-center rounded-xl bg-violet-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 hover:bg-violet-400">＋ Criar jornada</a>
                   <a href="#journey-trail" className="inline-flex min-h-11 items-center rounded-xl border border-violet-300/30 bg-white/5 px-5 text-sm font-semibold text-violet-100 hover:bg-white/10">Explorar minhas jornadas ↓</a>
-                  <Link href="/concurso" className="inline-flex min-h-11 items-center rounded-xl border border-orange-300/40 bg-orange-400/10 px-5 text-sm font-semibold text-orange-100 hover:bg-orange-400/20">📄 Vou prestar concurso</Link>
                 </div>
               </div>
               <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-full border border-violet-400/40 bg-violet-950/40 shadow-[0_0_45px_rgba(139,92,246,.25)] sm:h-48 sm:w-48">
@@ -78,6 +75,7 @@ async function JourneyContent() {
               <p className="mt-1 text-sm text-slate-300">Toque em um exemplo ou escreva o seu. A MIKA monta o plano e a primeira missão cabe no seu dia de hoje.</p>
             </div>
             <GoalChips />
+            <Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link>
             <MikaJourneyPlanner />
           </section>
         )}
@@ -95,18 +93,14 @@ async function JourneyContent() {
           </div>
           <JourneyTrail />
         </section>
-        <div className="grid gap-3 md:grid-cols-2">
-          <Link href="/mika-professora" className="flex min-h-24 items-center gap-3 rounded-2xl border border-violet-400/30 bg-violet-950/30 p-4 transition hover:bg-violet-900/40">
+        <Link href="/mika-professora" className="flex min-h-24 items-center gap-3 rounded-2xl border border-violet-400/30 bg-violet-950/30 p-4 transition hover:bg-violet-900/40">
             <img src="/myka-transparente.png" alt="" className="h-14 w-14 shrink-0 object-contain" />
             <span className="min-w-0 flex-1"><strong className="block text-sm">MIKA Professora</strong><span className="mt-1 block text-xs leading-5 text-slate-300">Aprenda com aulas personalizadas conectadas aos seus objetivos.</span></span><span aria-hidden="true" className="text-violet-200">→</span>
           </Link>
-          <div className="flex min-h-24 items-center gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/5 p-4"><span className="text-2xl text-amber-300">✧</span><div><strong className="text-sm">Conquistas MYRA</strong><p className="mt-1 text-xs leading-5 text-slate-300">Complete missões para conquistar MYRAs virtuais, sem valor monetário.</p></div></div>
-        </div>
         {returning && <details id="journey-create-details" className="scroll-mt-6 rounded-2xl border border-violet-400/25 bg-[#15132c] p-4 sm:p-5">
           <summary className="cursor-pointer text-sm font-semibold text-violet-100">＋ Criar ou planejar uma nova jornada</summary>
-          <div className="mt-4"><MikaJourneyPlanner /></div>
+          <div className="mt-4 space-y-3"><Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link><MikaJourneyPlanner /></div>
         </details>}
-        <p className="pb-4 text-center text-xs text-slate-400">Jornadas compartilhadas estão em desenvolvimento. MYRAs não possuem valor monetário.</p>
         <nav aria-label="Navegação principal MYRYRA" className="fixed inset-x-0 bottom-0 z-40 border-t border-violet-400/20 bg-[#081321]/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-2xl backdrop-blur-xl lg:hidden">
           <div className="grid grid-cols-4 gap-1.5">
             {[
