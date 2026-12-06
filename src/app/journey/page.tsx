@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import MikaJourneyPlanner from "../dashboard/mika-journey-planner";
 import JourneyTrail from "./journey-trail";
+import MikaHelpDesk from "@/components/mika-help-desk";
 
 async function JourneyContent() {
   await connection();
@@ -105,6 +106,7 @@ async function JourneyContent() {
           </div>
         </nav>
       </div>
+      <MikaHelpDesk page="Jornada" />
     </main>
   );
 }

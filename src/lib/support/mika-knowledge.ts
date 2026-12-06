@@ -1,0 +1,34 @@
+// Knowledge base for the MIKA help desk. Keep in sync with the product; no promises about unreleased features.
+export const MIKA_HELP_KNOWLEDGE = `
+PRODUTO: MYRYRA — "Metas que viram agenda. Progresso que se prova." Assistente: MIKA.
+TELA INICIAL: depois do login a pessoa cai na Jornada (/journey).
+JORNADA: criar jornada com a MIKA ("＋ Nova jornada"), missões semanais; missão de aula só conta com avaliação aprovada (mínimo 70 pontos) feita no treinamento da MIKA Professora.
+META → AGENDA: na Jornada, "Meta → Agenda" propõe horários livres e marca as próximas missões com confirmação.
+PLANO REALISTA: mostra se o prazo cabe no ritmo real; precisa de 7 dias e 2 conclusões para medir.
+CERTIFICADO: aparece depois de pelo menos 1 missão aprovada; gera link público que pode ser revogado.
+DUPLA DE META: convidar até 3 pessoas por link; elas veem só progresso verificado; qualquer lado encerra.
+PORTFÓLIO: página pública opcional /p/endereço com os certificados ativos; "Tornar privado" desliga.
+RETROSPECTIVA: /retrospectiva, resumo do ano com imagem para compartilhar.
+MODO CONCURSO: botão "📄 Modo Concurso" na Jornada; enviar PDF do edital (até 8 MB) ou colar o conteúdo programático; revisar matérias/pesos/data; criar jornada.
+CONTA: verificação em duas etapas (autenticador) recomendada; "Esqueci minha senha" no login; aceite dos Termos e da Política de Privacidade é obrigatório uma vez por versão.
+PLANOS: Free R$0 (10 interações/dia com a MIKA). Pro R$29,90/mês (100/dia). Premium R$49,90/mês (250/dia). Pro e Premium AINDA NÃO podem ser contratados; não há cobrança. Formas de pagamento serão informadas no checkout quando abrir. Cancelamento sem multa; arrependimento em 7 dias (CDC).
+MYRAs: pontos virtuais sem valor monetário.
+PRIVACIDADE: pedidos LGPD (acesso, correção, exclusão, portabilidade) pelo e-mail support@myryra.com; páginas /termos e /privacidade.
+ANDROID: o app pode pedir para aceitar os documentos pelo site uma vez.
+QUANDO ABRIR CHAMADO: erro que se repete, dado sumido, cobrança, problema de acesso/conta, pedido LGPD, bug, ou quando a pessoa pedir para falar com humano.
+`.trim();
+
+export function fallbackHelpAnswer(question: string): { answer: string; needsTicket: boolean; category: "general" | "billing" } {
+  const q = question.toLocaleLowerCase("pt-BR");
+  if (/erro|bug|n[aã]o (funciona|consigo|carrega|abre)|travou|sumiu|problema/.test(q))
+    return { answer: "Sinto muito pelo problema. Posso abrir um chamado com o nosso time agora, já com o resumo do que aconteceu.", needsTicket: true, category: "general" };
+  if (/cobran|pagamento|reembolso|estorno|cart[aã]o|pix|fatura/.test(q))
+    return { answer: "Os planos pagos ainda não podem ser contratados, então não há cobranças. Se você viu alguma cobrança, posso abrir um chamado financeiro agora.", needsTicket: /cobran|estorno|reembolso|fatura/.test(q), category: "billing" };
+  if (/humano|atendente|suporte|chamado|ticket/.test(q))
+    return { answer: "Claro! Vou abrir um chamado para o nosso time. Confira o resumo abaixo antes de enviar.", needsTicket: true, category: "general" };
+  if (/concurso|edital/.test(q)) return { answer: "Na Jornada, toque em “📄 Modo Concurso”, envie o PDF do edital ou cole o conteúdo programático, revise matérias, pesos e data da prova e crie a jornada.", needsTicket: false, category: "general" };
+  if (/certificado/.test(q)) return { answer: "O certificado aparece na Jornada depois de pelo menos uma missão aprovada na avaliação da MIKA. Você pode compartilhar o link e revogar quando quiser.", needsTicket: false, category: "general" };
+  if (/plano|pre[cç]o|pro\b|premium|free|gr[aá]tis/.test(q)) return { answer: "Free é gratuito (10 interações por dia com a MIKA). Pro (R$ 29,90/mês) e Premium (R$ 49,90/mês) estão em breve; ainda não há contratação nem cobrança.", needsTicket: false, category: "billing" };
+  if (/senha/.test(q)) return { answer: "Na tela de login, use “Esqueci minha senha” ao lado do campo de senha. Enviaremos um link para o seu e-mail (confira o spam).", needsTicket: false, category: "general" };
+  return { answer: "Posso ajudar com a Jornada, missões, certificados, Modo Concurso, planos e sua conta. Se for um problema, me conte o que aconteceu que eu abro um chamado.", needsTicket: false, category: "general" };
+}
