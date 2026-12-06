@@ -103,3 +103,15 @@ Achados adicionais:
 - A tela de login ainda usa a marca "MYKA" (o padrão é "MIKA").
 - Custo: branch HML ligada (referência histórica de US$0,01344/h). Pausar ou apagar quando não estiver em uso.
 - Limitação: o preview HML está sem chave administrativa, então rotas que usam `createSupabaseAdmin()` (ex.: concluir missão) respondem com erro controlado. Para testá-las ponta a ponta é preciso cadastrar na Vercel a chave secreta **do banco HML** só para a branch `release/mobile-hml-20261206` e remover `SUPABASE_ADMIN_DISABLED`. Essa chave não é acessível por esta sessão.
+
+## 9. Publicação em produção (06/12, autorizada pelo responsável)
+| Item | Evidência |
+|---|---|
+| Chaves admin de PROD restritas | Vercel `SUPABASE_SERVICE_ROLE_KEY` e `SUPABASE_SECRET_KEY`: alvo `production` apenas (antes: preview + production) |
+| Release `release/prod-fixes-20261206` | Base `6608d5e` (o que estava no ar) + landing (PR #92) + inicialização da política de missão (PR #93) + marca MIKA. PR #95, CI `tsc`/`lint`/`build` **success**, merge em `fix/mika-professora-hml-20261203` (`bdd9322`) |
+| Deploy | `dpl_B8JHHp5S8w1QcDo1fMgj8u8bRQS6` (`044c5a0`), build com variáveis de produção, promovido para www.myryra.com |
+| Smoke test em PROD | `/` com a landing nova; `/login` sem nenhum "MYKA" visível e com hCaptcha ativo; `/dashboard` sem sessão continua levando ao login; API sem sessão responde 401 |
+| Rollback | promover `dpl_CyVsM6NykYGJy41iim3SZPMv4s8z` |
+| App Android | texto da permissão de microfone corrigido para MIKA (vale a partir do próximo build EAS) |
+
+Fora desta publicação, aguardando homologação: PR #91 (cliente Android), backend mobile consolidado (`release/mobile-hml-20261206`) e baseline HML (PR #94).
