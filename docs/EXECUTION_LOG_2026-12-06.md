@@ -262,3 +262,14 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - **Link "Como funciona" (pedido do responsável):** aparece no topo do formulário (celular e computador) e como botão na coluna da esquerda no computador.
   - PR #108 com CI verde.
   - Deploy `dpl_5kHx4P6X6Tps8vkcT9fqBy5japez` (commit `c52454f`), promovido e conferido em `www.myryra.com/login`. Rollback: `dpl_VmzUeb9GAKrafWtcR3RtniR4jjyk`.
+
+## 22. Textos legais v2, planos e MIKA de atendimento (PR #109, 06/12)
+- **Pedido do responsável:** os textos legais pareciam bloco de notas, curtos e pobres; ajustar textos e layout dos planos; MIKA automatizada para resolver problemas e abrir chamados.
+- **Legal:** páginas `/termos` e `/privacidade`, com resumo, índice e seções; Privacidade com ~1.160 palavras e Termos com ~800, contra ~200 antes.
+  - SQL de publicação com hash SHA-256 do texto canônico (`database/legal/publish_legal_2026-12-06.sql`).
+  - **Não publicado.** Aguarda aprovação (revisão jurídica recomendada). Em PROD continua a versão 2026-12-01 (.txt), que é a que está sendo aceita agora.
+- **Planos:** nova apresentação: destaque, comparação, perguntas frequentes. Entitlements inalterados. Distribuição de recursos por plano é proposta para decisão do responsável.
+- **Pagamentos (diagnóstico):** a integração com o Asaas já existe (checkout, webhook, conciliação), mas só em sandbox (`ASAAS_ENVIRONMENT=sandbox`, `BILLING_CHECKOUT_ENABLED`).
+  - Para cobrar de verdade são necessários a conta Asaas de produção, a API key, o token do webhook e a **autorização explícita** (regra do handover).
+- **MIKA de atendimento:** `/api/support/mika` responde e faz a triagem; `/api/support/tickets` cria o chamado só após a confirmação da pessoa, com RLS, status `open`, limite de 5 por dia e protocolo. O widget aparece no login, na Jornada e em Planos.
+- **CI:** falhou uma vez por lint (setState dentro de efeito), corrigido; depois verde. Preview: `/api/support/tickets` responde 401 sem sessão. Sem migração de banco.
