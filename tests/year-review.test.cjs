@@ -58,7 +58,7 @@ test("retrospectiva is owner-only, read-only and never uses admin access", () =>
   const api = read("src/app/api/retrospectiva/route.ts");
   const card = read("src/app/api/retrospectiva/card/route.tsx");
   assert.doesNotMatch(data, /createSupabaseAdmin|\.insert\(|\.update\(|\.delete\(|\.rpc\(/);
-  for (const s of [api, card]) { assert.match(s, /requireUser\(\)/); assert.match(s, /no-store/); }
+  for (const s of [api, card]) { assert.match(s, /requireUser\(\)/); assert.match(s, /noStore|no-store/); }
   assert.doesNotMatch(card, /topJourney|journey_title|display_name|email/); // share image: numbers + persona only
   assert.match(read("src/lib/auth/safe-return.ts"), /"\/retrospectiva"/);
 });
