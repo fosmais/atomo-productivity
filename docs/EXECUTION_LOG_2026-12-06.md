@@ -386,3 +386,4 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 ## 35. Universo MYRYRA (PR #121, 06/12, ~16h40)
 - Pedido do dono: consolidar tudo num universo com o usuário no núcleo (organiza, ensina, planeja e faz). Decisões via perguntas: tela inicial = Você; Finanças/Saúde dentro de Organiza; planeta executor = "Resolve".
 - Feito: /hoje (Você, nova HOME_PATH), /resolve (pedir à MIKA, ir a um lugar, hotéis, onde comer, Meus gostos), UniverseNav única em todas as telas de planeta, painel vira "Organiza" (ferramentas listadas), "/", login e confirmação de e-mail levam a /hoje, botão flutuante único "✦ MIKA". Nada removido. CI verde (corrigido erro de lint de aspas). Aguardando autorização para publicar.
+- **16h32: #121 publicado** ("publicar #121"): merge 830b5b8 → dpl_5nG6KdUxdboZPffhY2fX9EF79RBo promovido. Rollback: dpl_EBy5xxLQTMMAxmSWAKmk81QJznjA.
