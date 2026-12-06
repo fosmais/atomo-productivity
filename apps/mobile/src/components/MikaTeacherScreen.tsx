@@ -82,7 +82,10 @@ export function MikaTeacherScreen({ userId }: { userId: string }) {
   }
 
   useEffect(() => {
-    void loadSessions();
+    let active = true;
+    queueMicrotask(() => { if (active) void loadSessions(); });
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per mounted user (component is keyed by userId)
   }, []);
 
   return (

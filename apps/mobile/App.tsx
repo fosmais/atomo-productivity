@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, StatusBar, StyleSheet, Text } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import type { Session } from "@supabase/supabase-js";
@@ -30,15 +30,13 @@ function AppContent() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [gate, setGate] = useState<GateState>(INITIAL_GATE);
-  const gateRef = useRef(gate);
-  gateRef.current = gate;
 
   const userId = session?.user.id ?? null;
   const accessToken = session?.access_token ?? null;
 
   // Draft isolation: any user switch or sign-out wipes in-memory drafts.
   useEffect(() => {
-    if (!userId) { clearAllDrafts(); setGate(INITIAL_GATE); return; }
+    if (!userId) { clearAllDrafts(); return; }
     bindDraftOwner(userId);
   }, [userId]);
 
@@ -48,7 +46,7 @@ function AppContent() {
     if (!userId || !accessToken) return;
     let cancelled = false;
     void readAssurance().then(result => {
-      if (!cancelled) setGate(nextGate(gateRef.current, userId, result));
+      if (!cancelled) setGate(previous => nextGate(previous, userId, result));
     });
     return () => { cancelled = true; };
   }, [userId, accessToken]);
@@ -60,7 +58,11 @@ function AppContent() {
       .then(({ data }) => { if (mounted) { setSession(data.session); setLoading(false); } })
       .catch(() => { if (mounted) setLoading(false); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
-      if (mounted) setSession(next);
+      if (!mounted) return;
+      // Sign-out resets admission so a later sign-in (even of the same user)
+      // always goes through a fresh assurance check before any screen shows.
+      if (!next) setGate(INITIAL_GATE);
+      setSession(next);
     });
     return () => { mounted = false; subscription.unsubscribe(); unregisterLifecycle(); };
   }, []);
