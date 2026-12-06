@@ -421,3 +421,11 @@ Nada foi ligado. Passos do dono, nesta ordem:
 4. Autorização explícita por escrito; então ligar `ASAAS_ENVIRONMENT=production`, `BILLING_LIVE_CHARGES_AUTHORIZED=true`, `BILLING_CHECKOUT_ENABLED=true`, `BILLING_ENTITLEMENTS_ENABLED=true`.
 5. Teste com uma assinatura real de valor baixo + estorno, conferindo webhook e plano.
 Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hCaptcha do HML.
+
+## 41. Publicação #124 + #125 + #126 (06/12, ~18h15)
+- Dono: "Publicar" e depois "Autorizado" (autorização explícita para as migrações em PROD).
+- PROD: migrações `admin_funnel` e `referrals` aplicadas com sucesso.
+- PRs #124, #125, #126 mesclados (conflito em /hoje resolvido: revisão da semana + convite convivem).
+- Deploy de produção dpl_BGx7JWaJf7C1kJfE1Z3c4yWnrmez (commit a29056c) promovido; /api/version confirma. /api/referral responde 401 sem login (esperado).
+- Rollback: dpl_HtWWcmph2FDFcG8bTbfznVLo45ef (#123). As migrações só acrescentam e podem ficar mesmo num rollback.
+- Cobrança real continua desligada.
