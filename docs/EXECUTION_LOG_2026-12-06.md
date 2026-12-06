@@ -393,3 +393,4 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Decisão registrada em docs/DESIGN_SYSTEM.md: planetas na barra superior fixa (computador) e inferior (celular); seções como abas abaixo do título; sem menus laterais; paleta única (#070b1a, cartões escuros, violeta); um único "✦ MIKA".
 - Organiza: removidos sidebar/cabeçalho antigo/MykaSupport; entram UniverseNav + "Sua vida organizada" + busca + abas. Tema padrão do painel = roxo MYRYRA (escolhas salvas respeitadas). CI verde. Aguardando autorização para publicar.
 - **16h46: #122 publicado** ("publicar #122"): merge 9ef29ee → dpl_5yKDS4FutrC9dq7acKSiXGheEgHy promovido. Rollback: dpl_5nG6KdUxdboZPffhY2fX9EF79RBo.
+- 16h50: dono ainda viu Organiza antigo; produção confirmada no deploy novo (dpl_5yKDS…, HTML com classes novas) → aba antiga presa à versão anterior. Criado PR #123: aviso 'Há uma nova versão · Atualizar' (compara data-dpl-id com /api/version).
