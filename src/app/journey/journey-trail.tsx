@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import JourneyAchievementCard from "./journey-achievement-card";
 import TaskConfirmation from "../dashboard/task-confirmation";
 import MikaReviewCalendar from "./mika-review-calendar";
+import JourneyAgendaPlanner from "./journey-agenda-planner";
 
 type Journey = { id: string; title: string; status: string; target_date: string | null };
 type Mission = { id: string; title: string; status: string; week?: number };
@@ -506,6 +507,7 @@ export default function JourneyTrail() {
           <p className="text-xs text-slate-400">A confirmação preserva conquistas, MYRAs e missões vinculadas. Missões pendentes sem vínculos poderão ser substituídas.</p>
         </div>}
       </div>}
+      {current && !finished && current.status === "active" && <JourneyAgendaPlanner key={current.id} journeyId={current.id} />}
       {celebratedMission && !finished && <div role="status" className="mt-5 rounded-2xl border border-amber-300/50 bg-gradient-to-r from-violet-900/90 to-fuchsia-900/80 p-4 text-center shadow-[0_0_35px_rgba(232,121,249,0.2)]"><div aria-hidden="true" className="relative mx-auto flex h-20 w-28 items-center justify-center"><span className="absolute left-0 top-2 text-2xl motion-safe:animate-bounce">✨</span><span className="text-5xl motion-safe:animate-bounce">🪙</span><span className="absolute right-0 top-0 text-2xl motion-safe:animate-pulse">⭐</span><span className="absolute bottom-0 right-3 text-xl motion-safe:animate-bounce">✨</span></div><p className="mt-2 text-lg font-bold text-amber-200">Missão conquistada!</p>{earnedMyra && <p className="mt-2 text-2xl font-black text-amber-300 motion-safe:animate-pulse">+10 MYRAs 🪙</p>}<p className="mt-1 text-sm text-violet-100">A MIKA está celebrando seu progresso. Continue avançando pelo mapa!</p><button type="button" onClick={() => setCelebratedMission(null)} className="mt-3 rounded-xl border border-white/30 px-4 py-2 text-xs font-semibold text-white">Continuar minha aventura</button></div>}
       {current && finished && !loading && (
         <div role="status" aria-label="Jornada concluída" className="relative mt-6 overflow-hidden rounded-3xl border border-amber-300/50 bg-gradient-to-br from-amber-500/25 via-fuchsia-700/25 to-violet-900/80 p-6 text-center shadow-[0_0_60px_rgba(217,70,239,0.18)] sm:p-9">
