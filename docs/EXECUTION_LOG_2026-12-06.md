@@ -387,3 +387,8 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Pedido do dono: consolidar tudo num universo com o usuário no núcleo (organiza, ensina, planeja e faz). Decisões via perguntas: tela inicial = Você; Finanças/Saúde dentro de Organiza; planeta executor = "Resolve".
 - Feito: /hoje (Você, nova HOME_PATH), /resolve (pedir à MIKA, ir a um lugar, hotéis, onde comer, Meus gostos), UniverseNav única em todas as telas de planeta, painel vira "Organiza" (ferramentas listadas), "/", login e confirmação de e-mail levam a /hoje, botão flutuante único "✦ MIKA". Nada removido. CI verde (corrigido erro de lint de aspas). Aguardando autorização para publicar.
 - **16h32: #121 publicado** ("publicar #121"): merge 830b5b8 → dpl_5nG6KdUxdboZPffhY2fX9EF79RBo promovido. Rollback: dpl_EBy5xxLQTMMAxmSWAKmk81QJznjA.
+
+## 36. Padrão visual único (PR #122, 06/12, ~16h55)
+- Feedback do dono após #121: Organiza confuso (menu lateral + cores azuis + botão próprio) e falta de padrão de cor/posição de menu.
+- Decisão registrada em docs/DESIGN_SYSTEM.md: planetas na barra superior fixa (computador) e inferior (celular); seções como abas abaixo do título; sem menus laterais; paleta única (#070b1a, cartões escuros, violeta); um único "✦ MIKA".
+- Organiza: removidos sidebar/cabeçalho antigo/MykaSupport; entram UniverseNav + "Sua vida organizada" + busca + abas. Tema padrão do painel = roxo MYRYRA (escolhas salvas respeitadas). CI verde. Aguardando autorização para publicar.
