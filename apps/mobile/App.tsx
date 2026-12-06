@@ -1,12 +1,12 @@
 import { MobileHome } from "./src/components/MobileHome";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { LoginExperience } from "./src/components/LoginExperience";
 import { MikaWelcome } from "./src/components/MikaWelcome";
 import { MyryraLogo } from "./src/components/MyryraLogo";
 import { Image } from "react-native";
 import { MikaTeacherScreen } from "./src/components/MikaTeacherScreen";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View, Pressable } from "react-native";
+import { ActivityIndicator, ScrollView, StatusBar, StyleSheet, Text, View, Pressable } from "react-native";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./src/lib/supabase";
 import { AuthScreen } from "./src/components/AuthScreen";
@@ -16,6 +16,10 @@ import { AgendaScreen } from "./src/components/AgendaScreen";
 import { MykaHistory } from "./src/components/MykaHistory";
 
 export default function App() {
+  return <SafeAreaProvider><AppContent /></SafeAreaProvider>;
+}
+
+function AppContent() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [requiresMfa, setRequiresMfa] = useState(false);
@@ -48,14 +52,14 @@ export default function App() {
       verifiedToken === session.access_token &&
       !requiresMfa) {
     return (
-      <SafeAreaProvider>
+      <>
         <StatusBar barStyle="light-content" />
         <MobileHome
           key={session.user.id}
           userId={session.user.id}
           onSignOut={() => void supabase.auth.signOut()}
         />
-      </SafeAreaProvider>
+      </>
     );
   }
 
