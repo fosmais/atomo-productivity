@@ -66,6 +66,13 @@ async function JourneyContent() {
             </div>
           </header>
         )}
+        {(() => { const m = new Date().getUTCMonth(); return m === 11 || m === 0; })() && (
+          <Link href="/retrospectiva" className="flex items-center gap-3 rounded-2xl border border-orange-300/40 bg-gradient-to-r from-fuchsia-700/40 to-orange-500/20 p-4 transition hover:from-fuchsia-700/60">
+            <span aria-hidden="true" className="text-2xl">🎉</span>
+            <span className="min-w-0 flex-1"><strong className="block text-sm">Sua Retrospectiva está pronta</strong><span className="block text-xs text-violet-100">Veja seu ano provado e compartilhe.</span></span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        )}
         <section id="journey-trail" className="scroll-mt-6 space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300">Meu mapa de evolução</p><h2 className="mt-1 text-xl font-bold sm:text-2xl">Minhas jornadas</h2></div>
