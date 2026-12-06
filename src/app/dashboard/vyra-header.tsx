@@ -20,7 +20,7 @@ export default function VyraHeader() {
             MYRYRA
           </p>
           <p className="text-xs text-slate-400">
-            Your life. In sync.
+            Sua vida em sintonia
           </p>
         </div>
       </div>

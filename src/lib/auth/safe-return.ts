@@ -5,7 +5,7 @@ export const HOME_PATH = "/journey";
 const buddyInvite = /^\/dupla\/[0-9a-f]{32}$/;
 
 export function safeReturnPath(value: string | null | undefined): string | null {
-  if (value === "/suporte-admin" || value === "/dashboard" || value === "/retrospectiva") return value;
+  if (value === "/suporte-admin" || value === "/dashboard" || value === "/retrospectiva" || value === "/concurso") return value;
   if (value && buddyInvite.test(value)) return value;
   return null;
 }
