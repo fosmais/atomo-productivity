@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import UniverseNav from "@/components/universe-nav";
 
 type Favorite = { name: string; kind: "restaurante" | "hotel" | "outro"; address?: string };
-type Tastes = { likes?: string[]; avoid?: string[]; transport?: string; budget?: string; homeAddress?: string; workAddress?: string; favorites?: Favorite[] };
+type Tastes = { likes?: string[]; avoid?: string[]; transport?: string; budget?: string; homeAddress?: string; workAddress?: string; favorites?: Favorite[]; city?: string; travelMinutes?: number };
 
 const TRANSPORTS: [string, string][] = [["uber", "🚗 Uber"], ["99", "🚕 99"], ["transporte_publico", "🚇 Transporte público"], ["carro", "🚙 Carro próprio"], ["a_pe", "🚶 A pé"], ["bicicleta", "🚲 Bicicleta"]];
 const BUDGETS: [string, string][] = [["economico", "💰 Econômico"], ["moderado", "💰💰 Moderado"], ["premium", "💰💰💰 Premium"]];
@@ -100,6 +100,17 @@ export default function MyTastesPage() {
             <p className="text-xs text-slate-400">Usados só para montar rotas e o botão do Uber. Não são enviados para a inteligência artificial.</p>
             <input value={t.homeAddress ?? ""} onChange={e => setT({ ...t, homeAddress: e.target.value })} placeholder="Casa" className={input} aria-label="Endereço de casa" />
             <input value={t.workAddress ?? ""} onChange={e => setT({ ...t, workAddress: e.target.value })} placeholder="Trabalho" className={input} aria-label="Endereço do trabalho" />
+          </section>
+          <section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
+            <h2 className="font-semibold">Concierge do dia</h2>
+            <p className="text-xs text-slate-400">Com isso a MIKA avisa a hora de sair e o tempo do dia. Só o nome da cidade é usado para a previsão.</p>
+            <input value={t.city ?? ""} onChange={e => setT({ ...t, city: e.target.value })} placeholder="Sua cidade (ex.: São Paulo)" className={input} aria-label="Sua cidade" />
+            <label className="block text-sm text-slate-300">Quanto tempo você costuma levar até seus compromissos?
+              <select value={t.travelMinutes ?? ""} onChange={e => setT({ ...t, travelMinutes: e.target.value ? Number(e.target.value) : undefined })} className={input + " mt-2"} aria-label="Tempo médio de deslocamento">
+                <option value="">Deixar a MIKA estimar</option>
+                {[10, 15, 20, 30, 40, 50, 60, 75, 90, 120].map(m => <option key={m} value={m}>{m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`}</option>)}
+              </select>
+            </label>
           </section>
           <section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
             <h2 className="font-semibold">Lugares favoritos</h2>

@@ -9,6 +9,7 @@ import MikaHelpDesk from "@/components/mika-help-desk";
 import TodayBriefing from "../journey/today-briefing";
 import { PLANETS } from "@/lib/universe/planets";
 import ReferralClaimer from "@/components/referral-claimer";
+import ConciergeDay from "./concierge-day";
 import WeeklyReview from "./weekly-review";
 
 /** Weekly ritual from Saturday to Monday (São Paulo, UTC-03:00). Request-time only. */
@@ -49,6 +50,7 @@ async function HomeContent() {
             <Link href="/journey#journey-create" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-orange-500 px-5 text-sm font-semibold text-[#1a0d00] hover:bg-orange-400">Começar meu primeiro sonho</Link>
           </section>
         )}
+        <ConciergeDay />
         {showWeekly && <WeeklyReview />}
         <section aria-labelledby="planets-title">
           <h2 id="planets-title" className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-violet-300">Seus planetas</h2>
