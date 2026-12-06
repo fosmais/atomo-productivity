@@ -12,7 +12,7 @@ async function ResolveContent() {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login");
   return (
-    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:py-8">
+    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="resolve" />
       <div className="mx-auto max-w-xl space-y-4">
         <header className="rounded-2xl border border-violet-400/30 bg-violet-950/40 p-5">

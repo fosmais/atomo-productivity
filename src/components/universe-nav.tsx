@@ -5,7 +5,7 @@ import { PLANETS, type PlanetId } from "@/lib/universe/planets";
 export default function UniverseNav({ active }: { active: PlanetId }) {
   return (
     <>
-      <nav aria-label="Universo MYRYRA" className="mx-auto mb-5 hidden max-w-7xl items-center gap-2 lg:flex">
+      <nav aria-label="Universo MYRYRA" className="sticky top-0 z-30 -mx-3 mb-5 hidden items-center gap-2 border-b border-white/10 bg-[#070b1a]/90 px-6 py-3 backdrop-blur-xl sm:-mx-6 lg:flex">
         <Link href="/hoje" className="mr-3 text-sm font-extrabold tracking-[.3em] text-white">MYRYRA</Link>
         {PLANETS.map(p => (
           <Link key={p.id} href={p.href} aria-current={active === p.id ? "page" : undefined} title={p.tagline}

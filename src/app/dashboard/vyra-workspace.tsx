@@ -1,9 +1,9 @@
 "use client";
 
 import { ReactNode, useEffect, useState } from "react";
-import VyraNavigation from "./vyra-navigation";
-import VyraHeader from "./vyra-header";
-import MykaSupport from "./myka-support";
+import UniverseNav from "@/components/universe-nav";
+import MikaHelpDesk from "@/components/mika-help-desk";
+import OrganizaTabs from "./organiza-tabs";
 import EventReminders from "./event-reminders";
 import { VyraModuleContext, VyraNavigationContext } from "./vyra-module-context";
 
@@ -61,22 +61,16 @@ export default function VyraWorkspace({
     <VyraNavigationContext.Provider value={{ activeModule, navigateTo, focusedTaskId, navigateToTask, quickAction, navigateToQuickAction }}>
     <VyraModuleContext.Provider value={activeModule}>
     <div className="min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
-      <div className={activeModule === "home" ? "mb-3" : "mb-6"}><VyraHeader /></div>
-
-
-      <div className="lg:grid lg:grid-cols-[200px_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <VyraNavigation
-          activeModule={activeModule}
-          onModuleChange={navigateTo}
-        />
-
+      <UniverseNav active="organiza" />
+      <div className="mx-auto max-w-7xl">
+        <OrganizaTabs />
         <div className="min-w-0">
           {activeModule === "vyra-calendar" && <div className="mb-3 rounded-xl border border-white/10 bg-slate-900/70 p-3"><EventReminders showControls /></div>}
           {activeModule !== "vyra-calendar" && <EventReminders />}
           {children}
         </div>
       </div>
-      <MykaSupport />
+      <MikaHelpDesk page="Organiza" />
     </div>
     </VyraModuleContext.Provider>
     </VyraNavigationContext.Provider>

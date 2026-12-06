@@ -65,7 +65,7 @@ export default function ConcursoWizard() {
     setEdital(ed => ed ? { ...ed, subjects: ed.subjects.map((s, j) => (j === i ? { ...s, ...patch } : s)) } : ed);
 
   return (
-    <main className="min-h-dvh bg-[#08061a] px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 text-white lg:pb-8">
+    <main className="min-h-dvh bg-[#08061a] px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 text-white lg:pt-0 lg:pb-8">
       <UniverseNav active="ensina" />
       <div className="mx-auto max-w-2xl">
         <nav className="flex items-center justify-between">

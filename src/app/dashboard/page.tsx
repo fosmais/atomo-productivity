@@ -238,7 +238,7 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <main className="min-h-screen min-w-0 bg-slate-950 px-3 py-4 text-white sm:px-5 sm:py-6 lg:p-8">
+    <main className="min-h-screen min-w-0 bg-[#070b1a] px-3 py-4 text-white sm:px-5 sm:py-6 lg:px-8 lg:pt-0 lg:pb-8">
       <Suspense
         fallback={
           <div className="mx-auto max-w-4xl text-slate-300">

@@ -16,9 +16,10 @@ test("every planet page uses the same universe navigation", () => {
   assert.match(read("src/app/concurso/concurso-wizard.tsx"), /<UniverseNav active="ensina" \/>/);
   assert.match(read("src/app/resolve/page.tsx"), /<UniverseNav active="resolve" \/>/);
   assert.match(read("src/app/meus-gostos/page.tsx"), /<UniverseNav active="resolve" \/>/);
-  const dash = read("src/app/dashboard/vyra-navigation.tsx");
-  assert.match(dash, /label: "Organiza"/);
-  assert.match(dash, /planet:\/resolve/);
+  const ws = read("src/app/dashboard/vyra-workspace.tsx");
+  assert.match(ws, /<UniverseNav active="organiza" \/>/);
+  assert.match(ws, /<OrganizaTabs \/>/);
+  assert.doesNotMatch(ws, /<VyraNavigation\s/);
 });
 
 test("Resolve prepares, the user confirms", () => {
