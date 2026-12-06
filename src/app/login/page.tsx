@@ -246,12 +246,12 @@ export default function LoginPage() {
 
         {/* Auth column */}
         <section className="flex flex-col px-5 pb-28 pt-5 sm:px-8 lg:justify-center lg:px-0 lg:pb-10">
-          <header className="flex items-center justify-between lg:hidden">
-            <span className="flex items-center gap-2"><img src="/myryra-aurora-purple.svg" alt="" className="h-8 w-8" /><span className="text-base font-extrabold tracking-[.25em]">MYRYRA</span></span>
-            <Link href="/" className="text-sm font-medium text-violet-300 hover:text-white">Conhecer</Link>
+          <header className="mx-auto flex w-full max-w-[400px] items-center justify-between">
+            <span className="flex items-center gap-2 lg:invisible"><img src="/myryra-aurora-purple.svg" alt="" className="h-8 w-8" /><span className="text-base font-extrabold tracking-[.25em]">MYRYRA</span></span>
+            <Link href="/#como-funciona" className="rounded-full border border-violet-400/40 px-3 py-1.5 text-sm font-medium text-violet-200 hover:bg-violet-500/10 hover:text-white">Como funciona</Link>
           </header>
 
-          <div className="mx-auto mt-8 w-full max-w-[400px] lg:mt-0">
+          <div className="mx-auto mt-8 w-full max-w-[400px]">
             {/* Greeting from MIKA */}
             <div className="flex items-center gap-3">
               <img src="/myka-transparente.png" alt="MIKA, assistente da MYRYRA" className="h-14 w-14 shrink-0 rounded-full bg-violet-500/15 object-contain p-1 ring-1 ring-violet-400/40" />
