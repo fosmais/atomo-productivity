@@ -111,8 +111,8 @@ export async function POST(request: Request) {
   let stage = "authentication";
   try {
     const { supabase, user, mfaRequired, assuranceUnavailable } = await authenticateRequest(request);
-    if (!user) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
-    if (assuranceUnavailable) return NextResponse.json({ error: "Verificação de sessão indisponível." }, { status: 503 });
+    if (assuranceUnavailable) return NextResponse.json({ error: "Verificação de sessão indisponível.", code: "AUTH_VERIFICATION_UNAVAILABLE" }, { status: 503 });
+    if (!user) return NextResponse.json({ error: "Não autenticado.", code: request.headers.has("authorization") ? "BEARER_SESSION_INVALID" : "COOKIE_SESSION_REQUIRED" }, { status: 401, headers: { "Cache-Control": "private, no-store" } });
     if (mfaRequired) return NextResponse.json({ error: "Segundo fator obrigatório.", code: "MFA_REQUIRED" }, { status: 403 });
 
     const mediaType = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
