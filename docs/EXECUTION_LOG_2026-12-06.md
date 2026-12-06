@@ -440,3 +440,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 ## 43. Publicação #127 (06/12, ~18h31)
 - Dono: "Publicar". PR #127 mesclado; deploy dpl_2AzHn51ENyiFqNiNCgcDF3ERJLSs (commit aa3b320) promovido. /api/version confirma; /api/mika/concierge-day responde 401 sem login (esperado).
 - Rollback: dpl_BGx7JWaJf7C1kJfE1Z3c4yWnrmez (#124–#126). Sem migração.
+
+## 44. Avisos com o app fechado (PR #128, 06/12, ~20h30)
+- Dono: "Sim, faça o seu melhor". Web Push com node:crypto (RFC 8291/8292), sem dependência nova; round-trip de criptografia e assinatura VAPID verificados em teste.
+- Tabelas myryra_push_subscriptions (RPCs com 2ª etapa, chaves não legíveis, máx. 10 aparelhos) e myryra_push_log (deduplicação). HML P1–P9 PASS.
+- Despachante /api/push/dispatch protegido por segredo; agendamento pg_cron + pg_net a cada 5 min com segredo no Vault (fora do Git).
+- Avisos: hora de sair (10 min antes) e prepare-se (19h). Service worker sem cache; manifesto + ícones (iPhone exige Tela de Início).
+- Pendente: autorização para gerar/colocar chaves VAPID + segredo (Vercel e Vault) e aplicar migrações em PROD; depois publicar.
