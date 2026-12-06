@@ -10,6 +10,8 @@ export type Tastes = {
   homeAddress?: string;
   workAddress?: string;
   favorites?: Favorite[];
+  city?: string;            // só a cidade, para a previsão do tempo
+  travelMinutes?: number;   // tempo médio até os compromissos (estimativa de saída)
 };
 
 const clean = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -26,6 +28,9 @@ export function validateTastes(input: unknown): Tastes {
   if (typeof o.budget === "string" && (BUDGETS as readonly string[]).includes(o.budget)) out.budget = o.budget as Tastes["budget"];
   const home = clean(o.homeAddress, 160); if (home) out.homeAddress = home;
   const work = clean(o.workAddress, 160); if (work) out.workAddress = work;
+  const city = clean(o.city, 60); if (city) out.city = city;
+  const travel = typeof o.travelMinutes === "number" ? Math.round(o.travelMinutes) : NaN;
+  if (Number.isFinite(travel) && travel >= 5 && travel <= 240) out.travelMinutes = travel;
   if (Array.isArray(o.favorites)) {
     const favs = o.favorites.slice(0, 20).map(f => {
       const r = (f && typeof f === "object" ? f : {}) as Record<string, unknown>;
