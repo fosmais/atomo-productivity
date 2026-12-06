@@ -234,3 +234,17 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - **Pendente:**
   - Teste do responsável, concluindo uma missão em produção, para confirmar que a chave nova funciona. Depois, conferir nos logs que não há mais 401 no PATCH.
   - WhatsApp: issue #105, com lembrete agendado para 13/12.
+
+## 20. P0 Segurança: MFA dentro das RPCs novas (PR #107) e diagnóstico LGPD (06/12)
+- **Brecha:** as RPCs `SECURITY DEFINER` novas (Certificado, Dupla, Portfólio) podiam ser chamadas pela API REST com token `aal1`, mesmo por quem tem autenticador. As rotas web já barravam esse caso.
+- **Correção:** migração `20261206150000_rpc_mfa_guard.sql` com a função `myryra_mfa_satisfied()`.
+  - As escritas recusam com 42501; as leituras pessoais devolvem vazio.
+  - Leitores públicos, aceite legal (app Android) e usuários sem autenticador não mudam.
+- **Banco de homologação:** guarda G1–G10 **PASS**; regressões repetidas: Dupla 13/13, Portfólio 9/9, Certificado 11/11. Contrato 2/2. CI verde.
+- **PROD:** não aplicado. Aguarda autorização explícita.
+- **LGPD (diagnóstico em PROD, só contagens):**
+  - 26 contas, 9 criadas nos últimos 30 dias.
+  - 2 documentos publicados (termos e aviso de privacidade).
+  - **0 aceites registrados.**
+  - A regra atual dispensa contas criadas antes de `MYRYRA_LEGAL_ACCEPTANCE_NEW_USERS_FROM`.
+  - **Decisão pendente do responsável:** exigir o aceite também das contas existentes, que é o recomendado.
