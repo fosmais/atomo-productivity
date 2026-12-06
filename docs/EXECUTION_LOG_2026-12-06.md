@@ -311,3 +311,5 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Pedido: faltava botão Voltar (Termos/Privacidade), "Como funciona" duplicado no login, melhorar layout.
 - Feito: `src/components/back-button.tsx` (volta no histórico se veio do próprio site; senão vai para `/`); cabeçalho fixo nas páginas legais com Voltar e "↑ topo" no fim; login com "← Voltar ao início", "Como funciona" único por tela (celular: botão do topo; desktop: link do painel), formulário em cartão no desktop, saudação da MIKA só no celular, removido seletor repetido abaixo do formulário; links legais na mesma aba.
 - Sem mudança em banco, auth, captcha ou segurança. CI: quality, myka-regression e Vercel verdes. Aguardando validação visual do dono antes de publicar.
+- Adendo: MIKA (Ajuda) incluída também em /termos e /privacidade (commit 385b9cf).
+- **Publicado em produção (06/12, ~12h25)** com aprovação do dono ("Aprovado"): PR #111 merge f95f936 → dpl_62Br6G5HmjHgZKMyF16jMTieM51B promovido. Verificado em www.myryra.com/termos: botões Voltar, "Voltar ao topo" e Ajuda presentes. Rollback: dpl_2R9DNbLCTuhCESZ1uzMV6DiMCr69.
