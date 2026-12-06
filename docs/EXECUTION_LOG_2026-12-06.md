@@ -447,3 +447,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Despachante /api/push/dispatch protegido por segredo; agendamento pg_cron + pg_net a cada 5 min com segredo no Vault (fora do Git).
 - Avisos: hora de sair (10 min antes) e prepare-se (19h). Service worker sem cache; manifesto + ícones (iPhone exige Tela de Início).
 - Pendente: autorização para gerar/colocar chaves VAPID + segredo (Vercel e Vault) e aplicar migrações em PROD; depois publicar.
+
+## 45. Publicação #128 (06/12, ~20h55)
+- Dono: "Subida da publicação 128". Migração `web_push` aplicada em PROD; PR #128 mesclado; deploy dpl_ADgA5S9TsSwQxcadvjEivZizf2dZ (commit 15b4ba3) promovido; /api/version e /sw.js confirmados.
+- Geração das chaves pelo agente foi **bloqueada pela política de segurança** (segredos ficam com o dono). Sem as chaves o recurso fica desligado (botão oculto, despachante sem efeito).
+- Próximos passos do dono: gerar as chaves no próprio navegador, colocar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `PUSH_CRON_SECRET` no Vercel (Production) e o segredo `myryra_push_cron_secret` no Vault do Supabase PROD. Depois: migração `push_scheduler` + novo deploy.
+- Rollback: dpl_2AzHn51ENyiFqNiNCgcDF3ERJLSs (#127).
