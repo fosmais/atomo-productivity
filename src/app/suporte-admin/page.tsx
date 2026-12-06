@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import FunnelPanel from "./funnel-panel";
 type Ticket = { id:string; subject:string; message:string; status:string; priority:string; category:string; created_at:string; myka_authorized?:boolean; contact?: { name:string|null; email:string|null; phone:string|null } };
 type AuditEvent = { id:string; ticket_id:string; previous_status:string|null; new_status:string|null; previous_priority:string|null; new_priority:string|null; created_at:string };
 type Reply = {id:string;ticket_id:string;author_type:string;body:string;created_at:string};
@@ -54,6 +55,7 @@ export default function SupportAdminPage() {
   <a href="/dashboard" className="text-violet-300">Voltar ao painel</a>
   <h1 className="mt-6 text-2xl font-semibold">MYRYRA · Administração de suporte</h1>
   <p className="mt-2 text-sm text-slate-400">Acesso restrito a operadores autorizados.</p>
+  {!needsLogin && <div className="mt-5"><FunnelPanel /></div>}
   <button type="button" onClick={()=>void refresh()} disabled={refreshing} className="mt-5 rounded-xl border border-violet-400 px-4 py-2 disabled:opacity-50">{refreshing?"Consultando...":"Atualizar"}</button>
   {needsLogin && <div className="mt-4 space-y-2 rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 text-sm"><p>A sessão não está disponível neste endereço. Atualizar não autentica novamente.</p><a className="inline-block rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white" href="/login?next=%2Fsuporte-admin">Entrar neste ambiente</a><p className="text-slate-400">Após concluir o login e o segundo fator, abra Administração de suporte neste mesmo domínio.</p></div>}
   {notice&&<p role="status" className="mt-4 text-sm text-amber-200">{notice}</p>}
