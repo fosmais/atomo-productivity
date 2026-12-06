@@ -8,6 +8,7 @@ import MikaJourneyPlanner from "../dashboard/mika-journey-planner";
 import JourneyTrail from "./journey-trail";
 import MikaHelpDesk from "@/components/mika-help-desk";
 import GoalChips from "./goal-chips";
+import TodayBriefing from "./today-briefing";
 
 async function JourneyContent() {
   await connection();
@@ -67,6 +68,7 @@ async function JourneyContent() {
             </div>
           </header>
         )}
+        {returning && <TodayBriefing firstName={firstName} />}
         {!returning && (
           <section id="journey-create" aria-labelledby="first-win-title" className="scroll-mt-6 space-y-4 rounded-[24px] border border-violet-400/30 bg-[#120f2a] p-4 sm:p-6">
             <div>
