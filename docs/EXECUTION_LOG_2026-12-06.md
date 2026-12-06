@@ -313,3 +313,9 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Sem mudança em banco, auth, captcha ou segurança. CI: quality, myka-regression e Vercel verdes. Aguardando validação visual do dono antes de publicar.
 - Adendo: MIKA (Ajuda) incluída também em /termos e /privacidade (commit 385b9cf).
 - **Publicado em produção (06/12, ~12h25)** com aprovação do dono ("Aprovado"): PR #111 merge f95f936 → dpl_62Br6G5HmjHgZKMyF16jMTieM51B promovido. Verificado em www.myryra.com/termos: botões Voltar, "Voltar ao topo" e Ajuda presentes. Rollback: dpl_2R9DNbLCTuhCESZ1uzMV6DiMCr69.
+
+## 26. Textos da página inicial (PR #112, 06/12, ~13h50)
+- Dono avaliou "Como funciona" e "Por que a MYRYRA é diferente" e aprovou a proposta de reescrita ("seguir com a proposta").
+- Feito: passos com foco em resultado; pilares = evolução comprovada x sequência de dias, prova que se pode mostrar (certificado verificável /c/[token] + portfólio /p/[handle]), IA só age com o seu sim; privacidade como linha de confiança; destaque Modo Concurso (cadastro → /concurso, incluído na allowlist de retorno); "Your life. In sync." → "Sua vida em sintonia".
+- CI verde; preview dpl_GizQVUkq6PMHJTAGWVSMuMyaQCbw. Aguardando aprovação visual para publicar.
+- Nota: dono não via o botão Voltar em /termos após #111; servidor confirmado na versão nova (dpl_62Br…) → cache/aba antiga do navegador; orientado Ctrl+Shift+R / janela anônima.
