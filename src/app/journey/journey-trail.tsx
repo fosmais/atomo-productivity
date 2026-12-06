@@ -1,5 +1,6 @@
 "use client";
 import { detectLifeHappened } from "@/lib/journey/life-happened";
+import CalendarFeedPanel from "./calendar-feed-panel";
 import { educationalLessonFor } from "@/lib/journey/lesson-topics";
 
 import { useEffect, useRef, useState } from "react";
@@ -620,7 +621,7 @@ export default function JourneyTrail() {
       )}
       {current && <details id="journey-tools" className="mt-6 rounded-2xl border border-white/10 bg-slate-950/40 p-4">
         <summary className="cursor-pointer list-none">
-          <span className="flex items-center justify-between gap-3"><span><span className="block text-sm font-bold text-violet-100">🧰 Ferramentas da jornada</span><span className="mt-1 block text-xs text-slate-400">Agenda, prazo realista, replanejar, dupla de meta, certificado e portfólio.</span></span><span aria-hidden="true" className="text-violet-300">▾</span></span>
+          <span className="flex items-center justify-between gap-3"><span><span className="block text-sm font-bold text-violet-100">🧰 Ferramentas da jornada</span><span className="mt-1 block text-xs text-slate-400">Agenda (inclusive Outlook e Apple), prazo realista, replanejar, dupla de meta, certificado e portfólio.</span></span><span aria-hidden="true" className="text-violet-300">▾</span></span>
         </summary>
         <div className="mt-2">
       {current && missions.length > 0 && <div id="journey-replan" className="mt-4 scroll-mt-6 rounded-2xl border border-violet-400/30 bg-slate-900/70 p-4">
@@ -643,6 +644,7 @@ export default function JourneyTrail() {
       </div>}
       {current && !finished && current.status === "active" && <JourneyPacePanel key={"pace-" + current.id + (current.target_date ?? "")} journeyId={current.id} title={current.title} onTargetDateChanged={date => setJourneys(old => old.map(j => j.id === current.id ? { ...j, target_date: date } : j))} />}
       {current && !finished && current.status === "active" && <JourneyAgendaPlanner key={current.id} journeyId={current.id} />}
+      <CalendarFeedPanel />
       {current && done > 0 && <JourneyCertificatePanel key={"cert-" + current.id} journeyId={current.id} />}
       {current && current.status !== "archived" && <JourneyBuddyPanel key={"buddy-" + current.id} journeyId={current.id} />}
       <JourneyPortfolioPanel />
