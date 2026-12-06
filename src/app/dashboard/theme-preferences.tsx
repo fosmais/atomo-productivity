@@ -14,10 +14,7 @@ const palettes = {
 type Theme = keyof typeof palettes;
 const key = "myryra:background-theme:v1";
 function readTheme(): Theme {
-  try {
-    const value = localStorage.getItem(key);
-    if (value && Object.prototype.hasOwnProperty.call(palettes, value)) return value as Theme;
-  } catch { /* storage unavailable */ }
+  // Padrão visual único (06/12): sempre o tema MYRYRA; escolhas antigas são ignoradas.
   return "violet";
 }
 function applyTheme(value: Theme) {

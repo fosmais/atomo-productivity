@@ -4,13 +4,8 @@ import GlobalSearch from "./global-search";
 import { useVyraNavigation } from "./vyra-module-context";
 
 export const ORGANIZA_SECTIONS = [
-  { id: "home", label: "Resumo" },
   { id: "vyra-tasks", label: "Tarefas" },
   { id: "vyra-calendar", label: "Agenda" },
-  { id: "vyra-performance", label: "Evolução" },
-  { id: "vyra-finance", label: "Finanças" },
-  { id: "vyra-health", label: "Saúde" },
-  { id: "vyra-scheduling", label: "Agendamentos" },
   { id: "vyra-settings", label: "Minha conta" },
 ] as const;
 

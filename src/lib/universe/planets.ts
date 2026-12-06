@@ -6,6 +6,6 @@ export const PLANETS: Planet[] = [
   { id: "voce", label: "Você", icon: "◉", href: "/hoje", tagline: "Seu dia, conquistas e conta" },
   { id: "planeja", label: "Planeja", icon: "◈", href: "/journey", tagline: "Sonhos viram jornadas com missões" },
   { id: "ensina", label: "Ensina", icon: "✎", href: "/mika-professora", tagline: "Aulas, revisões e Modo Concurso" },
-  { id: "organiza", label: "Organiza", icon: "▦", href: "/dashboard#vyra-tasks", tagline: "Agenda, tarefas, finanças e saúde" },
+  { id: "organiza", label: "Organiza", icon: "▦", href: "/dashboard#vyra-tasks", tagline: "Tarefas, agenda e conta" },
   { id: "resolve", label: "Resolve", icon: "⚡", href: "/resolve", tagline: "A MIKA faz: Uber, rotas, reservas" },
 ];
