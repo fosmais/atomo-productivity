@@ -394,3 +394,4 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Organiza: removidos sidebar/cabeçalho antigo/MykaSupport; entram UniverseNav + "Sua vida organizada" + busca + abas. Tema padrão do painel = roxo MYRYRA (escolhas salvas respeitadas). CI verde. Aguardando autorização para publicar.
 - **16h46: #122 publicado** ("publicar #122"): merge 9ef29ee → dpl_5yKDS4FutrC9dq7acKSiXGheEgHy promovido. Rollback: dpl_5nG6KdUxdboZPffhY2fX9EF79RBo.
 - 16h50: dono ainda viu Organiza antigo; produção confirmada no deploy novo (dpl_5yKDS…, HTML com classes novas) → aba antiga presa à versão anterior. Criado PR #123: aviso 'Há uma nova versão · Atualizar' (compara data-dpl-id com /api/version).
+- **17h27: #123 publicado** ("publicar"): merge 3015b17 → dpl_HtWWcmph2FDFcG8bTbfznVLo45ef promovido. Rollback: dpl_5yKDS4FutrC9dq7acKSiXGheEgHy.
