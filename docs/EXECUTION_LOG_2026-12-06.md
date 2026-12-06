@@ -336,3 +336,9 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - #112 publicado (aprovado: "Próximos passos: APROVADO"): merge ed421c9 → dpl_9b4U9RdpQiEaDPtaVZdAfNkRWisN promovido e verificado em www.myryra.com. Rollback: dpl_62Br6G5HmjHgZKMyF16jMTieM51B.
 - Login em produção já sem a MIKA duplicada no desktop (verificado no HTML); o print do dono era versão em cache do navegador.
 - **14h33: dono autorizou** ("autorizo aplicar a correção do aceite em produção"). Migração legal_acceptance_evidence_source aplicada em PROD (qothgddrvrpeqsprslqk); constraint conferida com 'authenticated_rpc'. PR #113 mergeado. Pendente: confirmação do dono de que o aceite funcionou no celular.
+- 14h35: dono confirmou que o aceite funcionou ("conectou deu certo"); PROD com 2 aceites (1 usuário).
+
+## 29. Primeira vitória em 5 minutos (PR #114, 06/12, ~14h45)
+- Novo usuário na Jornada: planejador aberto logo abaixo do topo com exemplos de sonhos em um toque; após salvar a 1ª jornada, celebração + "Começar minha 1ª missão"; prompt da MIKA: 1ª missão feita hoje em até 10 min; aceite LGPD redireciona para a Jornada; removido "Your life. In sync." das telas.
+- CI verde; preview dpl_D3KcpuPWE7YGgGYsrwJSG8AgqnR6. Aguardando validação do dono para publicar.
+- Dono perguntou se há gateway melhor que Asaas: recomendação manter Asaas (integração pronta, Pix/boleto/cartão + NFS-e, sem mensalidade); Mercado Pago como alternativa; Stripe fraco para Pix/boleto.
