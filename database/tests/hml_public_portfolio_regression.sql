@@ -24,7 +24,7 @@ begin
   select id into m from public.myryra_journey_missions where journey_id = j limit 1;
   insert into public.myryra_journey_mission_assessment_policy(mission_id, owner_id, requires_assessment, minimum_score)
     values (m, a, true, 70) on conflict (mission_id) do update set requires_assessment = true;
-  insert into public.myryra_journey_assigned_exercises(mission_id, owner_id, version, exercise) values (m, a, 1, 'Explique.') returning id into ex;
+  insert into public.myryra_journey_assigned_exercises(mission_id, owner_id, version, exercise) values (m, a, 1, 'Explique o estatuto da ONG.') returning id into ex;
   insert into public.myryra_journey_learning_progress(mission_id, owner_id, answer, assessment_score, assessment_passed, assessment_attempts, assessed_at, assessed_exercise_id)
     values (m, a, 'ok', 90, true, 1, now(), ex);
   set local role service_role; update public.myryra_journey_missions set status='completed', completed_at=now() where id=m; reset role;
