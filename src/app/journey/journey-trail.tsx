@@ -493,11 +493,6 @@ export default function JourneyTrail() {
           <button type="button" onClick={() => setLifeDismissed(d => ({ ...d, [current.id]: true }))} className="min-h-11 rounded-xl border border-amber-200/40 px-4 text-sm text-amber-50 hover:bg-amber-400/10">Vou seguir do meu jeito</button>
         </div>
       </div>}
-      {current && missions.length > 0 && !finished && firstPending >= 0 && <div className="mt-4 rounded-2xl border border-fuchsia-400/35 bg-fuchsia-500/10 p-4" aria-label="Próxima missão da jornada">
-        <p className="text-xs font-bold uppercase tracking-wider text-fuchsia-200">🎯 Seu próximo passo</p>
-        <p className="mt-2 text-base font-semibold text-white">{missions[firstPending].title}</p>
-        <p className="mt-1 text-xs text-slate-300">Missão {firstPending + 1} de {missions.length} · {percent}% da jornada concluída</p>
-      </div>}
       {celebratedMission && !finished && <div role="status" className="mt-5 rounded-2xl border border-amber-300/50 bg-gradient-to-r from-violet-900/90 to-fuchsia-900/80 p-4 text-center shadow-[0_0_35px_rgba(232,121,249,0.2)]"><div aria-hidden="true" className="relative mx-auto flex h-20 w-28 items-center justify-center"><span className="absolute left-0 top-2 text-2xl motion-safe:animate-bounce">✨</span><span className="text-5xl motion-safe:animate-bounce">🪙</span><span className="absolute right-0 top-0 text-2xl motion-safe:animate-pulse">⭐</span><span className="absolute bottom-0 right-3 text-xl motion-safe:animate-bounce">✨</span></div><p className="mt-2 text-lg font-bold text-amber-200">Missão conquistada!</p>{earnedMyra && <p className="mt-2 text-2xl font-black text-amber-300 motion-safe:animate-pulse">+10 MYRAs 🪙</p>}<p className="mt-1 text-sm text-violet-100">A MIKA está celebrando seu progresso. Continue avançando pelo mapa!</p><button type="button" onClick={() => setCelebratedMission(null)} className="mt-3 rounded-xl border border-white/30 px-4 py-2 text-xs font-semibold text-white">Continuar minha aventura</button></div>}
       {current && finished && !loading && (
         <div role="status" aria-label="Jornada concluída" className="relative mt-6 overflow-hidden rounded-3xl border border-amber-300/50 bg-gradient-to-br from-amber-500/25 via-fuchsia-700/25 to-violet-900/80 p-6 text-center shadow-[0_0_60px_rgba(217,70,239,0.18)] sm:p-9">
