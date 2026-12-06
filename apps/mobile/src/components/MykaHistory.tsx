@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { supabase } from "../lib/supabase";
-import { mobileApi } from "../lib/mobile-api";
+import { isMobileApiError, mobileApi } from "../lib/mobile-api";
+import { readDraft, writeDraft } from "../lib/draft-store";
 import * as DocumentPicker from "expo-document-picker";
 import { MfaChallenge } from "./MfaChallenge";
 import { MykaVoiceRecorder } from "./MykaVoiceRecorder";
@@ -11,8 +12,18 @@ type Message = { id: string; role: string; content: string; created_at: string }
 export function MykaHistory({ userId }: { userId: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
-  const [draft, setDraft] = useState("");
-  const [attachment, setAttachment] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
+  // Draft and attachment live in a per-user in-memory store so they survive
+  // screen switches and token refreshes (never written to disk).
+  const [draft, setDraftState] = useState(() => readDraft<DocumentPicker.DocumentPickerAsset>(userId).text);
+  const [attachment, setAttachmentState] = useState(() => readDraft<DocumentPicker.DocumentPickerAsset>(userId).attachment);
+  const setDraft = useCallback((text: string) => {
+    setDraftState(text);
+    writeDraft(userId, { ...readDraft<DocumentPicker.DocumentPickerAsset>(userId), text });
+  }, [userId]);
+  const setAttachment = useCallback((file: DocumentPicker.DocumentPickerAsset | null) => {
+    setAttachmentState(file);
+    writeDraft(userId, { ...readDraft<DocumentPicker.DocumentPickerAsset>(userId), attachment: file });
+  }, [userId]);
   const [voiceUri, setVoiceUri] = useState<string | null>(null);
   const [transcribing, setTranscribing] = useState(false);
   const [sending, setSending] = useState(false);
@@ -66,7 +77,7 @@ export function MykaHistory({ userId }: { userId: string }) {
       const result = await mobileApi<unknown>("/api/myka/transcribe", { method: "POST", body: form }, userId);
       if (!result || typeof result !== "object" || !("text" in result) || typeof result.text !== "string") throw new Error("Transcrição inválida.");
       setDraft(result.text); setVoiceUri(null);
-    } catch (cause) { if (cause instanceof Error && cause.message === "Confirme seu segundo fator.") setMfaRequired(true); setError(cause instanceof Error ? cause.message : "Falha na transcrição."); }
+    } catch (cause) { if (isMobileApiError(cause, "MFA_REQUIRED")) setMfaRequired(true); setError(cause instanceof Error ? cause.message : "Falha na transcrição."); }
     finally { setTranscribing(false); }
   }
   async function send() {
@@ -92,7 +103,7 @@ export function MykaHistory({ userId }: { userId: string }) {
       if ("conversationId" in result && typeof result.conversationId === "string") setConversationId(result.conversationId);
       setReply(answer); setDraft(""); setAttachment(null);
       await load();
-    } catch (cause) { if (cause instanceof Error && cause.message === "Confirme seu segundo fator.") setMfaRequired(true); setError(cause instanceof Error ? cause.message : "Falha ao enviar mensagem."); }
+    } catch (cause) { if (isMobileApiError(cause, "MFA_REQUIRED")) setMfaRequired(true); setError(cause instanceof Error ? cause.message : "Falha ao enviar mensagem."); }
     finally { setSending(false); }
   }
   return <View style={styles.box}>
@@ -132,7 +143,7 @@ export function MykaHistory({ userId }: { userId: string }) {
 </Pressable>
     {reply ? <View style={styles.message}><Text style={styles.role}>MIKA · resposta recente</Text><Text style={styles.content}>{reply}</Text></View> : null}
     <Pressable accessibilityRole="button" onPress={() => void load()}><Text style={styles.action}>Atualizar mensagens</Text></Pressable>
-    {mfaRequired ? <MfaChallenge onVerified={() => { setMfaRequired(false); setError("Segundo fator confirmado. Tente enviar novamente."); }} /> : null}
+    {mfaRequired ? <MfaChallenge onVerified={() => { setMfaRequired(false); setError("Segundo fator confirmado. Sua mensagem foi mantida; toque em Enviar mensagem para reenviar."); }} /> : null}
     {error ? <Text style={styles.caption}>{error}</Text> : null}
     {loading ? <ActivityIndicator color="#B98AFF" /> : messages.length === 0 ? <Text style={styles.caption}>Nenhuma mensagem encontrada.</Text>
       : messages.map(message => <View key={message.id} style={styles.message}>
