@@ -27,10 +27,6 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
     if (!open || authed !== null) return;
     fetch("/api/support/tickets", { cache: "no-store" }).then(r => setAuthed(r.ok)).catch(() => setAuthed(false));
   }, [open, authed]);
-  useEffect(() => {
-    if (open && messages.length === 0 && authed !== null)
-      setMessages([{ role: "assistant", text: authed ? "Oi! Sou a MIKA 💜 Me conte o que está acontecendo. Se eu não resolver, abro um chamado com o nosso time pra você." : "Oi! Sou a MIKA 💜 Posso tirar dúvidas sobre a MYRYRA, os planos e como começar." }]);
-  }, [open, authed, messages.length]);
   useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }); }, [messages, ticket, protocol, open]);
   useEffect(() => {
     if (!open) return;
@@ -90,6 +86,8 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   }
 
   const suggestions = authed ? SUGGESTIONS_USER : SUGGESTIONS_GUEST;
+  const welcome: Msg = { role: "assistant", text: authed ? "Oi! Sou a MIKA 💜 Me conte o que está acontecendo. Se eu não resolver, abro um chamado com o nosso time pra você." : "Oi! Sou a MIKA 💜 Posso tirar dúvidas sobre a MYRYRA, os planos e como começar." };
+  const shown = authed === null ? messages : [welcome, ...messages];
   return (
     <div className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-4 z-50 lg:bottom-6 lg:right-6">
       {open && (
@@ -100,7 +98,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
             <button type="button" onClick={() => setOpen(false)} aria-label="Fechar ajuda" className="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10">✕</button>
           </header>
           <div role="log" aria-live="polite" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-            {messages.map((m, i) => <p key={i} className={m.role === "user" ? "ml-8 rounded-2xl rounded-br-sm bg-violet-600/60 px-3 py-2 text-white" : "mr-6 rounded-2xl rounded-bl-sm bg-white/[0.06] px-3 py-2"}>{m.text}</p>)}
+            {shown.map((m, i) => <p key={i} className={m.role === "user" ? "ml-8 rounded-2xl rounded-br-sm bg-violet-600/60 px-3 py-2 text-white" : "mr-6 rounded-2xl rounded-bl-sm bg-white/[0.06] px-3 py-2"}>{m.text}</p>)}
             {loading && <p className="mr-6 w-16 rounded-2xl bg-white/[0.06] px-3 py-2 text-slate-400" aria-label="MIKA digitando">•••</p>}
             {ticket && authed && (
               <div className="rounded-2xl border border-amber-300/40 bg-amber-300/10 p-3">
@@ -114,7 +112,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
                 </div>
               </div>
             )}
-            {!authed && authed !== null && messages.length > 2 && (
+            {!authed && authed !== null && messages.length > 1 && (
               <p className="rounded-xl bg-white/[0.04] p-3 text-xs text-slate-300">Para abrir um chamado, <Link href="/login" className="font-semibold text-violet-300 underline">entre na sua conta</Link> ou escreva para <a href="mailto:support@myryra.com" className="text-violet-300 underline">support@myryra.com</a>.</p>
             )}
             {protocol && <p className="text-center text-xs text-emerald-300">✓ Protocolo {protocol}</p>}
@@ -122,7 +120,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
             <div ref={endRef} />
           </div>
           <div className="border-t border-white/10 p-3">
-            {messages.length <= 1 && <div className="mb-2 flex flex-wrap gap-2">{suggestions.map(s => <button key={s} type="button" onClick={() => void ask(s)} className="rounded-full border border-violet-400/30 px-3 py-1 text-xs text-violet-200 hover:bg-violet-600/20">{s}</button>)}</div>}
+            {messages.length === 0 && <div className="mb-2 flex flex-wrap gap-2">{suggestions.map(s => <button key={s} type="button" onClick={() => void ask(s)} className="rounded-full border border-violet-400/30 px-3 py-1 text-xs text-violet-200 hover:bg-violet-600/20">{s}</button>)}</div>}
             {!authed && onStartFree && <button type="button" onClick={() => { setOpen(false); onStartFree(); }} className="mb-2 h-9 w-full rounded-lg bg-white/[0.06] text-xs font-semibold text-violet-100 hover:bg-white/10">Criar minha conta grátis</button>}
             <form onSubmit={submit} className="flex gap-2">
               <input aria-label="Escreva para a MIKA" value={draft} maxLength={500} onChange={e => setDraft(e.target.value)} placeholder={authed ? "Descreva sua dúvida ou problema..." : "Pergunte à MIKA..."} className="h-10 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-base text-white outline-none focus:border-violet-400" />
