@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 // Only features that exist today are listed here (product rule: never advertise unimplemented features).
 const steps = [
-  { n: "1", title: "Diga sua meta", text: "\"Quero passar na prova de inglês\", \"quero organizar minha rotina de estudos\". A MIKA entende e monta uma jornada com missões." },
+  { n: "1", title: "Diga sua meta", text: "\"Quero passar no concurso público\", \"quero abrir minha ONG\", \"quero tirar meu negócio do papel\". A MIKA entende e monta uma jornada com missões." },
   { n: "2", title: "Vira agenda", text: "Missões e aulas ganham horário na sua agenda, conectada ao Google Agenda. Nada é marcado sem a sua aprovação." },
   { n: "3", title: "A MIKA ensina", text: "A MIKA Professora dá aulas no seu nível e no seu ritmo: assunto, nível e duração escolhidos por você." },
   { n: "4", title: "Progresso que se prova", text: "A missão só conta quando você passa na avaliação. Sem atalhos: a recompensa MYRA é evolução de verdade." },
@@ -25,7 +25,7 @@ const steps = [
 const pillars = [
   { title: "Prova de progresso", text: "A maioria dos apps mede quantos dias seguidos você abriu o app. A MYRYRA mede se você evoluiu: recompensa só com avaliação aprovada." },
   { title: "IA que pede licença", text: "A MIKA propõe tarefas, eventos e aulas, mas só executa depois do seu sim. Você continua no controle da sua vida." },
-  { title: "Feita no Brasil, com LGPD", text: "Em português, com aceite de privacidade versionado, verificação em duas etapas e seus dados isolados por conta." },
+  { title: "Privacidade levada a sério", text: "Seus dados seguem a LGPD: aceite de privacidade registrado por versão, verificação em duas etapas e informações isoladas por conta." },
 ];
 
 // Static public page. Signed-in visitors are redirected to /dashboard in

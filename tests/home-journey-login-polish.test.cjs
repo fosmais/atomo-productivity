@@ -67,3 +67,11 @@ test("auth errors are shown in clear Portuguese, never raw English", () => {
   assert.doesNotMatch(login, /Feito no Brasil/);
   assert.match(login, /declara ter lido a/);
 });
+
+test("landing uses distinctive goal examples and no 'Feito no Brasil' badge", () => {
+  const landing = read("src/app/page.tsx");
+  assert.match(landing, /concurso público/);
+  assert.match(landing, /abrir minha ONG/);
+  assert.doesNotMatch(landing, /prova de inglês/);
+  assert.doesNotMatch(landing, /Feit[ao] no Brasil/);
+});
