@@ -297,7 +297,7 @@ export default function CalendarEvents() {
   }
 
   useEffect(() => {
-    // MYKA and other dashboard modules can save an event independently.
+    // MIKA and other dashboard modules can save an event independently.
     // Refresh when they notify us or when the user returns to this tab.
     let lastRefresh = 0;
     const refresh = () => {

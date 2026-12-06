@@ -26,7 +26,7 @@ export async function getGoogleBusyIntervals(): Promise<TimeInterval[]> {
   if (response.status === 409) {
     const detail: { code?: string } = await response.json().catch(() => ({}));
     if (detail.code === "GOOGLE_CALENDAR_RECONNECT_REQUIRED") {
-      throw new Error("Reconecte o Google Calendar na Agenda para que a MYKA confirme seus horários livres.");
+      throw new Error("Reconecte o Google Calendar na Agenda para que a MIKA confirme seus horários livres.");
     }
   }
   if (!response.ok) {

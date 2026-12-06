@@ -51,7 +51,7 @@ export default function FinanceInvestments() {
 
   function askMyka() {
     if (!result) { setHandoffError(true); return; }
-    const prompt = `MYKA, quero planejar meus investimentos para alcançar meu objetivo. Meu valor inicial simulado é ${format(number(initial))}, aporte mensal ${format(number(monthly))}, taxa hipotética ${number(rate)}% ${ratePeriod === "annual" ? "ao ano" : "ao mês"} e prazo de ${number(years)} anos. Antes de comparar opções como Tesouro Direto, CDB e fundos, pergunte meu objetivo, necessidade de liquidez, reserva de emergência, tolerância a perdas e experiência. Explique riscos, custos, impostos e diferenças, sem prometer ganhos ou indicar uma opção como a melhor sem conhecer meu perfil.`;
+    const prompt = `MIKA, quero planejar meus investimentos para alcançar meu objetivo. Meu valor inicial simulado é ${format(number(initial))}, aporte mensal ${format(number(monthly))}, taxa hipotética ${number(rate)}% ${ratePeriod === "annual" ? "ao ano" : "ao mês"} e prazo de ${number(years)} anos. Antes de comparar opções como Tesouro Direto, CDB e fundos, pergunte meu objetivo, necessidade de liquidez, reserva de emergência, tolerância a perdas e experiência. Explique riscos, custos, impostos e diferenças, sem prometer ganhos ou indicar uma opção como a melhor sem conhecer meu perfil.`;
     const goalContext = target.trim() && result.goalProgress !== null
       ? ` Meta de patrimônio: ${format(number(target))}. Projeção: ${format(result.balance)}. Progresso: ${result.goalProgress.toFixed(1)}%.`
       : "";
@@ -109,14 +109,14 @@ export default function FinanceInvestments() {
     </>}
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-400/40 bg-gradient-to-r from-violet-950/60 to-slate-950/70 p-4 sm:p-5">
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">✦ MYKA · Planejamento inteligente</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">✦ MIKA · Planejamento inteligente</p>
         <h4 className="mt-1 text-lg font-semibold text-white">Qual investimento combina com seu objetivo?</h4>
-        <p className="mt-1 max-w-xl text-sm text-slate-300">Converse com a MYKA para comparar alternativas, riscos, prazos e liquidez de acordo com suas necessidades.</p>
+        <p className="mt-1 max-w-xl text-sm text-slate-300">Converse com a MIKA para comparar alternativas, riscos, prazos e liquidez de acordo com suas necessidades.</p>
       </div>
-      <button type="button" onClick={askMyka} disabled={!result} className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">Perguntar à MYKA</button>
-      {handoffError && <p role="alert" className="w-full text-xs text-rose-300">Não foi possível transferir a simulação para a MYKA. Confira os valores e as permissões de armazenamento do navegador.</p>}
+      <button type="button" onClick={askMyka} disabled={!result} className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">Perguntar à MIKA</button>
+      {handoffError && <p role="alert" className="w-full text-xs text-rose-300">Não foi possível transferir a simulação para a MIKA. Confira os valores e as permissões de armazenamento do navegador.</p>}
     </div>
-    <p className="text-xs leading-5 text-slate-400">A MYKA oferece informações educativas e comparações, não consultoria individualizada nem recomendação de compra. Consulte um profissional habilitado para decisões personalizadas.</p>
+    <p className="text-xs leading-5 text-slate-400">A MIKA oferece informações educativas e comparações, não consultoria individualizada nem recomendação de compra. Consulte um profissional habilitado para decisões personalizadas.</p>
     <p className="text-xs leading-5 text-slate-400">Projeção matemática ilustrativa com taxa constante e capitalização mensal. Não considera impostos, inflação, tarifas, volatilidade ou risco de perda. Rentabilidade futura não é garantida. Nenhum dinheiro é investido pela MYRYRA.</p>
   </section>;
 }

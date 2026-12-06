@@ -5,7 +5,7 @@ import { useVyraNavigation } from "./vyra-module-context";
 
 const help: Record<string, { title: string; answer: string }> = {
   home: { title: "Hoje", answer: "Na tela Hoje você acompanha suas prioridades e acessa rapidamente o planejamento. Para personalizar sua rotina, abra Planner → Preferências de planejamento." },
-  "vyra-ai": { title: "MYKA AI", answer: "Na MYKA AI você pode conversar sobre tarefas e planejamento. Este painel é dedicado a dúvidas sobre o uso da plataforma." },
+  "vyra-ai": { title: "MIKA AI", answer: "Na MIKA AI você pode conversar sobre tarefas e planejamento. Este painel é dedicado a dúvidas sobre o uso da plataforma." },
   "vyra-planner": { title: "Planner", answer: "Abra Preferências de planejamento no início do Planner para configurar sua rotina. Depois, utilize as ferramentas de planejamento." },
   "vyra-tasks": { title: "Tarefas", answer: "Na tela Tarefas você acompanha suas atividades. Para importar tarefas CSV, vá a Preferências → Integrações de produtividade." },
   "vyra-calendar": { title: "Agenda", answer: "Na Agenda você visualiza compromissos. Para importar um calendário ICS ou configurar Google Calendar, abra Preferências → Integrações de produtividade." },
@@ -126,9 +126,9 @@ export default function MykaSupport() {
   }
 
   return <div className={`${activeModule === "home" && !open ? "hidden lg:block " : ""}fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-4 z-30 max-w-[calc(100vw-2rem)] lg:bottom-6 lg:right-8`}>
-    {open && <section role="dialog" aria-label="Ajuda e suporte MYKA" className="mb-3 flex max-h-[min(75vh,620px)] w-[min(92vw,380px)] flex-col overflow-hidden rounded-2xl border border-violet-400/40 bg-slate-950 text-white shadow-2xl shadow-violet-950/60">
+    {open && <section role="dialog" aria-label="Ajuda e suporte MIKA" className="mb-3 flex max-h-[min(75vh,620px)] w-[min(92vw,380px)] flex-col overflow-hidden rounded-2xl border border-violet-400/40 bg-slate-950 text-white shadow-2xl shadow-violet-950/60">
       <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-        <div><h3 className="font-semibold">MYKA · Ajuda e suporte</h3><p className="text-xs text-slate-400">Ajuda contextual · {context.title}</p></div>
+        <div><h3 className="font-semibold">MIKA · Ajuda e suporte</h3><p className="text-xs text-slate-400">Ajuda contextual · {context.title}</p></div>
         <button type="button" aria-label="Fechar suporte" onClick={() => setOpen(false)} className="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10">✕</button>
       </header>
       <div className="space-y-4 overflow-y-auto p-4">
@@ -162,8 +162,8 @@ export default function MykaSupport() {
         </div>
       </div>
     </section>}
-    <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={open ? "Fechar ajuda MYKA" : "Abrir ajuda MYKA"} className="flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-violet-400/50 bg-violet-700 p-2 text-sm lg:h-auto lg:w-auto lg:px-4 lg:py-3 font-semibold text-white shadow-lg shadow-violet-900/50 hover:bg-violet-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">
-      <span aria-hidden="true">✦</span> <span className="hidden lg:inline">{open ? "Fechar ajuda" : "Ajuda MYKA"}</span>
+    <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={open ? "Fechar ajuda MIKA" : "Abrir ajuda MIKA"} className="flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-violet-400/50 bg-violet-700 p-2 text-sm lg:h-auto lg:w-auto lg:px-4 lg:py-3 font-semibold text-white shadow-lg shadow-violet-900/50 hover:bg-violet-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">
+      <span aria-hidden="true">✦</span> <span className="hidden lg:inline">{open ? "Fechar ajuda" : "Ajuda MIKA"}</span>
     </button>
   </div>;
 }

@@ -98,21 +98,21 @@ async function DashboardContent() {
         <VyraSection
           id="vyra-ai"
           eyebrow="MYRYRA INTELLIGENCE"
-          title="Converse com a MYKA."
+          title="Converse com a MIKA."
           description="Sua assistente pessoal para transformar ideias em decisões e próximos passos."
         >
           <div className="min-w-0 space-y-4">
             <div className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-950/40 via-slate-900/75 to-slate-950/80 p-5 sm:p-7">
               <div className="flex flex-wrap items-center gap-3">
-                <img src="/myka-transparente.png" alt="MYKA" className="h-12 w-12 shrink-0 object-contain" />
+                <img src="/myka-transparente.png" alt="MIKA" className="h-12 w-12 shrink-0 object-contain" />
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">MYKA · Assistente pessoal</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">MIKA · Assistente pessoal</p>
                   <h3 className="mt-1 text-xl font-semibold tracking-tight text-white">Sua próxima ideia começa aqui.</h3>
                 </div>
               </div>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300">Converse naturalmente sobre prioridades, compromissos e objetivos. A MYKA ajuda você a organizar o que importa.</p>
+              <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300">Converse naturalmente sobre prioridades, compromissos e objetivos. A MIKA ajuda você a organizar o que importa.</p>
             </div>
-            <section className="min-w-0 rounded-2xl border border-white/15 bg-slate-900/75 p-3 sm:p-5" aria-label="Conversa com a MYKA">
+            <section className="min-w-0 rounded-2xl border border-white/15 bg-slate-900/75 p-3 sm:p-5" aria-label="Conversa com a MIKA">
               <CopilotChat />
             </section>
             <MikaJourneyPlanner />
@@ -124,7 +124,7 @@ async function DashboardContent() {
     id="vyra-tasks"
     eyebrow="MYRYRA WORKSPACE"
     title="Tarefas e Planejamento"
-    description="Organize suas tarefas, planeje seu dia e evolua com a MYKA."
+    description="Organize suas tarefas, planeje seu dia e evolua com a MIKA."
   >
     <TaskPlanningCards
       tasks={<div className="min-w-0 space-y-4">
@@ -139,7 +139,7 @@ async function DashboardContent() {
         <MyDay />
       </div>}
       intelligence={<div id="planner-intelligence" className="grid min-w-0 gap-4 scroll-mt-8 lg:grid-cols-2">
-        <FeatureAccordion id="daily-copilot" title="Copiloto diário" description="Planeje com a MYKA" userId={user.id}><DailyCopilot /></FeatureAccordion>
+        <FeatureAccordion id="daily-copilot" title="Copiloto diário" description="Planeje com a MIKA" userId={user.id}><DailyCopilot /></FeatureAccordion>
         <FeatureAccordion id="replan" title="Replanejamento" description="Reorganize tarefas atrasadas" userId={user.id}><SmartReplan /></FeatureAccordion>
         <div className="lg:col-span-2"><FeatureAccordion id="planning-settings" title="Preferências de planejamento" description="Horários e regras da rotina" userId={user.id}><PlanningSettings /></FeatureAccordion></div>
       </div>}

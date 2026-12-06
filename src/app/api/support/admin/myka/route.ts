@@ -28,7 +28,7 @@ export async function PATCH(request: Request) {
     }
     if (typeof body.reply === "string") {
       const reply = body.reply.trim();
-      if (!ticket.myka_authorized) return NextResponse.json({ error: "Autorize a MYKA neste chamado antes de enviar." }, { status: 403, headers });
+      if (!ticket.myka_authorized) return NextResponse.json({ error: "Autorize a MIKA neste chamado antes de enviar." }, { status: 403, headers });
       if (!reply || reply.length > 3000) return NextResponse.json({ error: "Resposta inválida." }, { status: 400, headers });
       const { error: insertError } = await admin.from("support_ticket_replies").insert({ ticket_id: body.id, author_type: "myka", author_id: user.id, body: reply });
       if (insertError) throw insertError;

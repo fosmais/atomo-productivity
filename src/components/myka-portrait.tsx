@@ -7,7 +7,7 @@ export default function MykaPortrait({ className = "h-full w-full" }: { classNam
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
-      <span role="img" aria-label="MYKA, sua assistente inteligente" className={`${className} flex items-center justify-center rounded-full bg-cyan-950/80 text-cyan-100`}>
+      <span role="img" aria-label="MIKA, sua assistente inteligente" className={`${className} flex items-center justify-center rounded-full bg-cyan-950/80 text-cyan-100`}>
         <span aria-hidden="true" className="text-lg font-bold leading-none">M</span>
       </span>
     );

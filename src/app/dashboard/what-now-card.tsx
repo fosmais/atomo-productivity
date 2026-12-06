@@ -68,14 +68,14 @@ export default function WhatNowCard() {
     <section className="rounded-3xl border border-violet-400/25 bg-gradient-to-br from-violet-950/65 via-[#15112e] to-slate-950 p-5 shadow-[0_20px_70px_-35px_rgba(124,58,237,0.55)] sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <FeatureHint label="✦ MYKA · WHAT NOW?" title="Como funciona o What Now?" description="A MYKA cruza suas tarefas pendentes, prioridades, prazos e durações estimadas com os horários disponíveis na MYRYRA e os compromissos bloqueantes do Google Calendar." tip="A sugestão é opcional. Nenhuma tarefa é iniciada nem nenhum compromisso é alterado automaticamente. Informe a duração estimada das tarefas para melhorar as recomendações." />
+          <FeatureHint label="✦ MIKA · WHAT NOW?" title="Como funciona o What Now?" description="A MIKA cruza suas tarefas pendentes, prioridades, prazos e durações estimadas com os horários disponíveis na MYRYRA e os compromissos bloqueantes do Google Calendar." tip="A sugestão é opcional. Nenhuma tarefa é iniciada nem nenhum compromisso é alterado automaticamente. Informe a duração estimada das tarefas para melhorar as recomendações." />
 
           <h2 className="mt-2 text-2xl font-semibold text-white">
             O que vale a pena fazer agora?
           </h2>
 
           <p className="mt-2 text-sm text-slate-400">
-            A MYKA ajuda você a escolher a próxima tarefa com base em prioridades, prazos, duração e horários livres.
+            A MIKA ajuda você a escolher a próxima tarefa com base em prioridades, prazos, duração e horários livres.
           </p>
         </div>
 
