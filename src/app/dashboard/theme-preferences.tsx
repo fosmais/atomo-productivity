@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const palettes = {
-  violet: ["Roxo original", "#100b29", "#251847", "#8b5cf6"],
+  violet: ["MYRYRA (padrão)", "#070b1a", "#15132e", "#8b5cf6"],
   flow: ["Azul profundo", "#081321", "#162d48", "#60a5fa"],
   navy: ["Midnight Blue", "#071a32", "#193e60", "#38bdf8"],
   graphite: ["Grafite", "#18181b", "#303038", "#a1a1aa"],
@@ -18,7 +18,7 @@ function readTheme(): Theme {
     const value = localStorage.getItem(key);
     if (value && Object.prototype.hasOwnProperty.call(palettes, value)) return value as Theme;
   } catch { /* storage unavailable */ }
-  return "flow";
+  return "violet";
 }
 function applyTheme(value: Theme) {
   const root = document.getElementById("dashboard-top")?.parentElement;
@@ -34,7 +34,7 @@ export function DashboardThemeInitializer() {
   return null;
 }
 export default function ThemePreferences() {
-  const [theme, setTheme] = useState<Theme>("flow");
+  const [theme, setTheme] = useState<Theme>("violet");
   useEffect(() => {
     let active = true;
     queueMicrotask(() => { if (active) { const saved = readTheme(); setTheme(saved); applyTheme(saved); } });
