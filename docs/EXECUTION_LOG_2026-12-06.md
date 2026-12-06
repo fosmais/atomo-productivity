@@ -133,3 +133,12 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
   - HML: `database/tests/hml_journey_agenda_booking_regression.sql`, A1–A5 **pass**;
   - CI `tsc`/`lint`/`build` success (`5de1b41`); preview `atomo-productivity-qk62ejten-fosmais.vercel.app` responde 401 sem sessão.
 - Status: implementado e testado tecnicamente; **aguarda homologação visual**; não publicado em produção.
+
+## 12. Certificado de Progresso verificável — E1 (06/12)
+- **PR #97** `feat/progress-certificate-20261206` (empilhado sobre o #96).
+- Banco: migração `20261206120000_progress_certificates.sql` aplicada **só no HML**. Tabela com RLS, sem acesso anônimo; funções `issue` (contagem calculada pelo banco a partir das missões com avaliação aprovada), `revoke` e `get_public_certificate` (só por código; não expõe ids).
+- Regressão HML `hml_progress_certificate_regression.sql` @ `c23076a`: **C1–C10 pass**.
+- Web: API `/api/journeys/[id]/certificate` (MFA e aceite legal), página pública `/c/[token]` (`noindex`, Suspense, `connection()` para renderizar a cada acesso) e painel na Jornada (gerar, compartilhar, atualizar, revogar).
+- Contrato 5/5; CI success (`ac35dbb`).
+- Ponta a ponta no preview: emissão → página correta → revogação refletida em ~1 s. Encontrado e corrigido cache da resposta antes da publicação.
+- Para PROD: exige aplicar a migração no banco de produção (só adiciona objetos novos) e publicar o #96 junto. Aguarda homologação visual e autorização.
