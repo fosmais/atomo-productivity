@@ -38,6 +38,7 @@ async function JourneyContent() {
               <div className="mt-3 flex flex-wrap gap-2">
                 <a href="#journey-trail" className="inline-flex min-h-10 items-center rounded-xl bg-violet-500 px-4 text-sm font-semibold text-white hover:bg-violet-400">Ver minha próxima missão ↓</a>
                 <a href="#journey-create-details" className="inline-flex min-h-10 items-center rounded-xl border border-violet-300/30 bg-white/5 px-4 text-sm font-semibold text-violet-100 hover:bg-white/10">＋ Nova jornada</a>
+                <Link href="/concurso" className="inline-flex min-h-10 items-center rounded-xl border border-orange-300/40 bg-orange-400/10 px-4 text-sm font-semibold text-orange-100 hover:bg-orange-400/20">📄 Modo Concurso</Link>
               </div>
             </div>
           </header>
@@ -53,6 +54,7 @@ async function JourneyContent() {
                 <div className="mt-5 flex flex-wrap gap-3">
                   <a href="#journey-create-details" className="inline-flex min-h-11 items-center rounded-xl bg-violet-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 hover:bg-violet-400">＋ Criar jornada</a>
                   <a href="#journey-trail" className="inline-flex min-h-11 items-center rounded-xl border border-violet-300/30 bg-white/5 px-5 text-sm font-semibold text-violet-100 hover:bg-white/10">Explorar minhas jornadas ↓</a>
+                  <Link href="/concurso" className="inline-flex min-h-11 items-center rounded-xl border border-orange-300/40 bg-orange-400/10 px-5 text-sm font-semibold text-orange-100 hover:bg-orange-400/20">📄 Vou prestar concurso</Link>
                 </div>
               </div>
               <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-full border border-violet-400/40 bg-violet-950/40 shadow-[0_0_45px_rgba(139,92,246,.25)] sm:h-48 sm:w-48">
