@@ -38,6 +38,8 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
     const errorCode = params.get("error");
     const requestedReturn = params.get("next");
+    const referral = params.get("ref");
+    if (referral && /^[A-Za-z2-9]{8}$/.test(referral)) { try { localStorage.setItem("myryra_ref", referral.toUpperCase()); } catch { /* storage unavailable */ } }
     queueMicrotask(() => {
       if (!active) return;
       if (params.get("mode") === "signup") setMode("signup");
