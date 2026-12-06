@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { HOME_PATH, safeReturnPath } from "@/lib/auth/safe-return";
 
 type LegalDocument = {
   type: "terms" | "privacy_notice";
@@ -20,6 +22,11 @@ export default function PrivacyAcceptancePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const router = useRouter();
+  // After accepting, go straight to the Journey (main screen) or an allowlisted return path.
+  function continuePath() {
+    try { return safeReturnPath(new URLSearchParams(window.location.search).get("next")) ?? HOME_PATH; } catch { return HOME_PATH; }
+  }
 
   async function refresh() {
     const response = await fetch("/api/privacy/readiness", { cache: "no-store" });
@@ -67,7 +74,11 @@ export default function PrivacyAcceptancePage() {
         }
       }
       const latest = await refresh();
-      if (latest.ready) setNotice("Aceites registrados. Você pode continuar usando sua conta.");
+      if (latest.ready) {
+        setNotice("Aceites registrados. Levando você para a sua Jornada...");
+        router.replace(continuePath());
+        router.refresh();
+      }
       else setNotice("Registro atualizado. Confira os documentos pendentes.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível concluir.");
@@ -115,7 +126,7 @@ export default function PrivacyAcceptancePage() {
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       {notice && <p role="status" className="text-sm text-emerald-300">{notice}</p>}
       {state?.ready ? (
-        <a href="/journey" className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-semibold">Continuar</a>
+        <button type="button" onClick={() => { router.replace(continuePath()); router.refresh(); }} className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-semibold">Continuar para minha Jornada</button>
       ) : (
         <button type="button" disabled={busy || !state || state.documents.length !== 2 || state.documents.some((document) =>
           !document.published || (!document.accepted && (!document.publicUrl || !/^https:\/\//i.test(document.publicUrl) || !selected[document.type]))

@@ -6,6 +6,7 @@ import { createJourneyDraft, type JourneyDraft } from "@/lib/journey/create-jour
 
 export default function MikaJourneyPlanner() {
   const [title, setTitle] = useState("");
+  const [justCreated, setJustCreated] = useState(false);
   const [context, setContext] = useState("");
   const [targetDate, setTargetDate] = useState("");
   const [days, setDays] = useState(3);
@@ -176,6 +177,19 @@ export default function MikaJourneyPlanner() {
     return () => { active = false; };
   }, []);
 
+  // Goal chips on the Journey page prefill the objective (first-win onboarding).
+  useEffect(() => {
+    function onPrefill(event: Event) {
+      const goal = (event as CustomEvent<{ goal?: unknown }>).detail?.goal;
+      if (typeof goal !== "string" || !goal.trim()) return;
+      setTitle(goal.trim().slice(0, 120));
+      confirmationKeyRef.current = null;
+      setDraft(null); setSnapshotId(null); setSaved(false); setMessage(""); setJustCreated(false);
+      requestAnimationFrame(() => document.getElementById("journey-goal-input")?.focus());
+    }
+    window.addEventListener("myryra:prefill-goal", onPrefill);
+    return () => window.removeEventListener("myryra:prefill-goal", onPrefill);
+  }, []);
 
   async function submit(confirm: boolean) {
     if (submittingRef.current || (confirm && saved)) return;
@@ -249,7 +263,8 @@ export default function MikaJourneyPlanner() {
       if (confirm) {
         if (typeof payload.journey?.id !== "string") throw new Error("A jornada foi salva, mas não foi possível identificá-la. Atualize a página para encontrá-la.");
         setSaved(true);
-        setMessage("Jornada salva com sucesso.");
+        setJustCreated(true);
+        setMessage("");
         window.dispatchEvent(new CustomEvent("myryra:journey-created", { detail: { journeyId: payload.journey.id } }));
         await refreshJourneys(true);
       } else {
@@ -266,6 +281,7 @@ export default function MikaJourneyPlanner() {
   }
 
   function resetDraft() {
+    setJustCreated(false);
     confirmationKeyRef.current = null;
     setDraft(null);
     setSnapshotId(null);
@@ -279,7 +295,7 @@ export default function MikaJourneyPlanner() {
       <p className="mt-1 text-sm text-slate-300">Escolha um sonho. A MIKA prepara um primeiro plano para você revisar.</p>
       <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); if (!busy && !draft) void submit(false); }}>
         <label className="block text-sm">Meu objetivo
-          <input required maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); resetDraft(); }}
+          <input id="journey-goal-input" required maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); resetDraft(); }}
             placeholder="Ex.: aprender italiano para conversar em viagens" className="mt-1 w-full rounded-lg border border-white/20 bg-slate-950 p-3 text-white" />
           <span className="mt-1 block text-xs text-slate-300">Conte o que quer alcançar e para quê. Ex.: correr 10 km sem parar, começando do zero.</span>
         </label>
@@ -330,6 +346,13 @@ export default function MikaJourneyPlanner() {
             className="rounded-lg border border-white/30 px-4 py-2">Editar objetivo</button>
         </div>
       </div>}
+      {justCreated && saved && (
+        <div role="status" className="mt-4 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-4">
+          <p className="text-base font-bold text-emerald-100">🎉 Jornada criada! Agora, sua primeira vitória.</p>
+          <p className="mt-1 text-sm text-emerald-50/90">A primeira missão foi pensada para caber em poucos minutos. Faça agora e veja seu progresso começar hoje.</p>
+          <a href="#journey-trail" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">Começar minha 1ª missão ↓</a>
+        </div>
+      )}
       {message && <p role="status" className="mt-3 text-sm">{message}</p>}
       <div className="mt-5 border-t border-white/15 pt-4">
         <h4 className="font-semibold">Minhas jornadas</h4>

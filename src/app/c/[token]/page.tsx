@@ -88,7 +88,7 @@ export default function CertificatePage({ params }: { params: Promise<{ token: s
     <main className="min-h-screen bg-[#0C0816] px-4 py-10 text-white">
       <header className="mx-auto mb-8 flex max-w-2xl items-center justify-between">
         <Link href="/" className="text-lg font-extrabold tracking-[0.3em]">MYRYRA</Link>
-        <span className="text-xs text-violet-300">Your life. In sync.</span>
+        <span className="text-xs text-violet-300">Metas que viram agenda. Progresso que se prova.</span>
       </header>
       <Suspense fallback={<p className="text-center text-sm text-violet-200">Verificando certificado...</p>}>
         <CertificateView params={params} />

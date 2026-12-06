@@ -27,7 +27,10 @@ test("journey is the default home after login, with an allowlisted return", () =
 test("journey home enforces the same legal gate as the dashboard", () => {
   const page = read("src/app/journey/page.tsx");
   assert.match(page, /hasCurrentLegalAcceptance\(user\.id\)\)\) redirect\("\/privacy\/accept"\)/);
-  assert.match(read("src/app/privacy/accept/page.tsx"), /href="\/journey"/);
+  const accept = read("src/app/privacy/accept/page.tsx");
+  assert.match(accept, /safeReturnPath\(/);
+  assert.match(accept, /HOME_PATH/);
+  assert.match(accept, /router\.replace\(continuePath\(\)\)/);
 });
 
 test("captcha shows a loading state instead of an empty box", () => {
