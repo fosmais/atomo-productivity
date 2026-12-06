@@ -365,3 +365,10 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Pedido do dono: Modo Concurso ruim ao lado de "Nova jornada"; tela com excesso de elementos.
 - Feito: topo com 1 ação principal + Nova jornada; Modo Concurso movido para a criação de jornada; chips de jornada; 1 barra de progresso (havia 2); Editar ao lado do título/Excluir dentro da edição; mapa de missões logo após o próximo passo; ferramentas agrupadas em "🧰 Ferramentas da jornada" (recolhido); removidos cartão MYRA duplicado, rodapé desatualizado e rótulos redundantes. Teste tests/journey-layout.test.cjs. CI verde. Aguardando autorização para publicar.
 - **15h37: #116 publicado** ("Publicar"): merge 88ad94e → dpl_6J5vxmMBBTk3Gw2YLYcfYQifghBb promovido. Rollback: dpl_9UfBVgCLDwAi7b8jW3mPY98PRcpP.
+
+## 33. Professora, agenda externa e resumo do dia (PRs #117–#119, 06/12, ~16h)
+- Dono aprovou a ordem proposta ("Faça").
+- #117 MIKA Professora: tela com uma pergunta ("O que você quer aprender hoje?"), jornadas como atalhos, ajustes e histórico recolhidos; revisão espaçada 1/3/7 dias (migração 20261206180000_lesson_reviews, RLS dono, RPCs com MFA). HML R1–R9 PASS.
+- #118 Link de agenda ICS (Outlook/Apple/Google): token exibido uma vez, só hash SHA-256 no banco (coluna ilegível), 1 link por pessoa, revogável; feed público somente leitura com missões pendentes com data e aulas agendadas (migração 20261206190000_calendar_feed). HML C1–C8 PASS.
+- #119 "Seu dia com a MIKA": rota somente leitura /api/mika/today + cartão na Jornada; substitui o cartão "Seu próximo passo".
+- CI verde nos três. Aguardando autorização para publicar (inclui aplicar as 2 migrações em PROD).
