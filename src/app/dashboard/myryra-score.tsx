@@ -54,7 +54,7 @@ export default function MyryraScore({metrics,loading}:{metrics:VyraMetrics|null;
    ctx.fillStyle="#c4b5fd";ctx.font="44px Arial";ctx.fillText("MYRYRA SCORE",540,810);
    ctx.fillStyle="#ffffff";ctx.font="38px Arial";ctx.fillText("Minha evolução em tarefas",540,1010);
    ctx.fillStyle="#c4b5fd";ctx.font="30px Arial";ctx.fillText(String(metrics?.completed??0)+" de "+String(metrics?.total??0)+" tarefas concluídas",540,1070);
-   // Reuse the existing MYKA artwork; crop to the upper portrait area and mask as a face cameo.
+   // Reuse the existing MIKA artwork; crop to the upper portrait area and mask as a face cameo.
    const portrait=new Image();
    portrait.src="/myka-transparente.png";
    try {

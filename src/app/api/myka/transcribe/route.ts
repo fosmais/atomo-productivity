@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     if (!text) return NextResponse.json({ error: "Nenhuma fala reconhecida." }, { status: 422 });
     return NextResponse.json({ text }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
-    console.error("Falha na transcrição MYKA:", error);
+    console.error("Falha na transcrição MIKA:", error);
     return NextResponse.json({ error: "Não foi possível transcrever o áudio." }, { status: 500 });
   }
 }

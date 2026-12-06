@@ -91,6 +91,23 @@ export async function PATCH(request: Request, context: Context) {
     if (linkedLessonError) return NextResponse.json({ error: "Não foi possível verificar a aula da MIKA." }, { status: 503 });
     const requiresAssessment = educationalMission.test(missionDetails.title) || policy?.requires_assessment === true || !!linkedLesson;
     const minimumScore = policy?.minimum_score ?? 70;
+    // Missions created without an explicit policy (non-educational titles) were rejected by the
+    // database completion guard ("Missao sem politica de avaliacao"). Record the policy server-side
+    // with the same classification used above. The database still refuses to waive assessment for
+    // a mission that already has an assigned exercise, so this cannot bypass FAIL 27 protections.
+    if (!policy) {
+      const { error: initError } = await createSupabaseAdmin().rpc("myryra_initialize_mission_policy", {
+        p_mission_id: missionId,
+        p_owner_id: user.id,
+        p_requires_assessment: requiresAssessment,
+      });
+      if (initError) {
+        return NextResponse.json(
+          { error: "Não foi possível preparar a missão para conclusão. Atualize a jornada e tente novamente.", code: "MISSION_POLICY_INIT_FAILED" },
+          { status: initError.code === "23514" ? 409 : 503, headers: { "Cache-Control": "private, no-store" } },
+        );
+      }
+    }
     if (requiresAssessment) {
       const { data: learning, error: learningError } = await supabase.from("myryra_journey_learning_progress")
         .select("answer,feedback,assessment_passed,assessment_score").eq("mission_id", missionId).eq("owner_id", user.id).maybeSingle();

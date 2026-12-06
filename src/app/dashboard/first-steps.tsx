@@ -6,7 +6,7 @@ import { useVyraActiveModule, useVyraNavigation } from "./vyra-module-context";
 const steps = [
   { label: "Criar sua primeira tarefa", target: "vyra-tasks" },
   { label: "Organizar a agenda", target: "vyra-calendar" },
-  { label: "Conversar com a MYKA", target: "vyra-ai" },
+  { label: "Conversar com a MIKA", target: "vyra-ai" },
   { label: "Conhecer o Meu Dia", target: "vyra-planner" },
 ];
 

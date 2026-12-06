@@ -86,7 +86,7 @@ export async function POST(request: Request) {
       }
     }
 
-    // File analysis consumes the same daily AI allowance as MYKA chat.
+    // File analysis consumes the same daily AI allowance as MIKA chat.
     let rateLimit: Awaited<ReturnType<typeof checkConciergeRateLimit>>;
     try {
       rateLimit = await checkConciergeRateLimit(user.id);
