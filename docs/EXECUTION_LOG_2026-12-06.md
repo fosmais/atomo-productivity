@@ -372,3 +372,5 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - #118 Link de agenda ICS (Outlook/Apple/Google): token exibido uma vez, só hash SHA-256 no banco (coluna ilegível), 1 link por pessoa, revogável; feed público somente leitura com missões pendentes com data e aulas agendadas (migração 20261206190000_calendar_feed). HML C1–C8 PASS.
 - #119 "Seu dia com a MIKA": rota somente leitura /api/mika/today + cartão na Jornada; substitui o cartão "Seu próximo passo".
 - CI verde nos três. Aguardando autorização para publicar (inclui aplicar as 2 migrações em PROD).
+- **16h: #117, #118, #119 publicados** ("Publicar"): merges 6cc96f6, a48fecf, 3df5716 → dpl_57uz3EvxejBpRnQbsnsnehzb5uhP promovido. Rollback: dpl_6J5vxmMBBTk3Gw2YLYcfYQifghBb.
+- PROD migrações: lesson_reviews APLICADA. calendar_feed NÃO aplicada — a confirmação do Supabase ficou sem resposta (timeout). Até aplicar, o botão "Gerar meu link" mostra erro amigável; nada mais é afetado. Pendente: reaplicar com o dono confirmando no Supabase.
