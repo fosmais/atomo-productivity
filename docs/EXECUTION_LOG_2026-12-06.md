@@ -392,3 +392,4 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Feedback do dono após #121: Organiza confuso (menu lateral + cores azuis + botão próprio) e falta de padrão de cor/posição de menu.
 - Decisão registrada em docs/DESIGN_SYSTEM.md: planetas na barra superior fixa (computador) e inferior (celular); seções como abas abaixo do título; sem menus laterais; paleta única (#070b1a, cartões escuros, violeta); um único "✦ MIKA".
 - Organiza: removidos sidebar/cabeçalho antigo/MykaSupport; entram UniverseNav + "Sua vida organizada" + busca + abas. Tema padrão do painel = roxo MYRYRA (escolhas salvas respeitadas). CI verde. Aguardando autorização para publicar.
+- **16h46: #122 publicado** ("publicar #122"): merge 9ef29ee → dpl_5yKDS4FutrC9dq7acKSiXGheEgHy promovido. Rollback: dpl_5nG6KdUxdboZPffhY2fX9EF79RBo.
