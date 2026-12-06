@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import { noStore, readSmallJson, requireUser } from "@/lib/supabase/route-auth";
+import { checkDocumentPlanFeature } from "@/lib/billing/plan-limits";
 import { validateEditalExtraction } from "@/lib/concurso/edital";
 import { buildConcursoDraft } from "@/lib/concurso/study-plan";
 import { storeJourneySnapshot } from "@/lib/journey/journey-snapshot-store";
@@ -17,6 +18,10 @@ export async function POST(request: Request) {
   if (!edital.examDate) return NextResponse.json({ error: "Informe a data da prova." }, { status: 400, headers: noStore });
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
+  try {
+    const denial = await checkDocumentPlanFeature(auth.user.id);
+    if (denial) return NextResponse.json({ error: denial.error, code: denial.code, upgradeUrl: denial.upgradeUrl }, { status: 403, headers: noStore });
+  } catch { return NextResponse.json({ error: "Não foi possível verificar seu plano. Tente de novo." }, { status: 503, headers: noStore }); }
   if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" && !(await hasCurrentLegalAcceptance(auth.user.id, auth.supabase)))
     return NextResponse.json({ error: "Aceite dos documentos legais vigentes necessário.", code: "LEGAL_ACCEPTANCE_REQUIRED" }, { status: 403, headers: noStore });
   let plan;

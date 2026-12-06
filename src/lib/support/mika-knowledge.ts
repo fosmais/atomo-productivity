@@ -11,7 +11,7 @@ PORTFÓLIO: página pública opcional /p/endereço com os certificados ativos; "
 RETROSPECTIVA: /retrospectiva, resumo do ano com imagem para compartilhar.
 MODO CONCURSO: botão "📄 Modo Concurso" na Jornada; enviar PDF do edital (até 8 MB) ou colar o conteúdo programático; revisar matérias/pesos/data; criar jornada.
 CONTA: verificação em duas etapas (autenticador) recomendada; "Esqueci minha senha" no login; aceite dos Termos e da Política de Privacidade é obrigatório uma vez por versão.
-PLANOS: Free R$0 (10 interações/dia com a MIKA). Pro R$29,90/mês (100/dia). Premium R$49,90/mês (250/dia). Pro e Premium AINDA NÃO podem ser contratados; não há cobrança. Formas de pagamento serão informadas no checkout quando abrir. Cancelamento sem multa; arrependimento em 7 dias (CDC).
+PLANOS (servem para qualquer meta; mudam quanto a MIKA faz por você): Free R$0 — 1 jornada ativa por vez, 10 interações/dia com a MIKA, certificado, portfólio, retrospectiva, dupla com 1 pessoa. Pro R$29,90/mês ou R$299/ano — até 5 jornadas ativas, 100/dia, plano a partir de documento (ex.: edital), dupla com até 3 pessoas. Premium R$49,90/mês ou R$499/ano — jornadas ilimitadas, 250/dia, insights avançados, atendimento prioritário, MIKA no WhatsApp em breve. Para liberar espaço no Free, pause ou conclua uma jornada; nada se perde. Pro e Premium AINDA NÃO podem ser contratados; não há cobrança. Formas de pagamento serão informadas no checkout quando abrir. Cancelamento sem multa; arrependimento em 7 dias (CDC).
 MYRAs: pontos virtuais sem valor monetário.
 PRIVACIDADE: pedidos LGPD (acesso, correção, exclusão, portabilidade) pelo e-mail support@myryra.com; páginas /termos e /privacidade.
 ANDROID: o app pode pedir para aceitar os documentos pelo site uma vez.

@@ -46,6 +46,8 @@ export async function getUserEntitlements(userId: string) {
     planId,
     name: plan.name,
     aiMessagesPerDay: plan.aiMessagesPerDay,
+    activeJourneys: plan.activeJourneys as number | null,
+    buddiesPerJourney: plan.buddiesPerJourney,
     features: [...plan.features] as string[],
     hasFeature: (feature: string) => hasBillingFeature(planId, feature),
   };

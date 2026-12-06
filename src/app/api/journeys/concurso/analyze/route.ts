@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import { checkConciergeRateLimit } from "@/lib/rate-limit";
 import { noStore, requireUser } from "@/lib/supabase/route-auth";
+import { checkDocumentPlanFeature } from "@/lib/billing/plan-limits";
 import { validateEditalExtraction } from "@/lib/concurso/edital";
 
 // Modo Concurso — the MIKA reads an edital (PDF or pasted text) and returns a structured,
@@ -27,6 +28,11 @@ export async function POST(request: Request) {
   if ("response" in auth) return auth.response;
   if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" && !(await hasCurrentLegalAcceptance(auth.user.id, auth.supabase)))
     return NextResponse.json({ error: "Aceite dos documentos legais vigentes necessário.", code: "LEGAL_ACCEPTANCE_REQUIRED" }, { status: 403, headers: noStore });
+  try {
+    const denial = await checkDocumentPlanFeature(auth.user.id);
+    if (denial)
+    return NextResponse.json({ error: denial.error, code: denial.code, upgradeUrl: denial.upgradeUrl }, { status: 403, headers: noStore });
+  } catch { return NextResponse.json({ error: "Não foi possível verificar seu plano. Tente de novo." }, { status: 503, headers: noStore }); }
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "A leitura de edital está indisponível no momento." }, { status: 503, headers: noStore });
   try {

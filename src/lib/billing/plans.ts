@@ -12,6 +12,8 @@ export const BILLING_PLANS = {
     yearlyPriceCents: 0,
     currency: "BRL",
     aiMessagesPerDay: 10,
+    activeJourneys: 1,
+    buddiesPerJourney: 1,
     features: ["agenda", "tasks", "calendar_basic", "what_now_basic"],
   },
   pro: {
@@ -21,7 +23,9 @@ export const BILLING_PLANS = {
     yearlyPriceCents: 29900, // 2 meses grátis
     currency: "BRL",
     aiMessagesPerDay: 100,
-    features: ["agenda", "tasks", "smart_calendar", "what_now", "daily_briefing", "autopilot", "weekly_intelligence"],
+    activeJourneys: 5,
+    buddiesPerJourney: 3,
+    features: ["agenda", "tasks", "smart_calendar", "what_now", "daily_briefing", "autopilot", "weekly_intelligence", "document_plan"],
   },
   premium: {
     id: "premium",
@@ -30,7 +34,9 @@ export const BILLING_PLANS = {
     yearlyPriceCents: 49900, // 2 meses grátis
     currency: "BRL",
     aiMessagesPerDay: 250,
-    features: ["agenda", "tasks", "smart_calendar", "what_now", "daily_briefing", "autopilot", "weekly_intelligence", "advanced_insights", "goals"],
+    activeJourneys: null, // ilimitadas
+    buddiesPerJourney: 3,
+    features: ["agenda", "tasks", "smart_calendar", "what_now", "daily_briefing", "autopilot", "weekly_intelligence", "advanced_insights", "goals", "document_plan"],
   },
 } as const;
 

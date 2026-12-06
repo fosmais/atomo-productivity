@@ -8,34 +8,36 @@ import MikaHelpDesk from "@/components/mika-help-desk";
 // Presentation only. Entitlements still come from BILLING_PLANS + verified subscription on the server.
 const details = {
   free: {
-    tagline: "Para começar a transformar metas em ação.",
-    highlights: ["Jornadas com missões e agenda", "Certificado de progresso verificado", "Dupla de meta", "Retrospectiva do ano"],
+    tagline: "Para tirar seu primeiro sonho do papel.",
+    highlights: ["1 jornada ativa por vez", "Missões, agenda e aulas da MIKA", "Progresso verificado e certificado", "Portfólio público e Retrospectiva", "Dupla de meta com 1 pessoa"],
   },
   pro: {
-    tagline: "Para quem tem uma meta séria pela frente.",
-    highlights: ["Tudo do Free", "Modo Concurso: o edital vira plano de estudo", "Meta → Agenda e Plano Realista", "Portfólio de conquistas", "Aulas da MIKA Professora no seu ritmo"],
+    tagline: "Para quem tem vários sonhos em andamento.",
+    highlights: ["Tudo do Free", "Até 5 jornadas ativas ao mesmo tempo", "10x mais conversa com a MIKA", "Plano montado a partir de documento (ex.: edital)", "Dupla de meta com até 3 pessoas"],
   },
   premium: {
-    tagline: "Para quem quer o máximo da MIKA.",
-    highlights: ["Tudo do Pro", "Insights avançados de evolução", "MIKA no WhatsApp (em breve)", "Atendimento prioritário"],
+    tagline: "Para quem quer a MIKA ao lado o tempo todo.",
+    highlights: ["Tudo do Pro", "Jornadas ilimitadas", "25x mais conversa com a MIKA", "MIKA no WhatsApp (em breve)", "Atendimento prioritário"],
   },
 } as const;
 
 const compare: Array<[string, string | boolean, string | boolean, string | boolean]> = [
+  ["Jornadas ativas ao mesmo tempo", "1", "Até 5", "Ilimitadas"],
   ["Interações com a MIKA por dia", "10", "100", "250"],
-  ["Jornadas, missões e agenda", true, true, true],
+  ["Missões, agenda e aulas da MIKA", true, true, true],
   ["Progresso verificado e certificado", true, true, true],
-  ["Dupla de meta e Retrospectiva", true, true, true],
-  ["Modo Concurso (leitura do edital)", false, true, true],
-  ["Meta → Agenda e Plano Realista", false, true, true],
-  ["Portfólio de conquistas", false, true, true],
-  ["Insights avançados", false, false, true],
+  ["Portfólio público e Retrospectiva", true, true, true],
+  ["Pessoas na dupla de meta (por jornada)", "1", "Até 3", "Até 3"],
+  ["Plano a partir de documento (ex.: edital)", false, true, true],
+  ["Insights avançados de evolução", false, false, true],
   ["MIKA no WhatsApp", false, false, "Em breve"],
   ["Atendimento", "Padrão", "Padrão", "Prioritário"],
 ];
 
 const faq: Array<[string, string]> = [
   ["Preciso de cartão para usar o Free?", "Não. O plano Free é gratuito, sem cartão e sem prazo de validade."],
+  ["A MYRYRA serve para qualquer meta?", "Sim. Concurso, faculdade, um idioma, abrir uma ONG ou um negócio, correr uma maratona, escrever um livro: a MIKA monta o plano para o seu sonho, seja ele qual for. Os planos pagos mudam quanto a MIKA faz por você, não o tipo de meta."],
+  ["O que acontece se eu cancelar com mais jornadas do que o Free permite?", "Nada se perde. Suas jornadas e seu progresso continuam salvos; você mantém 1 ativa e pode pausar ou retomar as outras quando quiser."],
   ["Quais formas de pagamento são aceitas?", "Pix, cartão de crédito e boleto, na página segura do Asaas, nosso intermediador de pagamentos. A MYRYRA não recebe os dados do seu cartão."],
   ["Como funciona o plano anual?", "Você paga 10 meses e usa 12 (2 meses grátis). A renovação é anual e você pode cancelar a qualquer momento; o acesso continua até o fim do período pago."],
   ["Posso cancelar quando quiser?", "Sim. O cancelamento vale para o próximo ciclo, sem multa. Pelo Código de Defesa do Consumidor, você também pode desistir em até 7 dias após a compra, com reembolso integral."],

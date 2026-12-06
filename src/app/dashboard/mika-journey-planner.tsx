@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 type SavedJourneySummary = { id: string; title: string; status: string; target_date: string | null };
 import { createJourneyDraft, type JourneyDraft } from "@/lib/journey/create-journey-draft";
@@ -330,7 +331,7 @@ export default function MikaJourneyPlanner() {
             className="rounded-lg border border-white/30 px-4 py-2">Editar objetivo</button>
         </div>
       </div>}
-      {message && <p role="status" className="mt-3 text-sm">{message}</p>}
+      {message && <p role="status" className="mt-3 text-sm">{message} {/conheça os planos|planos Pro/i.test(message) && <Link href="/planos" className="font-semibold underline">Ver planos</Link>}</p>}
       <div className="mt-5 border-t border-white/15 pt-4">
         <h4 className="font-semibold">Minhas jornadas</h4>
         {loadingJourneys ? <p className="mt-2 text-sm text-slate-300">Carregando...</p> :

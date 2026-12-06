@@ -145,7 +145,7 @@ export default function ConcursoWizard() {
           </section>
         )}
 
-        {error && <p role="alert" className="mt-4 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">{error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">{error} {/conheça os planos|planos Pro/i.test(error) && <Link href="/planos" className="font-semibold underline">Ver planos</Link>}</p>}
       </div>
     </main>
   );
