@@ -84,3 +84,22 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 Decisão técnica: no Next 16, `cookies()` na página raiz quebra a pré-renderização. A landing ficou estática, e o redirecionamento de usuário logado (`/` → `/dashboard`) passou para `src/lib/supabase/proxy.ts`, preservando os cookies renovados.
 
 Próximo incremento do ciclo central (não iniciado): **Meta → Agenda em 1 toque** (estratégia, seção 5, item 1), depois o **Certificado de Progresso** (E1). Bloqueado por banco HML funcional para teste integrado.
+
+## 8. Terceiro bloco: banco de homologação real (06/12, autorizado pelo responsável)
+**Causa raiz do MIGRATIONS_FAILED**: as tabelas principais foram criadas antes do controle de migrações (a primeira registrada é `20261030174834`). Todo banco novo que replica as 55 migrações falha na primeira. Reaproveitar `myryra-mvp3-agent-homolog` foi descartado: ele diverge de PROD (outros guardas, policies de MFA restritivas, tabelas de autopilot) e é usado pela homologação do MVP3.
+
+| Item | Evidência | Status |
+|---|---|---|
+| Baseline do schema de PROD | `supabase/baseline/20261206_prod_schema_baseline.sql` (PR #94). Extraída por introspecção, sem dados e sem segredos (varredura de funções feita) | versionado |
+| Banco HML `myryra-hml-20261206` (`eqkgoqbxolcvlhxvodqy`) | Baseline aplicada direto do GitHub @ `d226545`, em transação única | ativo |
+| Paridade com PROD (hash) | colunas 490, funções 41, policies 131, gatilhos 18, grants 308: **idênticos**; constraints 332: iguais (só diferem parênteses numa CHECK) | verificado |
+| Regressão de segurança | `database/tests/hml_journey_reward_isolation_regression.sql` @ `45b34b6`: T1–T9, T11 e T12 **pass**; T10 documenta o bug (corrigido no PR #93) | testado tecnicamente |
+| Correção: missões não educacionais | PR #93: a API inicializa a política pelo servidor antes de concluir. Contrato 3/3; HML T11 pass, T12 pass | implementado, sem homologação |
+| Preview Vercel ligado ao HML | Variáveis por branch (`release/mobile-hml-20261206`, `fix/journey-mission-policy-init-20261206`, `feat/landing-proof-of-progress-20261206`): URL e chave publicável do HML, `SUPABASE_ADMIN_DISABLED=true`, gate legal `true`. Deploy `b6e6de6`: `/api/mika/lessons/sessions` responde 401 `COOKIE_SESSION_REQUIRED`; `/login` responde 200 | configurado |
+
+Achados adicionais:
+- **Segurança (recomendação, não alterado)**: `SUPABASE_SERVICE_ROLE_KEY` e `SUPABASE_SECRET_KEY` estão com alvo *preview + production*. Os previews usam bancos HML por branch, então a chave de PROD não deve funcionar contra eles, mas fica exposta ao ambiente de preview. Recomendo restringir as duas a *production*.
+- O cliente não tem `UPDATE` em missões nem pode gravar avaliação. Conclusão e recompensa só passam pelo servidor (`service_role`), e nem ele pode apagar uma política de avaliação.
+- A tela de login ainda usa a marca "MYKA" (o padrão é "MIKA").
+- Custo: branch HML ligada (referência histórica de US$0,01344/h). Pausar ou apagar quando não estiver em uso.
+- Limitação: o preview HML está sem chave administrativa, então rotas que usam `createSupabaseAdmin()` (ex.: concluir missão) respondem com erro controlado. Para testá-las ponta a ponta é preciso cadastrar na Vercel a chave secreta **do banco HML** só para a branch `release/mobile-hml-20261206` e remover `SUPABASE_ADMIN_DISABLED`. Essa chave não é acessível por esta sessão.
