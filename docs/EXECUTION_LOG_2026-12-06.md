@@ -122,3 +122,14 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - **Risco:** o próximo deploy de produção ficaria sem acesso administrativo (conclusão de missão, billing, suporte). **Não publicar em produção** até recriar `SUPABASE_SECRET_KEY` com alvo *production* e o valor da chave secreta de PROD.
 - HML: `SUPABASE_ADMIN_DISABLED=false` na branch `release/mobile-hml-20261206`; preview publicado de novo.
 - Causa: a instrução dada não deixou claro que devia ser criada uma variável nova.
+
+## 11. Chave de PROD restaurada + "Meta → Agenda em 1 toque" (06/12)
+- Vercel: `SUPABASE_SECRET_KEY` de produção recriada pelo responsável (id `WC2XCurpW8pCAEch`, alvo *production*). A de HML (`hCljANU283fsGDZd`) ficou só no preview de `release/mobile-hml-20261206`, com `SUPABASE_ADMIN_DISABLED=false` nessa branch. Produção pode voltar a receber deploys.
+- **PR #96** `feat/journey-goal-to-agenda-20261206` → `release/mobile-hml-20261206`:
+  - motor de proposta `src/lib/journey/agenda-proposal.ts` (6/6 testes de lógica);
+  - API `GET/POST /api/journeys/[id]/agenda` (5/5 testes de contrato; `GET` sem escrita; `POST` só com os itens aprovados, via RPC com a sessão do usuário);
+  - componente `journey-agenda-planner.tsx` na tela da Jornada;
+  - correção: eventos na lixeira não bloqueiam mais horários livres;
+  - HML: `database/tests/hml_journey_agenda_booking_regression.sql`, A1–A5 **pass**;
+  - CI `tsc`/`lint`/`build` success (`5de1b41`); preview `atomo-productivity-qk62ejten-fosmais.vercel.app` responde 401 sem sessão.
+- Status: implementado e testado tecnicamente; **aguarda homologação visual**; não publicado em produção.
