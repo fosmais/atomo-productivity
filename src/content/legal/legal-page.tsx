@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BackButton from "@/components/back-button";
+import MikaHelpDesk from "@/components/mika-help-desk";
 import { COMPANY, type LegalDocument } from "./types";
 
 export function LegalPage({ doc, other }: { doc: LegalDocument; other: { href: string; label: string } }) {
@@ -48,6 +49,7 @@ export function LegalPage({ doc, other }: { doc: LegalDocument; other: { href: s
           </footer>
         </article>
       </div>
+      <MikaHelpDesk page={doc.title} />
     </main>
   );
 }
