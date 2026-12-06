@@ -375,3 +375,9 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - **16h: #117, #118, #119 publicados** ("Publicar"): merges 6cc96f6, a48fecf, 3df5716 → dpl_57uz3EvxejBpRnQbsnsnehzb5uhP promovido. Rollback: dpl_6J5vxmMBBTk3Gw2YLYcfYQifghBb.
 - PROD migrações: lesson_reviews APLICADA. calendar_feed NÃO aplicada — a confirmação do Supabase ficou sem resposta (timeout). Até aplicar, o botão "Gerar meu link" mostra erro amigável; nada mais é afetado. Pendente: reaplicar com o dono confirmando no Supabase.
 - 16h08: dono autorizou e confirmou; migração calendar_feed APLICADA em PROD. Link de agenda operante.
+
+## 34. Concierge-ecossistema — Fase 1 (PR #120, 06/12, ~16h20)
+- Visão do dono: concierge que chama Uber, avisa por WhatsApp, reserva restaurante/hotel e guarda gostos; MYRYRA como ecossistema.
+- Pesquisa: API de pedido de corrida da Uber exige aprovação comercial; deep link oficial (pré-preenchido) disponível sem aprovação. WhatsApp Cloud API: lembrete = template de utilidade (~USD 0,0068/msg no Brasil). Reservas automáticas exigem parcerias (fase 3); afiliados de hotel como receita futura.
+- Feito: "Meus gostos" (/meus-gostos; tabela myryra_user_tastes, RLS+MFA, RPC, 8 KB; HML T1–T8 PASS); concierge usa gostos (sem endereços); ações de 1 toque em compromissos com endereço (Uber deep link, rota no modo preferido, WhatsApp, comida por perto). Regra: MIKA prepara, usuário confirma; nada pago/reservado automaticamente.
+- Aguardando autorização para publicar (inclui migração user_tastes em PROD).
