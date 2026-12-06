@@ -23,17 +23,12 @@ function AppContent() {
   const [checkedUserId, setCheckedUserId] = useState<string | null>(null);
   const sessionUserRef = useRef<string | null>(null);
   const sessionUserId = session?.user.id ?? null;
-  sessionUserRef.current = sessionUserId;
+  useEffect(() => { sessionUserRef.current = sessionUserId; }, [sessionUserId]);
 
   // Re-evaluate assurance on every token change. For an already verified user this
   // runs in the background: MobileHome stays mounted, so drafts are not lost.
   useEffect(() => {
-    if (!session) {
-      setGate({ verifiedUserId: null });
-      setCheckedUserId(null);
-      clearAllDrafts();
-      return;
-    }
+    if (!session) return;
     let cancelled = false;
     const userId = session.user.id;
     supabase.auth.mfa.getAuthenticatorAssuranceLevel()
@@ -45,7 +40,7 @@ function AppContent() {
         setCheckedUserId(userId);
       });
     return () => { cancelled = true; };
-  }, [session?.access_token]);
+  }, [session]);
 
   useEffect(() => {
     const unregisterLifecycle = registerAuthLifecycle();
@@ -53,7 +48,17 @@ function AppContent() {
     supabase.auth.getSession()
       .then(({ data }) => { if (mounted) { setSession(data.session); setLoading(false); } })
       .catch(() => { if (mounted) setLoading(false); });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => { if (mounted) setSession(next); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+      if (!mounted) return;
+      if (!next) {
+        // Sign-out: forget verification and drafts so the next login is re-checked.
+        sessionUserRef.current = null;
+        setGate({ verifiedUserId: null });
+        setCheckedUserId(null);
+        clearAllDrafts();
+      }
+      setSession(next);
+    });
     return () => { mounted = false; subscription.unsubscribe(); unregisterLifecycle(); };
   }, []);
 

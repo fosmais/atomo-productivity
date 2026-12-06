@@ -37,7 +37,17 @@ export function MfaChallenge({ onVerified }: { onVerified: () => void }) {
     }
   }, []);
 
-  useEffect(() => { void loadFactors(); }, [loadFactors]);
+  useEffect(() => {
+    let active = true;
+    supabase.auth.mfa.listFactors()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error || !data) setLoadError("Não foi possível consultar o autenticador. Verifique a conexão e tente novamente.");
+        else setMode(decideMfaMode(data.all.filter(factor => factor.factor_type === "totp")));
+      })
+      .catch(() => { if (active) setLoadError("Não foi possível consultar o autenticador. Verifique a conexão e tente novamente."); });
+    return () => { active = false; };
+  }, []);
 
   async function startEnrollment() {
     if (!mode || mode.kind !== "enroll") return;
