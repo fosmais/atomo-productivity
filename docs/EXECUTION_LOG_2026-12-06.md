@@ -150,3 +150,22 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Painel na Jornada: o prazo só muda com clique, via o `PATCH` já existente (MFA e aceite legal).
 - CI success (`00ae1b1`). Preview responde 401 sem sessão. Sem migração de banco.
 - Status: implementado e testado tecnicamente; aguarda homologação visual com os PRs #96 e #97.
+
+## 14. Dupla de meta — E4 (06/12)
+- **PR #99** `feat/goal-buddy-20261206` (empilhado: #96 → #97 → #98 → #99). Draft.
+- Proposta: o dono convida até 3 pessoas por link (copiar ou WhatsApp). Elas veem **só contadores de progresso verificado**: missões concluídas com avaliação aprovada. Nada de agenda, respostas, títulos de missões ou dados pessoais além do nome escolhido. O título da jornada só aparece se o dono permitir. Qualquer um dos dois encerra quando quiser. Valor: compromisso social e cada convite traz um usuário novo.
+- Banco: migração `20261206130000_journey_buddies.sql` aplicada **só no HML**. Tabela com RLS (só o dono lê), RPCs `SECURITY DEFINER` com `search_path ''`, anon sem acesso, limite de 3 pessoas ativas por jornada.
+- Regressão HML `hml_journey_buddies_regression.sql` @ `c18650f`: **13/13 pass** (D1–D12).
+  - Na primeira rodada o D10 estava escrito errado: contava o convite aceito como pendente. O teste foi corrigido para cobrir o 3º permitido e o 4º recusado. A função estava certa.
+- Web:
+  - APIs com sessão, MFA e `no-store`; criar e aceitar convite também exigem aceite legal.
+  - Página `/dupla/[token]` (`noindex`): quem não está logado vai ao login e volta ao convite.
+  - Retorno pós-login centralizado em `safeReturnPath` (allowlist), também no callback do Google.
+  - Painéis “Dupla de meta” (dono) e “Pessoas que eu acompanho” (aviso de incentivo depois de 5 dias parado).
+- Contrato 8/8.
+- CI: falhou duas vezes antes de passar, ambas corrigidas:
+  1. `Date.now()` no render (regra de pureza do lint).
+  2. `params` dinâmicos fora de Suspense (cacheComponents).
+  - Resultado final: success (`afc322c`).
+- Preview (banco HML): APIs 401 + `no-store` sem sessão; página do convite renderiza.
+- Para PROD: aplicar a migração no banco de produção (só adiciona objetos novos) junto com #96–#98. Aguarda homologação visual e autorização.
