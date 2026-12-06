@@ -335,3 +335,4 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - PROD: aplicação da migração negada pelo classificador sem autorização explícita → aguardando "autorizo" do dono.
 - #112 publicado (aprovado: "Próximos passos: APROVADO"): merge ed421c9 → dpl_9b4U9RdpQiEaDPtaVZdAfNkRWisN promovido e verificado em www.myryra.com. Rollback: dpl_62Br6G5HmjHgZKMyF16jMTieM51B.
 - Login em produção já sem a MIKA duplicada no desktop (verificado no HTML); o print do dono era versão em cache do navegador.
+- **14h33: dono autorizou** ("autorizo aplicar a correção do aceite em produção"). Migração legal_acceptance_evidence_source aplicada em PROD (qothgddrvrpeqsprslqk); constraint conferida com 'authenticated_rpc'. PR #113 mergeado. Pendente: confirmação do dono de que o aceite funcionou no celular.
