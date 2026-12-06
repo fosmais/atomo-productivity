@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description:
     "Diga o que você quer conquistar. A MIKA transforma sua meta em plano, coloca na sua agenda, ensina o que falta e só comemora quando você realmente evoluiu.",
   openGraph: {
-    title: "MYRYRA | Your life. In sync.",
+    title: "MYRYRA | Metas que viram agenda. Progresso que se prova.",
     description: "Metas que viram agenda. Progresso que se prova. Com a MIKA, sua assistente de IA.",
     locale: "pt_BR",
     type: "website",

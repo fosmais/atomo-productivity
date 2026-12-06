@@ -7,6 +7,7 @@ import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import MikaJourneyPlanner from "../dashboard/mika-journey-planner";
 import JourneyTrail from "./journey-trail";
 import MikaHelpDesk from "@/components/mika-help-desk";
+import GoalChips from "./goal-chips";
 
 async function JourneyContent() {
   await connection();
@@ -53,7 +54,7 @@ async function JourneyContent() {
                 <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Grandes sonhos. <span className="text-violet-300">Pequenos passos reais.</span></h1>
                 <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">Crie uma jornada, acompanhe suas missões e avance no seu ritmo. A MIKA ajuda você a transformar objetivos em conquistas.</p>
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <a href="#journey-create-details" className="inline-flex min-h-11 items-center rounded-xl bg-violet-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 hover:bg-violet-400">＋ Criar jornada</a>
+                  <a href="#journey-create" className="inline-flex min-h-11 items-center rounded-xl bg-violet-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 hover:bg-violet-400">＋ Criar jornada</a>
                   <a href="#journey-trail" className="inline-flex min-h-11 items-center rounded-xl border border-violet-300/30 bg-white/5 px-5 text-sm font-semibold text-violet-100 hover:bg-white/10">Explorar minhas jornadas ↓</a>
                   <Link href="/concurso" className="inline-flex min-h-11 items-center rounded-xl border border-orange-300/40 bg-orange-400/10 px-5 text-sm font-semibold text-orange-100 hover:bg-orange-400/20">📄 Vou prestar concurso</Link>
                 </div>
@@ -69,6 +70,17 @@ async function JourneyContent() {
             </div>
           </header>
         )}
+        {!returning && (
+          <section id="journey-create" aria-labelledby="first-win-title" className="scroll-mt-6 space-y-4 rounded-[24px] border border-violet-400/30 bg-[#120f2a] p-4 sm:p-6">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-orange-300">Comece em 5 minutos</p>
+              <h2 id="first-win-title" className="mt-1 text-xl font-bold sm:text-2xl">Qual é o seu sonho?</h2>
+              <p className="mt-1 text-sm text-slate-300">Toque em um exemplo ou escreva o seu. A MIKA monta o plano e a primeira missão cabe no seu dia de hoje.</p>
+            </div>
+            <GoalChips />
+            <MikaJourneyPlanner />
+          </section>
+        )}
         {(() => { const m = new Date().getUTCMonth(); return m === 11 || m === 0; })() && (
           <Link href="/retrospectiva" className="flex items-center gap-3 rounded-2xl border border-orange-300/40 bg-gradient-to-r from-fuchsia-700/40 to-orange-500/20 p-4 transition hover:from-fuchsia-700/60">
             <span aria-hidden="true" className="text-2xl">🎉</span>
@@ -79,7 +91,7 @@ async function JourneyContent() {
         <section id="journey-trail" className="scroll-mt-6 space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300">Meu mapa de evolução</p><h2 className="mt-1 text-xl font-bold sm:text-2xl">Minhas jornadas</h2></div>
-            <a href="#journey-create-details" className="text-sm font-semibold text-violet-300 hover:text-violet-100">＋ Nova jornada</a>
+            <a href={returning ? "#journey-create-details" : "#journey-create"} className="text-sm font-semibold text-violet-300 hover:text-violet-100">＋ Nova jornada</a>
           </div>
           <JourneyTrail />
         </section>
@@ -90,10 +102,10 @@ async function JourneyContent() {
           </Link>
           <div className="flex min-h-24 items-center gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/5 p-4"><span className="text-2xl text-amber-300">✧</span><div><strong className="text-sm">Conquistas MYRA</strong><p className="mt-1 text-xs leading-5 text-slate-300">Complete missões para conquistar MYRAs virtuais, sem valor monetário.</p></div></div>
         </div>
-        <details id="journey-create-details" className="scroll-mt-6 rounded-2xl border border-violet-400/25 bg-[#15132c] p-4 sm:p-5">
+        {returning && <details id="journey-create-details" className="scroll-mt-6 rounded-2xl border border-violet-400/25 bg-[#15132c] p-4 sm:p-5">
           <summary className="cursor-pointer text-sm font-semibold text-violet-100">＋ Criar ou planejar uma nova jornada</summary>
           <div className="mt-4"><MikaJourneyPlanner /></div>
-        </details>
+        </details>}
         <p className="pb-4 text-center text-xs text-slate-400">Jornadas compartilhadas estão em desenvolvimento. MYRAs não possuem valor monetário.</p>
         <nav aria-label="Navegação principal MYRYRA" className="fixed inset-x-0 bottom-0 z-40 border-t border-violet-400/20 bg-[#081321]/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-2xl backdrop-blur-xl lg:hidden">
           <div className="grid grid-cols-4 gap-1.5">
