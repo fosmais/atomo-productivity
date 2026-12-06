@@ -2,7 +2,8 @@ import { supabase } from "./supabase";
 
 export async function mobileApi<T>(
   path: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  expectedUserId?: string
 ): Promise<T> {
   const base =
     process.env.EXPO_PUBLIC_MYRYRA_API_URL?.trim() ||
@@ -19,7 +20,7 @@ export async function mobileApi<T>(
   const { data, error } = await supabase.auth.getSession();
   let session = data.session;
 
-  if (error || !session?.access_token) {
+  if (error || !session?.access_token || (expectedUserId && session.user.id !== expectedUserId)) {
     throw new Error("Sessao indisponivel.");
   }
 
