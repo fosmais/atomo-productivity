@@ -246,24 +246,26 @@ export default function LoginPage() {
 
         {/* Auth column */}
         <section className="flex flex-col px-5 pb-28 pt-5 sm:px-8 lg:justify-center lg:px-0 lg:pb-10">
-          <header className="mx-auto flex w-full max-w-[400px] items-center justify-between">
-            <span className="flex items-center gap-2 lg:invisible"><img src="/myryra-aurora-purple.svg" alt="" className="h-8 w-8" /><span className="text-base font-extrabold tracking-[.25em]">MYRYRA</span></span>
-            <Link href="/#como-funciona" className="rounded-full border border-violet-400/40 px-3 py-1.5 text-sm font-medium text-violet-200 hover:bg-violet-500/10 hover:text-white">Como funciona</Link>
+          <header className="mx-auto flex w-full max-w-[440px] items-center justify-between">
+            <Link href="/" aria-label="Voltar para a página inicial da MYRYRA" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white">
+              <span aria-hidden="true">←</span>Voltar ao início
+            </Link>
+            <Link href="/#como-funciona" className="rounded-full border border-violet-400/40 px-3 py-1.5 text-sm font-medium text-violet-200 hover:bg-violet-500/10 hover:text-white lg:hidden">Como funciona</Link>
           </header>
 
-          <div className="mx-auto mt-8 w-full max-w-[400px]">
-            {/* Greeting from MIKA */}
-            <div className="flex items-center gap-3">
+          <div className="mx-auto mt-6 w-full max-w-[440px] lg:mt-8 lg:rounded-3xl lg:border lg:border-white/10 lg:bg-white/[0.03] lg:p-8 lg:shadow-2xl lg:shadow-black/40 lg:backdrop-blur">
+            {/* Greeting from MIKA (mobile only — desktop shows her in the side panel) */}
+            <div className="flex items-center gap-3 lg:hidden">
               <img src="/myka-transparente.png" alt="MIKA, assistente da MYRYRA" className="h-14 w-14 shrink-0 rounded-full bg-violet-500/15 object-contain p-1 ring-1 ring-violet-400/40" />
               <p className="rounded-2xl rounded-tl-sm bg-white/[0.06] px-3 py-2 text-sm text-violet-100">
                 {mfaFactorId ? "Falta só confirmar que é você." : isSignup ? "Bora criar sua conta? Leva 1 minuto." : "Que bom te ver de novo!"}
               </p>
             </div>
-            <h1 className="mt-5 text-[1.75rem] font-bold leading-tight tracking-tight">
+            <h1 className="mt-5 text-[1.75rem] lg:mt-0 font-bold leading-tight tracking-tight">
               {mfaFactorId ? "Verificação em duas etapas" : isSignup ? "Crie sua conta grátis" : "Entre na sua conta"}
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              {mfaFactorId ? "Digite o código de 6 dígitos do seu aplicativo autenticador." : isSignup ? "Plano Free · R$ 0 · sem cartão de crédito." : "Metas que viram agenda. Progresso que se prova."}
+              {mfaFactorId ? "Digite o código de 6 dígitos do seu aplicativo autenticador." : isSignup ? "Plano Free · R$ 0 · sem cartão de crédito." : "Continue sua jornada de onde parou."}
             </p>
 
             {!mfaFactorId && (
@@ -334,15 +336,9 @@ export default function LoginPage() {
               <p role={isError ? "alert" : "status"} className={`mt-4 rounded-xl px-4 py-3 text-sm ${isError ? "border border-rose-400/30 bg-rose-500/10 text-rose-200" : "border border-amber-400/30 bg-amber-500/10 text-amber-100"}`}>{message}</p>
             )}
 
-            {!mfaFactorId && (
-              <p className="mt-6 text-center text-sm text-slate-400">
-                {isSignup ? "Já tem conta? " : "Novo por aqui? "}
-                <button type="button" disabled={loading} onClick={() => switchMode(isSignup ? "login" : "signup")} className="font-semibold text-violet-300 hover:text-white disabled:opacity-50">{isSignup ? "Entrar" : "Criar conta grátis"}</button>
-              </p>
-            )}
 
-            <p className="mt-6 text-center text-xs leading-5 text-slate-500">
-              Ao continuar, você concorda com os <a href="/termos" target="_blank" rel="noopener" className="underline hover:text-slate-300">Termos de Uso</a> e declara ter lido a <a href="/privacidade" target="_blank" rel="noopener" className="underline hover:text-slate-300">Política de Privacidade</a>, que explica como tratamos seus dados conforme a LGPD.
+            <p className="mt-6 border-t border-white/10 pt-5 text-center text-xs leading-5 text-slate-500">
+              Ao continuar, você concorda com os <Link href="/termos" className="underline hover:text-slate-300">Termos de Uso</Link> e declara ter lido a <Link href="/privacidade" className="underline hover:text-slate-300">Política de Privacidade</Link>, que explica como tratamos seus dados conforme a LGPD.
             </p>
             <ul className="mt-4 flex items-center justify-center gap-4 text-[11px] text-slate-500" aria-label="Segurança da conta">
               <li>🔒 Conexão criptografada</li><li>🛡️ Verificação em 2 etapas</li>

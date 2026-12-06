@@ -6,12 +6,10 @@ import { useState } from "react";
 export default function MykaLoginScene() {
   const [imageFailed, setImageFailed] = useState(false);
   return (
-    <div aria-label="Conheça a MIKA, sua companheira inteligente" className="relative mx-auto flex w-full max-w-[430px] flex-col items-center justify-center">
-      <div className="pointer-events-none flex w-full justify-center">{imageFailed ? (
-        <div role="img" aria-label="MIKA, sua companheira inteligente" className="flex h-[210px] w-[210px] flex-col items-center justify-center rounded-full border border-violet-300/50 bg-violet-900/50 shadow-[0_0_65px_rgba(139,92,246,.35)]">
-          <span aria-hidden="true" className="text-6xl">🐈</span>
-          <span className="mt-2 text-xl font-bold tracking-[.3em] text-violet-100">MIKA</span>
-          <span className="text-xs font-semibold text-orange-300">1618</span>
+    <div aria-label="Conheça a MIKA, sua companheira inteligente" className="relative flex w-full max-w-[460px] flex-col items-start justify-center">
+      <div className="pointer-events-none flex items-center gap-4">{imageFailed ? (
+        <div role="img" aria-label="MIKA, sua companheira inteligente" className="flex h-[96px] w-[96px] flex-col items-center justify-center rounded-full border border-violet-300/50 bg-violet-900/50 shadow-[0_0_65px_rgba(139,92,246,.35)]">
+          <span aria-hidden="true" className="text-4xl">🐈</span>
         </div>
       ) : <Image
         src="/myka-transparente.png"
@@ -22,11 +20,11 @@ export default function MykaLoginScene() {
         unoptimized
         onError={() => setImageFailed(true)}
         sizes="(max-width: 1024px) 80vw, 250px"
-        className="relative h-auto w-full max-w-[180px]"
-      />}</div>
-      <p className="relative mt-6 text-xs font-semibold tracking-[.25em] text-violet-300">MYRYRA · COM A MIKA</p>
-      <h2 className="relative mt-3 text-center text-[clamp(2rem,3vw,2.6rem)] font-bold leading-tight tracking-tight text-white">Metas que viram agenda. <span className="text-violet-300">Progresso que se prova.</span></h2>
-      <ul className="relative mt-8 w-full max-w-[380px] space-y-4 text-[15px] text-slate-200">
+        className="relative h-auto w-[96px] rounded-full bg-violet-500/10 ring-1 ring-violet-400/30"
+      />}<span className="text-left"><span className="block text-lg font-extrabold tracking-[.3em] text-white">MYRYRA</span><span className="block text-sm text-violet-200">com a MIKA, sua parceira de metas</span></span></div>
+      
+      <h2 className="relative mt-10 text-left text-[clamp(2.2rem,3.4vw,3rem)] font-bold leading-tight tracking-tight text-white">Metas que viram agenda. <span className="text-violet-300">Progresso que se prova.</span></h2>
+      <ul className="relative mt-8 w-full space-y-4 text-[15px] text-slate-200">
         {[
           ["🎯", "Diga sua meta", "a MIKA monta a jornada com missões."],
           ["📅", "Vira agenda", "cada passo ganha hora no seu dia, com sua aprovação."],
