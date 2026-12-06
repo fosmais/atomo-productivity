@@ -1,6 +1,7 @@
 import { NextResponse, connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { checkoutEnabled } from "@/lib/billing/asaas";
 
 const headers = { "Cache-Control": "private, no-store" };
 /** Read-only subscription lifecycle. Never accepts a user ID from the browser. */
@@ -15,7 +16,7 @@ export async function GET() {
     return NextResponse.json({ error: "Segundo fator obrigatório.", code: "MFA_REQUIRED" }, { status: 403, headers });
   }
   if (process.env.BILLING_ENTITLEMENTS_ENABLED !== "true") {
-    return NextResponse.json({ provider: "asaas", checkoutEnabled: false, subscription: null }, { headers });
+    return NextResponse.json({ provider: "asaas", checkoutEnabled: checkoutEnabled(), subscription: null }, { headers });
   }
   try {
     const { data, error: dbError } = await createSupabaseAdmin()
@@ -26,7 +27,7 @@ export async function GET() {
     if (dbError) throw dbError;
     return NextResponse.json({
       provider: "asaas",
-      checkoutEnabled: false,
+      checkoutEnabled: checkoutEnabled(),
       subscription: data ? {
         planId: data.plan_id,
         status: data.status,

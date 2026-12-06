@@ -1,6 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { asaasBaseUrl } from "@/lib/billing/asaas";
+import { activateVerifiedPayment } from "@/lib/billing/checkout";
 
 const noStore = { "Cache-Control": "no-store" };
 
@@ -17,7 +19,7 @@ function matchesToken(provided: string | null, expected: string): boolean {
  * are implemented. Never acknowledge a payment event before durable processing.
  */
 export async function POST(request: Request) {
-  if (process.env.ASAAS_ENVIRONMENT !== "sandbox" ||
+  if (asaasBaseUrl() === null ||
       !process.env.ASAAS_WEBHOOK_TOKEN ||
       !process.env.ASAAS_API_KEY) {
     return NextResponse.json({ error: "Webhook indisponível." }, { status: 503, headers: noStore });
@@ -87,8 +89,22 @@ export async function POST(request: Request) {
     }
   }
 
-  // Reconciliation is performed by the lease-based queue worker or the authenticated retry route.
-  // Never process a pending event inline: it must first be atomically claimed.
+  // Paid access: only after re-reading the payment from Asaas (never trusting the payload),
+  // matching the server-created subscription link, and an idempotent activation per payment.
+  if ((eventType === "PAYMENT_CONFIRMED" || eventType === "PAYMENT_RECEIVED") && process.env.BILLING_CHECKOUT_ENABLED === "true") {
+    const payment = event.payment;
+    const paymentId = payment && typeof payment === "object" && !Array.isArray(payment) ? (payment as Record<string, unknown>).id : null;
+    if (typeof paymentId === "string") {
+      try {
+        const outcome = await activateVerifiedPayment(paymentId);
+        if (outcome === "activated")
+          await createSupabaseAdmin().from("asaas_webhook_inbox").update({ state: "processed", processed_at: new Date().toISOString(), payment_id: paymentId }).eq("event_id", eventId);
+      } catch {
+        // Inbox keeps the event as pending for the retry path; Asaas also retries on its side if we fail later.
+        console.error("[asaas-webhook] activation_failed", { eventType });
+      }
+    }
+  }
 
   // Acknowledge only after durable storage.
   return NextResponse.json({ received: true }, { status: 200, headers: noStore });

@@ -9,6 +9,7 @@ export const BILLING_PLANS = {
     id: "free",
     name: "Free",
     monthlyPriceCents: 0,
+    yearlyPriceCents: 0,
     currency: "BRL",
     aiMessagesPerDay: 10,
     features: ["agenda", "tasks", "calendar_basic", "what_now_basic"],
@@ -17,6 +18,7 @@ export const BILLING_PLANS = {
     id: "pro",
     name: "Pro",
     monthlyPriceCents: 2990,
+    yearlyPriceCents: 29900, // 2 meses grátis
     currency: "BRL",
     aiMessagesPerDay: 100,
     features: ["agenda", "tasks", "smart_calendar", "what_now", "daily_briefing", "autopilot", "weekly_intelligence"],
@@ -25,6 +27,7 @@ export const BILLING_PLANS = {
     id: "premium",
     name: "Premium",
     monthlyPriceCents: 4990,
+    yearlyPriceCents: 49900, // 2 meses grátis
     currency: "BRL",
     aiMessagesPerDay: 250,
     features: ["agenda", "tasks", "smart_calendar", "what_now", "daily_briefing", "autopilot", "weekly_intelligence", "advanced_insights", "goals"],
@@ -45,4 +48,9 @@ export function getBillingPlan(value: unknown) {
 /** Never use a plan supplied by the browser for authorization. */
 export function hasBillingFeature(plan: BillingPlanId, feature: string): boolean {
   return (BILLING_PLANS[plan].features as readonly string[]).includes(feature);
+}
+
+export type BillingCycle = "MONTHLY" | "YEARLY";
+export function planPriceCents(plan: "pro" | "premium", cycle: BillingCycle): number {
+  return cycle === "YEARLY" ? BILLING_PLANS[plan].yearlyPriceCents : BILLING_PLANS[plan].monthlyPriceCents;
 }
