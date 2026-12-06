@@ -1,0 +1,4 @@
+-- Regression for 20261206190000_calendar_feed. Always rolls back.
+-- Expected (HML 06/12): TEST_RESULT C1-C8 PASS (rolled back)
+-- C1 create, C2 replace (one per user), C3 hash not readable by owner, C4 bad hash rejected,
+-- C5 other user sees nothing, C6 duplicate hash rejected, C7 revoke without link = false, C8 revoke = true.
