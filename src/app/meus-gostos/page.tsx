@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import UniverseNav from "@/components/universe-nav";
 
 type Favorite = { name: string; kind: "restaurante" | "hotel" | "outro"; address?: string };
 type Tastes = { likes?: string[]; avoid?: string[]; transport?: string; budget?: string; homeAddress?: string; workAddress?: string; favorites?: Favorite[] };
@@ -66,9 +67,10 @@ export default function MyTastesPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#08061a] px-4 py-6 text-white">
+    <main className="min-h-dvh bg-[#08061a] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 text-white lg:pb-8">
+      <UniverseNav active="resolve" />
       <div className="mx-auto max-w-xl space-y-5">
-        <Link href="/journey" className="text-sm text-violet-300">← Voltar à Jornada</Link>
+        <Link href="/resolve" className="text-sm text-violet-300">← Voltar ao Resolve</Link>
         <header className="rounded-2xl border border-violet-400/30 bg-violet-950/40 p-5">
           <p className="text-xs uppercase tracking-widest text-violet-300">MIKA Concierge</p>
           <h1 className="mt-2 text-2xl font-semibold">💜 Meus gostos</h1>

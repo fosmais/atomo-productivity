@@ -94,7 +94,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
         <section id="mika-help-desk" role="dialog" aria-label="Ajuda e suporte da MIKA" className="mb-3 flex h-[min(600px,calc(100dvh-9rem))] w-[min(92vw,400px)] flex-col overflow-hidden rounded-2xl border border-violet-400/35 bg-[#100d22] text-sm text-slate-100 shadow-2xl shadow-violet-950/60">
           <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
             <img src="/myka-transparente.png" alt="" className="h-9 w-9 rounded-full bg-violet-500/15 object-contain" />
-            <div className="min-w-0 flex-1"><p className="font-semibold">MIKA · Ajuda</p><p className="text-xs text-emerald-300">● {authed ? "Resolve dúvidas e abre chamados" : "Tira dúvidas sobre a MYRYRA"}</p></div>
+            <div className="min-w-0 flex-1"><p className="font-semibold">MIKA</p><p className="text-xs text-emerald-300">● {authed ? "Resolve dúvidas e abre chamados" : "Tira dúvidas sobre a MYRYRA"}</p></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Fechar ajuda" className="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10">✕</button>
           </header>
           <div role="log" aria-live="polite" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
@@ -126,12 +126,12 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
               <input aria-label="Escreva para a MIKA" value={draft} maxLength={500} onChange={e => setDraft(e.target.value)} placeholder={authed ? "Descreva sua dúvida ou problema..." : "Pergunte à MIKA..."} className="h-10 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-base text-white outline-none focus:border-violet-400" />
               <button type="submit" disabled={!draft.trim() || loading} className="h-10 rounded-xl bg-violet-600 px-4 font-semibold disabled:opacity-50">Enviar</button>
             </form>
-            <p className="mt-2 text-[11px] text-slate-500">Nunca informe senhas, códigos de verificação ou dados de cartão.</p>
+            <p className="mt-2 text-[11px] text-slate-500">Nunca informe senhas, códigos de verificação ou dados de cartão.{authed && <> · <Link href="/dashboard#vyra-ai" className="text-violet-300 underline">Conversa completa com a MIKA</Link></>}</p>
           </div>
         </section>
       )}
       <div className="flex justify-end">
-        <button type="button" aria-expanded={open} aria-controls="mika-help-desk" onClick={() => setOpen(v => !v)} className="rounded-full border border-violet-300/40 bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-900/50 transition hover:scale-[1.03]">{open ? "✕ Fechar" : "✦ Ajuda MIKA"}</button>
+        <button type="button" aria-expanded={open} aria-controls="mika-help-desk" onClick={() => setOpen(v => !v)} className="rounded-full border border-violet-300/40 bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-900/50 transition hover:scale-[1.03]">{open ? "✕ Fechar" : "✦ MIKA"}</button>
       </div>
     </div>
   );

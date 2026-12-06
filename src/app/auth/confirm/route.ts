@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const response = NextResponse.redirect(new URL(type === "recovery" ? "/auth/reset-password" : "/journey", url.origin));
+  const response = NextResponse.redirect(new URL(type === "recovery" ? "/auth/reset-password" : "/hoje", url.origin));
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     cookies: {
       getAll: () => request.cookies.getAll(),
