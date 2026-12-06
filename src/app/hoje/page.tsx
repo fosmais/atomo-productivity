@@ -8,6 +8,7 @@ import UniverseNav from "@/components/universe-nav";
 import MikaHelpDesk from "@/components/mika-help-desk";
 import TodayBriefing from "../journey/today-briefing";
 import { PLANETS } from "@/lib/universe/planets";
+import ReferralClaimer from "@/components/referral-claimer";
 
 async function HomeContent() {
   await connection();
@@ -23,6 +24,7 @@ async function HomeContent() {
   return (
     <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="voce" />
+      <ReferralClaimer />
       <div className="mx-auto max-w-3xl space-y-5">
         <header className="flex items-center gap-4 rounded-[24px] border border-violet-400/30 bg-gradient-to-br from-[#26104d] via-[#151330] to-[#0b1124] p-5">
           <img src="/myka-transparente.png" alt="" className="h-16 w-16 shrink-0 object-contain" />
@@ -54,7 +56,7 @@ async function HomeContent() {
         <section aria-labelledby="me-title" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
           <h2 id="me-title" className="text-xs font-bold uppercase tracking-[.2em] text-violet-300">Você</h2>
           <div className="mt-3 flex flex-wrap gap-2 text-sm">
-            {[["🏆 Retrospectiva", "/retrospectiva"], ["🌐 Meu portfólio", "/journey#journey-tools"], ["💜 Meus gostos", "/meus-gostos"], ["💎 Planos", "/planos"], ["⚙️ Minha conta", "/dashboard#vyra-settings"], ["🔒 Privacidade", "/privacidade"]].map(([label, href]) => (
+            {[["🎁 Convide um amigo", "/convidar"], ["🏆 Retrospectiva", "/retrospectiva"], ["🌐 Meu portfólio", "/journey#journey-tools"], ["💜 Meus gostos", "/meus-gostos"], ["💎 Planos", "/planos"], ["⚙️ Minha conta", "/dashboard#vyra-settings"], ["🔒 Privacidade", "/privacidade"]].map(([label, href]) => (
               <Link key={href} href={href} className="inline-flex min-h-10 items-center rounded-full border border-white/15 px-3 text-slate-200 hover:border-violet-400/50 hover:text-white">{label}</Link>
             ))}
           </div>

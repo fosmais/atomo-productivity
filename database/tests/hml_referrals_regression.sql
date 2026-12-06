@@ -1,0 +1,1 @@
+-- HML 06/12: R1 stable code, R2 self blocked, R3 tables unreadable, R4 link, R5 already, R6 invalid, R7 old account expired, R8 no reward before mission, R9 reward after mission, R10 idempotent (+30 days, provider referral), R11 MFA required when factor verified. All PASS (rolled back).
