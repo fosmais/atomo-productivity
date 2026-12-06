@@ -220,3 +220,17 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
   - publicar #101 → #104 em sequência;
   - aplicar a migração do Portfólio;
   - corrigir a chave secreta de produção (item 16).
+
+## 19. Release de produção #106 (06/12, 10:35–10:40)
+- **Autorização:** o responsável confirmou que corrigiu a `SUPABASE_SECRET_KEY` de Production e escreveu "autorizo publicar em produção os PRs #101 a #104 e aplicar a migração do Portfólio".
+- **Banco PROD:** migração `public_portfolio` aplicada antes do app.
+  - Antes de aplicar: tabela inexistente e dependência presente.
+  - Depois: RLS ativo e anon sem SELECT; `save` só para usuários logados; `get_public_portfolio` liberado para anon; `search_path=""` nas funções.
+- **App:** `dpl_VmzUeb9GAKrafWtcR3RtniR4jjyk` (commit `db9713b`, branch `release/prod-20261206-c`), promovido para produção. Esse deploy já carrega a chave secreta corrigida.
+  - Smoke antes da promoção: `/p/<endereço>` consulta o banco PROD e mostra "não encontrado"; `/api/retrospectiva` 401 + no-store; `/api/journeys/concurso/plan` só aceita POST.
+  - Smoke depois da promoção: `www.myryra.com/api/retrospectiva` 401.
+- **GitHub:** PR #106 mergeado (`a7c7a69`); #101–#104 fechados como incluídos.
+- **Rollback do app:** `dpl_EQKFXFgV3Q82emFVD6xbK11LuJrH`.
+- **Pendente:**
+  - Teste do responsável, concluindo uma missão em produção, para confirmar que a chave nova funciona. Depois, conferir nos logs que não há mais 401 no PATCH.
+  - WhatsApp: issue #105, com lembrete agendado para 13/12.
