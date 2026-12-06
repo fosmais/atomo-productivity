@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { safeReturnPath } from "@/lib/auth/safe-return";
 import { createServerClient } from "@supabase/ssr";
 
 /** OAuth callback accepts only a fixed same-origin post-login destination. */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  const next = url.searchParams.get("next") === "/suporte-admin" ? "/suporte-admin" : "/dashboard";
+  const next = safeReturnPath(url.searchParams.get("next")) ?? "/dashboard";
   if (!code || code.length > 2048) {
     return NextResponse.redirect(new URL("/login?error=oauth", url.origin));
   }
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
       const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       if (!assurance.error && assurance.data.nextLevel === "aal2" &&
           assurance.data.currentLevel !== "aal2") {
-        destination = `/login?mfa=required${next === "/suporte-admin" ? "&next=%2Fsuporte-admin" : ""}`;
+        destination = `/login?mfa=required${next !== "/dashboard" ? `&next=${encodeURIComponent(next)}` : ""}`;
       } else if (assurance.error) {
         console.warn("[auth/oauth-callback] MFA assurance unavailable", { code: assurance.error.code });
       }
