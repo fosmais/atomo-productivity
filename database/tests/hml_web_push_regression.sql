@@ -1,0 +1,1 @@
+-- HML 06/12: P1 save, P2 keys not readable by client, P3 no direct insert, P4 https only, P5 max 10 devices, P6 isolation, P7 other user cannot delete, P8 owner deletes all, P9 log not readable. All PASS (rolled back).
