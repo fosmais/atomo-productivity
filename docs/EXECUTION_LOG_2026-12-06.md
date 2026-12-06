@@ -273,3 +273,14 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
   - Para cobrar de verdade são necessários a conta Asaas de produção, a API key, o token do webhook e a **autorização explícita** (regra do handover).
 - **MIKA de atendimento:** `/api/support/mika` responde e faz a triagem; `/api/support/tickets` cria o chamado só após a confirmação da pessoa, com RLS, status `open`, limite de 5 por dia e protocolo. O widget aparece no login, na Jornada e em Planos.
 - **CI:** falhou uma vez por lint (setState dentro de efeito), corrigido; depois verde. Preview: `/api/support/tickets` responde 401 sem sessão. Sem migração de banco.
+
+## 23. Publicação #109 e início do Asaas (06/12, 11:26)
+- **Autorização:** "PUBLICAR!" (aceitos os padrões propostos: 18+, prazos de retenção, Encarregado via support@myryra.com e a divisão de recursos por plano).
+- **Ordem da publicação:**
+  1. Build `dpl_2R9DNbLCTuhCESZ1uzMV6DiMCr69` (commit `7d0fea1`).
+  2. Conferido que havia 0 aceites da versão 2026-12-01, então ninguém precisa aceitar duas vezes.
+  3. INSERT das versões **2026-12-06** (termos e aviso de privacidade) com os hashes do texto canônico.
+  4. Promoção.
+- **Verificado:** a versão vigente no banco é 2026-12-06, apontando para `/termos` e `/privacidade`; `www.myryra.com/api/support/tickets` responde 401. PR #109 mergeado. Rollback do app: `dpl_5kHx4P6X6Tps8vkcT9fqBy5japez`; o rollback do banco seria marcar a v2 como não publicada.
+- **Asaas (diagnóstico do código):** o cliente HTTP aponta só para o sandbox e `POST /api/billing/checkout` ainda devolve 501. **Falta implementar** cadastro de cliente, assinatura, link de pagamento hospedado, ativação do plano pelo webhook, cancelamento e reembolso.
+  - **Plano:** implementar e homologar tudo no sandbox; depois conta de produção, chaves e autorização explícita para cobrança real.
