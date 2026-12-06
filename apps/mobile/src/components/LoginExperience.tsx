@@ -14,6 +14,7 @@ import Svg, {
 } from "react-native-svg";
 import { MyryraLogo } from "./MyryraLogo";
 import { AuthScreen } from "./AuthScreen";
+import { MIKA_IMAGE } from "../lib/assets";
 
 export function LoginExperience() {
 
@@ -56,7 +57,7 @@ export function LoginExperience() {
 
         <View style={{ width: 230, height: 230, alignItems: "center", justifyContent: "center" }}>
           <Image
-            source={require("../../assets/branding/mika-login.png")}
+            source={MIKA_IMAGE}
             style={styles.mika}
             onError={() => console.warn("MIKA asset failed to load")}
             resizeMode="contain"

@@ -13,6 +13,7 @@ import { MykaHistory } from "./MykaHistory";
 import { MikaTeacherScreen } from "./MikaTeacherScreen";
 import { MyryraLogo } from "./MyryraLogo";
 import { buildLabel } from "../lib/build-info";
+import { MIKA_IMAGE } from "../lib/assets";
 
 type Screen = "home" | "agenda" | "mika" | "teacher" | "profile";
 
@@ -78,7 +79,7 @@ export function MobileHome({ userId, onSignOut }: Props) {
               </View>
 
               <Image
-                source={require("../../assets/branding/mika-login.png")}
+                source={MIKA_IMAGE}
                 style={{ width: 110, height: 125 }}
                 resizeMode="contain"
               />
