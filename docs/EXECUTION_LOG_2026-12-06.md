@@ -306,3 +306,8 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
   - conta Asaas de produção aprovada;
   - chaves e webhook de produção;
   - `BILLING_LIVE_CHARGES_AUTHORIZED=true` com autorização explícita.
+
+## 25. Login e páginas legais — ajustes de UX (PR #111, 06/12, ~12h)
+- Pedido: faltava botão Voltar (Termos/Privacidade), "Como funciona" duplicado no login, melhorar layout.
+- Feito: `src/components/back-button.tsx` (volta no histórico se veio do próprio site; senão vai para `/`); cabeçalho fixo nas páginas legais com Voltar e "↑ topo" no fim; login com "← Voltar ao início", "Como funciona" único por tela (celular: botão do topo; desktop: link do painel), formulário em cartão no desktop, saudação da MIKA só no celular, removido seletor repetido abaixo do formulário; links legais na mesma aba.
+- Sem mudança em banco, auth, captcha ou segurança. CI: quality, myka-regression e Vercel verdes. Aguardando validação visual do dono antes de publicar.
