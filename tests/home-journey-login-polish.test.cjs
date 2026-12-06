@@ -55,3 +55,15 @@ test("login follows common auth UX patterns", () => {
   assert.match(s, /Termos de uso/);
   assert.match(s, /Esqueci minha senha/);
 });
+
+test("auth errors are shown in clear Portuguese, never raw English", () => {
+  const { friendlyAuthError } = require("../src/lib/auth/auth-errors.ts");
+  assert.match(friendlyAuthError("captcha protection: request disallowed (no captcha_token found)"), /Não sou um robô/);
+  assert.equal(friendlyAuthError("Invalid login credentials"), "E-mail ou senha incorretos. Confira e tente de novo.");
+  assert.match(friendlyAuthError("Email not confirmed"), /Confirme seu e-mail/);
+  assert.match(friendlyAuthError("Some unexpected English error"), /Tente novamente/);
+  assert.equal(friendlyAuthError("Conclua a verificação antirobô."), "Conclua a verificação antirobô.");
+  const login = read("src/app/login/page.tsx");
+  assert.doesNotMatch(login, /Feito no Brasil/);
+  assert.match(login, /declara ter lido a/);
+});

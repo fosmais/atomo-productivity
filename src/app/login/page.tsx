@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { HOME_PATH, safeReturnPath } from "@/lib/auth/safe-return";
+import { friendlyAuthError } from "@/lib/auth/auth-errors";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import MykaLoginScene from "./myka-login-scene";
@@ -147,15 +148,7 @@ export default function LoginPage() {
       }
     } catch (error) {
       setIsError(true);
-      const rawMessage = error instanceof Error ? error.message : "";
-      const normalized = rawMessage.toLowerCase();
-      if (normalized.includes("email rate limit exceeded") || normalized.includes("over_email_send_rate_limit")) {
-        setMessage("Você solicitou vários e-mails em pouco tempo. Por segurança, o envio está temporariamente limitado. Aguarde um pouco antes de tentar novamente e confira sua caixa de entrada e spam.");
-      } else if (normalized.includes("already-seen-response")) {
-        setMessage("Esta verificação de segurança já foi utilizada. Marque novamente a opção 'I am human' e tente outra vez.");
-      } else {
-        setMessage(rawMessage || "Não foi possível concluir sua solicitação. Tente novamente em instantes.");
-      }
+      setMessage(friendlyAuthError(error instanceof Error ? error.message : ""));
     } finally {
       if (captchaEnabled) { setCaptchaToken(""); setCaptchaReset((n) => n + 1); }
       setLoading(false);
@@ -230,7 +223,7 @@ export default function LoginPage() {
       router.refresh();
     } catch (error) {
       setIsError(true);
-      setMessage(error instanceof Error ? error.message : "Código inválido.");
+      setMessage(friendlyAuthError(error instanceof Error ? error.message : "", "Código inválido. Tente de novo."));
     } finally {
       setLoading(false);
     }
@@ -349,10 +342,10 @@ export default function LoginPage() {
             )}
 
             <p className="mt-6 text-center text-xs leading-5 text-slate-500">
-              Ao continuar, você concorda com os <a href="/legal/termos-2026-11-28.txt" className="underline hover:text-slate-300">Termos de uso</a> e a <a href="/legal/privacidade-2026-11-28.txt" className="underline hover:text-slate-300">Política de privacidade</a>.
+              Ao continuar, você concorda com os <a href="/legal/termos-2026-11-28.txt" target="_blank" rel="noopener" className="underline hover:text-slate-300">Termos de Uso</a> e declara ter lido a <a href="/legal/privacidade-2026-11-28.txt" target="_blank" rel="noopener" className="underline hover:text-slate-300">Política de Privacidade</a>, que explica como tratamos seus dados conforme a LGPD.
             </p>
-            <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-500" aria-label="Segurança">
-              <li>🔒 Dados protegidos (LGPD)</li><li>🛡️ Verificação em 2 etapas</li><li>🇧🇷 Feito no Brasil</li>
+            <ul className="mt-4 flex items-center justify-center gap-4 text-[11px] text-slate-500" aria-label="Segurança da conta">
+              <li>🔒 Conexão criptografada</li><li>🛡️ Verificação em 2 etapas</li>
             </ul>
           </div>
         </section>
