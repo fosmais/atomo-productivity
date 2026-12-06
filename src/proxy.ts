@@ -21,6 +21,14 @@ export async function proxy(request: NextRequest) {
     destination.port = "";
     return NextResponse.redirect(destination, 308);
   }
+  // This exact route independently validates every Authorization header,
+  // including malformed tokens, and enforces mobile MFA and legal acceptance.
+  // Do not apply this exception to other API routes.
+  if (pathname === "/api/mika/lessons/sessions" &&
+      (request.method === "GET" || request.method === "POST") &&
+      request.headers.has("authorization")) {
+    return NextResponse.next({ request });
+  }
   try {
     return await updateSession(request);
   } catch (cause) {

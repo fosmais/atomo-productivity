@@ -90,6 +90,8 @@ export async function getServerAvailability(
     .select("starts_at, ends_at")
     .eq("user_id", userId)
     .eq("blocks_time", true)
+    // Soft-deleted events (trash) must not block free time.
+    .is("deleted_at", null)
     .lt("starts_at", rangeEnd.toISOString())
     .gt("ends_at", rangeStart.toISOString());
 

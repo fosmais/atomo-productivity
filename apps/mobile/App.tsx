@@ -1,56 +1,125 @@
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View, Pressable } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, StatusBar, StyleSheet, Text } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import type { Session } from "@supabase/supabase-js";
-import { supabase } from "./src/lib/supabase";
-import { AuthScreen } from "./src/components/AuthScreen";
-import { registerAuthLifecycle } from "./src/lib/auth-lifecycle";
+import { MobileHome } from "./src/components/MobileHome";
+import { LoginExperience } from "./src/components/LoginExperience";
+import { MyryraLogo } from "./src/components/MyryraLogo";
 import { MfaChallenge } from "./src/components/MfaChallenge";
-import { AgendaScreen } from "./src/components/AgendaScreen";
-import { MykaHistory } from "./src/components/MykaHistory";
+import { supabase } from "./src/lib/supabase";
+import { registerAuthLifecycle } from "./src/lib/auth-lifecycle";
+import { buildLabel } from "./src/lib/build-info";
+import { bindDraftOwner, clearAllDrafts } from "./src/lib/draft-store";
+import { gateView, INITIAL_GATE, nextGate, type AssuranceResult, type GateState } from "./src/lib/session-gate";
 
 export default function App() {
+  return <SafeAreaProvider><AppContent /></SafeAreaProvider>;
+}
+
+async function readAssurance(): Promise<AssuranceResult> {
+  try {
+    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error || !data) return { ok: false };
+    return { ok: true, currentLevel: data.currentLevel ?? null, nextLevel: data.nextLevel ?? null };
+  } catch {
+    return { ok: false };
+  }
+}
+
+function AppContent() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [requiresMfa, setRequiresMfa] = useState(false);
-  const [verifiedToken, setVerifiedToken] = useState<string | null>(null);
+  const [gate, setGate] = useState<GateState>(INITIAL_GATE);
+
+  const userId = session?.user.id ?? null;
+  const accessToken = session?.access_token ?? null;
+
+  // Draft isolation: any user switch or sign-out wipes in-memory drafts.
   useEffect(() => {
+    if (!userId) { clearAllDrafts(); return; }
+    bindDraftOwner(userId);
+  }, [userId]);
+
+  // Re-check assurance whenever the token changes, without unmounting the
+  // authenticated UI for the same user.
+  useEffect(() => {
+    if (!userId || !accessToken) return;
     let cancelled = false;
-    if (!session) {
-      queueMicrotask(() => {
-        if (!cancelled) { setRequiresMfa(false); setVerifiedToken(null); }
-      });
-      return () => { cancelled = true; };
-    }
-    const token = session.access_token;
-    supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data, error }) => {
-      if (!cancelled) {
-        setRequiresMfa(Boolean(error || data?.currentLevel !== "aal2"));
-        setVerifiedToken(token);
-      }
-    }).catch(() => { if (!cancelled) { setRequiresMfa(true); setVerifiedToken(token); } });
+    void readAssurance().then(result => {
+      if (!cancelled) setGate(previous => nextGate(previous, userId, result));
+    });
     return () => { cancelled = true; };
-  }, [session?.access_token]);
+  }, [userId, accessToken]);
+
   useEffect(() => {
     const unregisterLifecycle = registerAuthLifecycle();
     let mounted = true;
-    supabase.auth.getSession().then(({ data }) => { if (mounted) { setSession(data.session); setLoading(false); } }).catch(() => { if (mounted) setLoading(false); });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => { if (mounted) setSession(next); });
+    supabase.auth.getSession()
+      .then(({ data }) => { if (mounted) { setSession(data.session); setLoading(false); } })
+      .catch(() => { if (mounted) setLoading(false); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+      if (!mounted) return;
+      // Sign-out resets admission so a later sign-in (even of the same user)
+      // always goes through a fresh assurance check before any screen shows.
+      if (!next) setGate(INITIAL_GATE);
+      setSession(next);
+    });
     return () => { mounted = false; subscription.unsubscribe(); unregisterLifecycle(); };
   }, []);
-  return <SafeAreaView style={styles.page}>
-    <StatusBar barStyle="light-content" />
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text style={styles.brand}>M</Text><Text style={styles.title}>MYRYRA</Text>
-      <Text style={styles.subtitle}>Your life. In sync.</Text>
-      {loading || (session && verifiedToken !== session.access_token) ? <ActivityIndicator style={{ marginTop: 36 }} color="#B98AFF" /> : session && requiresMfa ? <MfaChallenge onVerified={() => { setVerifiedToken(null); void supabase.auth.getSession().then(async ({ data, error }) => { if (error || !data.session) throw new Error("Sessão indisponível."); const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel(); if (assurance.error || assurance.data.currentLevel !== "aal2") throw new Error("Segundo fator não confirmado."); setSession(data.session); setRequiresMfa(false); setVerifiedToken(data.session.access_token); }).catch(() => { setRequiresMfa(true); setVerifiedToken(session.access_token); }); }} /> : session ?
-        <View style={styles.welcome}><Text style={styles.message}>Olá, {session.user.email}</Text><AgendaScreen userId={session.user.id} /><MykaHistory userId={session.user.id} /><Pressable onPress={() => void supabase.auth.signOut()} accessibilityRole="button"><Text style={styles.signout}>Sair</Text></Pressable></View>
-        : <AuthScreen />}
-    </ScrollView>
-  </SafeAreaView>;
+
+  const handleMfaVerified = useCallback(async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || !data.session) return;
+    setSession(data.session);
+    const result = await readAssurance();
+    setGate(previous => nextGate(previous, data.session!.user.id, result));
+  }, []);
+
+  const view = gateView(loading, userId, gate);
+
+  if (view === "home" && session) {
+    return (
+      <>
+        <StatusBar barStyle="light-content" />
+        <MobileHome
+          key={session.user.id}
+          userId={session.user.id}
+          onSignOut={() => { clearAllDrafts(); void supabase.auth.signOut(); }}
+        />
+      </>
+    );
+  }
+
+  if (view === "signed_out") {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#0C0816" }}>
+        <StatusBar barStyle="light-content" backgroundColor="#0C0816" />
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+          <LoginExperience />
+          <Text style={styles.build} accessibilityLabel="Versão do aplicativo">{buildLabel()}</Text>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.page}>
+      <StatusBar barStyle="light-content" />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <MyryraLogo />
+        <Text style={styles.subtitle}>Your life. In sync.</Text>
+        {view === "mfa"
+          ? <MfaChallenge onVerified={() => void handleMfaVerified()} />
+          : <ActivityIndicator style={{ marginTop: 36 }} color="#B98AFF" />}
+        <Text style={styles.build}>{buildLabel()}</Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
 }
+
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#110B22" }, content: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: 28 },
-  brand: { color: "#B98AFF", fontSize: 68, fontWeight: "800" }, title: { color: "#FFFFFF", fontSize: 30, fontWeight: "800", letterSpacing: 3 },
-  subtitle: { color: "#D5C3FF", fontSize: 16, marginTop: 8 }, welcome: { marginTop: 36, gap: 18, alignItems: "center" },
-  message: { color: "#D5C3FF", textAlign: "center", lineHeight: 22 }, signout: { color: "#B98AFF", fontWeight: "700" },
+  page: { flex: 1, backgroundColor: "#110B22" },
+  content: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: 28 },
+  subtitle: { color: "#D5C3FF", fontSize: 16, marginTop: 8 },
+  build: { color: "#7E6F99", fontSize: 10, textAlign: "center", marginTop: 24, marginBottom: 12 },
 });

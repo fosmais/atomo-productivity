@@ -1,88 +1,228 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { AudioModule, RecordingPresets, useAudioRecorder } from "expo-audio";
+import {
+  AudioModule,
+  RecordingPresets,
+  useAudioRecorder
+} from "expo-audio";
 
-type Props = { onRecorded: (uri: string) => void };
+type Props = {
+  onRecorded: (uri: string) => void;
+};
 
-export function MykaVoiceRecorder({ onRecorded }: Props) {
+export function MykaVoiceRecorder(props: Props) {
+  const [enabled, setEnabled] = useState(false);
+
+  if (!enabled) {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setEnabled(true)}
+        style={{
+          backgroundColor: "#302044",
+          borderRadius: 14,
+          padding: 14,
+          alignItems: "center"
+        }}
+      >
+        <Text style={{ color: "#C4A0FF", fontWeight: "700" }}>
+          Ativar microfone
+        </Text>
+      </Pressable>
+    );
+  }
+
+  return <NativeVoiceRecorder {...props} />;
+}
+
+function NativeVoiceRecorder({ onRecorded }: Props) {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const mounted = useRef(true);
+  const locked = useRef(false);
+  const active = useRef(false);
+
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    mounted.current = true;
+
     return () => {
-      // Release the microphone if the MYKA screen unmounts mid-recording.
-      if (recorder.isRecording) {
-        void recorder.stop().catch(() => undefined).finally(() => {
-          void AudioModule.setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
-        });
+      mounted.current = false;
+
+      if (active.current) {
+        active.current = false;
+        void AudioModule.setAudioModeAsync({
+          allowsRecording: false
+        }).catch(() => undefined);
       }
     };
-  }, [recorder]);
+  }, []);
+
+  async function resetAudioMode() {
+    await AudioModule.setAudioModeAsync({
+      allowsRecording: false
+    }).catch(() => undefined);
+  }
 
   async function toggleRecording() {
-    if (busy) return;
+    if (locked.current || !mounted.current) return;
+
+    locked.current = true;
     setBusy(true);
     setError(null);
+
     try {
-      if (recording) {
+      if (active.current) {
         await recorder.stop();
-        await AudioModule.setAudioModeAsync({ allowsRecording: false });
+
+        if (!mounted.current) return;
+
+        active.current = false;
+        const uri = recorder.uri;
+
+        await resetAudioMode();
+
+        if (!mounted.current) return;
+
         setRecording(false);
-        if (recorder.uri) onRecorded(recorder.uri);
-        else setError("Não foi possível acessar o áudio gravado.");
+
+        if (uri) {
+          onRecorded(uri);
+        } else {
+          setError("Audio indisponivel. Tente novamente.");
+        }
       } else {
-        const permission = await AudioModule.requestRecordingPermissionsAsync();
+        const permission =
+          await AudioModule.requestRecordingPermissionsAsync();
+
+        if (!mounted.current) return;
+
         if (!permission.granted) {
-          setError("Autorize o microfone nas configurações do Android.");
+          setError("Autorize o acesso ao microfone.");
           return;
         }
-        await AudioModule.setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+
+        await AudioModule.setAudioModeAsync({
+          allowsRecording: true,
+          playsInSilentMode: true
+        });
+
+        if (!mounted.current) {
+          await resetAudioMode();
+          return;
+        }
+
         await recorder.prepareToRecordAsync();
+
+        if (!mounted.current) {
+          await resetAudioMode();
+          return;
+        }
+
         recorder.record();
+
+        active.current = true;
         setRecording(true);
       }
     } catch {
-      if (recorder.isRecording) {
-        await recorder.stop().catch(() => undefined);
+      active.current = false;
+
+      if (mounted.current) {
+        try {
+          await recorder.stop();
+        } catch {
+          // Native recorder may already be released.
+        }
       }
-      await AudioModule.setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
-      setError("Falha na gravação. Tente novamente.");
-      setRecording(false);
+
+      await resetAudioMode();
+
+      if (mounted.current) {
+        setRecording(false);
+        setError("Falha no audio. Tente novamente.");
+      }
     } finally {
-      setBusy(false);
+      locked.current = false;
+
+      if (mounted.current) {
+        setBusy(false);
+      }
     }
   }
 
   async function discardRecording() {
-    if (!recording || busy) return;
+    if (locked.current || !active.current) return;
+
+    locked.current = true;
     setBusy(true);
+
     try {
       await recorder.stop();
-      await AudioModule.setAudioModeAsync({ allowsRecording: false });
-      setRecording(false);
-      setError(null);
     } catch {
-      await AudioModule.setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
-      setError("Não foi possível descartar a gravação.");
+      if (mounted.current) {
+        setError("Gravador indisponivel.");
+      }
     } finally {
-      setBusy(false);
+      active.current = false;
+      await resetAudioMode();
+      locked.current = false;
+
+      if (mounted.current) {
+        setRecording(false);
+        setBusy(false);
+      }
     }
   }
 
-  return <View style={{ gap: 8 }}>
-    <Pressable accessibilityRole="button" disabled={busy} onPress={() => void toggleRecording()}>
-      <Text style={{ color: "#B98AFF", fontWeight: "700" }}>
-        {busy ? "Aguarde..." : recording ? "Encerrar gravação" : "Gravar mensagem de voz"}
-      </Text>
-    </Pressable>
-    {recording ? <>
-      <Text accessibilityRole="text" style={{ color: "#CDBDE8" }}>Microfone ativo. Toque para finalizar.</Text>
-      <Pressable accessibilityRole="button" disabled={busy} onPress={() => void discardRecording()}>
-        <Text style={{ color: "#FCA5A5", fontWeight: "700" }}>Cancelar gravação</Text>
+  return (
+    <View style={{ gap: 10 }}>
+      <Pressable
+        accessibilityRole="button"
+        disabled={busy}
+        onPress={() => void toggleRecording()}
+        style={{
+          backgroundColor: recording ? "#51263C" : "#302044",
+          borderRadius: 14,
+          padding: 14,
+          alignItems: "center"
+        }}
+      >
+        <Text style={{
+          color: recording ? "#FCA5A5" : "#C4A0FF",
+          fontWeight: "700"
+        }}>
+          {busy
+            ? "Aguarde..."
+            : recording
+              ? "Finalizar gravacao"
+              : "Gravar mensagem de voz"}
+        </Text>
       </Pressable>
-    </> : null}
-    {error ? <Text style={{ color: "#FCA5A5" }}>{error}</Text> : null}
-  </View>;
+
+      {recording && (
+        <>
+          <Text style={{ color: "#FCA5A5" }}>
+            Microfone ativo
+          </Text>
+
+          <Pressable
+            disabled={busy}
+            onPress={() => void discardRecording()}
+          >
+            <Text style={{ color: "#FCA5A5" }}>
+              Cancelar gravacao
+            </Text>
+          </Pressable>
+        </>
+      )}
+
+      {error && (
+        <Text style={{ color: "#FCA5A5" }}>
+          {error}
+        </Text>
+      )}
+    </View>
+  );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { safeReturnPath } from "@/lib/auth/safe-return";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import MykaLoginScene from "./myka-login-scene";
@@ -38,7 +39,8 @@ export default function LoginPage() {
       if (!active) return;
       if (params.get("mode") === "signup") setMode("signup");
       if (params.get("session") === "expired") { setIsError(false); setMessage("Sua sessão expirou. Entre novamente para continuar com segurança."); }
-      if (requestedReturn === "/suporte-admin") setReturnTo(requestedReturn);
+      const safe = safeReturnPath(requestedReturn);
+      if (safe) setReturnTo(safe);
       if (params.get("mfa") === "required") { setMessage("Acesso Google concluído. Aguarde a verificação do autenticador para finalizar o login."); setIsError(false); }
       if (errorCode === "recovery") {
         setIsError(true);
@@ -59,7 +61,7 @@ export default function LoginPage() {
         const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (assurance.error || !active) return;
         if (assurance.data.currentLevel === "aal2" || assurance.data.nextLevel === "aal1") {
-          router.replace(requestedReturn === "/suporte-admin" ? "/suporte-admin" : "/dashboard");
+          router.replace(safeReturnPath(requestedReturn) ?? "/dashboard");
           router.refresh();
           return;
         }
@@ -170,7 +172,7 @@ export default function LoginPage() {
     try {
       const { error } = await createClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `https://www.myryra.com/auth/oauth-callback${returnTo === "/suporte-admin" ? "?next=%2Fsuporte-admin" : ""}` },
+        options: { redirectTo: `https://www.myryra.com/auth/oauth-callback${returnTo !== "/dashboard" ? `?next=${encodeURIComponent(returnTo)}` : ""}` },
       });
       if (error) throw error;
     } catch {
