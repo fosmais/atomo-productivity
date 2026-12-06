@@ -1,4 +1,5 @@
 "use client";
+import { detectLifeHappened } from "@/lib/journey/life-happened";
 import { educationalLessonFor } from "@/lib/journey/lesson-topics";
 
 import { useEffect, useRef, useState } from "react";
@@ -14,13 +15,15 @@ import JourneyPortfolioPanel from "./journey-portfolio-panel";
 import { friendlyJourneyError } from "@/lib/journey/friendly-error";
 
 type Journey = { id: string; title: string; status: string; target_date: string | null };
-type Mission = { id: string; title: string; status: string; week?: number };
+type Mission = { id: string; title: string; status: string; week?: number; due_at?: string | null; completed_at?: string | null };
 type MyraEntry = { amount: number; created_at: string; mission_id: string; journey_id: string };
 
 export default function JourneyTrail() {
   const [journeys, setJourneys] = useState<Journey[]>([]);
   const [selected, setSelected] = useState("");
   const [missions, setMissions] = useState<Mission[]>([]);
+  const [loadedAt, setLoadedAt] = useState(0);
+  const [lifeDismissed, setLifeDismissed] = useState<Record<string, boolean>>({});
   const [myraBalance, setMyraBalance] = useState<number | null>(null);
   const [myraHistory, setMyraHistory] = useState<MyraEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -152,6 +155,7 @@ export default function JourneyTrail() {
         if (!alive) return;
         if (!Array.isArray(data.missions)) throw new Error("O servidor não retornou uma lista de missões válida.");
         setMissions(data.missions as Mission[]);
+        setLoadedAt(Date.now());
         if (!data.missions.length) setError("Esta jornada ainda não tem missões. Crie ou replaneje a trilha para começar.");
       })
       .catch(e => { if (alive) setError(e instanceof Error ? e.message : "Falha ao carregar."); })
@@ -225,6 +229,7 @@ export default function JourneyTrail() {
       if (!refreshed.ok) throw new Error("Novo caminho salvo. Atualize a página para ver suas missões.");
       const data = await refreshed.json();
       setMissions(Array.isArray(data.missions) ? data.missions : []);
+      setLoadedAt(Date.now());
       setReplan(null); setShowAllMissions(false);
       void refreshMyra();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Falha ao confirmar o replanejamento."); }
@@ -414,6 +419,7 @@ export default function JourneyTrail() {
   const current = journeys.find(j => j.id === selected);
   const finished = missions.length > 0 && done === missions.length;
   const firstPending = missions.findIndex(m => m.status !== "completed");
+  const life = loadedAt ? detectLifeHappened(missions, loadedAt) : { show: false, overdue: 0, daysAway: null };
   const focusIndex = firstPending === -1 ? Math.max(0, missions.length - 1) : firstPending;
   const windowStart = showAllMissions ? 0 : focusIndex;
   const windowEnd = showAllMissions ? missions.length : Math.min(missions.length, focusIndex + 3);
@@ -490,12 +496,20 @@ export default function JourneyTrail() {
         <div className="mt-4 flex items-center justify-between text-sm"><span>{done} de {missions.length} missões</span><strong>{percent}%</strong></div>
         <div className="mt-2 h-3 overflow-hidden rounded-full bg-slate-700" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso da jornada"><div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all duration-500" style={{ width: percent + "%" }} /></div>
       </div>}
+      {current && life.show && !lifeDismissed[current.id] && !replan && <div role="status" className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-400/10 p-4">
+        <p className="text-base font-bold text-amber-50">💜 A vida aconteceu? Tudo bem.</p>
+        <p className="mt-1 text-sm text-amber-50/90">{life.daysAway !== null && life.daysAway >= 4 ? `Faz ${life.daysAway} dias desde sua última missão` : "Algumas missões ficaram para trás"}{life.overdue > 0 ? ` e ${life.overdue} estão atrasadas` : ""}. A MIKA pode reorganizar o caminho a partir de hoje, sem apagar nada do que você já conquistou.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" disabled={!!busy} onClick={() => { void previewReplan(); document.getElementById("journey-replan")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="min-h-11 rounded-xl bg-amber-400 px-4 text-sm font-semibold text-amber-950 hover:bg-amber-300 disabled:opacity-50">{busy === "replan" ? "Reorganizando..." : "Reorganizar com a MIKA"}</button>
+          <button type="button" onClick={() => setLifeDismissed(d => ({ ...d, [current.id]: true }))} className="min-h-11 rounded-xl border border-amber-200/40 px-4 text-sm text-amber-50 hover:bg-amber-400/10">Vou seguir do meu jeito</button>
+        </div>
+      </div>}
       {current && missions.length > 0 && !finished && firstPending >= 0 && <div className="mt-4 rounded-2xl border border-fuchsia-400/35 bg-fuchsia-500/10 p-4" aria-label="Próxima missão da jornada">
         <p className="text-xs font-bold uppercase tracking-wider text-fuchsia-200">🎯 Seu próximo passo</p>
         <p className="mt-2 text-base font-semibold text-white">{missions[firstPending].title}</p>
         <p className="mt-1 text-xs text-slate-300">Missão {firstPending + 1} de {missions.length} · {percent}% da jornada concluída</p>
       </div>}
-      {current && missions.length > 0 && <div className="mt-4 rounded-2xl border border-violet-400/30 bg-slate-900/70 p-4">
+      {current && missions.length > 0 && <div id="journey-replan" className="mt-4 scroll-mt-6 rounded-2xl border border-violet-400/30 bg-slate-900/70 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><p className="text-sm font-bold text-violet-100">✨ Replanejar com a MIKA</p><p className="mt-1 text-xs text-slate-300">Veja uma proposta mais objetiva sem alterar seu progresso.</p></div>
           <button type="button" disabled={!!busy} onClick={() => void previewReplan()} className="rounded-xl border border-violet-300/40 bg-violet-700/50 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy === "replan" ? "Preparando..." : "Visualizar novo caminho"}</button>
