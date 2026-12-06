@@ -113,8 +113,8 @@ export default function Home() {
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-xs text-violet-300/70">
         <span>© MYRYRA · Fiat Lux</span>
         <nav className="flex gap-4">
-          <a href="/legal/privacidade-2026-11-28.txt" className="hover:text-white">Privacidade</a>
-          <a href="/legal/termos-2026-11-28.txt" className="hover:text-white">Termos de uso</a>
+          <a href="/privacidade" className="hover:text-white">Privacidade</a>
+          <a href="/termos" className="hover:text-white">Termos de Uso</a>
           <a href="mailto:support@myryra.com" className="hover:text-white">support@myryra.com</a>
         </nav>
       </footer>

@@ -342,7 +342,7 @@ export default function LoginPage() {
             )}
 
             <p className="mt-6 text-center text-xs leading-5 text-slate-500">
-              Ao continuar, você concorda com os <a href="/legal/termos-2026-11-28.txt" target="_blank" rel="noopener" className="underline hover:text-slate-300">Termos de Uso</a> e declara ter lido a <a href="/legal/privacidade-2026-11-28.txt" target="_blank" rel="noopener" className="underline hover:text-slate-300">Política de Privacidade</a>, que explica como tratamos seus dados conforme a LGPD.
+              Ao continuar, você concorda com os <a href="/termos" target="_blank" rel="noopener" className="underline hover:text-slate-300">Termos de Uso</a> e declara ter lido a <a href="/privacidade" target="_blank" rel="noopener" className="underline hover:text-slate-300">Política de Privacidade</a>, que explica como tratamos seus dados conforme a LGPD.
             </p>
             <ul className="mt-4 flex items-center justify-center gap-4 text-[11px] text-slate-500" aria-label="Segurança da conta">
               <li>🔒 Conexão criptografada</li><li>🛡️ Verificação em 2 etapas</li>
