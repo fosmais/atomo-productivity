@@ -110,7 +110,7 @@ export function AgendaScreen({ userId }: { userId: string }) {
     {loading ? <ActivityIndicator color="#B98AFF" /> : error ? <Text style={styles.muted}>{error}</Text> : events.length === 0 ? <Text style={styles.muted}>Nenhum compromisso encontrado.</Text> : events.map(event =>
       <View key={event.id} style={styles.item}>
         <Text style={styles.name}>{event.title}</Text>
-        <Text style={styles.muted}>{new Date(event.starts_at).toLocaleString("pt-BR")} â€“ {new Date(event.ends_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
+        <Text style={styles.muted}>{new Date(event.starts_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} {"\u2013"} {new Date(event.ends_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
         {event.location ? <Text style={styles.muted}>{event.location}</Text> : null}
         <Pressable accessibilityRole="button" onPress={() => setEditingId(editingId === event.id ? null : event.id)}><Text style={styles.refresh}>{editingId === event.id ? "Fechar edição" : "Editar compromisso"}</Text></Pressable>
         <Pressable accessibilityRole="button" disabled={cancelingId === event.id} onPress={() => confirmCancel(event.id)}><Text style={styles.refresh}>{cancelingId === event.id ? "Cancelando..." : "Cancelar compromisso"}</Text></Pressable>
