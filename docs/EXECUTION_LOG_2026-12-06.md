@@ -72,3 +72,15 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 4. Digitar um rascunho, trocar de aba e voltar → o rascunho permanece. Sair e entrar com outra conta → o rascunho não aparece.
 5. Professora: criar aula (assunto, nível, duração) → aparece em Minhas aulas; toque duplo não cria duplicata.
 6. Token expirado (deixar o app em segundo plano mais de 1 h) → a Home não pisca nem perde o rascunho.
+
+## 7. Segundo bloco (06/12, após aprovação da nova estratégia)
+| Item | Branch / PR | Evidência | Status |
+|---|---|---|---|
+| Estratégia aprovada + visão épica E1–E6 | `docs/PRODUCT_STRATEGY_2026-12-06.md` (PR #91) | — | registrado |
+| Lint zerado no app mobile (10 erros preexistentes) | `f50ee81` (PR #91) | CI `MVP1 Quality and Security` **success** | testado tecnicamente |
+| Backend mobile único para HML | `release/mobile-hml-20261206` (`30699ab`) = `fix/mobile-auth-diagnostics-20261206` (já contém `fix/mika-professora-hml-20261203`) + PR #91; merge sem conflitos (commits Android só tocam `apps/mobile`) | `node --test tests/*.test.cjs`: 270/271 (a falha é `date-fns-tz` ausente sem npm; falha igual na base); preview Vercel READY `atomo-productivity-i0urwahnu-fosmais.vercel.app` | implementado, sem homologação |
+| Landing pública (`/`) | `feat/landing-proof-of-progress-20261206`, PR #92 → `release/mobile-hml-20261206` | CI `tsc` + `lint` + `next build` **success** (`4cbdb04`); preview `atomo-productivity-3no3cn6vm-fosmais.vercel.app` | implementado, aguardando revisão visual |
+
+Decisão técnica: no Next 16, `cookies()` na página raiz quebra a pré-renderização. A landing ficou estática, e o redirecionamento de usuário logado (`/` → `/dashboard`) passou para `src/lib/supabase/proxy.ts`, preservando os cookies renovados.
+
+Próximo incremento do ciclo central (não iniciado): **Meta → Agenda em 1 toque** (estratégia, seção 5, item 1), depois o **Certificado de Progresso** (E1). Bloqueado por banco HML funcional para teste integrado.
