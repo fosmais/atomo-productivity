@@ -248,3 +248,17 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
   - **0 aceites registrados.**
   - A regra atual dispensa contas criadas antes de `MYRYRA_LEGAL_ACCEPTANCE_NEW_USERS_FROM`.
   - **Decisão pendente do responsável:** exigir o aceite também das contas existentes, que é o recomendado.
+
+## 21. Decisões do responsável aplicadas (06/12, 11:00)
+- **Proteção MFA nas RPCs ("SIM"):** migração `rpc_mfa_guard` aplicada em PROD.
+  - Verificado: 8/8 funções com a guarda; anon sem acesso a elas nem à função `myryra_mfa_satisfied`.
+  - Em PROD existe 1 autenticador verificado; essa conta passa a precisar de `aal2` também nessas funções, como já acontecia no site.
+  - PR #107 mergeado.
+- **Aceite LGPD de todas as contas ("Para todos"):**
+  - Vercel Production: `MYRYRA_LEGAL_ACCEPTANCE_NEW_USERS_FROM=2000-01-01T00:00:00Z`, ou seja, sem isenção para contas antigas.
+  - `MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED=true` confirmado.
+  - Vale a partir do deploy `dpl_5kHx4P6X6Tps8vkcT9fqBy5japez`. No próximo acesso, todas as 26 contas passam por `/privacy/accept`.
+  - **Impacto no Android:** o app mostra "Aceite os documentos legais vigentes" nas ações, mas não tem tela de aceite. A pessoa precisa aceitar uma vez pelo site. Pendência: tela de aceite nativa no app (backlog P0 Android).
+- **Link "Como funciona" (pedido do responsável):** aparece no topo do formulário (celular e computador) e como botão na coluna da esquerda no computador.
+  - PR #108 com CI verde.
+  - Deploy `dpl_5kHx4P6X6Tps8vkcT9fqBy5japez` (commit `c52454f`), promovido e conferido em `www.myryra.com/login`. Rollback: `dpl_VmzUeb9GAKrafWtcR3RtniR4jjyk`.
