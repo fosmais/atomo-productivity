@@ -142,3 +142,11 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Contrato 5/5; CI success (`ac35dbb`).
 - Ponta a ponta no preview: emissão → página correta → revogação refletida em ~1 s. Encontrado e corrigido cache da resposta antes da publicação.
 - Para PROD: exige aplicar a migração no banco de produção (só adiciona objetos novos) e publicar o #96 junto. Aguarda homologação visual e autorização.
+
+## 13. Plano Realista — E5 (06/12)
+- **PR #98** `feat/realistic-plan-20261206` (empilhado: #96 → #97 → #98).
+- Motor `src/lib/journey/realistic-plan.ts`: janela de 28 dias; ritmo só é medido com ≥7 dias e ≥2 conclusões; status no ritmo / apertado / irreal / vencido / sem prazo / medindo; sugestão de prazo com 15% de folga; explicação em português. Testes de lógica: 7/7 (um valor esperado errado no teste foi corrigido; o motor estava certo).
+- API `GET /api/journeys/[id]/pace`: somente leitura, dono, MFA (3/3 testes de contrato).
+- Painel na Jornada: o prazo só muda com clique, via o `PATCH` já existente (MFA e aceite legal).
+- CI success (`00ae1b1`). Preview responde 401 sem sessão. Sem migração de banco.
+- Status: implementado e testado tecnicamente; aguarda homologação visual com os PRs #96 e #97.
