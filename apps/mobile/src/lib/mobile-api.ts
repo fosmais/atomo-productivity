@@ -60,9 +60,20 @@ export async function mobileApi<T>(
     const payload = await response.json().catch(() => null);
 
     if (!response.ok) {
-      throw new Error(
-        payload?.error || `Falha na API (${response.status}).`
-      );
+      const code = typeof payload?.code === "string" ? payload.code : "";
+      const message = typeof payload?.error === "string" ? payload.error : "";
+      if (response.status === 401) {
+        throw new Error(code === "COOKIE_SESSION_REQUIRED"
+          ? "A API nao reconheceu a autenticacao mobile."
+          : "Nao foi possivel autenticar a sessao. Entre novamente.");
+      }
+      if (response.status === 403 && code === "MFA_REQUIRED") {
+        throw new Error("Confirme seu segundo fator.");
+      }
+      if (response.status === 403 && code === "LEGAL_ACCEPTANCE_REQUIRED") {
+        throw new Error("Aceite os documentos legais vigentes para continuar.");
+      }
+      throw new Error(message || `Falha na API (${response.status}).`);
     }
 
     return payload as T;
