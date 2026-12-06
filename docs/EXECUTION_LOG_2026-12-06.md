@@ -429,3 +429,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Deploy de produção dpl_BGx7JWaJf7C1kJfE1Z3c4yWnrmez (commit a29056c) promovido; /api/version confirma. /api/referral responde 401 sem login (esperado).
 - Rollback: dpl_HtWWcmph2FDFcG8bTbfznVLo45ef (#123). As migrações só acrescentam e podem ficar mesmo num rollback.
 - Cobrança real continua desligada.
+
+## 42. Concierge do dia (PR #127, 06/12, ~18h40)
+- Dono aprovou o pacote ("Sim. Siga"). Sem escolha explícita sobre trânsito: segui com a **estimativa grátis** (padrão proposto), preparada para trocar por trânsito real depois.
+- Card em /hoje: hora de sair (início − trajeto − folga), o que levar por tipo de compromisso, "Prepare-se" para amanhã com "Confirmar presença", clima via Open-Meteo (grátis, só a cidade é enviada), aviso no aparelho 5 min antes enquanto o app estiver aberto.
+- Meus gostos ganhou cidade e tempo médio de trajeto (no JSON de gostos existente; sem migração).
+- Rota /api/mika/concierge-day só leitura. CI verde. Aguarda "publicar #127".
+- Próximo passo sugerido: aviso com o app fechado (web push com chaves VAPID no Vercel).
