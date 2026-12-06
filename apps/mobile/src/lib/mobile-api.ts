@@ -63,9 +63,11 @@ export async function mobileApi<T>(
       const code = typeof payload?.code === "string" ? payload.code : "";
       const message = typeof payload?.error === "string" ? payload.error : "";
       if (response.status === 401) {
-        throw new Error(code === "COOKIE_SESSION_REQUIRED"
+        const diagnostic = ["COOKIE_SESSION_REQUIRED", "BEARER_INVALID", "BEARER_SESSION_INVALID"].includes(code)
+          ? code : "UNCLASSIFIED";
+        throw new Error((code === "COOKIE_SESSION_REQUIRED"
           ? "A API nao reconheceu a autenticacao mobile."
-          : "Nao foi possivel autenticar a sessao. Entre novamente.");
+          : "Nao foi possivel autenticar a sessao. Entre novamente.") + ` (401 / ${diagnostic})`);
       }
       if (response.status === 403 && code === "MFA_REQUIRED") {
         throw new Error("Confirme seu segundo fator.");
