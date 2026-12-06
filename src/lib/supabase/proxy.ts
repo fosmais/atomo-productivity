@@ -36,7 +36,7 @@ export async function updateSession(request: NextRequest) {
   // to their dashboard (previous behavior), keeping any refreshed cookies.
   if (request.nextUrl.pathname === "/" && request.method === "GET" && data?.claims?.sub) {
     const destination = request.nextUrl.clone();
-    destination.pathname = "/journey";
+    destination.pathname = "/hoje";
     destination.search = "";
     const redirect = NextResponse.redirect(destination, 307);
     response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));

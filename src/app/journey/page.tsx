@@ -8,6 +8,7 @@ import MikaJourneyPlanner from "../dashboard/mika-journey-planner";
 import JourneyTrail from "./journey-trail";
 import MikaHelpDesk from "@/components/mika-help-desk";
 import GoalChips from "./goal-chips";
+import UniverseNav from "@/components/universe-nav";
 import TodayBriefing from "./today-briefing";
 
 async function JourneyContent() {
@@ -26,10 +27,8 @@ async function JourneyContent() {
   const firstName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim().split(/\s+/)[0] : "";
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:py-8 lg:pb-8">
+      <UniverseNav active="planeja" />
       <div className="mx-auto max-w-7xl space-y-5">
-        <nav className="flex items-center justify-between gap-3">
-          <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-violet-400/20 bg-violet-500/10 px-3 text-sm text-violet-200 hover:bg-violet-500/20">← Meu universo</Link>
-        </nav>
         {returning ? (
           <header className="relative isolate flex items-center gap-4 overflow-hidden rounded-[24px] border border-violet-400/30 bg-gradient-to-br from-[#26104d] via-[#151330] to-[#0b1124] p-4 sm:p-6">
             <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-fuchsia-500/20 blur-3xl" />
@@ -109,16 +108,6 @@ async function JourneyContent() {
           <summary className="cursor-pointer text-sm font-semibold text-violet-100">＋ Criar ou planejar uma nova jornada</summary>
           <div className="mt-4 space-y-3"><Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link><MikaJourneyPlanner /></div>
         </details>}
-        <nav aria-label="Navegação principal MYRYRA" className="fixed inset-x-0 bottom-0 z-40 border-t border-violet-400/20 bg-[#081321]/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 shadow-2xl backdrop-blur-xl lg:hidden">
-          <div className="grid grid-cols-4 gap-1.5">
-            {[
-              { label: "Hoje", icon: "⌂", href: "/dashboard" },
-              { label: "MIKA", icon: "✦", href: "/dashboard#vyra-ai" },
-              { label: "Jornadas", icon: "◈", href: "/journey", active: true },
-              { label: "Espaços", icon: "▦", href: "/dashboard#spaces" },
-            ].map(item => <Link key={item.label} href={item.href} aria-current={item.active ? "page" : undefined} className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-medium focus-visible:outline-2 focus-visible:outline-violet-400 ${item.active ? "border-violet-400/70 bg-violet-400/15 text-white" : "border-transparent text-slate-300 hover:bg-slate-800/80 hover:text-white"}`}><span className="text-xl leading-none" aria-hidden="true">{item.icon}</span><span className="truncate">{item.label}</span></Link>)}
-          </div>
-        </nav>
       </div>
       <MikaHelpDesk page="Jornada" />
     </main>

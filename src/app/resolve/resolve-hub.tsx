@@ -1,0 +1,78 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import QuickTripActions from "@/components/quick-trip-actions";
+
+const input = "w-full rounded-xl border border-white/15 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500";
+const enc = encodeURIComponent;
+
+/** Resolve: the MIKA prepares, you confirm. Nothing is booked or paid automatically. */
+export default function ResolveHub() {
+  const [place, setPlace] = useState("");
+  const [goingTo, setGoingTo] = useState("");
+  const [city, setCity] = useState("");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guests, setGuests] = useState(2);
+  const [food, setFood] = useState("");
+  const [foodCity, setFoodCity] = useState("");
+  const datesOk = !checkIn || !checkOut || checkOut > checkIn;
+  const booking = `https://www.booking.com/searchresults.pt-br.html?ss=${enc(city)}${checkIn ? `&checkin=${checkIn}` : ""}${checkOut ? `&checkout=${checkOut}` : ""}&group_adults=${guests}`;
+  const restaurants = `https://www.google.com/maps/search/?api=1&query=${enc(`${food || "restaurantes"} em ${foodCity}`)}`;
+
+  return (
+    <div className="space-y-4">
+      <section className="rounded-2xl border border-violet-400/30 bg-violet-950/30 p-5">
+        <h2 className="font-semibold">✦ Peça à MIKA</h2>
+        <p className="mt-1 text-sm text-slate-300">Descreva o que precisa resolver (“organizar a viagem de sábado”, “onde jantar perto do teatro”) e a MIKA monta o plano com seus gostos.</p>
+        <Link href="/dashboard#vyra-ai" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-violet-600 px-4 text-sm font-semibold hover:bg-violet-500">Conversar com a MIKA</Link>
+      </section>
+
+      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+        <h2 className="font-semibold">🚗 Ir a algum lugar</h2>
+        <form onSubmit={e => { e.preventDefault(); setGoingTo(place.trim()); }} className="mt-3 flex gap-2">
+          <input value={place} onChange={e => setPlace(e.target.value)} maxLength={160} placeholder="Endereço ou nome do lugar" aria-label="Para onde você vai?" className={input} />
+          <button type="submit" disabled={!place.trim()} className="shrink-0 rounded-xl bg-violet-600 px-4 text-sm font-semibold disabled:opacity-40">Ir</button>
+        </form>
+        {goingTo && <QuickTripActions title={goingTo} location={goingTo} />}
+      </section>
+
+      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+        <h2 className="font-semibold">🏨 Hospedagem</h2>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <input value={city} onChange={e => setCity(e.target.value)} maxLength={80} placeholder="Cidade" aria-label="Cidade da hospedagem" className={input + " sm:col-span-2"} />
+          <label className="text-xs text-slate-300">Entrada<input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} className={input + " mt-1"} /></label>
+          <label className="text-xs text-slate-300">Saída<input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)} className={input + " mt-1"} /></label>
+          <label className="text-xs text-slate-300">Pessoas<select value={guests} onChange={e => setGuests(Number(e.target.value))} className={input + " mt-1"}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+        </div>
+        {!datesOk && <p role="alert" className="mt-2 text-xs text-rose-200">A saída precisa ser depois da entrada.</p>}
+        <a href={city.trim() && datesOk ? booking : undefined} aria-disabled={!city.trim() || !datesOk} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${city.trim() && datesOk ? "bg-sky-500 text-sky-950" : "pointer-events-none bg-white/10 text-slate-400"}`}>Ver hotéis disponíveis ↗</a>
+      </section>
+
+      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+        <h2 className="font-semibold">🍽️ Onde comer</h2>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <input value={food} onChange={e => setFood(e.target.value)} maxLength={40} placeholder="Tipo de comida (ex.: japonesa)" aria-label="Tipo de comida" className={input} />
+          <input value={foodCity} onChange={e => setFoodCity(e.target.value)} maxLength={80} placeholder="Bairro ou cidade" aria-label="Bairro ou cidade" className={input} />
+        </div>
+        <a href={foodCity.trim() ? restaurants : undefined} aria-disabled={!foodCity.trim()} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${foodCity.trim() ? "bg-amber-400 text-amber-950" : "pointer-events-none bg-white/10 text-slate-400"}`}>Ver restaurantes ↗</a>
+      </section>
+
+      <Link href="/meus-gostos" className="flex items-center gap-3 rounded-2xl border border-fuchsia-400/30 bg-fuchsia-950/20 p-4 hover:bg-fuchsia-900/30">
+        <span aria-hidden="true" className="text-2xl">💜</span>
+        <span className="min-w-0 flex-1"><strong className="block text-sm">Meus gostos</strong><span className="block text-xs text-slate-300">Transporte, comida, orçamento e favoritos que a MIKA usa para resolver do seu jeito.</span></span>
+        <span aria-hidden="true">→</span>
+      </Link>
+
+      <section className="rounded-2xl border border-dashed border-white/15 p-4 text-sm text-slate-300">
+        <h2 className="font-semibold text-white">Em breve</h2>
+        <ul className="mt-2 space-y-1">
+          <li>💬 MIKA no WhatsApp: bom dia, lembretes e “saia agora”.</li>
+          <li>🤝 Reservas e corridas confirmadas direto pela MIKA, com parceiros.</li>
+        </ul>
+      </section>
+      <p className="text-center text-xs text-slate-400">A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente.</p>
+    </div>
+  );
+}

@@ -14,12 +14,12 @@ test("journey errors never repeat the same sentence twice", () => {
   assert.equal(friendlyJourneyError("Ctx", "", 400), "Ctx. Tente novamente.");
 });
 
-test("journey is the default home after login, with an allowlisted return", () => {
-  assert.equal(HOME_PATH, "/journey");
+test("Você (/hoje) is the default home after login, with an allowlisted return", () => {
+  assert.equal(HOME_PATH, "/hoje");
   assert.equal(safeReturnPath("/dupla/" + "a".repeat(32)), "/dupla/" + "a".repeat(32));
   assert.equal(safeReturnPath("https://evil.example"), null);
   assert.equal(safeReturnPath("//evil.example"), null);
-  assert.match(read("src/lib/supabase/proxy.ts"), /destination\.pathname = "\/journey"/);
+  assert.match(read("src/lib/supabase/proxy.ts"), /destination\.pathname = "\/hoje"/);
   assert.match(read("src/app/auth/oauth-callback/route.ts"), /\?\? HOME_PATH/);
   assert.match(read("src/app/login/page.tsx"), /useState\(HOME_PATH\)/);
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import UniverseNav from "@/components/universe-nav";
 
 type Session = { id: string; journey_id: string | null; topic: string; level: string; status: string; created_at: string; duration_minutes?: number; scheduled_at?: string | null };
 type Message = { role: "user" | "assistant"; content: string };
@@ -216,9 +217,9 @@ export default function MikaProfessorPage() {
     } finally { setChatBusy(false); }
   }
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-6 text-white">
+    <main className="min-h-screen bg-slate-950 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 text-white lg:pb-8">
+      <UniverseNav active="ensina" />
       <div className="mx-auto max-w-xl space-y-5">
-        <Link href="/journey" className="text-sm text-violet-300">← Voltar à Journey</Link>
         <header className="rounded-2xl border border-violet-400/30 bg-violet-950/40 p-5">
           <p className="text-xs uppercase tracking-widest text-violet-300">MYRYRA · MIKA</p>
           <h1 className="mt-2 text-2xl font-semibold">Sua professora, seu ritmo</h1>

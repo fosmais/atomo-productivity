@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import UniverseNav from "@/components/universe-nav";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ConcursoEdital, ConcursoSubject } from "@/lib/concurso/edital";
@@ -64,10 +65,11 @@ export default function ConcursoWizard() {
     setEdital(ed => ed ? { ...ed, subjects: ed.subjects.map((s, j) => (j === i ? { ...s, ...patch } : s)) } : ed);
 
   return (
-    <main className="min-h-dvh bg-[#08061a] px-5 pb-24 pt-6 text-white">
+    <main className="min-h-dvh bg-[#08061a] px-5 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 text-white lg:pb-8">
+      <UniverseNav active="ensina" />
       <div className="mx-auto max-w-2xl">
         <nav className="flex items-center justify-between">
-          <Link href="/journey" className="text-sm text-violet-300 hover:text-white">← Jornada</Link>
+          <Link href="/mika-professora" className="text-sm text-violet-300 hover:text-white">← Ensina</Link>
           <span className="text-xs font-bold uppercase tracking-[.2em] text-violet-300">Modo Concurso</span>
         </nav>
         <ol className="mt-6 flex gap-2 text-xs" aria-label="Etapas">
