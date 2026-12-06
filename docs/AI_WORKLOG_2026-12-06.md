@@ -57,13 +57,15 @@ Ambiente: sandbox Linux, Node v22.23.5, sem acesso ao registry npm (`npm ci` fal
 | `npm test` (node:test): 19 casos (gate AAL2, troca de usuário, refresh, erro transitório, enroll/verify, erros tipados, URL sem fallback, isolamento de drafts) | **19/19 pass** |
 | `tsc --strict` nos módulos puros (`auth-gate`, `api-errors`, `draft-store`) | **OK** (TS 7.0.2 global, não o 5.9 do projeto) |
 | Validação YAML dos workflows alterados | OK |
-| Typecheck dos componentes RN / bundle Android | **Não executado**: depende do CI (`mobile-validation.yml`) |
+| CI `MYRYRA Android validation` (commits e2637f5 e d44ae31, push + PR #90): `npm install`, `expo install --check`, `npm run typecheck`, `npm test`, `expo export --platform android` | **success** em todos os passos |
+| CI `MYRYRA regression checks` | **success** |
+| CI `MVP1 Quality and Security` | **failure em `npm run lint`, apenas em erros que já existiam** em arquivos não alterados nesta entrega: `AgendaScreen.tsx:67` (função impura no render), `MikaTeacherScreen.tsx:44` (setState no effect), `MikaWelcome.tsx:12` (ref no render), `require()` de imagens em `LoginExperience.tsx:59`, `MikaWelcome.tsx:53` e `MobileHome.tsx:81`. Os 3 erros introduzidos pela primeira versão desta entrega foram corrigidos em d44ae31. Esse gate também não passava antes, porque o ESLint da raiz (regras Next) verifica `apps/mobile` |
 | Teste funcional em aparelho | **Não executado** |
 
 ## 4. Pendências e bloqueios
 
-1. **Push bloqueado**: a integração GitHub desta sessão tem acesso de leitura e o push foi recusado. O token do `gh` também é inválido. O patch segue em anexo para aplicar manualmente, ou o acesso deve ser liberado (instalar/religar o Claude GitHub App com escrita no repo).
-2. Rodar o CI na branch `fix/android-p0-mfa-session-20261206` e corrigir eventuais erros de typecheck.
+1. Push e PR funcionaram (draft PR #90, base `fix/android-sdk54-stability-20261204`). Vercel não está acessível nesta sessão: os previews/deploys não foram conferidos.
+2. Destravar o gate de lint: (a) override do ESLint para `apps/mobile` permitindo `require()` de assets (padrão React Native); (b) refatorar os 3 componentes antigos com erros de react-hooks. Precisa de reteste visual depois.
 3. Homologação no aparelho (Expo Go ou preview APK HML), roteiro:
    - usuário **sem** TOTP: login → cadastro do autenticador → Home → enviar chat (não pode retornar 403);
    - usuário **com** TOTP: login → código → Home;
