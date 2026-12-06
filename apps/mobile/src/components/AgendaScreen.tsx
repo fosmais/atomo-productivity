@@ -1,9 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, Alert, View } from "react-native";
+import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { supabase } from "../lib/supabase";
 import { EditEventTitle } from "./EditEventTitle";
 
 type EventRow = { id: string; title: string; starts_at: string; ends_at: string; location: string | null; event_status: string | null };
+
+function isPast(value: Date): boolean {
+  return value.getTime() < Date.now();
+}
 
 export function AgendaScreen({ userId }: { userId: string }) {
   const [events, setEvents] = useState<EventRow[]>([]);
@@ -37,6 +42,21 @@ export function AgendaScreen({ userId }: { userId: string }) {
       { text: "Cancelar compromisso", style: "destructive", onPress: () => void cancelEvent(eventId) }
     ]);
   }
+  function pick(mode: "date" | "time", field: "day" | "start" | "end") {
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const value = new Date();
+    if (day) { const [y,m,d] = day.split("-").map(Number); value.setFullYear(y,m-1,d); }
+    const current = field === "end" ? endTime : startTime;
+    if (current) { const [h,m] = current.split(":").map(Number); value.setHours(h,m,0,0); }
+    DateTimePickerAndroid.open({ value, mode, is24Hour: true,
+      ...(mode === "date" ? { minimumDate: new Date(new Date().setHours(0,0,0,0)) } : {}),
+      onChange: (event, selected) => {
+        if (event.type !== "set" || !selected) return;
+        if (field === "day") setDay(`${selected.getFullYear()}-${pad(selected.getMonth()+1)}-${pad(selected.getDate())}`);
+        else { const time = `${pad(selected.getHours())}:${pad(selected.getMinutes())}`; if (field === "start") setStartTime(time); else setEndTime(time); }
+      }
+    });
+  }
   async function createEvent() {
     if (!title.trim() || title.trim().length > 200) { Alert.alert("Informe um título de até 200 caracteres."); return; }
     const parse = (date: string, time: string) => {
@@ -48,7 +68,7 @@ export function AgendaScreen({ userId }: { userId: string }) {
       return value;
     };
     const start = parse(day, startTime); const end = parse(day, endTime);
-    if (!start || !end || end <= start) { Alert.alert("Confira a data e os horários. O término deve ser posterior ao início."); return; }
+    if (!start || !end || end <= start || isPast(start)) { Alert.alert("Confira a data e os horários. O término deve ser posterior ao início."); return; }
     setSaving(true);
     try {
       const { data: auth, error: authError } = await supabase.auth.getUser();
@@ -67,9 +87,9 @@ export function AgendaScreen({ userId }: { userId: string }) {
     const end = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
     try {
       const { data, error: queryError } = await supabase.from("events")
-        .select("id,title,starts_at,ends_at,location,event_status")
+        .select("id,title,starts_at,ends_at,location")
         .eq("user_id", userId)
-        .neq("event_status", "canceled")
+        .is("deleted_at", null)
         .gte("ends_at", now.toISOString())
         .lt("starts_at", end.toISOString())
         .order("starts_at", { ascending: true })
@@ -85,16 +105,16 @@ export function AgendaScreen({ userId }: { userId: string }) {
     <Pressable accessibilityRole="button" onPress={() => setShowForm(value => !value)}><Text style={styles.refresh}>{showForm ? "Fechar formulário" : "+ Novo compromisso"}</Text></Pressable>
     {showForm ? <View style={styles.form}>
       <TextInput accessibilityLabel="Título do compromisso" placeholder="Título" placeholderTextColor="#B0A4C7" style={styles.input} value={title} onChangeText={setTitle} maxLength={200} />
-      <TextInput accessibilityLabel="Data do compromisso" placeholder="Data: AAAA-MM-DD" placeholderTextColor="#B0A4C7" style={styles.input} value={day} onChangeText={setDay} autoCapitalize="none" />
-      <TextInput accessibilityLabel="Horário de início" placeholder="Início: HH:mm" placeholderTextColor="#B0A4C7" style={styles.input} value={startTime} onChangeText={setStartTime} />
-      <TextInput accessibilityLabel="Horário de término" placeholder="Término: HH:mm" placeholderTextColor="#B0A4C7" style={styles.input} value={endTime} onChangeText={setEndTime} />
+      <Pressable accessibilityRole="button" style={styles.input} onPress={() => pick("date", "day")}><Text style={styles.name}>{day || "Selecionar data"}</Text></Pressable>
+      <Pressable accessibilityRole="button" style={styles.input} onPress={() => pick("time", "start")}><Text style={styles.name}>{startTime || "Selecionar início"}</Text></Pressable>
+      <Pressable accessibilityRole="button" style={styles.input} onPress={() => pick("time", "end")}><Text style={styles.name}>{endTime || "Selecionar término"}</Text></Pressable>
       <Pressable accessibilityRole="button" disabled={saving} style={styles.save} onPress={() => void createEvent()}><Text style={styles.name}>{saving ? "Salvando..." : "Salvar compromisso"}</Text></Pressable>
     </View> : null}
     <Pressable accessibilityRole="button" onPress={() => void load()}><Text style={styles.refresh}>Atualizar agenda</Text></Pressable>
     {loading ? <ActivityIndicator color="#B98AFF" /> : error ? <Text style={styles.muted}>{error}</Text> : events.length === 0 ? <Text style={styles.muted}>Nenhum compromisso encontrado.</Text> : events.map(event =>
       <View key={event.id} style={styles.item}>
         <Text style={styles.name}>{event.title}</Text>
-        <Text style={styles.muted}>{new Date(event.starts_at).toLocaleString("pt-BR")} – {new Date(event.ends_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
+        <Text style={styles.muted}>{new Date(event.starts_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })} {"\u2013"} {new Date(event.ends_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</Text>
         {event.location ? <Text style={styles.muted}>{event.location}</Text> : null}
         <Pressable accessibilityRole="button" onPress={() => setEditingId(editingId === event.id ? null : event.id)}><Text style={styles.refresh}>{editingId === event.id ? "Fechar edição" : "Editar compromisso"}</Text></Pressable>
         <Pressable accessibilityRole="button" disabled={cancelingId === event.id} onPress={() => confirmCancel(event.id)}><Text style={styles.refresh}>{cancelingId === event.id ? "Cancelando..." : "Cancelar compromisso"}</Text></Pressable>
