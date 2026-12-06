@@ -132,5 +132,8 @@ export async function POST(request: Request) {
     .insert({ owner_id: user.id, journey_id: journey?.id ?? null, ...(typeof body.missionId === "string" ? { mission_id: body.missionId } : {}), topic: body.topic.trim(), duration_minutes: typeof body.durationMinutes === "number" ? body.durationMinutes : 30, level: typeof body.level === "string" ? body.level.trim() : "iniciante", scheduled_at: typeof body.scheduledAt === "string" ? body.scheduledAt : null })
     .select("id,journey_id,mission_id,topic,level,status,scheduled_at,duration_minutes,created_at").single();
   if (error) return NextResponse.json({ error: "Não foi possível criar sessão. Verifique se a migração foi aplicada." }, { status: 503 });
-  return NextResponse.json({ session: data }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
+  // Spaced repetition (1, 3 and 7 days). Best effort: the lesson itself never fails because of it.
+  const { error: reviewError } = await supabase.rpc("myryra_schedule_lesson_reviews", { p_session_id: data.id });
+  if (reviewError) console.error("[lesson-reviews] schedule failed", { code: reviewError.code });
+  return NextResponse.json({ session: data, reviewsScheduled: !reviewError }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
 }
