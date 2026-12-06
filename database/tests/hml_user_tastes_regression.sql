@@ -1,0 +1,4 @@
+-- Regression for 20261206200000_user_tastes. Always rolls back.
+-- Expected (HML 06/12): TEST_RESULT T1-T8 PASS (rolled back)
+-- T1 save, T2 overwrite, T3 non-object rejected, T4 >8KB rejected, T5 direct insert denied,
+-- T6 other user sees nothing, T7 other user deletes nothing, T8 owner deletes own.
