@@ -1,4 +1,5 @@
 ﻿import React, { useState } from "react";
+import { BuildBadge } from "./BuildBadge";
 import {
   Image,
   Pressable,
@@ -122,6 +123,7 @@ export function MobileHome({ userId, onSignOut }: Props) {
               <Pressable onPress={onSignOut}>
                 <Text style={styles.link}>Sair da MYRYRA</Text>
               </Pressable>
+              <BuildBadge />
             </View>
           </View>
         )}
