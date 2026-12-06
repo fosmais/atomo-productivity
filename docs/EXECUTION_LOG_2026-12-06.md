@@ -374,3 +374,4 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - CI verde nos três. Aguardando autorização para publicar (inclui aplicar as 2 migrações em PROD).
 - **16h: #117, #118, #119 publicados** ("Publicar"): merges 6cc96f6, a48fecf, 3df5716 → dpl_57uz3EvxejBpRnQbsnsnehzb5uhP promovido. Rollback: dpl_6J5vxmMBBTk3Gw2YLYcfYQifghBb.
 - PROD migrações: lesson_reviews APLICADA. calendar_feed NÃO aplicada — a confirmação do Supabase ficou sem resposta (timeout). Até aplicar, o botão "Gerar meu link" mostra erro amigável; nada mais é afetado. Pendente: reaplicar com o dono confirmando no Supabase.
+- 16h08: dono autorizou e confirmou; migração calendar_feed APLICADA em PROD. Link de agenda operante.
