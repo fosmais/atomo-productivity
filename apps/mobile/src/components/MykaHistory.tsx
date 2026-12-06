@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { supabase } from "../lib/supabase";
 import { mobileApi } from "../lib/mobile-api";
 import * as DocumentPicker from "expo-document-picker";
+import { MfaChallenge } from "./MfaChallenge";
 import { MykaVoiceRecorder } from "./MykaVoiceRecorder";
 
 type Message = { id: string; role: string; content: string; created_at: string };
@@ -18,6 +19,7 @@ export function MykaHistory({ userId }: { userId: string }) {
   const [reply, setReply] = useState<string | null>(null);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mfaRequired, setMfaRequired] = useState(false);
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -64,7 +66,7 @@ export function MykaHistory({ userId }: { userId: string }) {
       const result = await mobileApi<unknown>("/api/myka/transcribe", { method: "POST", body: form }, userId);
       if (!result || typeof result !== "object" || !("text" in result) || typeof result.text !== "string") throw new Error("Transcrição inválida.");
       setDraft(result.text); setVoiceUri(null);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Falha na transcrição."); }
+    } catch (cause) { if (cause instanceof Error && cause.message === "Confirme seu segundo fator.") setMfaRequired(true); setError(cause instanceof Error ? cause.message : "Falha na transcrição."); }
     finally { setTranscribing(false); }
   }
   async function send() {
@@ -90,13 +92,13 @@ export function MykaHistory({ userId }: { userId: string }) {
       if ("conversationId" in result && typeof result.conversationId === "string") setConversationId(result.conversationId);
       setReply(answer); setDraft(""); setAttachment(null);
       await load();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Falha ao enviar mensagem."); }
+    } catch (cause) { if (cause instanceof Error && cause.message === "Confirme seu segundo fator.") setMfaRequired(true); setError(cause instanceof Error ? cause.message : "Falha ao enviar mensagem."); }
     finally { setSending(false); }
   }
   return <View style={styles.box}>
-    <Text style={styles.heading}>MYKA AI</Text>
-    <Text style={styles.caption}>Converse com a MYKA · suas sugestões precisam de confirmação antes de serem executadas</Text>
-    <TextInput accessibilityLabel="Mensagem para MYKA" multiline maxLength={1500} value={draft} onChangeText={setDraft} placeholder="Como posso ajudar?" placeholderTextColor="#B0A4C7" style={{ color: "#fff", backgroundColor: "#382A52", padding: 12, borderRadius: 10, minHeight: 70 }} />
+    <Text style={styles.heading}>MIKA AI</Text>
+    <Text style={styles.caption}>Converse com a MIKA · suas sugestões precisam de confirmação antes de serem executadas</Text>
+    <TextInput accessibilityLabel="Mensagem para MIKA" multiline maxLength={1500} value={draft} onChangeText={setDraft} placeholder="Como posso ajudar?" placeholderTextColor="#B0A4C7" style={{ color: "#fff", backgroundColor: "#382A52", padding: 12, borderRadius: 10, minHeight: 70 }} />
     <MykaVoiceRecorder onRecorded={setVoiceUri} />
     {voiceUri ? <View style={styles.message}><Text style={styles.content}>Áudio gravado, aguardando transcrição.</Text><Pressable accessibilityRole="button" disabled={transcribing || sending} onPress={() => void transcribeVoice()}><Text style={styles.action}>{transcribing ? "Transcrevendo..." : "Transcrever áudio"}</Text></Pressable><Pressable accessibilityRole="button" onPress={() => setVoiceUri(null)}><Text style={styles.action}>Descartar áudio</Text></Pressable></View> : null}
     <Pressable accessibilityRole="button" onPress={() => void chooseAttachment()}><Text style={styles.action}>Selecionar anexo (PDF, imagem ou TXT)</Text></Pressable>
@@ -128,12 +130,13 @@ export function MykaHistory({ userId }: { userId: string }) {
     </Text>
   )}
 </Pressable>
-    {reply ? <View style={styles.message}><Text style={styles.role}>MYKA · resposta recente</Text><Text style={styles.content}>{reply}</Text></View> : null}
+    {reply ? <View style={styles.message}><Text style={styles.role}>MIKA · resposta recente</Text><Text style={styles.content}>{reply}</Text></View> : null}
     <Pressable accessibilityRole="button" onPress={() => void load()}><Text style={styles.action}>Atualizar mensagens</Text></Pressable>
+    {mfaRequired ? <MfaChallenge onVerified={() => { setMfaRequired(false); setError("Segundo fator confirmado. Tente enviar novamente."); }} /> : null}
     {error ? <Text style={styles.caption}>{error}</Text> : null}
     {loading ? <ActivityIndicator color="#B98AFF" /> : messages.length === 0 ? <Text style={styles.caption}>Nenhuma mensagem encontrada.</Text>
       : messages.map(message => <View key={message.id} style={styles.message}>
-          <Text style={styles.role}>{message.role === "assistant" ? "MYKA" : "Você"}</Text>
+          <Text style={styles.role}>{message.role === "assistant" ? "MIKA" : "Você"}</Text>
           <Text style={styles.content}>{message.content}</Text>
         </View>)}
   </View>;
