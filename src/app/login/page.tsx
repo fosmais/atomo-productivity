@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { safeReturnPath } from "@/lib/auth/safe-return";
+import { HOME_PATH, safeReturnPath } from "@/lib/auth/safe-return";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import MykaLoginScene from "./myka-login-scene";
@@ -11,7 +11,7 @@ import HcaptchaCaptcha from "./hcaptcha-captcha";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [returnTo, setReturnTo] = useState("/dashboard");
+  const [returnTo, setReturnTo] = useState(HOME_PATH);
   const hcaptchaEnabled = Boolean(process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY);
   const captchaEnabled = hcaptchaEnabled || Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
   const passwordMin = captchaEnabled ? 6 : 12;
@@ -61,7 +61,7 @@ export default function LoginPage() {
         const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (assurance.error || !active) return;
         if (assurance.data.currentLevel === "aal2" || assurance.data.nextLevel === "aal1") {
-          router.replace(safeReturnPath(requestedReturn) ?? "/dashboard");
+          router.replace(safeReturnPath(requestedReturn) ?? HOME_PATH);
           router.refresh();
           return;
         }
@@ -109,7 +109,7 @@ export default function LoginPage() {
 
         if (data.session) {
           // When email confirmation is disabled, Supabase signs the user in immediately.
-          router.replace("/dashboard");
+          router.replace(HOME_PATH);
           router.refresh();
           return;
         }
@@ -172,7 +172,7 @@ export default function LoginPage() {
     try {
       const { error } = await createClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `https://www.myryra.com/auth/oauth-callback${returnTo !== "/dashboard" ? `?next=${encodeURIComponent(returnTo)}` : ""}` },
+        options: { redirectTo: `https://www.myryra.com/auth/oauth-callback${returnTo !== HOME_PATH ? `?next=${encodeURIComponent(returnTo)}` : ""}` },
       });
       if (error) throw error;
     } catch {
@@ -224,7 +224,7 @@ export default function LoginPage() {
       });
       if (result.error) throw result.error;
       setMfaCode("");
-      router.push("/dashboard");
+      router.push(returnTo);
       router.refresh();
     } catch (error) {
       setIsError(true);
@@ -242,14 +242,12 @@ export default function LoginPage() {
       <div className="relative z-10 grid w-full max-w-5xl items-center justify-center gap-6 lg:grid-cols-[minmax(0,430px)_minmax(0,420px)] lg:gap-10 xl:gap-14">
         <div className="hidden lg:flex items-center justify-center"><MykaLoginScene /></div>
         <div className="mx-auto w-full min-w-0 max-w-[420px]">
-          <div className="relative mx-auto mb-5 flex w-full max-w-[165px] items-center justify-center lg:hidden" aria-label="MIKA, sua companheira inteligente">
+          <div className="relative mx-auto mb-3 flex w-full max-w-[96px] items-center justify-center lg:hidden" aria-label="MIKA, sua companheira inteligente">
             <div aria-hidden="true" className="absolute inset-4 rounded-full bg-violet-500/25 blur-2xl" />
             <img src="/myka-transparente.png" alt="MIKA, sua companheira inteligente" className="relative h-auto w-full drop-shadow-[0_12px_28px_rgba(120,65,255,.4)]" />
           </div>
-          <div className="mx-auto mb-5 max-w-sm space-y-2 text-center lg:hidden">
-            <h2 className="text-2xl font-bold leading-tight text-white">Sua vida, em <span className="text-violet-300">sintonia.</span></h2>
-            <p className="text-base leading-relaxed text-slate-200">Tarefas, agenda e metas em um só lugar.</p>
-            <p className="text-sm leading-relaxed text-violet-200">A MIKA ajuda você a transformar planos em ação.</p>
+          <div className="mx-auto mb-4 max-w-sm text-center lg:hidden">
+            <h2 className="text-xl font-bold leading-tight text-white">Metas que viram agenda. <span className="text-violet-300">Progresso que se prova.</span></h2>
           </div>
           <div className="rounded-3xl border border-violet-300/45 bg-slate-950/90 p-4 shadow-2xl shadow-violet-950/40 backdrop-blur-xl sm:p-5 [@media(max-height:850px)]:sm:p-3">
         {(mode === "signup" || mfaFactorId) && <button type="button" disabled={loading} onClick={() => { setMode("login"); setMfaFactorId(""); setMfaCode(""); setMessage(""); setIsError(false); setCaptchaToken(""); setCaptchaReset(n => n + 1); }} className="mb-2 inline-flex items-center gap-2 rounded-lg px-2 py-1 text-sm text-violet-200 transition hover:bg-white/10 hover:text-white disabled:opacity-50" aria-label="Voltar para login"><span aria-hidden="true">←</span> Voltar para login</button>}

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import MikaJourneyPlanner from "../dashboard/mika-journey-planner";
 import JourneyTrail from "./journey-trail";
 
@@ -13,6 +14,13 @@ async function JourneyContent() {
   if (error || !user) redirect("/login");
   const assurance = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (assurance.error || (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2")) redirect("/login");
+  // Same legal gate as the dashboard: the journey is now the default home after login.
+  if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" && !(await hasCurrentLegalAcceptance(user.id))) redirect("/privacy/accept");
+  // Returning users get a compact header so the trail (the real work) is above the fold.
+  const { count: activeJourneys } = await supabase.from("myryra_journeys")
+    .select("id", { count: "exact", head: true }).eq("owner_id", user.id).neq("status", "archived");
+  const returning = (activeJourneys ?? 0) > 0;
+  const firstName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim().split(/\s+/)[0] : "";
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:py-8 lg:pb-8">
       <div className="mx-auto max-w-7xl space-y-5">
@@ -20,29 +28,44 @@ async function JourneyContent() {
           <Link href="/dashboard" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-violet-400/20 bg-violet-500/10 px-3 text-sm text-violet-200 hover:bg-violet-500/20">← Meu universo</Link>
           <span className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300">MYRYRA · JOURNEY</span>
         </nav>
-        <header className="relative isolate overflow-hidden rounded-[28px] border border-violet-400/30 bg-gradient-to-br from-[#26104d] via-[#151330] to-[#0b1124] p-5 sm:p-8">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-12 h-48 w-48 rounded-full bg-indigo-500/20 blur-3xl" />
-          <div className="relative grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_200px]">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[.22em] text-violet-200">✦ Seu universo em evolução</p>
-              <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Grandes sonhos. <span className="text-violet-300">Pequenos passos reais.</span></h1>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">Crie uma jornada, acompanhe suas missões e avance no seu ritmo. A MIKA ajuda você a transformar objetivos em conquistas.</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <a href="#journey-create-details" className="inline-flex min-h-11 items-center rounded-xl bg-violet-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 hover:bg-violet-400">＋ Criar jornada</a>
-                <a href="#journey-trail" className="inline-flex min-h-11 items-center rounded-xl border border-violet-300/30 bg-white/5 px-5 text-sm font-semibold text-violet-100 hover:bg-white/10">Explorar minhas jornadas ↓</a>
+        {returning ? (
+          <header className="relative isolate flex items-center gap-4 overflow-hidden rounded-[24px] border border-violet-400/30 bg-gradient-to-br from-[#26104d] via-[#151330] to-[#0b1124] p-4 sm:p-6">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-fuchsia-500/20 blur-3xl" />
+            <img src="/myka-transparente.png" alt="" className="relative h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
+            <div className="relative min-w-0 flex-1">
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-200">✦ Hoje na sua jornada</p>
+              <h1 className="mt-1 text-xl font-bold leading-tight sm:text-2xl">{firstName ? `Bora, ${firstName}!` : "Bora dar o próximo passo!"} <span className="text-violet-300">Um passo real por vez.</span></h1>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a href="#journey-trail" className="inline-flex min-h-10 items-center rounded-xl bg-violet-500 px-4 text-sm font-semibold text-white hover:bg-violet-400">Ver minha próxima missão ↓</a>
+                <a href="#journey-create-details" className="inline-flex min-h-10 items-center rounded-xl border border-violet-300/30 bg-white/5 px-4 text-sm font-semibold text-violet-100 hover:bg-white/10">＋ Nova jornada</a>
               </div>
             </div>
-            <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-full border border-violet-400/40 bg-violet-950/40 shadow-[0_0_45px_rgba(139,92,246,.25)] sm:h-48 sm:w-48">
-              <img src="/myka-transparente.png" alt="MIKA original da MYRYRA" className="h-full w-full object-contain p-2" />
+          </header>
+        ) : (
+          <header className="relative isolate overflow-hidden rounded-[28px] border border-violet-400/30 bg-gradient-to-br from-[#26104d] via-[#151330] to-[#0b1124] p-5 sm:p-8">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-12 h-48 w-48 rounded-full bg-indigo-500/20 blur-3xl" />
+            <div className="relative grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_200px]">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-[.22em] text-violet-200">✦ Seu universo em evolução</p>
+                <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Grandes sonhos. <span className="text-violet-300">Pequenos passos reais.</span></h1>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">Crie uma jornada, acompanhe suas missões e avance no seu ritmo. A MIKA ajuda você a transformar objetivos em conquistas.</p>
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <a href="#journey-create-details" className="inline-flex min-h-11 items-center rounded-xl bg-violet-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 hover:bg-violet-400">＋ Criar jornada</a>
+                  <a href="#journey-trail" className="inline-flex min-h-11 items-center rounded-xl border border-violet-300/30 bg-white/5 px-5 text-sm font-semibold text-violet-100 hover:bg-white/10">Explorar minhas jornadas ↓</a>
+                </div>
+              </div>
+              <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-full border border-violet-400/40 bg-violet-950/40 shadow-[0_0_45px_rgba(139,92,246,.25)] sm:h-48 sm:w-48">
+                <img src="/myka-transparente.png" alt="MIKA original da MYRYRA" className="h-full w-full object-contain p-2" />
+              </div>
             </div>
-          </div>
-          <div className="relative mt-6 grid grid-cols-3 gap-2 border-t border-violet-300/15 pt-5">
-            <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">✦</p><p className="mt-1 text-xs font-semibold text-white">Defina seu sonho</p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block">Escolha a direção</p></div>
-            <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">◇</p><p className="mt-1 text-xs font-semibold text-white">Cumpra missões</p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block">Um passo de cada vez</p></div>
-            <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">◎</p><p className="mt-1 text-xs font-semibold text-white">Veja sua evolução</p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block">Celebre conquistas</p></div>
-          </div>
-        </header>
+            <div className="relative mt-6 grid grid-cols-3 gap-2 border-t border-violet-300/15 pt-5">
+              <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">✦</p><p className="mt-1 text-xs font-semibold text-white">Defina seu sonho</p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block">Escolha a direção</p></div>
+              <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">◇</p><p className="mt-1 text-xs font-semibold text-white">Cumpra missões</p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block">Um passo de cada vez</p></div>
+              <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">◎</p><p className="mt-1 text-xs font-semibold text-white">Veja sua evolução</p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block">Celebre conquistas</p></div>
+            </div>
+          </header>
+        )}
         <section id="journey-trail" className="scroll-mt-6 space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300">Meu mapa de evolução</p><h2 className="mt-1 text-xl font-bold sm:text-2xl">Minhas jornadas</h2></div>

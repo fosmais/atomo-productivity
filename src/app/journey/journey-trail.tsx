@@ -10,6 +10,7 @@ import JourneyCertificatePanel from "./journey-certificate-panel";
 import JourneyPacePanel from "./journey-pace-panel";
 import JourneyBuddyPanel from "./journey-buddy-panel";
 import JourneyFollowingPanel from "./journey-following-panel";
+import { friendlyJourneyError } from "@/lib/journey/friendly-error";
 
 type Journey = { id: string; title: string; status: string; target_date: string | null };
 type Mission = { id: string; title: string; status: string; week?: number };
@@ -97,8 +98,8 @@ export default function JourneyTrail() {
       throw new Error(context + ": resposta inválida do servidor.");
     });
     if (!response.ok) {
-      const detail = data && typeof data === "object" && "error" in data && typeof data.error === "string" ? data.error : "Falha na solicitação.";
-      throw new Error(context + ": " + detail);
+      const detail = data && typeof data === "object" && "error" in data && typeof data.error === "string" ? data.error : "";
+      throw new Error(friendlyJourneyError(context, detail, response.status));
     }
     return data as Record<string, unknown>;
   }
@@ -643,7 +644,13 @@ export default function JourneyTrail() {
           </ol>}
         {myraHistory.length === 10 && <p className="mt-2 text-xs text-slate-400">Exibindo as 10 conquistas mais recentes.</p>}
       </details>
-      {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
+      {error && (
+        <div role="alert" className="fixed inset-x-3 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-xl items-start gap-3 rounded-2xl border border-rose-400/40 bg-[#2a0f1f]/95 p-4 text-sm text-rose-100 shadow-2xl shadow-black/50 backdrop-blur lg:bottom-6">
+          <span aria-hidden="true">⚠️</span>
+          <p className="min-w-0 flex-1 leading-5">{error}</p>
+          <button type="button" onClick={() => setError("")} aria-label="Fechar aviso" className="-m-1 rounded-lg px-2 py-1 text-rose-200 hover:bg-white/10">✕</button>
+        </div>
+      )}
       <p className="mt-5 text-center text-xs text-slate-400">Cada missão concluída vale 10 MYRAs virtuais, uma única vez. As moedas não possuem valor monetário.</p>
     </section>
   );

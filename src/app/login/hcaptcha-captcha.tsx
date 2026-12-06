@@ -17,6 +17,9 @@ export default function HcaptchaCaptcha({ onToken, resetSignal }: { onToken: (to
   const callback = useRef(onToken);
   useEffect(() => { callback.current = onToken; }, [onToken]);
   const [failed, setFailed] = useState(false);
+  const [shown, setShown] = useState(false);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { const t = window.setTimeout(() => setSlow(true), 12000); return () => window.clearTimeout(t); }, []);
   const sitekey = process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY?.trim();
 
   useEffect(() => {
@@ -33,6 +36,7 @@ export default function HcaptchaCaptcha({ onToken, resetSignal }: { onToken: (to
         "error-callback": () => { setFailed(true); callback.current(""); },
       });
       widgetId.current = id;
+      setShown(true);
     };
     // The hCaptcha global may exist before its API is fully initialized.
     // Wait for the official onload callback rather than polling render().
@@ -67,5 +71,5 @@ export default function HcaptchaCaptcha({ onToken, resetSignal }: { onToken: (to
       callback.current("");
     }
   }, [resetSignal]);
-  return <div><div ref={ref} aria-label="Verificação antirobô" className="min-h-16" />{failed && <p role="alert" className="mt-2 text-xs text-rose-300">Não foi possível concluir a verificação hCaptcha. Tente novamente.</p>}</div>;
+  return <div>{!shown && <p className="flex min-h-16 items-center justify-center gap-2 rounded-xl border border-dashed border-violet-400/30 text-xs text-violet-200" role="status"><span aria-hidden="true" className="h-3 w-3 animate-spin rounded-full border-2 border-violet-300 border-t-transparent" />{slow ? "A verificação está demorando. Confira sua internet ou recarregue a página." : "Carregando verificação de segurança..."}</p>}<div ref={ref} aria-label="Verificação antirobô" className={shown ? "min-h-16" : "h-0 overflow-hidden"} />{failed && <p role="alert" className="mt-2 text-xs text-rose-300">Não foi possível concluir a verificação hCaptcha. Tente novamente.</p>}</div>;
 }

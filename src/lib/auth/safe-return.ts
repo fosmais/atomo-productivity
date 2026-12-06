@@ -1,8 +1,11 @@
-// Allowlist for post-login return paths (prevents open redirects).
+// Post-login destinations. HOME_PATH is where a signed-in user lands by default.
+export const HOME_PATH = "/journey";
+
+// Allowlist for explicit return paths (prevents open redirects).
 const buddyInvite = /^\/dupla\/[0-9a-f]{32}$/;
 
 export function safeReturnPath(value: string | null | undefined): string | null {
-  if (value === "/suporte-admin") return value;
+  if (value === "/suporte-admin" || value === "/dashboard") return value;
   if (value && buddyInvite.test(value)) return value;
   return null;
 }

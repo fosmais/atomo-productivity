@@ -115,7 +115,7 @@ export default function PrivacyAcceptancePage() {
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       {notice && <p role="status" className="text-sm text-emerald-300">{notice}</p>}
       {state?.ready ? (
-        <a href="/dashboard" className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-semibold">Ir para o painel</a>
+        <a href="/journey" className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-semibold">Continuar</a>
       ) : (
         <button type="button" disabled={busy || !state || state.documents.length !== 2 || state.documents.some((document) =>
           !document.published || (!document.accepted && (!document.publicUrl || !/^https:\/\//i.test(document.publicUrl) || !selected[document.type]))
