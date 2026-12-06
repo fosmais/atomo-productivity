@@ -2,6 +2,7 @@ import Link from "next/link";
 import SubscriptionPanel, { FreePlanAction } from "./subscription-panel";
 import FinancialCarePanel from "./financial-care-panel";
 import { BILLING_PLANS } from "@/lib/billing/plans";
+import MikaHelpDesk from "@/components/mika-help-desk";
 
 // Presentation only. Entitlements still come from BILLING_PLANS + verified subscription on the server.
 const details = {
@@ -113,6 +114,7 @@ export default function PlanosPage() {
         <FinancialCarePanel />
         <p className="mt-10 text-center text-xs text-zinc-500">Valores em reais, por mês. Consulte os <Link href="/termos" className="underline">Termos de Uso</Link> e a <Link href="/privacidade" className="underline">Política de Privacidade</Link>.</p>
       </div>
+      <MikaHelpDesk page="Planos" />
     </main>
   );
 }

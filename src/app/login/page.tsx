@@ -7,7 +7,7 @@ import { friendlyAuthError } from "@/lib/auth/auth-errors";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import MykaLoginScene from "./myka-login-scene";
-import MykaPlanHelp from "./myka-plan-help";
+import MikaHelpDesk from "@/components/mika-help-desk";
 import TurnstileCaptcha from "./turnstile-captcha";
 import HcaptchaCaptcha from "./hcaptcha-captcha";
 
@@ -350,7 +350,7 @@ export default function LoginPage() {
           </div>
         </section>
       </div>
-      <MykaPlanHelp onStartFree={() => { setMode("signup"); setMessage(""); setIsError(false); window.scrollTo({top:0,behavior:"smooth"}); }} />
+      <MikaHelpDesk page="Login" onStartFree={() => { setMode("signup"); setMessage(""); setIsError(false); window.scrollTo({top:0,behavior:"smooth"}); }} />
     </main>
   );
 }
