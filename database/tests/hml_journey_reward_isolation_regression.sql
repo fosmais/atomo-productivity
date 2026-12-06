@@ -45,7 +45,14 @@ begin
     update public.myryra_journey_missions set status = 'completed', completed_at = now() where id = m_edu;
   exception when others then err := sqlerrm; end;
   reset role;
-  insert into regression_results(test, expected, actual, pass) values ('T3 complete without assessment blocked', 'error', coalesce(err, 'NO ERROR'), err is not null);
+  insert into regression_results(test, expected, actual, pass) values ('T3a client cannot update missions directly', 'error', coalesce(err, 'NO ERROR'), err is not null);
+  err := null;
+  begin
+    set local role service_role;
+    update public.myryra_journey_missions set status = 'completed', completed_at = now() where id = m_edu;
+  exception when others then err := sqlerrm; end;
+  reset role;
+  insert into regression_results(test, expected, actual, pass) values ('T3b server completion without assessment blocked (FAIL 27)', 'error', coalesce(err, 'NO ERROR'), err is not null);
 
   -- T4: no MYRA credited
   select count(*) into n from public.myryra_journey_myra_ledger where owner_id = a;
@@ -87,17 +94,17 @@ begin
   values (m_edu, a, '3/4', 80, true, 1, now(), ex);
   err := null;
   begin
-    perform set_config('request.jwt.claims', claims_a, true); set local role authenticated;
+    set local role service_role;
     update public.myryra_journey_missions set status = 'completed', completed_at = now() where id = m_edu;
   exception when others then err := sqlerrm; end;
   reset role;
   select count(*) into n from public.myryra_journey_myra_ledger where source_mission_id = m_edu;
-  insert into regression_results(test, expected, actual, pass) values ('T8 complete with valid assessment credits once', 'no error, ledger=1', coalesce(err, 'ok')||', ledger='||n, err is null and n = 1);
+  insert into regression_results(test, expected, actual, pass) values ('T8 server completion with valid assessment credits once', 'no error, ledger=1', coalesce(err, 'ok')||', ledger='||n, err is null and n = 1);
 
   -- T9: re-completing never duplicates the reward
   err := null;
   begin
-    perform set_config('request.jwt.claims', claims_a, true); set local role authenticated;
+    set local role service_role;
     update public.myryra_journey_missions set status = 'pending', completed_at = null where id = m_edu;
     update public.myryra_journey_missions set status = 'completed', completed_at = now() where id = m_edu;
   exception when others then err := sqlerrm; end;
@@ -108,7 +115,7 @@ begin
   -- T10 (known gap, documents current behavior): non-educational mission has no policy and cannot be completed
   err := null;
   begin
-    perform set_config('request.jwt.claims', claims_a, true); set local role authenticated;
+    set local role service_role;
     update public.myryra_journey_missions set status = 'completed', completed_at = now() where id = m_gen;
   exception when others then err := sqlerrm; end;
   reset role;
