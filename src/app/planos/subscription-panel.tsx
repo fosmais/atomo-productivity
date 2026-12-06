@@ -53,7 +53,9 @@ export default function SubscriptionPanel() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/billing/subscription", { cache: "no-store", signal: controller.signal })
+    // Coming back from the Asaas page: re-check payments first (idempotent), then read the subscription.
+    fetch("/api/billing/subscription/sync", { method: "POST", cache: "no-store", signal: controller.signal }).catch(() => null)
+      .then(() => fetch("/api/billing/subscription", { cache: "no-store", signal: controller.signal }))
       .then(async (response) => {
         if (response.status === 401 || response.status === 403) { setStatus("unauthorized"); return; }
         if (!response.ok) throw new Error("Subscription lookup failed");

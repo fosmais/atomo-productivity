@@ -63,3 +63,4 @@ test("pull sync activates through the same verified, idempotent path", () => {
   assert.match(r, /requireUser\(\)/);
   assert.match(r, /syncUserPayments\(auth\.user\.id\)/);
 });
+test("panel syncs before reading", () => { assert.match(read("src/app/planos/subscription-panel.tsx"), /\/api\/billing\/subscription\/sync/); });
