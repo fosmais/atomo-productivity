@@ -115,3 +115,10 @@ Achados adicionais:
 | App Android | texto da permissão de microfone corrigido para MIKA (vale a partir do próximo build EAS) |
 
 Fora desta publicação, aguardando homologação: PR #91 (cliente Android), backend mobile consolidado (`release/mobile-hml-20261206`) e baseline HML (PR #94).
+
+## 10. Chave administrativa de HML (06/12) — ação pendente em PROD
+- O responsável cadastrou a chave secreta do HML. A Vercel **reaproveitou a variável de produção** `SUPABASE_SECRET_KEY` (id `hCljANU283fsGDZd`), que passou a ter alvo apenas *preview* em `release/mobile-hml-20261206`. Produção ficou sem `SUPABASE_SECRET_KEY` (resta `SUPABASE_SERVICE_ROLE_KEY`, que `createSupabaseAdmin()` não usa).
+- **Impacto atual: nenhum.** O deploy em produção (`dpl_B8JHHp5S8w1QcDo1fMgj8u8bRQS6`) mantém as variáveis congeladas no build.
+- **Risco:** o próximo deploy de produção ficaria sem acesso administrativo (conclusão de missão, billing, suporte). **Não publicar em produção** até recriar `SUPABASE_SECRET_KEY` com alvo *production* e o valor da chave secreta de PROD.
+- HML: `SUPABASE_ADMIN_DISABLED=false` na branch `release/mobile-hml-20261206`; preview publicado de novo.
+- Causa: a instrução dada não deixou claro que devia ser criada uma variável nova.
