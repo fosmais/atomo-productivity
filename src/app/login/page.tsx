@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { HOME_PATH, safeReturnPath } from "@/lib/auth/safe-return";
 import { useRouter } from "next/navigation";
@@ -254,7 +255,7 @@ export default function LoginPage() {
         <section className="flex flex-col px-5 pb-28 pt-5 sm:px-8 lg:justify-center lg:px-0 lg:pb-10">
           <header className="flex items-center justify-between lg:hidden">
             <span className="flex items-center gap-2"><img src="/myryra-aurora-purple.svg" alt="" className="h-8 w-8" /><span className="text-base font-extrabold tracking-[.25em]">MYRYRA</span></span>
-            <a href="/" className="text-sm font-medium text-violet-300 hover:text-white">Conhecer</a>
+            <Link href="/" className="text-sm font-medium text-violet-300 hover:text-white">Conhecer</Link>
           </header>
 
           <div className="mx-auto mt-8 w-full max-w-[400px] lg:mt-0">
