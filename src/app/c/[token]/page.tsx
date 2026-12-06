@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
 // Public, verifiable progress certificate. Token-only, no session, no personal
@@ -42,6 +43,9 @@ async function loadCertificate(token: string): Promise<Certificate | null> {
 const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 
 async function CertificateView({ params }: { params: Promise<{ token: string }> }) {
+  // Always render at request time: a revoked certificate must disappear immediately,
+  // so the certificate data is never served from a prerendered/cached response.
+  await connection();
   const { token } = await params;
   const certificate = await loadCertificate(token);
   if (!certificate) {

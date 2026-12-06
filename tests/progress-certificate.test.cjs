@@ -35,6 +35,7 @@ test("public page is not indexed, validates the token and renders inside Suspens
   assert.match(page, /\^\[0-9a-f\]\{32\}\$/);
   assert.match(page, /<Suspense/);
   assert.match(page, /persistSession: false/);
+  assert.match(page, /await connection\(\);/);
 });
 
 test("issuing requires MFA and legal acceptance; owner can revoke", () => {
