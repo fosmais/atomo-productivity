@@ -355,3 +355,7 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Merge 2220bca → dpl_C3bQwsY2Ppj8hZ6cNkePPkhLmdY3 promovido. Verificado /planos em produção: novos planos, Mensal/Anual, botões "Em breve", checkoutOpen=false. Rollback: dpl_21rB3pt4kVk2vszBqHLbsa9iA6fJ.
 - PROD continua sem cobrança: BILLING_CHECKOUT_ENABLED=false, BILLING_ENTITLEMENTS_ENABLED=false, ASAAS_ENVIRONMENT=sandbox, sem BILLING_LIVE_CHARGES_AUTHORIZED. Ligar só com autorização explícita de cobrança real.
 - Preview padrão (sem branch): NEXT_PUBLIC_SUPABASE_URL e PUBLISHABLE_KEY trocados de PROD para HML (dono: "pode seguir com os demais itens").
+
+## 31. "A vida aconteceu" (PR #115, 06/12, ~15h35)
+- Aviso acolhedor na Jornada quando há 2+ missões com mais de 1 dia de atraso ou 4+ dias sem concluir missão; botão "Reorganizar com a MIKA" usa o replanejamento seguro existente (prévia → confirmação; conquistas e MYRAs preservadas) ou "Vou seguir do meu jeito".
+- Detector puro src/lib/journey/life-happened.ts + tests/life-happened.test.cjs. Aguardando validação/autorização para publicar.
