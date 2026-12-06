@@ -16,16 +16,16 @@ export const metadata: Metadata = {
 
 // Only features that exist today are listed here (product rule: never advertise unimplemented features).
 const steps = [
-  { n: "1", title: "Diga sua meta", text: "\"Quero passar no concurso público\", \"quero abrir minha ONG\", \"quero tirar meu negócio do papel\". A MIKA entende e monta uma jornada com missões." },
-  { n: "2", title: "Vira agenda", text: "Missões e aulas ganham horário na sua agenda, conectada ao Google Agenda. Nada é marcado sem a sua aprovação." },
-  { n: "3", title: "A MIKA ensina", text: "A MIKA Professora dá aulas no seu nível e no seu ritmo: assunto, nível e duração escolhidos por você." },
-  { n: "4", title: "Progresso que se prova", text: "A missão só conta quando você passa na avaliação. Sem atalhos: a recompensa MYRA é evolução de verdade." },
+  { n: "1", title: "Conte sua meta", text: "\"Passar no concurso público\", \"abrir minha ONG\", \"tirar meu negócio do papel\". A MIKA transforma isso em um plano com etapas claras." },
+  { n: "2", title: "O plano vira agenda", text: "Cada passo ganha dia e hora no seu Google Agenda. Você aprova antes: nada entra sem o seu ok." },
+  { n: "3", title: "A MIKA te ensina o que falta", text: "Aulas curtas, no seu nível e no tempo que você tem. Travou? Ela explica de outro jeito." },
+  { n: "4", title: "Você prova que evoluiu", text: "A missão só conta depois de uma avaliação rápida. Passou? Ganha pontos MYRA e um certificado que qualquer pessoa pode verificar." },
 ];
 
 const pillars = [
-  { title: "Prova de progresso", text: "A maioria dos apps mede quantos dias seguidos você abriu o app. A MYRYRA mede se você evoluiu: recompensa só com avaliação aprovada." },
-  { title: "IA que pede licença", text: "A MIKA propõe tarefas, eventos e aulas, mas só executa depois do seu sim. Você continua no controle da sua vida." },
-  { title: "Privacidade levada a sério", text: "Seus dados seguem a LGPD: aceite de privacidade registrado por versão, verificação em duas etapas e informações isoladas por conta." },
+  { title: "Evolução de verdade, não sequência de dias", text: "Outros apps contam quantos dias seguidos você abriu o app. A MYRYRA conta o que você comprovou que aprendeu." },
+  { title: "Uma prova que você pode mostrar", text: "Certificados verificáveis e um portfólio público com suas conquistas, para colocar no currículo e no LinkedIn." },
+  { title: "A IA trabalha, você decide", text: "A MIKA planeja, agenda e ensina, mas só age depois do seu sim. Você continua no controle da sua vida." },
 ];
 
 // Static public page. Signed-in visitors are redirected to /dashboard in
@@ -43,7 +43,7 @@ export default function Home() {
 
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 pb-16 pt-8 md:grid-cols-2">
         <div className="space-y-6">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-300">Your life. In sync.</p>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-300">Sua vida em sintonia</p>
           <h1 className="text-4xl font-extrabold leading-tight md:text-5xl">
             Metas que viram agenda.<br />
             <span className="bg-gradient-to-r from-violet-300 to-orange-300 bg-clip-text text-transparent">Progresso que se prova.</span>
@@ -99,6 +99,17 @@ export default function Home() {
               </article>
             ))}
           </div>
+          <aside className="mt-8 rounded-2xl border border-violet-500/40 bg-violet-600/10 p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">Para qualquer sonho</p>
+            <p className="mt-2 text-lg font-semibold">Seja qual for a sua meta, a MIKA monta o caminho com você.</p>
+            <ul className="mt-4 flex flex-wrap gap-2 text-sm text-violet-100">
+              {["Passar no concurso", "Abrir uma ONG", "Lançar meu negócio", "Aprender a programar", "Correr uma maratona", "Escrever um livro", "Mudar de carreira", "Terminar a faculdade"].map(goal => (
+                <li key={goal} className="rounded-full border border-violet-400/30 bg-white/[0.04] px-3 py-1">{goal}</li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-violet-100/80">Vai prestar concurso? Envie o PDF do edital e a MIKA monta o plano de estudos até a data da prova.</p>
+            <Link href="/login?mode=signup" className="mt-5 inline-block rounded-xl bg-orange-500 px-5 py-3 font-semibold text-[#1a0d00] hover:bg-orange-400">Começar meu plano grátis</Link>
+          </aside>
         </div>
       </section>
 
@@ -107,6 +118,7 @@ export default function Home() {
           <h2 className="text-2xl font-bold md:text-3xl">Qual meta você quer conquistar?</h2>
           <p className="text-violet-100/85">Crie sua conta grátis e conte para a MIKA. Ela monta o primeiro passo com você.</p>
           <Link href="/login" className="rounded-xl bg-violet-600 px-8 py-3 font-semibold hover:bg-violet-500">Começar grátis</Link>
+          <p className="text-xs text-violet-300/70">🔒 Seus dados protegidos conforme a LGPD, com verificação em duas etapas.</p>
         </div>
       </section>
 
