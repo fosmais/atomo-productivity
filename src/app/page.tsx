@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "MYRYRA | Metas que viram agenda. Progresso que se prova.",
@@ -15,17 +13,6 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
-
-async function isSignedIn(): Promise<boolean> {
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.auth.getUser();
-    return !error && Boolean(data.user);
-  } catch {
-    // Missing configuration or auth outage: show the public page instead of failing.
-    return false;
-  }
-}
 
 // Only features that exist today are listed here (product rule: never advertise unimplemented features).
 const steps = [
@@ -41,9 +28,9 @@ const pillars = [
   { title: "Feita no Brasil, com LGPD", text: "Em português, com aceite de privacidade versionado, verificação em duas etapas e seus dados isolados por conta." },
 ];
 
-export default async function Home() {
-  if (await isSignedIn()) redirect("/dashboard");
-
+// Static public page. Signed-in visitors are redirected to /dashboard in
+// src/lib/supabase/proxy.ts (Next 16 forbids cookie access during prerender).
+export default function Home() {
   return (
     <main className="min-h-screen bg-[#0C0816] text-white">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
@@ -124,7 +111,7 @@ export default async function Home() {
       </section>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-xs text-violet-300/70">
-        <span>© {new Date().getFullYear()} MYRYRA · Fiat Lux</span>
+        <span>© MYRYRA · Fiat Lux</span>
         <nav className="flex gap-4">
           <a href="/legal/privacidade-2026-11-28.txt" className="hover:text-white">Privacidade</a>
           <a href="/legal/termos-2026-11-28.txt" className="hover:text-white">Termos de uso</a>
