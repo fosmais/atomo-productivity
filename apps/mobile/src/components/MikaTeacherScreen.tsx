@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -16,7 +16,7 @@ type LessonSession = {
   duration_minutes: number;
 };
 
-export function MikaTeacherScreen() {
+export function MikaTeacherScreen({ userId }: { userId: string }) {
   const [sessions, setSessions] = useState<LessonSession[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -28,7 +28,7 @@ export function MikaTeacherScreen() {
     try {
       const result = await mobileApi<{
         sessions: LessonSession[];
-      }>("/api/mika/lessons/sessions");
+      }>("/api/mika/lessons/sessions", {}, userId);
 
       setSessions(result.sessions ?? []);
     } catch (e) {

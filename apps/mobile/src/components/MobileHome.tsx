@@ -12,6 +12,7 @@ import { AgendaScreen } from "./AgendaScreen";
 import { MykaHistory } from "./MykaHistory";
 import { MikaTeacherScreen } from "./MikaTeacherScreen";
 import { MyryraLogo } from "./MyryraLogo";
+import { buildLabel } from "../lib/build-info";
 
 type Screen = "home" | "agenda" | "mika" | "teacher" | "profile";
 
@@ -112,7 +113,7 @@ export function MobileHome({ userId, onSignOut }: Props) {
         )}
 
         {screen === "teacher" && (
-          <MikaTeacherScreen key={userId} />
+          <MikaTeacherScreen key={userId} userId={userId} />
         )}
 
         {screen === "profile" && (
@@ -122,6 +123,9 @@ export function MobileHome({ userId, onSignOut }: Props) {
               <Pressable onPress={onSignOut}>
                 <Text style={styles.link}>Sair da MYRYRA</Text>
               </Pressable>
+              <Text style={styles.description} accessibilityLabel="Versão do aplicativo">
+                {buildLabel()}
+              </Text>
             </View>
           </View>
         )}
