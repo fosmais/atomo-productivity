@@ -52,3 +52,19 @@ Métrica norte: **missões concluídas com avaliação aprovada por usuário ati
 - MFA no app: **AAL2 obrigatório** para acesso nativo, com cadastro TOTP guiado no app (PR #91). Revisar se a conversão de novos usuários cair.
 - Diferencial = prova de progresso + agente com autorização + Brasil nativo; **não** a quantidade de módulos.
 - Nenhuma cobrança real e nenhum deploy em produção sem validação e autorização.
+
+## 8. Visão épica: a Economia do Progresso Provado
+Ideia central: se a MYRYRA é o único lugar onde progresso é **verificado** (avaliação aprovada, regra no banco, snapshot assinado), então esse progresso vira um ativo, e outras pessoas e empresas pagam para incentivá-lo. Os concorrentes medem uso; a MYRYRA certifica evolução.
+
+| # | Diferencial | Como funciona | Quem paga | Base existente | Risco/condição |
+|---|---|---|---|---|---|
+| E1 | **Certificado de Progresso verificável** | Link público opt-in com meta, missões aprovadas e assinatura de integridade; selo "verificado pela MYRYRA" | Usuário (Pro) | `journey_snapshot_signature`, ledger MYRA | Opt-in explícito LGPD; nada de dados sensíveis |
+| E2 | **Recompensas patrocinadas** | Parceiros (escolas de idioma, cursos, academias, editoras) oferecem descontos/brindes só para quem **provou** progresso naquele tema | Parceiro (CPA) | Ledger MYRA + temas das jornadas | MYRA continua ponto de fidelidade: **nunca** conversível em dinheiro (evitar enquadramento financeiro/Bacen) |
+| E3 | **Meta patrocinada (B2B2C)** | Empresa/escola patrocina metas de pessoas (ex.: inglês para o time); vê apenas evolução agregada e consentida | Empresa por pessoa/mês | RLS por dono, certificados | Painel só com consentimento individual; nunca dados de agenda/finanças |
+| E4 | **Dupla de meta** | Convide alguém para acompanhar sua jornada; ambos veem só o progresso verificado; a MIKA sugere quando incentivar | Viral (aquisição) | Jornadas, notificações | Convite opt-in; sem exposição de agenda |
+| E5 | **Plano realista** | A MIKA aprende sua taxa real de conclusão (planejado × feito) e calibra prazos e carga; avisa quando a meta é irreal | Retenção (Pro) | Tarefas, eventos, missões | Explicar sempre o porquê (transparência) |
+| E6 | **Compromisso com causa** (estilo contrato de compromisso) | O usuário escolhe uma ONG; se não provar o progresso no prazo, faz a doação que prometeu; se provar, nada acontece | Engajamento + imagem | Avaliação + prazo da jornada | **Exige parecer jurídico** antes de qualquer valor envolvido; começar só como promessa simbólica |
+
+Ordem recomendada: E1 → E5 → E4 → E2 → E3 → E6. E1 é a fundação de todos os outros e entra logo depois do ciclo central (seção 5, item 2).
+
+Por que isso é defensável: copiar telas é fácil; copiar uma base de progresso **verificado** com histórico, parceiros que confiam no selo e empresas que pagam por ele não é. Esse efeito de rede é o caminho realista para R$1 milhão/mês.
