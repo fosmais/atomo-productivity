@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type Followed = { id: string; display_name: string; journey_title: string | null; verified: number; completed: number; total: number; last_completed_at: string | null };
+type Followed = { id: string; display_name: string; journey_title: string | null; verified: number; completed: number; total: number; last_completed_at: string | null; idleDays?: number | null };
 
 const DAY = 86_400_000;
 
@@ -14,7 +14,11 @@ export default function JourneyFollowingPanel() {
   useEffect(() => {
     let alive = true;
     fetch("/api/buddies", { cache: "no-store" }).then(r => (r.ok ? r.json() : null))
-      .then(data => { if (alive && Array.isArray(data?.following)) setItems(data.following as Followed[]); }).catch(() => {});
+      .then(data => {
+        if (!alive || !Array.isArray(data?.following)) return;
+        const now = Date.now();
+        setItems((data.following as Followed[]).map(f => ({ ...f, idleDays: f.last_completed_at ? Math.floor((now - Date.parse(f.last_completed_at)) / DAY) : null })));
+      }).catch(() => {});
     return () => { alive = false; };
   }, [reload]);
 
@@ -29,7 +33,7 @@ export default function JourneyFollowingPanel() {
       <p className="text-sm font-semibold text-white">Pessoas que eu acompanho</p>
       <ul className="mt-3 space-y-2">
         {items.map(item => {
-          const idleDays = item.last_completed_at ? Math.floor((Date.now() - Date.parse(item.last_completed_at)) / DAY) : null;
+          const idleDays = item.idleDays ?? null;
           return (
             <li key={item.id} className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs text-slate-200">
               <div className="flex flex-wrap items-center justify-between gap-2">
