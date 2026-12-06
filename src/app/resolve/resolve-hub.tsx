@@ -25,7 +25,7 @@ export default function ResolveHub() {
     <div className="space-y-4">
       <section className="rounded-2xl border border-violet-400/30 bg-violet-950/30 p-5">
         <h2 className="font-semibold">✦ Peça à MIKA</h2>
-        <p className="mt-1 text-sm text-slate-300">Descreva o que precisa resolver ("organizar a viagem de sábado", "onde jantar perto do teatro") e a MIKA monta o plano com seus gostos.</p>
+        <p className="mt-1 text-sm text-slate-300">Descreva o que precisa resolver (“organizar a viagem de sábado”, “onde jantar perto do teatro”) e a MIKA monta o plano com seus gostos.</p>
         <Link href="/dashboard#vyra-ai" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-violet-600 px-4 text-sm font-semibold hover:bg-violet-500">Conversar com a MIKA</Link>
       </section>
 
@@ -68,7 +68,7 @@ export default function ResolveHub() {
       <section className="rounded-2xl border border-dashed border-white/15 p-4 text-sm text-slate-300">
         <h2 className="font-semibold text-white">Em breve</h2>
         <ul className="mt-2 space-y-1">
-          <li>💬 MIKA no WhatsApp: bom dia, lembretes e "saia agora".</li>
+          <li>💬 MIKA no WhatsApp: bom dia, lembretes e “saia agora”.</li>
           <li>🤝 Reservas e corridas confirmadas direto pela MIKA, com parceiros.</li>
         </ul>
       </section>
