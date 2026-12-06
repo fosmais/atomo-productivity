@@ -395,3 +395,29 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - **16h46: #122 publicado** ("publicar #122"): merge 9ef29ee → dpl_5yKDS4FutrC9dq7acKSiXGheEgHy promovido. Rollback: dpl_5nG6KdUxdboZPffhY2fX9EF79RBo.
 - 16h50: dono ainda viu Organiza antigo; produção confirmada no deploy novo (dpl_5yKDS…, HTML com classes novas) → aba antiga presa à versão anterior. Criado PR #123: aviso 'Há uma nova versão · Atualizar' (compara data-dpl-id com /api/version).
 - **17h27: #123 publicado** ("publicar"): merge 3015b17 → dpl_HtWWcmph2FDFcG8bTbfznVLo45ef promovido. Rollback: dpl_5yKDS4FutrC9dq7acKSiXGheEgHy.
+
+## 37. Simplificação + revisão de domingo (PR #124, 06/12, ~17h40)
+- Pedido do dono: "seguir com o que eu tiraria do ar agora" + item 5 "Revisão de domingo".
+- Organiza fica só com Tarefas, Agenda e Minha conta. Finanças, saúde, agendamento, desempenho, casa e o copiloto diário saíram da tela; **os dados continuam guardados**. Tema fixo em violeta.
+- Revisão da semana em /hoje (sábado a segunda): o que você provou, aulas, revisões, o que ficou pendente e as jornadas ativas. Rota /api/mika/week só leitura.
+- CI verde. Aguarda "publicar #124". Sem migração.
+
+## 38. Funil de métricas (PR #125, 06/12, ~17h55)
+- Item 2 aprovado. Função `myryra_admin_funnel` (somente service_role), **só totais** por semana de cadastro: cadastros → 1º sonho → 1ª missão → voltou em 7 dias → assinou. Contas de QA excluídas.
+- /api/admin/funnel exige administrador de suporte com 2ª etapa; painel no topo de /suporte-admin.
+- HML: F1 (executa) e F2 (usuário comum bloqueado) PASS. Migração `20261206210000_admin_funnel` **pendente de autorização em PROD**.
+
+## 39. Convide um amigo (PR #126, 06/12, ~18h10)
+- Item 4 aprovado. Link pessoal em /convidar; `?ref=` guardado no login e registrado ao abrir /hoje.
+- Recompensa: 1 mês Pro quando o amigo conclui a 1ª missão. Regras no banco: sem autoconvite, um por conta nova, contas até 7 dias, máx. 12/ano, quem já paga fica com crédito pendente. Registrado como período Pro com provedor `referral` (lista de provedores ampliada, aditivo).
+- HML R1–R11 PASS (inclui 2ª etapa exigida quando o usuário tem fator verificado — regra padrão `myryra_mfa_satisfied`).
+- Só vira limite real quando `BILLING_ENTITLEMENTS_ENABLED=true`. Migração `20261206220000_referrals` **pendente de autorização em PROD**.
+
+## 40. Cobrança real — o que falta (item 1)
+Nada foi ligado. Passos do dono, nesta ordem:
+1. Conta Asaas de produção aprovada no CNPJ.
+2. Chave de produção colada **direto no Vercel** (Production), nunca no chat nem no Git.
+3. Webhook no Asaas: https://www.myryra.com/api/billing/webhooks/asaas com token próprio (também só no Vercel).
+4. Autorização explícita por escrito; então ligar `ASAAS_ENVIRONMENT=production`, `BILLING_LIVE_CHARGES_AUTHORIZED=true`, `BILLING_CHECKOUT_ENABLED=true`, `BILLING_ENTITLEMENTS_ENABLED=true`.
+5. Teste com uma assinatura real de valor baixo + estorno, conferindo webhook e plano.
+Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hCaptcha do HML.
