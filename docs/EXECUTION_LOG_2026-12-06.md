@@ -436,3 +436,7 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Meus gostos ganhou cidade e tempo médio de trajeto (no JSON de gostos existente; sem migração).
 - Rota /api/mika/concierge-day só leitura. CI verde. Aguarda "publicar #127".
 - Próximo passo sugerido: aviso com o app fechado (web push com chaves VAPID no Vercel).
+
+## 43. Publicação #127 (06/12, ~18h31)
+- Dono: "Publicar". PR #127 mesclado; deploy dpl_2AzHn51ENyiFqNiNCgcDF3ERJLSs (commit aa3b320) promovido. /api/version confirma; /api/mika/concierge-day responde 401 sem login (esperado).
+- Rollback: dpl_BGx7JWaJf7C1kJfE1Z3c4yWnrmez (#124–#126). Sem migração.
