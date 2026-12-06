@@ -8,6 +8,8 @@ alter table public.asaas_subscription_links drop constraint if exists asaas_subs
 alter table public.asaas_subscription_links add constraint asaas_subscription_links_cycle_check check (cycle in ('MONTHLY', 'YEARLY'));
 
 -- 'UNDEFINED' = the customer chooses Pix, boleto or card on the Asaas payment page.
+-- Older constraint name from the original provisioning migration (PIX/CREDIT_CARD only).
+alter table public.asaas_provisioning_operations drop constraint if exists asaas_provisioning_expected_billing_chk;
 alter table public.asaas_provisioning_operations drop constraint if exists asaas_provisioning_operations_expected_billing_type_check;
 alter table public.asaas_provisioning_operations add constraint asaas_provisioning_operations_expected_billing_type_check
   check (expected_billing_type is null or expected_billing_type in ('PIX', 'CREDIT_CARD', 'BOLETO', 'UNDEFINED'));
