@@ -346,3 +346,12 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Observação de risco: variável NEXT_PUBLIC_SUPABASE_URL do Preview sem branch aponta para o banco de PRODUÇÃO (qothgddrvrpeqsprslqk). Recomenda-se trocar para HML para evitar que previews usem dados reais.
 - **14h58: #114 publicado** com autorização ("publicar #114"): merge 834cc7f → dpl_21rB3pt4kVk2vszBqHLbsa9iA6fJ promovido. Rollback: dpl_9b4U9RdpQiEaDPtaVZdAfNkRWisN. Captcha de PROD sem falhas nos últimos 15 min (verificado nos logs de auth).
 - 15h10: dono concluiu o teste do #114 em produção ("Concluído").
+
+## 30. #110 em produção com cobrança desligada + preview padrão em HML (06/12, ~15h20)
+- Dono: "Não precisa testar em hom, PR #110 pode subir em prod".
+- #110 sincronizado com #111–#114 (conflito em mika-journey-planner resolvido), CI verde.
+- Achado na revisão: constraint legada `asaas_provisioning_expected_billing_chk` (só PIX/CARD) também existia → migração 20261206160000 passou a removê-la (commit cca3a44); aplicado delta em HML.
+- Migração billing_checkout aplicada em PROD (tabelas Asaas vazias; estrutura conferida antes).
+- Merge 2220bca → dpl_C3bQwsY2Ppj8hZ6cNkePPkhLmdY3 promovido. Verificado /planos em produção: novos planos, Mensal/Anual, botões "Em breve", checkoutOpen=false. Rollback: dpl_21rB3pt4kVk2vszBqHLbsa9iA6fJ.
+- PROD continua sem cobrança: BILLING_CHECKOUT_ENABLED=false, BILLING_ENTITLEMENTS_ENABLED=false, ASAAS_ENVIRONMENT=sandbox, sem BILLING_LIVE_CHARGES_AUTHORIZED. Ligar só com autorização explícita de cobrança real.
+- Preview padrão (sem branch): NEXT_PUBLIC_SUPABASE_URL e PUBLISHABLE_KEY trocados de PROD para HML (dono: "pode seguir com os demais itens").
