@@ -102,7 +102,7 @@ export default function TaskPlanningCards({ tasks, today, intelligence, focus }:
           <div><strong className="text-white">📅 Compromisso</strong><p className="mt-1 text-slate-300">Algo com data e horário definidos. Ex.: consulta às 15h.</p></div>
           <div><strong className="text-white">☑ Tarefa</strong><p className="mt-1 text-slate-300">Uma ação para concluir. Ex.: comprar as passagens.</p></div>
         </div>
-        <p className="mt-3 text-xs text-violet-200">Dica: um plano pode gerar tarefas e compromissos. Peça ajuda à MYKA para decidir por onde começar.</p>
+        <p className="mt-3 text-xs text-violet-200">Dica: um plano pode gerar tarefas e compromissos. Peça ajuda à MIKA para decidir por onde começar.</p>
       </details>
       {sections.map(section => (
         <section

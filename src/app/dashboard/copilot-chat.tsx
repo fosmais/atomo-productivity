@@ -350,7 +350,7 @@ async function startVoice() {
   }, []);
 
   // Never scroll the whole dashboard when chat history loads in a hidden module.
-  // The user controls page navigation; opening MYKA must not jump Home to the bottom.
+  // The user controls page navigation; opening MIKA must not jump Home to the bottom.
 
   async function prepareTask() {
     const content = input.trim();
@@ -662,7 +662,7 @@ setConversationId(data.conversationId);
         )}
         {!historyLoading && messages.length === 0 && (
           <div className="space-y-3 text-sm text-slate-300">
-            <p>Olá! Sou a MYKA. Como posso ajudar?</p>
+            <p>Olá! Sou a MIKA. Como posso ajudar?</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {[
                 { label: "Planejar meu dia", prompt: "Ajude-me a organizar minhas prioridades e tarefas de hoje." },
@@ -671,7 +671,7 @@ setConversationId(data.conversationId);
                 { label: "Objetivo de investimento", prompt: "Quero planejar investimentos para alcançar meu objetivo financeiro." },
               ].map(suggestion => <button key={suggestion.label} type="button" onClick={() => setInput(suggestion.prompt)} className="rounded-xl border border-violet-400/25 bg-violet-500/10 px-3 py-3 text-left text-sm text-cyan-100 transition hover:border-cyan-300/70 focus-visible:outline-2 focus-visible:outline-violet-400">{suggestion.label} <span aria-hidden="true">↗</span></button>)}
             </div>
-            <p className="text-xs text-slate-400">A MYKA sugere ações; confirme antes de salvar tarefas ou compromissos. Para decisões financeiras, confira os riscos e suas necessidades.</p>
+            <p className="text-xs text-slate-400">A MIKA sugere ações; confirme antes de salvar tarefas ou compromissos. Para decisões financeiras, confira os riscos e suas necessidades.</p>
           </div>
         )}
 
@@ -923,7 +923,7 @@ setConversationId(data.conversationId);
       {error && (
         <div role="alert" className="mb-3 space-y-2 text-sm text-red-400">
           <p>{/você atingiu as \d+ mensagens disponíveis hoje/i.test(error) ? `Você atingiu o limite diário de ${currentPlan === "free" ? "mensagens gratuitas" : `mensagens do plano ${currentPlan}`}. ${dailyResetAt && dailyResetAt > Date.now() ? `Seu limite será renovado automaticamente às ${new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(new Date(dailyResetAt))} (horário de Brasília).` : "Seu limite será renovado automaticamente no próximo ciclo diário."} Quer continuar conversando? Conheça nossos planos Pro e Premium.` : error}</p>
-          <p className="text-slate-300">Precisa de suporte financeiro? Abra um chamado diretamente na Ajuda MYKA, mesmo quando a conversa com IA estiver indisponível.</p>
+          <p className="text-slate-300">Precisa de suporte financeiro? Abra um chamado diretamente na Ajuda MIKA, mesmo quando a conversa com IA estiver indisponível.</p>
           <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("myryra:open-support", { detail: { topic: "billing-payments" } }))} className="rounded-lg border border-violet-400 px-3 py-2 font-semibold text-violet-200">Abrir suporte financeiro</button>
           {/você atingiu as \d+ mensagens disponíveis hoje/i.test(error) ? (
             <a href="/planos" className="ml-2 inline-flex rounded-lg bg-violet-600 px-3 py-2 font-semibold text-white hover:bg-violet-500">Conhecer planos e fazer upgrade</a>
