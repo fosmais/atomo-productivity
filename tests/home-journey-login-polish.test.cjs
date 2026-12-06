@@ -43,3 +43,15 @@ test("mission errors appear as a dismissible toast", () => {
   assert.match(trail, /aria-label="Fechar aviso"/);
   assert.match(trail, /friendlyJourneyError\(context, detail, response\.status\)/);
 });
+
+test("login follows common auth UX patterns", () => {
+  const s = read("src/app/login/page.tsx");
+  assert.match(s, /role="tablist"/);                 // clear Entrar / Criar conta switch
+  assert.match(s, /aria-label=\{showPassword \? "Ocultar senha" : "Mostrar senha"\}/);
+  assert.match(s, /autoComplete="email"/);
+  assert.match(s, /autoComplete=\{isSignup \? "new-password" : "current-password"\}/);
+  assert.match(s, /autoComplete="one-time-code"/);
+  assert.match(s, /text-base/);                      // 16px inputs: no iOS zoom
+  assert.match(s, /Termos de uso/);
+  assert.match(s, /Esqueci minha senha/);
+});

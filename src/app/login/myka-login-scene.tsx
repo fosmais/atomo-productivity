@@ -21,12 +21,19 @@ export default function MykaLoginScene() {
         unoptimized
         onError={() => setImageFailed(true)}
         sizes="(max-width: 1024px) 80vw, 250px"
-        className="relative h-auto w-full max-w-[210px] xl:max-w-[225px]"
+        className="relative h-auto w-full max-w-[180px]"
       />}</div>
-      <p className="relative mt-4 text-center text-xs font-semibold tracking-[.2em] text-violet-200/85">CONHEÇA A MIKA</p>
-      <h2 className="relative mt-3 text-center text-[clamp(1.7rem,2.3vw,2.15rem)] font-bold leading-tight tracking-tight text-white">Metas que viram agenda. <span className="text-violet-300">Progresso que se prova.</span></h2>
-      <p className="relative mt-3 max-w-[390px] text-center text-base leading-7 text-slate-200">Tarefas, agenda e metas organizadas em um só lugar.</p>
-      <p className="relative mt-2 max-w-[390px] text-center text-sm leading-6 text-violet-200">A MIKA ajuda você a priorizar o que importa e transformar planos em ação.</p>
+      <p className="relative mt-6 text-xs font-semibold tracking-[.25em] text-violet-300">MYRYRA · COM A MIKA</p>
+      <h2 className="relative mt-3 text-center text-[clamp(2rem,3vw,2.6rem)] font-bold leading-tight tracking-tight text-white">Metas que viram agenda. <span className="text-violet-300">Progresso que se prova.</span></h2>
+      <ul className="relative mt-8 w-full max-w-[380px] space-y-4 text-[15px] text-slate-200">
+        {[
+          ["🎯", "Diga sua meta", "a MIKA monta a jornada com missões."],
+          ["📅", "Vira agenda", "cada passo ganha hora no seu dia, com sua aprovação."],
+          ["✅", "Progresso verificado", "só conta quando você passa na avaliação."],
+        ].map(([icon, title, text]) => (
+          <li key={title} className="flex gap-3"><span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06]">{icon}</span><span><strong className="text-white">{title}:</strong> {text}</span></li>
+        ))}
+      </ul>
     </div>
   );
 }
