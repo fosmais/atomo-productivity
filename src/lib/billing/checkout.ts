@@ -114,3 +114,17 @@ export async function activateVerifiedPayment(paymentId: string): Promise<"activ
   if (error) throw new Error("Falha ao ativar o plano.");
   return "activated";
 }
+
+/** Pull-based activation: when the user comes back from the Asaas page, re-check their payments. */
+export async function syncUserPayments(userId: string): Promise<number> {
+  const admin = createSupabaseAdmin();
+  const { data: links } = await admin.from("asaas_subscription_links").select("asaas_subscription_id").eq("user_id", userId).order("created_at", { ascending: false }).limit(3);
+  let activated = 0;
+  for (const link of links ?? []) {
+    const list = await asaasApi("GET", `/subscriptions/${link.asaas_subscription_id}/payments`) as { data?: Payment[] };
+    for (const p of list.data ?? []) {
+      if ((p.status === "CONFIRMED" || p.status === "RECEIVED") && typeof p.id === "string" && (await activateVerifiedPayment(p.id)) === "activated") activated++;
+    }
+  }
+  return activated;
+}

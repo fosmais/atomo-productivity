@@ -54,3 +54,12 @@ test("checkout requires consent to auto-renewal and legal acceptance", () => {
   assert.match(r, /LEGAL_ACCEPTANCE_REQUIRED/);
   assert.match(read("src/app/planos/pricing-cards.tsx"), /desistir em até 7 dias/);
 });
+
+test("pull sync activates through the same verified, idempotent path", () => {
+  const co = read("src/lib/billing/checkout.ts");
+  assert.match(co, /export async function syncUserPayments/);
+  assert.match(co, /await activateVerifiedPayment\(p\.id\)/);
+  const r = read("src/app/api/billing/subscription/sync/route.ts");
+  assert.match(r, /requireUser\(\)/);
+  assert.match(r, /syncUserPayments\(auth\.user\.id\)/);
+});
