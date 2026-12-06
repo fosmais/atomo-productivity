@@ -1,0 +1,69 @@
+# MYRYRA — log de execução 06/12/2026
+
+Continuação do `docs/AI_HANDOVER_2026-12-06.md` (branch `docs/ai-handover-20261206`, `b0efcb4`).
+Status usa quatro níveis: **implementado**, **testado tecnicamente**, **homologado funcionalmente**, **publicado**. Nada deste bloco foi homologado nem publicado.
+
+## 1. Reconciliação (somente leitura)
+
+### Git
+- Branch Android confirmada: `fix/android-sdk54-stability-20261204`, head `a867dcf` (pai `bbbe808`) — confere com o handover.
+- O backend mobile está **dividido em três branches que divergem entre si**:
+  - `fix/android-sdk54-stability-20261204`: rotas `/api/mika/lessons/*` só com **cookie** (sem bearer); `GET sessions` exige `journeyId`.
+  - `fix/mobile-auth-diagnostics-20261206` (`e99168f`): `authenticateMobile` (bearer) + códigos de diagnóstico; sessões independentes (journey opcional).
+  - `fix/mika-professora-hml-20261203` (`6608d5e`): mesmo contrato de sessões independentes + ajustes da Professora web.
+- 10 PRs abertos (#69, #70, #71, #75, #78, #79, #80, #81, #83, #84); `main` em `e64d4b2` (30/11).
+- O workflow `mobile-validation.yml` só disparava na branch de billing ou manualmente → o Android não tinha CI nas branches atuais.
+
+### Supabase (projeto `qothgddrvrpeqsprslqk` = PROD/main)
+- As 5 branches de HML (`mika-insights-homolog`, `myryra-mvp1-event-homolog`, `myryra-mvp2-finance-homolog`, `myryra-mvp2-support-security-homolog`, `myryra-mvp3-agent-homolog`) estão em **MIGRATIONS_FAILED**. Hoje não existe banco de HML confiável para teste integrado. **Blocker.**
+- Advisors de segurança: nenhum nível ERROR. WARN: 4 funções `SECURITY DEFINER` executáveis por `authenticated` (`mika_consume_ai_quota`, `myka_cancel_task_item`, `myka_confirm_task_item`, `myryra_accept_legal_document` — revisar se é intencional) e proteção contra senha vazada desativada. INFO: 19 tabelas com RLS sem policy (acesso só via service role; esperado para tabelas internas).
+- MFA: **1 de 26** contas tem fator TOTP verificado.
+- LGPD: `myryra_privacy_document_versions` = 2 linhas, mas `myryra_privacy_acceptances` = **0**. Verificar se o aceite é gravado em outra tabela ou se o gate (`MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED`) está desligado em PROD. **P0 Segurança aberto.**
+- Professora / FAIL 27: em PROD o trigger `myryra_validate_mission_completion` bloqueia `completed` sem política, sem exercício atribuído ou sem avaliação aprovada no exercício mais recente; o ledger é único por `source_mission_id` (0 duplicidades). Sem missões concluídas exigindo avaliação sem aprovação.
+  - Achado: 2 créditos MYRA (10 cada, de 12 e 14/11) de missões educacionais hoje `pending`, sem avaliação aprovada. São legados, anteriores à política de 30/11. **Dados não alterados**; a decisão fica com o responsável.
+  - Achado: 6 missões abertas sem política de avaliação. O trigger vai **recusar a conclusão** delas ("Missao sem politica de avaliacao"), porque `myryra_auto_initialize_mission_policy` só cria política para títulos educacionais. Possível bloqueio para o usuário; investigar antes de mexer.
+
+### Vercel (time `fosmais`, projeto `atomo-productivity`)
+- Previews READY para `a867dcf` (android), `e99168f` (auth diagnostics) e `b0efcb4` (handover). Nenhum deploy de produção feito nesta sessão.
+
+## 2. Causa raiz identificada (Android)
+
+1. **Perda de rascunho**: `App.tsx` só renderizava `MobileHome` quando `verifiedToken === session.access_token`. Todo `TOKEN_REFRESHED` ou step-up de MFA desmontava a Home e o chat, e o rascunho e o anexo se perdiam. Além disso, `ScrollView key={screen}` remonta o chat a cada troca de aba.
+2. **"Confirme seu segundo fator" no chat**: as políticas de MFA do backend são inconsistentes.
+   - `authenticateRequest` (concierge, analyze-file, transcribe) com bearer: exige **AAL2 sempre** (`claims.aal !== "aal2"`).
+   - `authenticateMobile` (Professora) e o caminho por cookie (web): exigem AAL2 **só quando há fator cadastrado**.
+   - O app admitia usuários sem fator (AAL1) e o chat era recusado sem saída. Como 25 de 26 contas não têm fator, o bloqueio atinge quase todos.
+
+## 3. Mudanças — branch `fix/android-p0-auth-stability-20261206` (base `a867dcf`)
+
+| Commit | Conteúdo | Status |
+|---|---|---|
+| `0d203a5` | `MobileApiError` tipado (sem comparação de texto); base da API segura por ambiente (HML nunca cai em nem aponta para `www.myryra.com`) | implementado, testado (unit) |
+| `5cbe706` | Gate de sessão por `userId` (1ª checagem fail-closed; refresh do mesmo usuário não desmonta; exigência de AAL2 leva ao MFA); rascunho/anexo/áudio por usuário em memória, apagado no logout/troca; sem reenvio automático; remove tela legada MYKA inalcançável; rótulo `vX · sha · HML · host` | implementado, testado (unit) |
+| `1de711c` | Cadastro TOTP guiado no app quando não há fator; avança só com AAL2 confirmado pelo Supabase; fator abandonado é removido | implementado, **sem teste em aparelho** |
+| `6ce6a98` | Testes unitários + `mobile-validation.yml` passa a rodar em PR e em `fix/android-**` (inclui `npm test`) | implementado |
+| `efdeeaf` | Professora: criar aula (assunto, nível, duração) via `POST /api/mika/lessons/sessions`, com guarda single-flight | implementado, testado (unit); **depende do backend `fix/mobile-auth-diagnostics-20261206`** |
+
+Nenhuma política de MFA, RLS ou backend foi relaxada.
+
+## 4. Testes executados nesta sessão
+- `node --test --experimental-strip-types apps/mobile/tests/*.test.mts` → **12/12 pass** (gate de sessão, isolamento de rascunho, base da API, erros tipados, formulário da aula).
+- `tsc --strict` nos módulos puros (`build-info`, `session-gate`, `draft-store`, `api-errors`, `lesson-form`) → OK.
+- Verificação sintática TSX (transpile) de `App.tsx` e de todos os componentes → OK.
+- **Não executados aqui** (o ambiente não tem acesso ao registro npm): `npm run typecheck` completo, `expo-doctor`, `expo install --check`, `expo export`, lint do Next. Eles passam a rodar no CI do PR; o resultado do CI vale como evidência.
+
+## 5. Pendências e decisões que precisam do responsável
+1. **Política de MFA no mobile** (decisão de produto/segurança): (a) manter AAL2 obrigatório para todo acesso nativo (o app agora oferece o cadastro TOTP), ou (b) alinhar `authenticateRequest` ao web (AAL2 só com fator cadastrado). Este bloco segue (a), sem tocar o backend. A Professora (`authenticateMobile`) continua aceitando AAL1, o que gera inconsistência a resolver.
+2. **Qual backend é o HML do app**: consolidar `fix/mobile-auth-diagnostics-20261206` + `fix/mika-professora-hml-20261203` numa única branch de API e apontar `EXPO_PUBLIC_MYRYRA_API_URL` para o preview dela.
+3. **Banco HML**: recriar ou reparar uma branch Supabase de HML (todas em MIGRATIONS_FAILED). Custo histórico autorizado: US$0,01344/h.
+4. **LGPD**: confirmar onde o aceite é registrado (0 aceites em PROD).
+5. Créditos MYRA legados (2) e missões sem política (6): decidir a regra.
+6. Homologação em aparelho: travamento do Expo Go em "Bundling 100%" segue sem causa raiz; coletar `adb logcat` com o rótulo de build visível.
+
+## 6. Roteiro de homologação deste bloco (aparelho)
+1. Confirmar no login o rótulo `v… · <sha> · HML · <host de HML>`.
+2. Conta **sem** fator: abrir MIKA, enviar mensagem → aparece "Configurar autenticador" → cadastrar → verificar → a mensagem continua no campo → reenviar manualmente → resposta.
+3. Conta **com** fator e AAL1 → tela de MFA antes da Home.
+4. Digitar um rascunho, trocar de aba e voltar → o rascunho permanece. Sair e entrar com outra conta → o rascunho não aparece.
+5. Professora: criar aula (assunto, nível, duração) → aparece em Minhas aulas; toque duplo não cria duplicata.
+6. Token expirado (deixar o app em segundo plano mais de 1 h) → a Home não pisca nem perde o rascunho.
