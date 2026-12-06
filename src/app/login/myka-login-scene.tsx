@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 export default function MykaLoginScene() {
@@ -34,6 +35,7 @@ export default function MykaLoginScene() {
           <li key={title} className="flex gap-3"><span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06]">{icon}</span><span><strong className="text-white">{title}:</strong> {text}</span></li>
         ))}
       </ul>
+      <Link href="/#como-funciona" className="relative mt-8 inline-flex items-center gap-2 rounded-xl border border-violet-400/40 px-5 py-3 text-sm font-semibold text-violet-100 hover:bg-violet-500/10">Conheça como a MYRYRA funciona →</Link>
     </div>
   );
 }

@@ -75,3 +75,11 @@ test("landing uses distinctive goal examples and no 'Feito no Brasil' badge", ()
   assert.doesNotMatch(landing, /prova de inglês/);
   assert.doesNotMatch(landing, /Feit[ao] no Brasil/);
 });
+
+test("login links to 'como funciona' on mobile and desktop", () => {
+  const login = read("src/app/login/page.tsx");
+  const scene = read("src/app/login/myka-login-scene.tsx");
+  assert.match(login, /href="\/#como-funciona"/);
+  assert.doesNotMatch(login, /justify-between lg:hidden/);
+  assert.match(scene, /Conheça como a MYRYRA funciona/);
+});
