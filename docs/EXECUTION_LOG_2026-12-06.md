@@ -327,3 +327,11 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Atualizados: /planos (tabela, destaques, FAQ "qualquer meta"), conhecimento da MIKA (ajuda e pública), link "Ver planos" nas mensagens de limite. Teste tests/plan-limits.test.cjs (4 pass). CI verde.
 - Página inicial (#112, commit 5b34c88): destaque "Para qualquer sonho" com exemplos; concurso vira um exemplo.
 - Limitação conhecida: contagem antes da gravação pode permitir 1 jornada a mais em cliques simultâneos (impacto baixo).
+
+## 28. P0 aceite LGPD + publicação #112 (06/12, ~14h10)
+- Dono reportou: "os termos não estão funcionando após o OK do usuário" (/privacy/accept → "Não foi possível registrar o aceite").
+- Causa (logs PROD 17:01 UTC, 23514): RPC `myryra_accept_legal_document` grava evidence_source='authenticated_rpc', mas a constraint só permitia registration/google_onboarding/settings. Bug desde a migração 20261202000100; o aceite nunca funcionou (PROD tinha 0 aceites). Com o gate "para todos", bloqueia todos os usuários.
+- Correção (PR #113): migração 20261206170000 aditiva incluindo 'authenticated_rpc'. Sem mudança em RLS/MFA/função. Aplicada e validada em HML (aceite ok, retry idempotente, teste revertido).
+- PROD: aplicação da migração negada pelo classificador sem autorização explícita → aguardando "autorizo" do dono.
+- #112 publicado (aprovado: "Próximos passos: APROVADO"): merge ed421c9 → dpl_9b4U9RdpQiEaDPtaVZdAfNkRWisN promovido e verificado em www.myryra.com. Rollback: dpl_62Br6G5HmjHgZKMyF16jMTieM51B.
+- Login em produção já sem a MIKA duplicada no desktop (verificado no HTML); o print do dono era versão em cache do navegador.
