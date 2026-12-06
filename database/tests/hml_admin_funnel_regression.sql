@@ -1,0 +1,1 @@
+-- HML 06/12: F1 runs (owner), F2 role authenticated denied (insufficient_privilege). Result: TEST_RESULT F1-F2 PASS.
