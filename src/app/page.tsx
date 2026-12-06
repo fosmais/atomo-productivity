@@ -99,12 +99,16 @@ export default function Home() {
               </article>
             ))}
           </div>
-          <aside className="mt-8 flex flex-col items-start gap-4 rounded-2xl border border-violet-500/40 bg-violet-600/10 p-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">Modo Concurso</p>
-              <p className="mt-2 text-lg font-semibold">Vai prestar concurso? Envie o PDF do edital e receba seu plano de estudos montado até a data da prova.</p>
-            </div>
-            <Link href="/login?mode=signup&next=/concurso" className="shrink-0 rounded-xl bg-orange-500 px-5 py-3 font-semibold text-[#1a0d00] hover:bg-orange-400">Montar meu plano</Link>
+          <aside className="mt-8 rounded-2xl border border-violet-500/40 bg-violet-600/10 p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">Para qualquer sonho</p>
+            <p className="mt-2 text-lg font-semibold">Seja qual for a sua meta, a MIKA monta o caminho com você.</p>
+            <ul className="mt-4 flex flex-wrap gap-2 text-sm text-violet-100">
+              {["Passar no concurso", "Abrir uma ONG", "Lançar meu negócio", "Aprender a programar", "Correr uma maratona", "Escrever um livro", "Mudar de carreira", "Terminar a faculdade"].map(goal => (
+                <li key={goal} className="rounded-full border border-violet-400/30 bg-white/[0.04] px-3 py-1">{goal}</li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-violet-100/80">Vai prestar concurso? Envie o PDF do edital e a MIKA monta o plano de estudos até a data da prova.</p>
+            <Link href="/login?mode=signup" className="mt-5 inline-block rounded-xl bg-orange-500 px-5 py-3 font-semibold text-[#1a0d00] hover:bg-orange-400">Começar meu plano grátis</Link>
           </aside>
         </div>
       </section>
