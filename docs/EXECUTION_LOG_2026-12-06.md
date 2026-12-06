@@ -360,3 +360,7 @@ Fora desta publicação, aguardando homologação: PR #91 (cliente Android), bac
 - Aviso acolhedor na Jornada quando há 2+ missões com mais de 1 dia de atraso ou 4+ dias sem concluir missão; botão "Reorganizar com a MIKA" usa o replanejamento seguro existente (prévia → confirmação; conquistas e MYRAs preservadas) ou "Vou seguir do meu jeito".
 - Detector puro src/lib/journey/life-happened.ts + tests/life-happened.test.cjs. Aguardando validação/autorização para publicar.
 - **15h27: #115 publicado** ("Publicar"): merge 29f4cac → dpl_9UfBVgCLDwAi7b8jW3mPY98PRcpP promovido. Rollback: dpl_C3bQwsY2Ppj8hZ6cNkePPkhLmdY3.
+
+## 32. Jornada reorganizada (PR #116, 06/12, ~15h40)
+- Pedido do dono: Modo Concurso ruim ao lado de "Nova jornada"; tela com excesso de elementos.
+- Feito: topo com 1 ação principal + Nova jornada; Modo Concurso movido para a criação de jornada; chips de jornada; 1 barra de progresso (havia 2); Editar ao lado do título/Excluir dentro da edição; mapa de missões logo após o próximo passo; ferramentas agrupadas em "🧰 Ferramentas da jornada" (recolhido); removidos cartão MYRA duplicado, rodapé desatualizado e rótulos redundantes. Teste tests/journey-layout.test.cjs. CI verde. Aguardando autorização para publicar.
