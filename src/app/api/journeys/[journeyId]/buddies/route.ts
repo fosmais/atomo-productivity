@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import { noStore, readSmallJson, requireUser, uuidPattern } from "@/lib/supabase/route-auth";
+import { checkBuddyLimit } from "@/lib/billing/plan-limits";
 
 // Dupla de meta (E4) — owner side: list and create invites for one journey.
 // Ending a pairing (owner or partner) is DELETE /api/buddies/[id].
@@ -33,6 +34,10 @@ export async function POST(request: Request, context: Context) {
   if ("response" in auth) return auth.response;
   if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" && !(await hasCurrentLegalAcceptance(auth.user.id, auth.supabase)))
     return NextResponse.json({ error: "Aceite dos documentos legais vigentes necessário.", code: "LEGAL_ACCEPTANCE_REQUIRED" }, { status: 403, headers: noStore });
+  try {
+    const denial = await checkBuddyLimit(auth.supabase, auth.user.id, journeyId);
+    if (denial) return NextResponse.json({ error: denial.error, code: denial.code, upgradeUrl: denial.upgradeUrl }, { status: 409, headers: noStore });
+  } catch { return NextResponse.json({ error: "Não foi possível verificar seu plano. Tente de novo." }, { status: 503, headers: noStore }); }
   const { data, error } = await auth.supabase.rpc("myryra_create_buddy_invite", { p_journey_id: journeyId, p_display_name: displayName, p_show_title: body.showTitle });
   if (error?.code === "23514") return NextResponse.json({ error: "Limite de 3 pessoas por jornada.", code: "BUDDY_LIMIT" }, { status: 409, headers: noStore });
   if (error?.code === "22023") return NextResponse.json({ error: "Use apenas letras no nome exibido.", code: "INVALID_DISPLAY_NAME" }, { status: 400, headers: noStore });

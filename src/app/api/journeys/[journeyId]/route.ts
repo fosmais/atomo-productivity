@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
+import { checkActiveJourneyLimit } from "@/lib/billing/plan-limits";
 
 type Context = { params: Promise<{ journeyId: string }> };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -49,6 +50,12 @@ async function changeJourney(request: Request, context: Context, archive: boolea
         return NextResponse.json({ error: "Status inválido." }, { status: 400 });
       if (data.title !== undefined || data.targetDate !== undefined)
         return NextResponse.json({ error: "Atualize o status separadamente dos demais campos." }, { status: 400 });
+      if (data.status === "active") {
+        try {
+          const denial = await checkActiveJourneyLimit(supabase, user.id, journeyId);
+          if (denial) return NextResponse.json({ error: denial.error, code: denial.code, upgradeUrl: denial.upgradeUrl }, { status: 403 });
+        } catch { return NextResponse.json({ error: "Não foi possível verificar seu plano. Tente de novo." }, { status: 503 }); }
+      }
       updates.status = data.status;
     } else {
       if (typeof data.title !== "string" || !data.title.trim() || data.title.trim().length > 120)

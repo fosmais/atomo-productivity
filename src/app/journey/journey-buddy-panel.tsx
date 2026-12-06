@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Buddy = { id: string; invite_token: string | null; display_name: string; show_title: boolean; created_at: string; accepted_at: string | null };
@@ -75,7 +76,7 @@ export default function JourneyBuddyPanel({ journeyId }: { journeyId: string }) 
           <button type="button" disabled={busy || !name.trim()} onClick={() => void invite()} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{busy ? "Criando..." : "Criar convite"}</button>
         </div>
       )}
-      {message && <p role="status" className="mt-2 text-xs text-emerald-100">{message}</p>}
+      {message && <p role="status" className="mt-2 text-xs text-emerald-100">{message} {/conheça os planos|planos Pro/i.test(message) && <Link href="/planos" className="font-semibold underline">Ver planos</Link>}</p>}
     </section>
   );
 }

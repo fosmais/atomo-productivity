@@ -7,10 +7,11 @@ export function asaasSandboxReady() {
 }
 
 export async function asaasSandboxGet(path: string): Promise<unknown> {
-  if (!asaasSandboxReady() || !/^\/[a-zA-Z0-9/_-]+$/.test(path)) {
-    throw new Error("Asaas Sandbox não configurado.");
+  const base = asaasBaseUrl();
+  if (!base || !process.env.ASAAS_API_KEY || !process.env.ASAAS_WEBHOOK_TOKEN || !/^\/[a-zA-Z0-9/_-]+$/.test(path)) {
+    throw new Error("Asaas não configurado.");
   }
-  const response = await fetch(`https://api-sandbox.asaas.com/v3${path}`, {
+  const response = await fetch(`${base}${path}`, {
     headers: { access_token: process.env.ASAAS_API_KEY!, accept: "application/json", "User-Agent": "MYRYRA/1.0" },
     cache: "no-store",
     signal: AbortSignal.timeout(10000),
@@ -40,4 +41,35 @@ export async function asaasSandboxPost(path: string, body: Record<string, unknow
   });
   if (!response.ok) throw new Error("Falha no provisionamento Asaas Sandbox.");
   return response.json();
+}
+
+/**
+ * Asaas API for the checkout flow. Sandbox by default. Production is used ONLY when
+ * ASAAS_ENVIRONMENT=production AND BILLING_LIVE_CHARGES_AUTHORIZED=true (explicit owner authorization).
+ */
+export function asaasBaseUrl(): string | null {
+  if (process.env.ASAAS_ENVIRONMENT === "sandbox") return "https://api-sandbox.asaas.com/v3";
+  if (process.env.ASAAS_ENVIRONMENT === "production" && process.env.BILLING_LIVE_CHARGES_AUTHORIZED === "true") return "https://api.asaas.com/v3";
+  return null;
+}
+
+const ALLOWED = /^\/(customers|subscriptions|subscriptions\/sub_[A-Za-z0-9]+|subscriptions\/sub_[A-Za-z0-9]+\/payments|payments\/pay_[A-Za-z0-9]+)$/;
+
+export async function asaasApi(method: "GET" | "POST" | "DELETE", path: string, body?: Record<string, unknown>): Promise<unknown> {
+  const base = asaasBaseUrl();
+  if (!base || !process.env.ASAAS_API_KEY || !ALLOWED.test(path)) throw new Error("Asaas não configurado.");
+  const response = await fetch(base + path, {
+    method,
+    headers: { access_token: process.env.ASAAS_API_KEY, accept: "application/json", "User-Agent": "MYRYRA/1.0", ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error(`Asaas respondeu ${response.status}.`);
+  return response.json();
+}
+
+/** Checkout is opened only by an explicit flag, and production additionally needs live authorization. */
+export function checkoutEnabled(): boolean {
+  return process.env.BILLING_CHECKOUT_ENABLED === "true" && asaasBaseUrl() !== null && Boolean(process.env.ASAAS_API_KEY) && Boolean(process.env.ASAAS_WEBHOOK_TOKEN);
 }

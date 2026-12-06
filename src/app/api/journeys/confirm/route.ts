@@ -4,6 +4,7 @@ import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import { createJourneyDraft } from "@/lib/journey/create-journey-draft";
 import { saveConfirmedJourney } from "@/lib/journey/save-confirmed-journey";
 import { loadJourneySnapshot } from "@/lib/journey/journey-snapshot-store";
+import { checkActiveJourneyLimit } from "@/lib/billing/plan-limits";
 
 export async function POST(request: Request) {
   const contentType = request.headers.get("content-type") ?? "";
@@ -73,6 +74,19 @@ export async function POST(request: Request) {
   if (assurance.error ||
       (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2")) {
     return NextResponse.json({ error: "Verificação adicional necessária." }, { status: 403 });
+  }
+  try {
+    const denial = await checkActiveJourneyLimit(supabase, user.id);
+    if (denial) {
+      // Idempotent retry of an already-saved confirmation must still succeed.
+      const key = typeof input.confirmationKey === "string" ? input.confirmationKey : "";
+      const { data: existing } = key
+        ? await supabase.from("myryra_journeys").select("id").eq("owner_id", user.id).eq("confirmation_key", key).maybeSingle()
+        : { data: null };
+      if (!existing) return NextResponse.json({ error: denial.error, code: denial.code, upgradeUrl: denial.upgradeUrl }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    }
+  } catch {
+    return NextResponse.json({ error: "Não foi possível verificar seu plano. Tente de novo em instantes." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
   try {
     // For AI drafts, load the exact server-side preview instead of trusting client missions.
