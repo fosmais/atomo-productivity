@@ -43,7 +43,7 @@ export async function provisionAsaasSandboxCustomer(userId: string, name: string
     await updateAsaasOperation(operationId, "needs_recovery");
     throw new Error("Resultado do cadastro no Asaas incerto: verificar antes de repetir.");
   }
-  if (typeof remote.id !== "string" || !/^cus_[A-Za-z0-9]+$/.test(remote.id)) {
+  if (typeof remote.id !== "string" || !/^cus_[A-Za-z0-9_-]+$/.test(remote.id)) {
     throw new Error("Cadastro Asaas não retornou identificador válido.");
   }
   await updateAsaasOperation(operationId, "remote_created", remote.id);
@@ -88,7 +88,7 @@ export async function provisionAsaasSandboxSubscription(
     await updateAsaasOperation(operationId, "needs_recovery");
     throw new Error("Resultado da assinatura no Asaas incerto: verificar antes de repetir.");
   }
-  if (typeof remote.id !== "string" || !/^sub_[A-Za-z0-9]+$/.test(remote.id) ||
+  if (typeof remote.id !== "string" || !/^sub_[A-Za-z0-9_-]+$/.test(remote.id) ||
       remote.customer !== customer.asaas_customer_id) {
     throw new Error("Assinatura Asaas divergente.");
   }

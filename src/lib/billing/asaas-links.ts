@@ -23,8 +23,8 @@ export async function verifyAsaasSubscriptionLink(
   subscriptionId: string,
   paymentCustomerId: string,
 ): Promise<VerifiedAsaasLink> {
-  if (!/^sub_[A-Za-z0-9]+$/.test(subscriptionId) ||
-      !/^cus_[A-Za-z0-9]+$/.test(paymentCustomerId)) {
+  if (!/^sub_[A-Za-z0-9_-]+$/.test(subscriptionId) ||
+      !/^cus_[A-Za-z0-9_-]+$/.test(paymentCustomerId)) {
     throw new Error("Identificadores Asaas inválidos.");
   }
   const admin = createSupabaseAdmin();

@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     let reason = "PROVIDER_UNAVAILABLE";
     try {
       if (!job.event_type.startsWith("PAYMENT_") || !job.provider_payment_id ||
-          !/^pay_[A-Za-z0-9]+$/.test(job.provider_payment_id)) {
+          !/^pay_[A-Za-z0-9_-]+$/.test(job.provider_payment_id)) {
         state = "rejected";
         reason = "INVALID_EVENT";
       } else {

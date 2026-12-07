@@ -29,7 +29,7 @@ export async function recoverAsaasProvisioningOperation(id: string): Promise<"co
 
   const isCustomer = op.operation_type === "customer";
   if (!isCustomer && op.operation_type !== "subscription") return "manual_review";
-  const pattern = isCustomer ? /^cus_[A-Za-z0-9]+$/ : /^sub_[A-Za-z0-9]+$/;
+  const pattern = isCustomer ? /^cus_[A-Za-z0-9_-]+$/ : /^sub_[A-Za-z0-9_-]+$/;
   if (!pattern.test(op.provider_id)) return "manual_review";
 
   const remote = await asaasSandboxGet(

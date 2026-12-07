@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     const payment = event.payment;
     const paymentId = payment && typeof payment === "object" && !Array.isArray(payment)
       ? (payment as Record<string, unknown>).id : null;
-    if (typeof paymentId === "string" && /^pay_[A-Za-z0-9]+$/.test(paymentId)) {
+    if (typeof paymentId === "string" && /^pay_[A-Za-z0-9_-]+$/.test(paymentId)) {
       try {
         const { error: enqueueError } = await createSupabaseAdmin().rpc("enqueue_asaas_reconciliation_event", {
           p_event_id: eventId, p_event_type: eventType, p_payment_id: paymentId,

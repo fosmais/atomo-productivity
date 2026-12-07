@@ -1,0 +1,1 @@
+-- HML 07/12: A1 activation with production-style id pay_0_xxx, A2 idempotent, A3 junk rejected. PASS (rolled back).

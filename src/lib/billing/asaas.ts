@@ -53,7 +53,7 @@ export function asaasBaseUrl(): string | null {
   return null;
 }
 
-const ALLOWED = /^\/(customers|subscriptions|subscriptions\/sub_[A-Za-z0-9]+|subscriptions\/sub_[A-Za-z0-9]+\/payments|payments\/pay_[A-Za-z0-9]+)$/;
+const ALLOWED = /^\/(customers|subscriptions|subscriptions\/sub_[A-Za-z0-9_-]+|subscriptions\/sub_[A-Za-z0-9_-]+\/payments|payments\/pay_[A-Za-z0-9_-]+)$/;
 
 export async function asaasApi(method: "GET" | "POST" | "DELETE", path: string, body?: Record<string, unknown>): Promise<unknown> {
   const base = asaasBaseUrl();
