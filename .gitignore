@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Android signing keys never go to Git
+*.keystore
+*.jks
+apps/android-twa/*.aab
+apps/android-twa/*.apk

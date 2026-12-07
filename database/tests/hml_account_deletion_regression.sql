@@ -1,0 +1,1 @@
+-- HML 06/12: D1 deleting auth.users removes journeys, tastes and events (ON DELETE CASCADE). PASS (rolled back).
