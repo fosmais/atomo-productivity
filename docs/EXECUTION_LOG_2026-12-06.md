@@ -492,3 +492,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Erro "Contratação ainda não disponível": `ASAAS_ENVIRONMENT` (Production) continha a **chave de API do Asaas** em vez de `production` (colagem no campo errado). Corrigido para `production` (plain). **A chave apareceu no contexto do agente ao diagnosticar → recomendada rotação imediata** (gerar nova no Asaas, colocar em `ASAAS_API_KEY`, revogar a antiga). Valor não registrado em nenhum lugar.
 - Autenticador mostrava "atomo-productivity-git-feat-myryra-mvp1…": PR #130 passa `issuer: "MYRYRA"` (web e nativo) + corrige aviso de planos para visitantes. CI pendente.
 - Próximo deploy (com a correção do ambiente e o #130) aguarda a rotação da chave.
+
+## 52. Chave trocada + correção publicada (07/12, ~00h02)
+- Dono trocou a chave de API do Asaas (atualizada no Vercel; valor não lido). `ASAAS_ENVIRONMENT=production`; 3 travas ligadas.
+- PR #130 mesclado (issuer MYRYRA no autenticador; aviso de planos). Deploy dpl_H9KwLiL6y4me7iAjKEcXhayHsqWj promovido; /api/version confirma.
+- Próximo: dono refaz a assinatura de teste; agente confere webhook/inbox e ativação do plano.
+- Rollback: dpl_52gf1WspNwfaqk2g2zQqKJCnqzhh.
