@@ -606,3 +606,17 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Primeira execução às 17:40 UTC: o cron terminou com status succeeded, e a chamada para /api/push/dispatch respondeu **200** `{"sent":0}`. O segredo do Vault bate com o PUSH_CRON_SECRET do Vercel; se não batesse, a resposta seria 401. Ainda não há notificação na fila.
 - Para desligar: `select cron.unschedule('myryra-push-dispatch');`
 - Teste do dono: ativar as notificações em Configurações, tocar em Testar e esperar um lembrete de tarefa ou de compromisso.
+
+## 70. Pendências do dono atualizadas — 07/12 14:48
+
+- Concluído pelo dono:
+  - assinaturas e reembolsos de teste removidos do Asaas;
+  - e-mail do Suporte N1 recebido, o que valida o envio pelo Resend;
+  - as 2 chaves sandbox revogadas;
+  - cadastro do D-U-N-S/Play Console feito, aguardando retorno.
+- Ainda abertos:
+  - NFS-e no Asaas;
+  - hCaptcha de HML;
+  - testar notificações e as features #140/#141;
+  - SHA-256 do app Android, depois da aprovação;
+  - WhatsApp em 13/12.
