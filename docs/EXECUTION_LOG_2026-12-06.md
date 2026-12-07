@@ -510,3 +510,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Conferido em produção: /manifest.webmanifest (ícones, maskable, atalhos), /excluir-conta (página pública + botão de entrar), /.well-known/assetlinks.json responde `[]` (aguarda `ANDROID_TWA_SHA256`; é estático no build → exige novo deploy depois de definido).
 - Próximos passos do dono: D-U-N-S → conta Play (organização) → pacote no PWABuilder → envio → SHA-256.
 - Rollback: dpl_H9KwLiL6y4me7iAjKEcXhayHsqWj.
+
+## 55. P0 no primeiro pagamento real (07/12, ~00h20)
+- Dono pagou o teste Premium (R$ 49,90, Pix). Webhook chegou com token válido (200) e gravou PAYMENT_RECEIVED, mas o plano **não ativou**.
+- Causa: IDs de produção do Asaas têm sublinhado (`pay_0_…`); validações no código e no banco só aceitavam `[A-Za-z0-9]` → ativação ignorada em silêncio. O pagamento manual de R$ 10 (cobrança criada à mão) foi ignorado corretamente (não ligado a conta).
+- PR #131: aceita `[A-Za-z0-9_-]` (prefixo fixo, tamanho limitado) no código e no banco. HML A1–A3 PASS.
+- Migração PROD bloqueada até autorização explícita do dono. Após aplicar + publicar, o pagamento já feito ativa na sincronização ao abrir /planos ou no reenvio do Asaas.
