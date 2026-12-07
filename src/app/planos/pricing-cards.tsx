@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { isAndroidAppClient } from "@/lib/android-app";
 import { FreePlanAction } from "./subscription-panel";
 
 type Plan = { id: "free" | "pro" | "premium"; name: string; monthlyPriceCents: number; yearlyPriceCents: number; aiMessagesPerDay: number };
@@ -9,7 +10,11 @@ type Details = Record<Plan["id"], { tagline: string; highlights: readonly string
 const money = (cents: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
 const field = "h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 text-base text-white outline-none focus:border-violet-400";
 
-export default function PricingCards({ plans, details, checkoutOpen }: { plans: Plan[]; details: Details; checkoutOpen: boolean }) {
+export default function PricingCards({ plans, details, checkoutOpen: checkoutEnabled }: { plans: Plan[]; details: Details; checkoutOpen: boolean }) {
+  // Inside the Android app, purchases follow Google Play rules: no checkout until Play billing is integrated.
+  const [inAndroidApp, setInAndroidApp] = useState(false);
+  useEffect(() => { let alive = true; queueMicrotask(() => { if (alive) setInAndroidApp(isAndroidAppClient()); }); return () => { alive = false; }; }, []);
+  const checkoutOpen = checkoutEnabled && !inAndroidApp;
   const [cycle, setCycle] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [name, setName] = useState("");

@@ -1,3 +1,4 @@
+import { isAndroidAppRequest } from "@/lib/android-app";
 import { NextResponse } from "next/server";
 import { checkoutEnabled } from "@/lib/billing/asaas";
 import { startCheckout } from "@/lib/billing/checkout";
@@ -8,6 +9,7 @@ import { noStore, readSmallJson, requireUser } from "@/lib/supabase/route-auth";
 // Starts a Pro/Premium subscription and returns the Asaas-hosted payment page.
 // Closed unless BILLING_CHECKOUT_ENABLED=true (and, in production, explicit live authorization).
 export async function POST(request: Request) {
+  if (isAndroidAppRequest(request)) return NextResponse.json({ error: "A contratação de planos ainda não está disponível no app Android." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   if (!checkoutEnabled()) return NextResponse.json({ error: "Contratação ainda não disponível." }, { status: 503, headers: noStore });
   const body = await readSmallJson(request, 1024);
   if (body instanceof NextResponse) return body;
