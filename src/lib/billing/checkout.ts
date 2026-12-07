@@ -46,7 +46,7 @@ export async function startCheckout(input: { userId: string; email: string; name
     const remote = await asaasApi("POST", "/customers", {
       name: input.name, email: input.email, cpfCnpj: input.cpfCnpj, externalReference: input.userId, notificationDisabled: false,
     }) as { id?: unknown };
-    if (typeof remote.id !== "string" || !/^cus_[A-Za-z0-9]+$/.test(remote.id)) throw new Error("Cadastro no Asaas sem identificador válido.");
+    if (typeof remote.id !== "string" || !/^cus_[A-Za-z0-9_-]+$/.test(remote.id)) throw new Error("Cadastro no Asaas sem identificador válido.");
     const { error } = await admin.from("asaas_customer_links").insert({ user_id: input.userId, asaas_customer_id: remote.id });
     if (error) throw new Error("Cliente criado no Asaas, mas o vínculo local falhou: requer recuperação.");
     customer = { asaas_customer_id: remote.id };
@@ -74,7 +74,7 @@ export async function startCheckout(input: { userId: string; email: string; name
     if (op) await admin.from("asaas_provisioning_operations").update({ state: "needs_recovery", last_error: "subscription_create_uncertain", updated_at: new Date().toISOString() }).eq("id", op.id);
     throw error;
   }
-  if (typeof remote.id !== "string" || !/^sub_[A-Za-z0-9]+$/.test(remote.id) || remote.customer !== customer.asaas_customer_id)
+  if (typeof remote.id !== "string" || !/^sub_[A-Za-z0-9_-]+$/.test(remote.id) || remote.customer !== customer.asaas_customer_id)
     throw new Error("Assinatura Asaas divergente.");
   const { error: linkError } = await admin.from("asaas_subscription_links").insert({
     asaas_subscription_id: remote.id, user_id: input.userId, asaas_customer_id: customer.asaas_customer_id, plan_id: input.plan, cycle: input.cycle,
@@ -103,7 +103,7 @@ export async function cancelSubscription(userId: string): Promise<{ accessUntil:
 
 /** Webhook side: verify the payment with Asaas itself, then activate exactly once. */
 export async function activateVerifiedPayment(paymentId: string): Promise<"activated" | "ignored"> {
-  if (!/^pay_[A-Za-z0-9]+$/.test(paymentId)) return "ignored";
+  if (!/^pay_[A-Za-z0-9_-]+$/.test(paymentId)) return "ignored";
   const payment = await asaasApi("GET", `/payments/${paymentId}`) as Payment & { subscription?: unknown; customer?: unknown };
   if (payment.id !== paymentId || (payment.status !== "CONFIRMED" && payment.status !== "RECEIVED")) return "ignored";
   if (typeof payment.subscription !== "string" || typeof payment.customer !== "string" || typeof payment.dueDate !== "string") return "ignored";
