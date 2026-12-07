@@ -666,3 +666,15 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Deploy dpl_DQRy8RF3cZqmXs2BVWVHBe51LEBV promovido e confirmado em /api/version.
 - Rollback: dpl_BbZh1wovTYTYiEqNKc6t8UafYwDt.
 - Formato Amazon ainda aguardando aprovação.
+
+## 76. Formato Amazon em todas as páginas (#144) — em revisão — 07/12 17:35
+
+- O dono escolheu "Formato Amazon em todas", replicando o padrão de abas do Organiza.
+- Antes, simulei a Você em 393 px com o CSS de produção (pós-#143): `scrollWidth` 393, sem estouro. A tela esticada já estava resolvida.
+- Mudanças:
+  - **Você:** HomeShelves com topo compacto, caixa "Peça à MIKA" (evento `myryra:open-mika` abre o chat), atalhos redondos, prateleiras laterais e quadros da semana.
+  - **Novos componentes:** Shelf/ShortcutRow e PlanetTabs/TabPanel. As abas têm âncoras, então links antigos abrem a aba certa, e os painéis ocultos continuam montados.
+  - **Planeja:** abas em todos os tamanhos de tela.
+  - **Ensina e Resolve:** abas só no celular.
+- CI: a primeira execução falhou no lint do React Compiler (atribuição a `location.hash`). Troquei por `history.replaceState` + `HashChangeEvent`; CI verde.
+- Render simulado da Você em 393 px: `scrollWidth` 393, só as prateleiras rolam para o lado.
