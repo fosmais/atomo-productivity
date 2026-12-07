@@ -498,3 +498,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - PR #130 mesclado (issuer MYRYRA no autenticador; aviso de planos). Deploy dpl_H9KwLiL6y4me7iAjKEcXhayHsqWj promovido; /api/version confirma.
 - Próximo: dono refaz a assinatura de teste; agente confere webhook/inbox e ativação do plano.
 - Rollback: dpl_52gf1WspNwfaqk2g2zQqKJCnqzhh.
+
+## 53. Validação da cobrança — parcial (07/12, ~00h06)
+- ✅ Contratação ponta a ponta até o Asaas: cliente criado, assinatura Premium mensal criada, vínculo gravado (asaas_customer_links, asaas_provisioning_operations=completed, asaas_subscription_links).
+- ⏳ Não validado: recebimento do webhook (nenhum evento no inbox após a criação; fila provavelmente pausada pelos 503 anteriores) e ativação automática do plano após pagamento.
+- Dono decidiu pagar depois e considerar validado por ora. Risco registrado: enquanto a fila do webhook não estiver ativa e respondendo 200, um pagamento real não ativa o plano sozinho.
+- Pendências: reativar fila do webhook e conferir 200; pagar/estornar o teste ou cancelar a assinatura de teste Premium; nota fiscal no Asaas.
