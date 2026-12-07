@@ -31,6 +31,7 @@ export default function TripCard({ trip, compact = false }: { trip: Trip; compac
       catch (e) { if (ok === 0) { setAgenda(e instanceof Error ? e.message : "Não foi possível adicionar."); return; } }
     }
     setAgendaCount(ok); setSavedEvents(done); setAgenda("done");
+    window.dispatchEvent(new CustomEvent("myryra:celebrate", { detail: "trip" }));
   }
   async function addPacking() {
     setPacking("saving");
