@@ -577,3 +577,12 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Dono: "publicar". PRs mesclados; testes locais 392/393 (falha conhecida); deploy dpl_CPzBWxSRkPsPfs3kPYCQNX3xaC5K promovido; /api/version confirma. Sem migração.
 - Pendente: testes do dono (layout em desktop/celular; MIKA "qual é o meu plano", "Pix", chamado → 2 e-mails).
 - Rollback: dpl_GwwMCJhL5tib7YmEGagrfXNj88n7.
+
+## 67. Uma MIKA só (#140) publicada; Professora com progresso e áudio (#141) em revisão — 07/12
+
+- **#140** (aprovado pelo dono, item 1 de 3): o botão ✦ MIKA encaminha numa conversa só para Concierge (plano dentro do chat), aula (Ensina com `?topic=`), tarefa (botão Criar tarefa), sonho (Planeja com `?goal=`) ou suporte N1. Uma única chamada de IA. Nada é criado sem o toque da pessoa, e pedidos encaminhados não viram chamado. CI verde (quality, myka-regression). Merge 4ee6b2f.
+- **Publicação autorizada pelo dono** ("subir a PR #140"): deploy dpl_2roZkXyxRY8RLuXSfVDuAsyvockj promovido; /api/version confirma. Rollback: dpl_CPzBWxSRkPsPfs3kPYCQNX3xaC5K.
+- **Chaves de push:** o dono cadastrou as 3 no Vercel. Conferido só o nome e o ambiente, sem ler valores: NEXT_PUBLIC_VAPID_PUBLIC_KEY (preview e production), VAPID_PRIVATE_KEY (production), PUSH_CRON_SECRET (production). Este deploy já inclui as chaves, então "Ativar notificações" e "Testar" passam a funcionar.
+- **Agendador:** a migration 20261206231000_push_scheduler.sql continua **sem aplicar** em PROD. Falta o segredo `myryra_push_cron_secret` no Vault do Supabase, com o mesmo valor do PUSH_CRON_SECRET, e a autorização explícita do dono.
+- **#141** (item 2 de 3): progresso por assunto, calculado das aulas e das revisões de 1, 3 e 7 dias, com nível sugerido. Rota GET /api/mika/lessons/progress usa requireUser e lê só as linhas da própria pessoa. Sem migração. Áudio pelo navegador: ouvir a explicação; nas aulas de idioma, ouvir e repetir cada frase com nota de semelhança. Testes: 393 passam; a única falha é availability-regression, que já falhava antes. Aguardando CI e "publicar".
+- **#139** (grade do Ensina): ainda aguarda "publicar".
