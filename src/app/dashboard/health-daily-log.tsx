@@ -65,7 +65,7 @@ export default function HealthDailyLog() {
   return <section className="space-y-4 rounded-2xl border border-white/10 bg-slate-950/40 p-4 sm:p-5">
     <div><h3 className="text-lg font-semibold text-white">Diário de bem-estar</h3><p className="mt-1 text-sm text-slate-300">Registre seus hábitos no seu ritmo. Seu histórico é privado e você pode excluir qualquer lançamento.</p></div>
     <div className="flex flex-wrap gap-2">{options.map(item => <button key={item.id} type="button" onClick={() => {setCategory(item.id);setValue("");setNotes("");setMessage("");}} aria-pressed={category === item.id} className={"rounded-xl border px-3 py-2 text-sm " + (category === item.id ? "border-violet-400 bg-violet-600/25 text-white" : "border-white/15 text-slate-300")}>{item.title}</button>)}</div>
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label className="text-sm text-slate-200">Data<input type="date" max={today()} value={date} onChange={e => setDate(e.target.value)} className="mt-1 w-full rounded-xl border border-white/20 bg-slate-900 p-3 text-white" /></label>
       {selected.unit && <label className="text-sm text-slate-200">{selected.placeholder}<input type="number" min="0.1" max={category === "sleep" ? 24 : category === "weight" ? 700 : 10000} step={category === "weight" || category === "sleep" ? "0.1" : "1"} value={value} onChange={e => setValue(e.target.value)} placeholder={selected.placeholder} className="mt-1 w-full rounded-xl border border-white/20 bg-slate-900 p-3 text-white" /></label>}
     </div>

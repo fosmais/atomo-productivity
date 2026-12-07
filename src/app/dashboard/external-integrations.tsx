@@ -39,7 +39,7 @@ export default function ExternalIntegrations() {
         Prepare suas ferramentas para trabalhar com a MYRYRA. Google Tasks oferece consulta e importação sob demanda mediante autorização.
         Todoist também oferece importação manual após configurar a conexão. Outlook permanece em desenvolvimento.
       </p>
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         {integrations.map((integration) => (
           <article key={integration.name} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-violet-400/20 bg-slate-900/75 p-4">
             <div>

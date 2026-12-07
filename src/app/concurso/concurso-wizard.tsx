@@ -130,7 +130,7 @@ export default function ConcursoWizard() {
           <section className="mt-6 space-y-4">
             <h1 className="text-2xl font-bold">{plan.draft.title}</h1>
             <p className="text-sm text-slate-300">{plan.draft.weeks} semanas até a prova · 2 missões por semana · simulados no final.</p>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {plan.allocation.map(a => (
                 <li key={a.subject} className="flex items-center justify-between rounded-xl bg-white/[0.05] px-3 py-2 text-sm"><span className="truncate">{a.subject}</span><strong className="text-orange-200">{a.weeks} sem.</strong></li>
               ))}

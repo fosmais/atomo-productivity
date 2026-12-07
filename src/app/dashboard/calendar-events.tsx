@@ -5,6 +5,7 @@ import QuickTripActions from "@/components/quick-trip-actions";
 import { createClient } from "@/lib/supabase/client";
 import { useVyraNavigation } from "./vyra-module-context";
 import EventReminderControl from "./event-reminder-control";
+import CalendarFeedPanel from "../journey/calendar-feed-panel";
 import { EVENT_CATEGORIES, suggestEventCategory, type EventCategory } from "@/lib/event-categories";
 import {
   getCloudEvents,
@@ -1065,6 +1066,7 @@ export default function CalendarEvents() {
         )}
         {filteredLocal.length > 5 && <button type="button" onClick={() => setShowAllLocal((value) => !value)} className="text-sm font-semibold text-violet-300 underline">{showAllLocal ? "Mostrar menos" : `Ver todos os ${filteredLocal.length} eventos`}</button>}
       </div>
+      <CalendarFeedPanel />
     </section>
   );
 }

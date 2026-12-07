@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-/** Personal subscription link so missions and lessons show up in Outlook, Apple Calendar or Google Calendar. */
+/** Personal subscription link so appointments, missions and lessons show up in Outlook, Apple Calendar or Google Calendar. */
 export default function CalendarFeedPanel() {
   const [active, setActive] = useState<boolean | null>(null);
   const [url, setUrl] = useState("");
@@ -47,8 +47,8 @@ export default function CalendarFeedPanel() {
 
   return (
     <section aria-labelledby="calendar-feed-title" className="mt-4 rounded-2xl border border-sky-400/30 bg-sky-500/5 p-4">
-      <h3 id="calendar-feed-title" className="text-sm font-bold text-sky-100">📅 Ver no Outlook, Apple ou Google Agenda</h3>
-      <p className="mt-1 text-xs text-slate-300">Gere um link pessoal e assine no seu calendário. Missões com data e aulas agendadas aparecem lá e se atualizam sozinhas.</p>
+      <h3 id="calendar-feed-title" className="text-sm font-bold text-sky-100">📲 Sua agenda MYRYRA no celular (Google, iPhone ou Outlook)</h3>
+      <p className="mt-1 text-xs text-slate-300">Gere um link pessoal e assine no seu calendário. Compromissos (inclusive os criados pela MIKA), missões com data e aulas aparecem lá e se atualizam sozinhos. Basta fazer uma vez.</p>
       {url ? <div className="mt-3 space-y-3">
         <input readOnly value={url} aria-label="Seu link de agenda" onFocus={e => e.currentTarget.select()} className="w-full rounded-lg border border-white/15 bg-slate-950 p-2 text-xs text-slate-100" />
         <div className="flex flex-wrap gap-2">

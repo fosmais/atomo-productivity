@@ -40,7 +40,7 @@ export default function ResolveHub() {
   const restaurants = `https://www.google.com/maps/search/?api=1&query=${enc(`${food || "restaurantes"} em ${foodCity}`)}`;
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
       <div className="min-w-0"><AskMika key={ask} initial={ask} /></div>
       <aside className="min-w-0 space-y-4">
 

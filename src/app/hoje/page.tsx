@@ -37,8 +37,8 @@ async function HomeContent() {
       <ReferralClaimer />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <PlanetHeader planet="voce" mascot title={firstName ? `Olá, ${firstName}!` : "Olá!"} subtitle="A MIKA organiza, ensina, planeja e resolve. Você no centro." />
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:items-start">
-          <div className="space-y-5 lg:col-start-1">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:items-start">
+          <div className="min-w-0 space-y-5 lg:col-start-1">
             {(count ?? 0) > 0 ? <TodayBriefing firstName={firstName} /> : (
               <section className="rounded-2xl border border-orange-300/40 bg-orange-400/10 p-5">
                 <h2 className="text-lg font-bold">Qual é o seu sonho?</h2>
@@ -47,14 +47,14 @@ async function HomeContent() {
               </section>
             )}
           </div>
-          <aside className="space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <aside className="min-w-0 space-y-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <ConciergeDay />
           </aside>
-          <div className="space-y-5 lg:col-start-1">
+          <div className="min-w-0 space-y-5 lg:col-start-1">
             {showWeekly && <WeeklyReview />}
             <section aria-labelledby="planets-title">
               <h2 id="planets-title" className="mb-3 text-xs font-bold uppercase tracking-[.2em] text-violet-300">Seus planetas</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {planets.map(p => (
                   <Link key={p.id} href={p.href} className="flex min-h-20 items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:border-violet-400/50 hover:bg-violet-500/10">
                     <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-xl">{p.icon}</span>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { saveCloudEvent } from "@/lib/event-cloud";
 import { saveCloudPlan } from "@/lib/plan-cloud";
 import { tripCalendar, type Trip } from "@/lib/concierge/trip";
+import AddToPhone from "@/components/add-to-phone";
 
 const ICON = { transport: "🧭", hotel: "🏨", events: "🎟️", weather: "🌦️" } as const;
 const TRANSPORT = { aviao: "✈️ avião", onibus: "🚌 ônibus", carro: "🚗 carro" } as const;
@@ -16,6 +17,7 @@ export default function TripCard({ trip, compact = false }: { trip: Trip; compac
   const [open, setOpen] = useState(0);
   const [agenda, setAgenda] = useState<"idle" | "saving" | "done" | string>("idle");
   const [agendaCount, setAgendaCount] = useState(0);
+  const [savedEvents, setSavedEvents] = useState<ReturnType<typeof tripCalendar>>([]);
   const [packing, setPacking] = useState<"idle" | "saving" | "done" | string>("idle");
 
   async function addAgenda() {
@@ -23,11 +25,12 @@ export default function TripCard({ trip, compact = false }: { trip: Trip; compac
     const events = tripCalendar(trip, Date.now());
     if (!events.length) { setAgenda("As datas da viagem já passaram."); return; }
     let ok = 0;
+    const done: typeof events = [];
     for (const ev of events) {
-      try { await saveCloudEvent({ title: ev.title, startsAt: ev.startsAt, endsAt: ev.endsAt, location: ev.location ?? undefined, notes: "Roteiro criado pela MIKA (Resolve)", eventType: "appointment", category: "personal" }); ok++; }
+      try { await saveCloudEvent({ title: ev.title, startsAt: ev.startsAt, endsAt: ev.endsAt, location: ev.location ?? undefined, notes: "Roteiro criado pela MIKA (Resolve)", eventType: "appointment", category: "personal" }); ok++; done.push(ev); }
       catch (e) { if (ok === 0) { setAgenda(e instanceof Error ? e.message : "Não foi possível adicionar."); return; } }
     }
-    setAgendaCount(ok); setAgenda("done");
+    setAgendaCount(ok); setSavedEvents(done); setAgenda("done");
   }
   async function addPacking() {
     setPacking("saving");
@@ -92,6 +95,7 @@ export default function TripCard({ trip, compact = false }: { trip: Trip; compac
           ? <p className="rounded-xl bg-emerald-500/20 p-3 text-center text-xs text-emerald-100">Mala em Organiza → Tarefas ✓ <Link href="/dashboard" className="underline">Abrir</Link></p>
           : <button type="button" disabled={packing === "saving"} onClick={() => void addPacking()} className="min-h-12 rounded-xl border border-white/15 text-sm font-semibold hover:bg-white/10 disabled:opacity-50">{packing === "saving" ? "Criando..." : "🧳 Criar checklist da mala"}</button>)}
       </div>
+      {agenda === "done" && <AddToPhone events={savedEvents} />}
       {agenda !== "idle" && agenda !== "saving" && agenda !== "done" && <p role="alert" className="mt-2 text-xs text-rose-200">{agenda}</p>}
       {packing !== "idle" && packing !== "saving" && packing !== "done" && <p role="alert" className="mt-2 text-xs text-rose-200">{packing}</p>}
       <p className="mt-2 text-[11px] text-slate-500">Roteiro sugerido pela MIKA. Confira horários e funcionamento antes de ir.</p>

@@ -101,7 +101,7 @@ export default function DailyBriefing() {
               </div>
             ))}
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <h4 className="text-sm font-semibold text-violet-200">Prioridades</h4>
               {briefing.priorities.length === 0 ? <p className="mt-2 text-sm text-slate-400">Nenhuma prioridade urgente.</p> :

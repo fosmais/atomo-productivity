@@ -247,7 +247,7 @@ export default function SmartSchedulingPanel() {
 
       {!loading && !error && data && (
         <div className="mt-5 space-y-5">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-lg bg-slate-800 p-4">
               <p className="text-xs text-slate-400">
                 Sugestões

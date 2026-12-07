@@ -306,7 +306,7 @@ export default function MikaJourneyPlanner() {
             className="mt-1 w-full resize-y rounded-lg border border-white/20 bg-slate-950 p-3 text-white" />
           <span className="mt-1 block text-xs text-slate-300">A MIKA usa estas informações ao personalizar a jornada com IA. Na prévia básica, as etapas seguem um modelo geral.</span>
         </label>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block text-sm">Data-alvo (opcional)
             <input type="date" value={targetDate} onChange={(e) => { setTargetDate(e.target.value); resetDraft(); }}
               className="mt-1 w-full rounded-lg border border-white/20 bg-slate-950 p-3 text-white" />

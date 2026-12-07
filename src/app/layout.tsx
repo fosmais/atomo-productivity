@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import UpdateBanner from "@/components/update-banner";
@@ -20,6 +20,8 @@ export const metadata: Metadata = {
   description: "MYRYRA: produtividade inteligente, metas pessoais e planejamento com inteligência artificial.",
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], shortcut: "/icon.svg" },
 };
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#070b1a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

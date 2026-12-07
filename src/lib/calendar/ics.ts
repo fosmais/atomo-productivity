@@ -1,7 +1,7 @@
 /** Minimal RFC 5545 builder for a read-only MYRYRA subscription feed. */
 export type FeedEvent =
-  | { uid: string; title: string; allDayDate: string; description?: string }          // YYYY-MM-DD
-  | { uid: string; title: string; startIso: string; minutes: number; description?: string };
+  | { uid: string; title: string; allDayDate: string; description?: string; location?: string }          // YYYY-MM-DD
+  | { uid: string; title: string; startIso: string; minutes: number; description?: string; location?: string };
 
 function escapeText(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
@@ -30,10 +30,11 @@ export function buildIcs(events: FeedEvent[], nowIso: string): string {
       const next = new Date(e.allDayDate + "T12:00:00Z"); next.setUTCDate(next.getUTCDate() + 1);
       lines.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${next.toISOString().slice(0, 10).replace(/-/g, "")}`);
     } else {
-      lines.push(`DTSTART:${utcStamp(e.startIso)}`, `DURATION:PT${Math.max(5, Math.min(600, Math.round(e.minutes)))}M`);
+      lines.push(`DTSTART:${utcStamp(e.startIso)}`, `DURATION:PT${Math.max(5, Math.min(20160, Math.round(e.minutes)))}M`);
     }
     lines.push(`SUMMARY:${escapeText(e.title.slice(0, 200))}`);
     if (e.description) lines.push(`DESCRIPTION:${escapeText(e.description.slice(0, 500))}`);
+    if (e.location) lines.push(`LOCATION:${escapeText(e.location.slice(0, 200))}`);
     lines.push("TRANSP:TRANSPARENT", "END:VEVENT");
   }
   lines.push("END:VCALENDAR");

@@ -114,7 +114,7 @@ export default function MyTastesPage() {
           <section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
             <h2 className="font-semibold">Lugares favoritos</h2>
             {(t.favorites ?? []).length > 0 && <ul className="space-y-2">{(t.favorites ?? []).map((f, i) => <li key={f.name + i} className="flex items-center justify-between gap-3 rounded-xl bg-slate-900/60 p-3 text-sm"><span className="min-w-0"><span className="block truncate">{f.kind === "restaurante" ? "🍽️" : f.kind === "hotel" ? "🏨" : "⭐"} {f.name}</span>{f.address && <span className="block truncate text-xs text-slate-400">{f.address}</span>}</span><button type="button" onClick={() => setT({ ...t, favorites: (t.favorites ?? []).filter((_, j) => j !== i) })} className="text-xs text-rose-200 underline">Remover</button></li>)}</ul>}
-            <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
               <input value={fav.name} onChange={e => setFav({ ...fav, name: e.target.value })} placeholder="Nome do lugar" className={input} aria-label="Nome do lugar favorito" />
               <select value={fav.kind} onChange={e => setFav({ ...fav, kind: e.target.value as Favorite["kind"] })} className={input} aria-label="Tipo"><option value="restaurante">Restaurante</option><option value="hotel">Hotel</option><option value="outro">Outro</option></select>
             </div>

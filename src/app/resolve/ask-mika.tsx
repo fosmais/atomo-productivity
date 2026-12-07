@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { saveCloudEvent } from "@/lib/event-cloud";
 import type { Trip } from "@/lib/concierge/trip";
 import TripCard from "./trip-card";
+import AddToPhone from "@/components/add-to-phone";
 
 type Place = { name: string; address: string | null; rating: number | null; ratings: number | null; openNow: boolean | null; price: 1 | 2 | 3 | 4 | null; mapsUrl: string; phone: string | null; website: string | null; uberUrl: string; distanceKm?: number | null };
 type Action =
@@ -170,6 +171,7 @@ export default function AskMika({ initial = "", compact = false, autoAsk = false
                     : <a href={pick.mapsUrl} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10">🗺️ Mapa</a>}
                 </div>
                 {saved.pick && saved.pick !== "done" && saved.pick !== "saving" && <p role="alert" className="mt-2 text-xs text-rose-200">{saved.pick}</p>}
+                {saved.pick === "done" && calendar && <AddToPhone events={[{ ...calendar.event, title: `${calendar.event.title} — ${pick.name}`.slice(0, 120), location: pick.address ?? pick.name }]} />}
               </section>
             )}
 
@@ -178,6 +180,7 @@ export default function AskMika({ initial = "", compact = false, autoAsk = false
                 <div><p className="text-sm font-semibold">📅 {calendar.event.title}</p><p className="text-xs text-slate-300">{when(calendar.event.startsAt)}{calendar.event.location ? ` · ${calendar.event.location}` : ""}</p></div>
                 {saved.cal === "done" ? <p className="text-xs text-emerald-200">Na agenda ✓ <Link href="/dashboard#vyra-calendar" className="underline">Ver na agenda</Link></p>
                   : <button type="button" disabled={saved.cal === "saving"} onClick={() => void addToAgenda("cal", calendar.event)} className="min-h-10 rounded-xl bg-emerald-500 px-4 text-xs font-semibold text-emerald-950 disabled:opacity-50">{saved.cal === "saving" ? "Adicionando..." : "Adicionar à agenda"}</button>}
+                {saved.cal === "done" && <div className="w-full"><AddToPhone events={[calendar.event]} /></div>}
               </div>
             )}
             {calendar && groups.length > 0 && !pick && <p className="text-xs text-slate-400">Escolha um lugar para agendar {when(calendar.event.startsAt)} com o endereço certo.</p>}
