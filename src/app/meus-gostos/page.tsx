@@ -21,6 +21,7 @@ export default function MyTastesPage() {
   const [state, setState] = useState<"loading" | "ready" | "auth" | "error">("loading");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [justSaved, setJustSaved] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -42,7 +43,7 @@ export default function MyTastesPage() {
       const r = await fetch("/api/me/tastes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tastes: payload }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Não foi possível salvar.");
-      setT(j.tastes); setMessage("Salvo! A MIKA já vai usar isso nas sugestões. 💜");
+      setT(j.tastes); setJustSaved(true); setMessage("Salvo! 💜");
     } catch (e) { setMessage(e instanceof Error ? e.message : "Falha ao salvar."); }
     finally { setBusy(false); }
   }
@@ -124,6 +125,28 @@ export default function MyTastesPage() {
           </section>
           <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-violet-600 font-semibold disabled:opacity-50">{busy ? "Salvando..." : "Salvar meus gostos"}</button>
           {message && <p role="status" className="text-center text-sm text-violet-100">{message}</p>}
+          {justSaved && (() => {
+            const like = t.likes?.[0];
+            const ideas = [
+              like ? `Onde comer ${like} hoje à noite${t.homeAddress ? " perto de casa" : t.city ? ` em ${t.city}` : ""}` : null,
+              t.favorites?.[0] ? `Ir ao ${t.favorites[0].name} amanhã às 20h` : null,
+              "Organizar um jantar no sábado com amigos",
+            ].filter((x): x is string => Boolean(x)).slice(0, 3);
+            return (
+              <section aria-label="O que a MIKA faz com seus gostos" className="rounded-2xl border border-violet-400/40 bg-violet-950/40 p-5">
+                <h2 className="font-semibold">✦ Veja a MIKA usando seus gostos agora</h2>
+                <p className="mt-1 text-sm text-slate-300">Toque em um pedido e a MIKA prepara o plano com restaurantes, Uber, mensagem e agenda do seu jeito.</p>
+                <div className="mt-3 flex flex-col gap-2">
+                  {ideas.map(i => <Link key={i} href={`/resolve?q=${encodeURIComponent(i)}`} className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2.5 text-sm hover:bg-white/10">“{i}” →</Link>)}
+                </div>
+                <ul className="mt-3 space-y-1 text-xs text-slate-300">
+                  {t.favorites?.length ? <li>💜 Seus favoritos já aparecem no <Link href="/resolve" className="underline">Resolve</Link> com Uber e rota em um toque.</li> : null}
+                  {t.city ? <li>🌤️ O Concierge do dia em <Link href="/hoje" className="underline">Hoje</Link> mostra o tempo em {t.city} e a hora de sair.</li> : null}
+                  {t.transport ? <li>🚗 Rotas e corridas já abrem no seu jeito de ir.</li> : null}
+                </ul>
+              </section>
+            );
+          })()}
           <button type="button" onClick={() => void wipe()} className="block w-full text-center text-xs text-rose-200 underline">Apagar tudo</button>
         </form>}
       </div>
