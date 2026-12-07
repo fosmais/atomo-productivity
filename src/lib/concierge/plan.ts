@@ -23,13 +23,20 @@ const txt = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** "@casa" / "@trabalho" are replaced by the person's own saved addresses (never sent to the model). */
-export function resolvePlace(value: string, tastes: Tastes): string {
+/** Device location rounded to ~100 m, used only to build the person's own links (never sent to the model). */
+export type Here = { lat: number; lng: number } | null;
+const coords = (h: NonNullable<Here>) => `${h.lat.toFixed(3)},${h.lng.toFixed(3)}`;
+
+/** "@casa" / "@trabalho" / "@aqui" are replaced by the person's own data (never sent to the model). */
+export function resolvePlace(value: string, tastes: Tastes, here: Here = null): string {
   const v = value.trim();
-  if (/^@casa$/i.test(v)) return tastes.homeAddress ?? tastes.city ?? "";
-  if (/^@trabalho$/i.test(v)) return tastes.workAddress ?? tastes.city ?? "";
-  return v.replace(/@casa/gi, tastes.homeAddress ?? "casa").replace(/@trabalho/gi, tastes.workAddress ?? "trabalho");
+  const near = here ? coords(here) : "";
+  if (/^@aqui$/i.test(v)) return near || tastes.city || "";
+  if (/^@casa$/i.test(v)) return tastes.homeAddress ?? (near || tastes.city || "");
+  if (/^@trabalho$/i.test(v)) return tastes.workAddress ?? (near || tastes.city || "");
+  return v.replace(/@casa/gi, tastes.homeAddress ?? "casa").replace(/@trabalho/gi, tastes.workAddress ?? "trabalho").replace(/@aqui/gi, near || tastes.city || "");
 }
+const isCoords = (s: string) => /^-?\d{1,2}\.\d{3},-?\d{1,3}\.\d{3}$/.test(s);
 
 function travelMode(t: Tastes["transport"]) {
   return t === "a_pe" ? "walking" : t === "bicicleta" ? "bicycling" : t === "transporte_publico" ? "transit" : "driving";
@@ -38,7 +45,7 @@ function travelMode(t: Tastes["transport"]) {
 /** São Paulo local date+time → ISO (UTC-03:00, no DST in Brazil since 2019). */
 function spIso(date: string, time: string) { return new Date(`${date}T${time}:00-03:00`).toISOString(); }
 
-export function buildPlan(raw: RawPlan, tastes: Tastes, nowMs: number): Plan {
+export function buildPlan(raw: RawPlan, tastes: Tastes, nowMs: number, here: Here = null): Plan {
   const summary = txt(raw.summary, 400) || "Aqui está o que preparei para você.";
   const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(s => txt(s, 160)).filter(Boolean).slice(0, 5);
   const actions: PlanAction[] = [];
@@ -48,9 +55,11 @@ export function buildPlan(raw: RawPlan, tastes: Tastes, nowMs: number): Plan {
     if (!label) continue;
     if (a.kind === "restaurants") {
       const query = txt(a.query, 60) || "restaurantes";
-      const area = resolvePlace(txt(a.area, 120) || tastes.city || "", tastes);
+      const area = resolvePlace(txt(a.area, 120) || (here ? "@aqui" : tastes.city || ""), tastes, here);
       if (!area) continue;
-      actions.push({ kind: "restaurants", label, href: `https://www.google.com/maps/search/?api=1&query=${enc(`${query} perto de ${area}`)}` });
+      actions.push({ kind: "restaurants", label, href: isCoords(area)
+        ? `https://www.google.com/maps/search/${enc(query)}/@${area},15z`
+        : `https://www.google.com/maps/search/?api=1&query=${enc(`${query} perto de ${area}`)}` });
     } else if (a.kind === "hotel") {
       const city = txt(a.city, 80);
       if (!city) continue;
@@ -59,7 +68,7 @@ export function buildPlan(raw: RawPlan, tastes: Tastes, nowMs: number): Plan {
       const guests = Number.isInteger(a.guests) && a.guests! >= 1 && a.guests! <= 10 ? a.guests! : 2;
       actions.push({ kind: "hotel", label, href: `https://www.booking.com/searchresults.pt-br.html?ss=${enc(city)}${ci ? `&checkin=${ci}` : ""}${co ? `&checkout=${co}` : ""}&group_adults=${guests}` });
     } else if (a.kind === "route" || a.kind === "uber") {
-      const dest = resolvePlace(txt(a.destination, 160), tastes);
+      const dest = resolvePlace(txt(a.destination, 160), tastes, here);
       if (!dest) continue;
       actions.push(a.kind === "uber"
         ? { kind: "uber", label, href: `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${enc(dest)}` }
@@ -79,7 +88,7 @@ export function buildPlan(raw: RawPlan, tastes: Tastes, nowMs: number): Plan {
       const start = new Date(startsAt).getTime();
       if (Number.isNaN(start) || start < nowMs - 60_000 || start > nowMs + 400 * 86_400_000) continue;
       const minutes = Number.isInteger(a.durationMinutes) && a.durationMinutes! >= 15 && a.durationMinutes! <= 720 ? a.durationMinutes! : 60;
-      const location = resolvePlace(txt(a.destination, 160), tastes) || null;
+      const location = resolvePlace(txt(a.destination, 160), tastes, here) || null;
       actions.push({ kind: "calendar", label, event: { title, startsAt, endsAt: new Date(start + minutes * 60_000).toISOString(), location } });
     }
   }
