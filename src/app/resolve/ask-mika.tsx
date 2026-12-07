@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { saveCloudEvent } from "@/lib/event-cloud";
+import type { Trip } from "@/lib/concierge/trip";
+import TripCard from "./trip-card";
 
 type Place = { name: string; address: string | null; rating: number | null; ratings: number | null; openNow: boolean | null; price: 1 | 2 | 3 | 4 | null; mapsUrl: string; phone: string | null; website: string | null; uberUrl: string; distanceKm?: number | null };
 type Action =
   | { kind: "restaurants" | "hotel" | "route" | "uber" | "whatsapp" | "search"; label: string; href: string; places?: Place[] }
   | { kind: "calendar"; label: string; event: { title: string; startsAt: string; endsAt: string; location: string | null } };
-type Plan = { summary: string; steps: string[]; actions: Action[] };
+type Plan = { summary: string; steps: string[]; actions: Action[]; trip?: Trip | null };
 type LinkAction = Exclude<Action, { kind: "calendar" }>;
 
 const ICON: Record<Action["kind"], string> = { restaurants: "🍽️", hotel: "🏨", route: "🗺️", uber: "🚗", whatsapp: "💬", search: "🔎", calendar: "📅" };
-const EXAMPLES = ["Jantar sexta às 20h, algo italiano perto de casa", "Vou a BH quinta e volto sábado, preciso de hotel", "Marcar dentista terça às 15h e chegar no horário", "Convidar amigos para um churrasco no domingo"];
+const EXAMPLES = ["Jantar sexta às 20h, algo italiano perto de casa", "Viagem ao Rio no próximo fim de semana, eu e minha esposa", "Marcar dentista terça às 15h e chegar no horário", "Convidar amigos para um churrasco no domingo"];
 /** Current position rounded to ~100 m; null when unavailable or not allowed. */
 function currentPosition(): Promise<{ lat: number; lng: number } | null> {
   if (typeof navigator === "undefined" || !("geolocation" in navigator)) return Promise.resolve(null);
@@ -110,6 +112,8 @@ export default function AskMika({ initial = "", compact = false, autoAsk = false
         return (
           <div className="mt-4 space-y-4" aria-live="polite">
             <p className="text-sm leading-relaxed text-slate-100">{plan.summary}</p>
+
+            {plan.trip && <TripCard trip={plan.trip} compact={compact} />}
 
             {quick.length > 0 && (
               <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">

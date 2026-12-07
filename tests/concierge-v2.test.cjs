@@ -3,10 +3,15 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { execFileSync } = require("node:child_process");
 const read = p => fs.readFileSync(p, "utf8");
+/** plan.ts copied to /tmp with its trip dependency (type-only imports removed). */
+function planSource() {
+  fs.writeFileSync("/tmp/ctrip.mts", read("src/lib/concierge/trip.ts"));
+  return read("src/lib/concierge/plan.ts").replace(/^import type .*$/m, "").replace(/from "@\/lib\/concierge\/trip"/, 'from "/tmp/ctrip.mts"');
+}
 
 test("concierge plan builds only safe links and valid future events", () => {
   if (Number(process.versions.node.split(".")[0]) < 22) return;
-  fs.writeFileSync("/tmp/cplan.mts", read("src/lib/concierge/plan.ts").replace(/^import type .*$/m, ""));
+  fs.writeFileSync("/tmp/cplan.mts", planSource());
   const out = execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "-e", `
     import("/tmp/cplan.mts").then(m => {
       const n = (o) => Object.assign({ query: null, area: null, destination: null, message: null, city: null, checkIn: null, checkOut: null, guests: null, eventTitle: null, eventDate: null, eventTime: null, durationMinutes: null }, o);
@@ -47,7 +52,7 @@ test("concierge route: limits, never sends addresses to the model, Resolve + Meu
 
 test("concierge uses device location (@aqui) without home address, only in links", () => {
   if (Number(process.versions.node.split(".")[0]) < 22) return;
-  fs.writeFileSync("/tmp/cplan2.mts", read("src/lib/concierge/plan.ts").replace(/^import type .*$/m, ""));
+  fs.writeFileSync("/tmp/cplan2.mts", planSource());
   const out = execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "-e", `
     import("/tmp/cplan2.mts").then(m => {
       const n = (o) => Object.assign({ query: null, area: null, destination: null, message: null, city: null, checkIn: null, checkOut: null, guests: null, eventTitle: null, eventDate: null, eventTime: null, durationMinutes: null }, o);
@@ -67,7 +72,7 @@ test("concierge uses device location (@aqui) without home address, only in links
 
 test("Google Places: never receives the saved home address; key server-only; attribution shown", () => {
   if (Number(process.versions.node.split(".")[0]) < 22) return;
-  fs.writeFileSync("/tmp/cplan3.mts", read("src/lib/concierge/plan.ts").replace(/^import type .*$/m, ""));
+  fs.writeFileSync("/tmp/cplan3.mts", planSource());
   const out = execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "-e", `
     import("/tmp/cplan3.mts").then(m => {
       const n = (o) => Object.assign({ query: null, area: null, destination: null, message: null, city: null, checkIn: null, checkOut: null, guests: null, eventTitle: null, eventDate: null, eventTime: null, durationMinutes: null }, o);

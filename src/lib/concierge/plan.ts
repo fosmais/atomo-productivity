@@ -1,5 +1,6 @@
 /** Concierge v2: turns the model's structured plan into safe, ready-to-tap actions. Pure (no I/O). */
 import type { Tastes } from "@/lib/tastes/schema";
+import { buildTrip, type RawTrip, type Trip } from "@/lib/concierge/trip";
 
 export const ACTION_KINDS = ["restaurants", "hotel", "route", "uber", "whatsapp", "calendar", "search"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
@@ -11,7 +12,7 @@ export type RawAction = {
   city: string | null; checkIn: string | null; checkOut: string | null; guests: number | null;
   eventTitle: string | null; eventDate: string | null; eventTime: string | null; durationMinutes: number | null;
 };
-export type RawPlan = { summary: string; steps: string[]; actions: RawAction[] };
+export type RawPlan = { summary: string; steps: string[]; actions: RawAction[]; trip?: RawTrip | null };
 
 export type PlaceCard = {
   name: string; address: string | null; rating: number | null; ratings: number | null;
@@ -21,7 +22,7 @@ export type PlaceCard = {
 export type PlanAction =
   | { kind: Exclude<ActionKind, "calendar">; label: string; href: string; search?: { query: string; kind: "restaurant" | "lodging"; city: string | null }; places?: PlaceCard[] }
   | { kind: "calendar"; label: string; event: { title: string; startsAt: string; endsAt: string; location: string | null } };
-export type Plan = { summary: string; steps: string[]; actions: PlanAction[] };
+export type Plan = { summary: string; steps: string[]; actions: PlanAction[]; trip: Trip | null };
 
 const enc = encodeURIComponent;
 const txt = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -100,7 +101,13 @@ export function buildPlan(raw: RawPlan, tastes: Tastes, nowMs: number, here: Her
       actions.push({ kind: "calendar", label, event: { title, startsAt, endsAt: new Date(start + minutes * 60_000).toISOString(), location } });
     }
   }
-  return { summary, steps, actions };
+  const trip = buildTrip(raw.trip, nowMs, tastes.city ?? null);
+  // A trip always gets real hotel options from Google (one Places search), even if the model forgot the hotel action.
+  if (trip && trip.nights > 0 && !actions.some(a => a.kind === "hotel")) {
+    actions.push({ kind: "hotel", label: `Hotéis em ${trip.destination}`.slice(0, 60),
+      href: trip.links.find(l => l.kind === "hotel")!.href, search: { query: "hotel", kind: "lodging", city: trip.destination } });
+  }
+  return { summary, steps, actions, trip };
 }
 
 /** Uber deep link to a place found on Google. */
