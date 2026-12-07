@@ -90,7 +90,7 @@ export default function SubscriptionPanel() {
         </div>
       )}
       {status === "ready" && !data?.subscription && <a href="#planos" className="mt-3 inline-block text-sm text-violet-300 underline underline-offset-4">Conhecer os planos Pro e Premium</a>}
-      {!data?.checkoutEnabled && <p className="mt-4 text-xs text-violet-200">Os planos Pro e Premium ainda não estão disponíveis para contratação. Nenhuma cobrança será realizada nesta página.</p>}
+      {data && !data.checkoutEnabled && <p className="mt-4 text-xs text-violet-200">Os planos Pro e Premium ainda não estão disponíveis para contratação. Nenhuma cobrança será realizada nesta página.</p>}
     </section>
   );
 }

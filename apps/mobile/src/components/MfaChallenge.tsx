@@ -42,6 +42,7 @@ export function MfaChallenge({ onVerified, showSignOut = true }: { onVerified: (
     try {
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: "totp",
+        issuer: "MYRYRA",
         friendlyName: `MYRYRA Android ${new Date().toISOString().slice(0, 16)}`,
       });
       if (error || !data || data.type !== "totp") throw new Error(error?.message ?? "Não foi possível iniciar o cadastro.");
