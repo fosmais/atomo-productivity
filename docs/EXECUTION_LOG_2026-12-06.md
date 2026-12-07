@@ -701,3 +701,14 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - 9: aviso de limite com planos, nunca no Android nem para Premium;
   - 10: convite após missão ou viagem.
   - O primeiro CI falhou no tsc (id opcional da tarefa); corrigido, CI verde. Sem migração.
+
+## 79. #146 publicada; decisão do WhatsApp — 07/12 20:55
+
+- O dono autorizou com "Publicar 146".
+- Merge d0c3f74; deploy dpl_59GqmhGquQSQnJJTjijJUWnxqpgJ promovido e confirmado em /api/version.
+- Rollback: dpl_AaD4uNTKH7YNkKpe1CWwBM2itXUT.
+- **WhatsApp:** o dono escolheu a opção **A**, um chip novo dedicado à MIKA; o (11) 94812-6660 continua no app para o atendimento humano.
+- A configuração da Meta fica para quando o dono estiver no computador. O #145 continua aberto, aguardando:
+  - as chaves;
+  - o teste de RLS em HML;
+  - a autorização da migração em PROD.
