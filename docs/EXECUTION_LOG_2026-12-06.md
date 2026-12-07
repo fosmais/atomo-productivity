@@ -487,3 +487,8 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Próximo: dono reativa o webhook/fila no Asaas; assinatura real de teste + conferência do plano + estorno.
 - Ajuste menor pendente: aviso "ainda não disponíveis" em "Minha assinatura" aparece para visitante sem login.
 - Rollback rápido: voltar as 3 variáveis para false/remover e redeploy, ou promover dpl_FSMDw1uNiFDKE1kNDGHSRkevuZSr (env antigas ficam no deploy antigo).
+
+## 51. Erro na contratação + nome do autenticador (06/12, ~23h55)
+- Erro "Contratação ainda não disponível": `ASAAS_ENVIRONMENT` (Production) continha a **chave de API do Asaas** em vez de `production` (colagem no campo errado). Corrigido para `production` (plain). **A chave apareceu no contexto do agente ao diagnosticar → recomendada rotação imediata** (gerar nova no Asaas, colocar em `ASAAS_API_KEY`, revogar a antiga). Valor não registrado em nenhum lugar.
+- Autenticador mostrava "atomo-productivity-git-feat-myryra-mvp1…": PR #130 passa `issuer: "MYRYRA"` (web e nativo) + corrige aviso de planos para visitantes. CI pendente.
+- Próximo deploy (com a correção do ambiente e o #130) aguarda a rotação da chave.
