@@ -685,3 +685,19 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Merge 586220d. O deploy dpl_AaD4uNTKH7YNkKpe1CWwBM2itXUT foi promovido e confirmado em /api/version.
 - Rollback: dpl_DQRy8RF3cZqmXs2BVWVHBe51LEBV.
 - Pendente: o dono conferir no celular as 4 páginas (Você, Planeja, Ensina e Resolve).
+
+## 78. MIKA no WhatsApp (#145) e melhorias 6 a 10 (#146) — em revisão — 07/12 20:50
+
+- **#145 WhatsApp:**
+  - webhook Cloud API com assinatura HMAC conferida, idempotência, limite de 40 mensagens/dia e resposta via `after()`;
+  - vínculo da conta por código de 6 dígitos (15 min); intents rápidas (hoje, anotar, ajuda, desconectar) e IA com links para o app.
+  - Migração `whatsapp` aplicada em HML. O teste de RLS não rodou: o Supabase pediu aprovação ao dono e ninguém respondeu a tempo.
+  - PROD aguarda: decisão do número (A, B ou C), chaves `WHATSAPP_*` no Vercel e autorização.
+  - Pesquisa: a coexistência exige o app Business em uso há 7 dias ou mais e normalmente passa por um parceiro (BSP). Mensagens de serviço são cobradas desde 01/10/2026, com 1.000 grátis por número por mês.
+- **#146 melhorias:**
+  - 6: prateleiras no Organiza;
+  - 7: primeiros passos na Você;
+  - 8: GrowthLayer + `/api/telemetry/client-error` (logs `[client-error]` sem dados pessoais) + `app/error.tsx`;
+  - 9: aviso de limite com planos, nunca no Android nem para Premium;
+  - 10: convite após missão ou viagem.
+  - O primeiro CI falhou no tsc (id opcional da tarefa); corrigido, CI verde. Sem migração.
