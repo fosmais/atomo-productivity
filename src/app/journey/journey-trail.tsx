@@ -394,6 +394,7 @@ export default function JourneyTrail() {
       setEarnedMyra(false);
       if (updatedStatus === "completed") {
         setCelebratedMission(mission.id);
+        window.dispatchEvent(new CustomEvent("myryra:celebrate", { detail: "mission" }));
         try {
           const afterResponse = await fetch("/api/journeys/myra", { cache: "no-store" });
           if (afterResponse.ok) {

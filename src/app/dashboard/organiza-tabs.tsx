@@ -1,6 +1,7 @@
 "use client";
 
 import GlobalSearch from "./global-search";
+import OrganizaShelves from "./organiza-shelves";
 import PlanetHeader from "@/components/planet-header";
 import { useVyraNavigation } from "./vyra-module-context";
 
@@ -24,6 +25,7 @@ export default function OrganizaTabs() {
           </button>
         ))}
       </nav>
+      {activeModule === "vyra-tasks" && <OrganizaShelves />}
     </div>
   );
 }
