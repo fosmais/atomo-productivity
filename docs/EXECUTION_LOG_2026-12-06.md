@@ -521,3 +521,8 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Dono: "autorizo". Migração `asaas_production_ids` aplicada em PROD; PR #131 mesclado (CI verde); deploy dpl_GEnhj4gjQs2wMnYh5Z8L28C5xffS promovido.
 - Ativação do pagamento já feito: ao abrir /planos logado, o site chama /api/billing/subscription/sync, que relê o pagamento no Asaas e ativa (idempotente).
 - Rollback: dpl_2Gw7iinvm8jFW4GcgaWcd2dZNXS7 (a migração só amplia validações e pode ficar).
+
+## 57. Premium ativado + ajustes (07/12, ~00h30)
+- ✅ **Fluxo de cobrança validado de ponta a ponta**: pagamento Pix de R$ 49,90 → aviso do Asaas → sincronização → Premium ativo até 10/01/2027 (billing_payment_activations + billing_subscriptions premium/active/asaas).
+- Problema de tela: /planos seguia mostrando "Assinar Premium" para quem já é Premium → PR #132 mostra "Seu plano atual". CI pendente; aguarda "publicar".
+- Concierge: dono relatou que "Meus gostos" salva mas nada visível acontece (os gostos só alimentam a conversa com a MIKA no Organiza). Proposta de Concierge v2 apresentada.
