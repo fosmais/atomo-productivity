@@ -478,3 +478,12 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Dono criou cobrança de teste no Asaas produção (veio como **assinatura** recorrente de R$ 10 em boleto; orientado a remover a assinatura). Taxa observada no boleto: R$ 1,08 (líquido R$ 8,92).
 - Envio do Asaas chegou ao site e recebeu **503** (esperado: webhook fechado até `BILLING_LIVE_CHARGES_AUTHORIZED=true`). Asaas aplicou penalização na fila.
 - Ao ligar a cobrança: reativar a fila do webhook no Asaas; o token só será validado nesse momento (401 = tokens diferentes).
+
+## 50. COBRANÇA REAL LIGADA (06/12, ~23h50)
+- Autorização escrita do dono: "autorizo ligar a cobrança real" (23h47).
+- Vercel Production: `BILLING_LIVE_CHARGES_AUTHORIZED=true` (criada), `BILLING_CHECKOUT_ENABLED=true`, `BILLING_ENTITLEMENTS_ENABLED=true` (comentário com a autorização em cada variável).
+- Deploy dpl_52gf1WspNwfaqk2g2zQqKJCnqzhh promovido. /planos em produção mostra "Assinar Pro" (R$ 29,90) e "Assinar Premium" (R$ 49,90); checkoutOpen=true.
+- Limites do Free agora valem (1 jornada ativa, 10 interações/dia com a MIKA).
+- Próximo: dono reativa o webhook/fila no Asaas; assinatura real de teste + conferência do plano + estorno.
+- Ajuste menor pendente: aviso "ainda não disponíveis" em "Minha assinatura" aparece para visitante sem login.
+- Rollback rápido: voltar as 3 variáveis para false/remover e redeploy, ou promover dpl_FSMDw1uNiFDKE1kNDGHSRkevuZSr (env antigas ficam no deploy antigo).
