@@ -561,3 +561,7 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - ✅ Teste do dono: restaurantes reais aparecendo (nota, preço, aberto agora, endereço); "Agendar aqui" gravou eventos em `events` (conferido: "Jantar italiano — Sapore Italia", 11/12 20h).
 - Dono pediu layout melhor e perguntou onde o compromisso aparece (só no Organiza → Agenda; o Hoje mostrava apenas hoje/amanhã).
 - PR #136 (CI verde): carrossel de lugares com distância, botão Escolher → painel "Sua escolha" (Agendar aqui, Uber, Reservar, Convidar no WhatsApp com o lugar, Site); atalhos numa linha; passos genéricos removidos; formulários manuais recolhidos; favoritos em faixa; "Na agenda ✓ — Organiza → Agenda" com link; Hoje ganha "Próximos compromissos" (8 dias). Sem migração. Aguarda "publicar #136".
+
+## 64. Publicação #136 — novo layout do concierge (07/12, ~12h15)
+- Dono: "Publicar". Mesclado; deploy dpl_GwwMCJhL5tib7YmEGagrfXNj88n7 promovido; /api/version confirma. Sem migração.
+- Rollback: dpl_6khpbXx1r6gQ6Zi1rqz6fqMjHgts.
