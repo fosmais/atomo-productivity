@@ -647,3 +647,14 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - O dono autorizou com "Publicar". Merge 0ef5d8d; deploy dpl_BbZh1wovTYTYiEqNKc6t8UafYwDt promovido e confirmado em /api/version.
 - Rollback: dpl_HLi3ZBaM2dx8UZQDFPEmEW1Qb46T.
 - Pendente: o primeiro pedido real de viagem, para validar o schema strict com `trip` na OpenAI. Depois do teste do dono, conferir os logs de /api/mika/concierge-plan.
+
+## 74. Feedback de usuários: tela esticada e agenda do celular (#143) — em revisão — 07/12 17:20
+
+- **Causa da tela esticada:** grades sem colunas definidas no mobile (`grid gap-N lg:grid-cols-…`) cresciam até o min-content e passavam da largura da tela. O navegador reduzia o zoom, deixando a fonte pequena e sem quebra de linha.
+  - Correção: `grid-cols-1` em 21 arquivos, `min-w-0` nas colunas da Você, `overflow-x: clip` em html/body, viewport explícito e títulos com `line-clamp-2`.
+- **Agenda do celular:** o feed ICS não trazia a tabela `events`, onde ficam os compromissos criados pela MIKA.
+  - O feed agora inclui `events` (owner, sem deletados, sem os vinculados a aula), com LOCATION; a duração máxima no ICS passou para 14 dias.
+  - Novos botões Google Agenda e iPhone/Outlook (.ics) depois de agendar, no Resolve e na viagem.
+  - Painel de assinatura também em Organiza → Agenda.
+- CI verde. Sem migração.
+- **Proposta "formato Amazon"** (atalhos + prateleiras horizontais) mostrada ao dono; aguardando aprovação.
