@@ -658,3 +658,11 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - Painel de assinatura também em Organiza → Agenda.
 - CI verde. Sem migração.
 - **Proposta "formato Amazon"** (atalhos + prateleiras horizontais) mostrada ao dono; aguardando aprovação.
+
+## 75. #143 publicada — 07/12 17:10
+
+- O dono autorizou com "Publicar".
+- Merge: d35922e.
+- Deploy dpl_DQRy8RF3cZqmXs2BVWVHBe51LEBV promovido e confirmado em /api/version.
+- Rollback: dpl_BbZh1wovTYTYiEqNKc6t8UafYwDt.
+- Formato Amazon ainda aguardando aprovação.
