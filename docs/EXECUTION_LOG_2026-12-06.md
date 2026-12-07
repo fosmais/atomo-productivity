@@ -572,3 +572,8 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - #138 (CI verde): MIKA resolve no chat, só na própria conta: plano/validade/renovação; cobrança em aberto com QR Pix + copia e cola + link Asaas; cancelar renovação com confirmação; reembolso ≤7 dias vira pedido prioritário (aprovação humana); e-mails automáticos de chamado (cliente + `SUPPORT_ALERT_EMAIL`/support@). Cliente Asaas ganhou só GET pixQrCode. Sem migração.
 - Diagnóstico registrado: antes, e-mail só saía quando o time respondia; sem alerta de chamado novo; sem Pix/cancelamento/reembolso no chat.
 - Aguardam "publicar #137 e #138".
+
+## 66. Publicação #137 + #138 (07/12, ~12h53)
+- Dono: "publicar". PRs mesclados; testes locais 392/393 (falha conhecida); deploy dpl_CPzBWxSRkPsPfs3kPYCQNX3xaC5K promovido; /api/version confirma. Sem migração.
+- Pendente: testes do dono (layout em desktop/celular; MIKA "qual é o meu plano", "Pix", chamado → 2 e-mails).
+- Rollback: dpl_GwwMCJhL5tib7YmEGagrfXNj88n7.
