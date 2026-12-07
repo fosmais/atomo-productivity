@@ -15,6 +15,19 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
   const [inAndroidApp, setInAndroidApp] = useState(false);
   useEffect(() => { let alive = true; queueMicrotask(() => { if (alive) setInAndroidApp(isAndroidAppClient()); }); return () => { alive = false; }; }, []);
   const checkoutOpen = checkoutEnabled && !inAndroidApp;
+  // Current paid plan (if any): show it instead of an "Assinar" button that would confuse a paying customer.
+  const [currentPlan, setCurrentPlan] = useState<Plan["id"] | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/billing/subscription", { cache: "no-store", signal: controller.signal })
+      .then(r => r.ok ? r.json() : null)
+      .then(j => {
+        const sub = j?.subscription;
+        if (sub && (sub.status === "active" || sub.status === "trialing") && (sub.planId === "pro" || sub.planId === "premium")) setCurrentPlan(sub.planId);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
   const [cycle, setCycle] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
   const [selected, setSelected] = useState<Plan | null>(null);
   const [name, setName] = useState("");
@@ -64,7 +77,13 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
               <ul className="mt-6 flex-1 space-y-3 text-sm">
                 {details[plan.id].highlights.map(item => <li key={item} className="flex gap-2"><span aria-hidden="true" className="text-emerald-300">✓</span><span className="text-zinc-200">{item}</span></li>)}
               </ul>
-              {plan.id === "free" ? <FreePlanAction /> : checkoutOpen ? (
+              {currentPlan === plan.id ? (
+                <a href="#minha-assinatura" className="mt-8 block rounded-xl border border-emerald-400/60 bg-emerald-500/10 px-4 py-3 text-center text-sm font-semibold text-emerald-100">✓ Seu plano atual</a>
+              ) : currentPlan && plan.id === "free" ? (
+                <div className="mt-8 rounded-xl border border-white/10 px-4 py-3 text-center text-sm text-zinc-400">Incluído no seu plano</div>
+              ) : currentPlan === "premium" && plan.id === "pro" ? (
+                <div className="mt-8 rounded-xl border border-white/10 px-4 py-3 text-center text-sm text-zinc-400">Você já tem o Premium</div>
+              ) : plan.id === "free" ? <FreePlanAction /> : checkoutOpen ? (
                 <button type="button" onClick={() => { setSelected(plan); setError(null); }} className={`mt-8 h-12 w-full rounded-xl text-sm font-semibold ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>Assinar {plan.name}</button>
               ) : (
                 <button type="button" disabled aria-label={`Assinatura ${plan.name} em breve`} className={`mt-8 h-12 w-full cursor-not-allowed rounded-xl text-sm font-semibold ${featured ? "bg-violet-500/40 text-white/80" : "border border-white/15 text-zinc-300"}`}>Em breve</button>

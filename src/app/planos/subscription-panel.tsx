@@ -67,7 +67,7 @@ export default function SubscriptionPanel() {
   }, []);
 
   return (
-    <section aria-label="Minha assinatura" className="mt-10 rounded-3xl border border-white/15 bg-slate-900/90 p-6">
+    <section id="minha-assinatura" aria-label="Minha assinatura" className="mt-10 rounded-3xl border border-white/15 bg-slate-900/90 p-6">
       <h2 className="text-xl font-semibold">Minha assinatura</h2>
       {status === "loading" && <p className="mt-3 text-sm text-zinc-300">Consultando assinatura…</p>}
       {status === "unauthorized" && <p className="mt-3 text-sm text-zinc-300">Entre na sua conta e conclua a verificação de segurança para consultar sua assinatura.</p>}
