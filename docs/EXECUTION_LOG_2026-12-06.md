@@ -530,3 +530,8 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 ## 58. #132 publicado + Concierge v2 (PR #133) (07/12, ~00h40)
 - #132 (plano atual na página de Planos) mesclado e publicado: dpl_3Yk18xfYBmSFz9dmrxaDfB11GTu4 (/api/version confirma). Rollback: dpl_GEnhj4gjQs2wMnYh5Z8L28C5xffS.
 - Concierge v2 (PR #133, CI verde): "Peça à MIKA" no Resolve → plano + ações prontas (restaurantes, hotel, rota, Uber, WhatsApp, Adicionar à agenda). Links montados no servidor; endereços nunca vão à IA (@casa/@trabalho); eventos validados; conta no limite diário da MIKA. Resolve mostra favoritos e gostos; Meus gostos mostra pedidos prontos após salvar. Sem migração. Aguarda "publicar #133".
+
+## 59. Publicação #133 — Concierge v2 (07/12, ~00h42)
+- Dono: "publicar #133". Mesclado; deploy dpl_A1jpjsFgaKYgRqgLVa1DvJdBVeRq promovido; /api/version confirma. Sem migração.
+- Pendente: teste real do "Peça à MIKA" pelo dono (resposta da IA em produção).
+- Rollback: dpl_3Yk18xfYBmSFz9dmrxaDfB11GTu4.
