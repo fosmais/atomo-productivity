@@ -473,3 +473,8 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Travas seguem desligadas em produção: `BILLING_CHECKOUT_ENABLED=false`, `BILLING_ENTITLEMENTS_ENABLED=false`. Nenhuma cobrança possível.
 - Pendente: teste do webhook pelo painel do Asaas (conferir nos logs da Vercel) e autorização escrita para ligar a cobrança real.
 - Rollback: dpl_ADgA5S9TsSwQxcadvjEivZizf2dZ.
+
+## 49. Webhook do Asaas testado (06/12, ~23h45)
+- Dono criou cobrança de teste no Asaas produção (veio como **assinatura** recorrente de R$ 10 em boleto; orientado a remover a assinatura). Taxa observada no boleto: R$ 1,08 (líquido R$ 8,92).
+- Envio do Asaas chegou ao site e recebeu **503** (esperado: webhook fechado até `BILLING_LIVE_CHARGES_AUTHORIZED=true`). Asaas aplicou penalização na fila.
+- Ao ligar a cobrança: reativar a fila do webhook no Asaas; o token só será validado nesse momento (401 = tokens diferentes).
