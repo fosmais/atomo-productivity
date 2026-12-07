@@ -13,8 +13,12 @@ export type RawAction = {
 };
 export type RawPlan = { summary: string; steps: string[]; actions: RawAction[] };
 
+export type PlaceCard = {
+  name: string; address: string | null; rating: number | null; ratings: number | null;
+  openNow: boolean | null; price: 1 | 2 | 3 | 4 | null; mapsUrl: string; phone: string | null; website: string | null; uberUrl: string;
+};
 export type PlanAction =
-  | { kind: Exclude<ActionKind, "calendar">; label: string; href: string }
+  | { kind: Exclude<ActionKind, "calendar">; label: string; href: string; search?: { query: string; kind: "restaurant" | "lodging"; city: string | null }; places?: PlaceCard[] }
   | { kind: "calendar"; label: string; event: { title: string; startsAt: string; endsAt: string; location: string | null } };
 export type Plan = { summary: string; steps: string[]; actions: PlanAction[] };
 
@@ -59,14 +63,17 @@ export function buildPlan(raw: RawPlan, tastes: Tastes, nowMs: number, here: Her
       if (!area) continue;
       actions.push({ kind: "restaurants", label, href: isCoords(area)
         ? `https://www.google.com/maps/search/${enc(query)}/@${area},15z`
-        : `https://www.google.com/maps/search/?api=1&query=${enc(`${query} perto de ${area}`)}` });
+        : `https://www.google.com/maps/search/?api=1&query=${enc(`${query} perto de ${area}`)}`,
+        // Places search terms: never the saved home/work address (device position or city only).
+        search: { query, kind: "restaurant", city: /@(casa|trabalho)/i.test(txt(a.area, 120)) || !txt(a.area, 120) || /^@aqui$/i.test(txt(a.area, 120)) ? tastes.city ?? null : txt(a.area, 80) } });
     } else if (a.kind === "hotel") {
       const city = txt(a.city, 80);
       if (!city) continue;
       const ci = a.checkIn && DATE.test(a.checkIn) ? a.checkIn : "";
       const co = a.checkOut && DATE.test(a.checkOut) && (!ci || a.checkOut > ci) ? a.checkOut : "";
       const guests = Number.isInteger(a.guests) && a.guests! >= 1 && a.guests! <= 10 ? a.guests! : 2;
-      actions.push({ kind: "hotel", label, href: `https://www.booking.com/searchresults.pt-br.html?ss=${enc(city)}${ci ? `&checkin=${ci}` : ""}${co ? `&checkout=${co}` : ""}&group_adults=${guests}` });
+      actions.push({ kind: "hotel", label, href: `https://www.booking.com/searchresults.pt-br.html?ss=${enc(city)}${ci ? `&checkin=${ci}` : ""}${co ? `&checkout=${co}` : ""}&group_adults=${guests}`,
+        search: { query: "hotel", kind: "lodging", city } });
     } else if (a.kind === "route" || a.kind === "uber") {
       const dest = resolvePlace(txt(a.destination, 160), tastes, here);
       if (!dest) continue;
@@ -93,4 +100,9 @@ export function buildPlan(raw: RawPlan, tastes: Tastes, nowMs: number, here: Her
     }
   }
   return { summary, steps, actions };
+}
+
+/** Uber deep link to a place found on Google. */
+export function uberTo(address: string) {
+  return `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${enc(address)}`;
 }

@@ -64,3 +64,28 @@ test("concierge uses device location (@aqui) without home address, only in links
   assert.match(api, /hasCurrentLocation: Boolean\(here\)/);
   assert.doesNotMatch(api, /lat: here|lng: here|here\.lat/);   // coordinates never go to the model
 });
+
+test("Google Places: never receives the saved home address; key server-only; attribution shown", () => {
+  if (Number(process.versions.node.split(".")[0]) < 22) return;
+  fs.writeFileSync("/tmp/cplan3.mts", read("src/lib/concierge/plan.ts").replace(/^import type .*$/m, ""));
+  const out = execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "-e", `
+    import("/tmp/cplan3.mts").then(m => {
+      const n = (o) => Object.assign({ query: null, area: null, destination: null, message: null, city: null, checkIn: null, checkOut: null, guests: null, eventTitle: null, eventDate: null, eventTime: null, durationMinutes: null }, o);
+      const plan = m.buildPlan({ summary: "ok", steps: [], actions: [
+        n({ kind: "restaurants", label: "A", query: "italiano", area: "@casa" }),
+        n({ kind: "restaurants", label: "B", query: "sushi", area: "Moinhos de Vento" }),
+        n({ kind: "hotel", label: "H", city: "Gramado" }),
+      ] }, { city: "Porto Alegre", homeAddress: "Rua Secreta, 99" }, Date.now(), null);
+      console.log(JSON.stringify(plan.actions.map(a => a.search)));
+    })`]).toString();
+  const searches = JSON.parse(out);
+  assert.deepEqual(searches[0], { query: "italiano", kind: "restaurant", city: "Porto Alegre" });
+  assert.equal(searches[1].city, "Moinhos de Vento");
+  assert.deepEqual(searches[2], { query: "hotel", kind: "lodging", city: "Gramado" });
+  assert.doesNotMatch(out, /Rua Secreta/);
+  const places = read("src/lib/concierge/places.ts");
+  assert.match(places, /import "server-only"/);
+  assert.match(places, /process\.env\.GOOGLE_PLACES_API_KEY/);
+  assert.match(read("src/app/api/mika/concierge-plan/route.ts"), /const \{ search, \.\.\.rest \} = a;/); // internal terms stripped
+  assert.match(read("src/app/resolve/ask-mika.tsx"), /Google Maps/);
+});
