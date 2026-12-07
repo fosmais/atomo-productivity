@@ -550,3 +550,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Dono: "publicar #134" → mesclado; deploy dpl_8iAsMzDitiacmhNdtNLKAH2SqfaR promovido (/api/version confirma). Rollback: dpl_A1jpjsFgaKYgRqgLVa1DvJdBVeRq.
 - Dono aprovou Google Places. PR #135: lugares reais (nota, aberto agora, preço, endereço) com Mapa/Uber/Ligar/Site/Agendar aqui; máx. 2 buscas por pedido; Google nunca recebe endereços salvos (só termos + posição ~100 m ou cidade); atribuição exibida; sem a chave nada muda.
 - Pendente do dono: criar chave no Google Cloud (Places API (New)), restringir à API, limitar cota diária e orçamento, colocar `GOOGLE_PLACES_API_KEY` no Vercel; depois "publicar #135".
+
+## 62. Publicação #135 — Google Places (07/12, ~11h45)
+- Dono cadastrou `GOOGLE_PLACES_API_KEY` (Production; presença confirmada sem ler o valor) e pediu "publicar a 135".
+- PR #135 mesclado (CI verde); deploy dpl_6khpbXx1r6gQ6Zi1rqz6fqMjHgts promovido; /api/version confirma.
+- Pendente: teste real do dono (pedido com restaurante/hotel); se a busca falhar, registro "[places] search failed {status}" nos logs da Vercel.
+- Rollback: dpl_8iAsMzDitiacmhNdtNLKAH2SqfaR.
