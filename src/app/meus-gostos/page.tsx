@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import UniverseNav from "@/components/universe-nav";
+import PlanetHeader, { PAGE_WIDTH } from "@/components/planet-header";
 
 type Favorite = { name: string; kind: "restaurante" | "hotel" | "outro"; address?: string };
 type Tastes = { likes?: string[]; avoid?: string[]; transport?: string; budget?: string; homeAddress?: string; workAddress?: string; favorites?: Favorite[]; city?: string; travelMinutes?: number };
@@ -68,15 +69,12 @@ export default function MyTastesPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#08061a] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 text-white lg:pt-0 lg:pb-8">
+    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="resolve" />
-      <div className="mx-auto max-w-xl space-y-5">
+      <div className={`${PAGE_WIDTH} space-y-5`}>
         <Link href="/resolve" className="text-sm text-violet-300">← Voltar ao Resolve</Link>
-        <header className="rounded-2xl border border-violet-400/30 bg-violet-950/40 p-5">
-          <p className="text-xs uppercase tracking-widest text-violet-300">MIKA Concierge</p>
-          <h1 className="mt-2 text-2xl font-semibold">💜 Meus gostos</h1>
-          <p className="mt-2 text-sm text-slate-300">Conte o que você curte. A MIKA usa isso para sugerir transporte, restaurantes, hotéis e programas do seu jeito. Você edita ou apaga quando quiser.</p>
-        </header>
+        <PlanetHeader planet="resolve" title="💜 Meus gostos" subtitle="Conte o que você curte. A MIKA usa isso para sugerir transporte, restaurantes, hotéis e programas do seu jeito. Você edita ou apaga quando quiser." />
+        <div className="max-w-3xl space-y-5">
         {state === "loading" && <p className="text-sm text-slate-400">Carregando...</p>}
         {state === "auth" && <p className="rounded-xl border border-amber-300/40 bg-amber-400/10 p-4 text-sm">Entre na sua conta para salvar seus gostos. <Link href="/login" className="underline">Entrar</Link></p>}
         {state === "error" && <p role="alert" className="rounded-xl border border-rose-400/40 p-4 text-sm text-rose-200">Não foi possível carregar agora. Tente de novo em instantes.</p>}
@@ -149,6 +147,7 @@ export default function MyTastesPage() {
           })()}
           <button type="button" onClick={() => void wipe()} className="block w-full text-center text-xs text-rose-200 underline">Apagar tudo</button>
         </form>}
+        </div>
       </div>
     </main>
   );

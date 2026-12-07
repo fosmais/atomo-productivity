@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import UniverseNav from "@/components/universe-nav";
+import PlanetHeader, { PAGE_WIDTH } from "@/components/planet-header";
 
 type Session = { id: string; journey_id: string | null; topic: string; level: string; status: string; created_at: string; duration_minutes?: number; scheduled_at?: string | null };
 type Message = { role: "user" | "assistant"; content: string };
@@ -217,14 +218,12 @@ export default function MikaProfessorPage() {
     } finally { setChatBusy(false); }
   }
   return (
-    <main className="min-h-screen bg-slate-950 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 text-white lg:pt-0 lg:pb-8">
+    <main className="min-h-screen bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="ensina" />
-      <div className="mx-auto max-w-xl space-y-5">
-        <header className="rounded-2xl border border-violet-400/30 bg-violet-950/40 p-5">
-          <p className="text-xs uppercase tracking-widest text-violet-300">MYRYRA · MIKA</p>
-          <h1 className="mt-2 text-2xl font-semibold">Sua professora, seu ritmo</h1>
-          <p className="mt-2 text-sm text-slate-300">Aprenda qualquer assunto com a MIKA, com ou sem uma jornada. Escolha uma data e horário apenas quando desejar agendar a aula.</p>
-        </header>
+      <div className={`${PAGE_WIDTH} space-y-5`}>
+        <PlanetHeader planet="ensina" title="Sua professora, seu ritmo" subtitle="Aprenda qualquer assunto com a MIKA, com ou sem uma jornada. Agende a aula só quando quiser." />
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-1">
         {reviews.length > 0 && <section aria-labelledby="reviews-title" className="space-y-3 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-5">
           <div>
             <h2 id="reviews-title" className="font-semibold text-emerald-100">🔁 Revisões de hoje ({reviews.length})</h2>
@@ -237,6 +236,8 @@ export default function MikaProfessorPage() {
             </li>)}
           </ul>
         </section>}
+        </div>
+        <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <section className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
           <label htmlFor="lesson-topic" className="block text-lg font-semibold">O que você quer aprender hoje?</label>
           <input id="lesson-topic" disabled={chatBusy || busy || historyBusy} value={topic} onChange={(e) => { setTopic(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} maxLength={120} placeholder="Ex.: cumprimentos em italiano" className="mt-1 w-full rounded-lg bg-slate-800 p-3" />
@@ -391,14 +392,16 @@ export default function MikaProfessorPage() {
             <button type="submit" disabled={!answer.trim() || chatBusy || !sessionId || historyOutOfSync} className="w-full rounded-xl bg-violet-600 p-3 font-semibold disabled:opacity-50">{chatBusy ? "MIKA está respondendo..." : "Enviar para a MIKA"}</button>
           </form>)}
         </section>}
+        </div>
+        <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-2">
         {<details className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
           <summary className="cursor-pointer font-semibold">Minhas aulas {sessions.length > 0 ? `(${sessions.length})` : ""}</summary>
           {historyError && <p className="text-sm text-amber-300">{historyError}</p>}
           {historyLoading && <p className="text-sm text-slate-400">Carregando aulas...</p>}
           {!historyLoading && !historyError && sessions.length === 0 && <p className="text-sm text-slate-400">Nenhuma aula salva nesta categoria.</p>}
-          {sessions.map((session) => <div key={session.id} className="flex flex-col gap-3 rounded-xl bg-slate-800 p-3 sm:flex-row sm:items-start sm:justify-between">
+          {sessions.map((session) => <div key={session.id} className="flex flex-col gap-3 rounded-xl bg-slate-800 p-3 sm:items-start ">
             <div className="min-w-0"><p className="truncate text-sm font-medium">{session.topic}</p><p className="text-xs text-slate-400">{new Date(session.created_at).toLocaleDateString("pt-BR")} · {({active:"Ativa",completed:"Concluída",cancelled:"Cancelada"} as Record<string,string>)[session.status] ?? session.status}{session.scheduled_at ? " · Agendada: " + new Date(session.scheduled_at).toLocaleString("pt-BR") : ""}</p></div>
-            <div className="flex w-full flex-col gap-2 sm:w-52 sm:shrink-0">
+            <div className="flex w-full flex-col gap-2 ">
               <label className="text-xs text-slate-300">Reagendar
                 <input type="datetime-local" aria-label={"Nova data de " + session.topic} value={rescheduleInputs[session.id] ?? ""} onChange={(e) => setRescheduleInputs((current) => ({ ...current, [session.id]: e.target.value }))} disabled={historyBusy || busy || chatBusy || session.status !== "active"} className="mt-1 w-full rounded-lg bg-slate-700 p-2 text-xs" />
               </label>
@@ -409,6 +412,8 @@ export default function MikaProfessorPage() {
             </div>
           </div>)}
         </details>}
+        </div>
+        </div>
       </div>
     </main>
   );

@@ -4,6 +4,7 @@ import { ReactNode, useEffect, useState } from "react";
 import UniverseNav from "@/components/universe-nav";
 import MikaHelpDesk from "@/components/mika-help-desk";
 import OrganizaTabs from "./organiza-tabs";
+import { PAGE_WIDTH } from "@/components/planet-header";
 import EventReminders from "./event-reminders";
 import { VyraModuleContext, VyraNavigationContext } from "./vyra-module-context";
 
@@ -60,7 +61,7 @@ export default function VyraWorkspace({
     <VyraModuleContext.Provider value={activeModule}>
     <div className="min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
       <UniverseNav active="organiza" />
-      <div className="mx-auto max-w-7xl">
+      <div className={PAGE_WIDTH}>
         <OrganizaTabs />
         <div className="min-w-0">
           {activeModule === "vyra-calendar" && <div className="mb-3 rounded-xl border border-white/10 bg-slate-900/70 p-3"><EventReminders showControls /></div>}

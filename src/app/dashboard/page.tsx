@@ -122,7 +122,7 @@ async function DashboardContent() {
       <VyraModule id="vyra-tasks">
   <VyraSection
     id="vyra-tasks"
-    eyebrow="MYRYRA WORKSPACE"
+    eyebrow="Tarefas"
     title="Tarefas e Planejamento"
     description="Organize suas tarefas, planeje seu dia e evolua com a MIKA."
   >
