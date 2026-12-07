@@ -16,6 +16,7 @@ export type RawPlan = { summary: string; steps: string[]; actions: RawAction[] }
 export type PlaceCard = {
   name: string; address: string | null; rating: number | null; ratings: number | null;
   openNow: boolean | null; price: 1 | 2 | 3 | 4 | null; mapsUrl: string; phone: string | null; website: string | null; uberUrl: string;
+  distanceKm: number | null;
 };
 export type PlanAction =
   | { kind: Exclude<ActionKind, "calendar">; label: string; href: string; search?: { query: string; kind: "restaurant" | "lodging"; city: string | null }; places?: PlaceCard[] }

@@ -35,7 +35,7 @@ export async function GET() {
   const [{ data: tasteRow }, { data: events, error }] = await Promise.all([
     supabase.from("myryra_user_tastes").select("tastes").eq("owner_id", user.id).maybeSingle(),
     supabase.from("events").select("id,title,starts_at,location,notes").eq("user_id", user.id).is("deleted_at", null)
-      .gte("starts_at", now.toISOString()).lte("starts_at", tomorrow.end).order("starts_at").limit(30),
+      .gte("starts_at", now.toISOString()).lte("starts_at", new Date(now.getTime() + 8 * 86_400_000).toISOString()).order("starts_at").limit(40),
   ]);
   if (error) return NextResponse.json({ error: "Concierge indisponível agora." }, { status: 503, headers: noStore });
   const tastes = (tasteRow?.tastes ?? {}) as { transport?: string; travelMinutes?: number; city?: string };
@@ -44,9 +44,11 @@ export async function GET() {
     const l = leaveBy(e.starts_at, tastes.transport, tastes.travelMinutes);
     return { id: e.id, title: e.title, startsAt: e.starts_at, location: e.location as string, leaveAt: l.leaveAtIso, travel: l.travel, margin: l.margin, estimated: l.estimated, checklist: prepChecklist(e.title, e.notes) };
   });
-  const prepare = (events ?? []).filter(e => e.starts_at >= tomorrow.start).map(e => ({ id: e.id, title: e.title, startsAt: e.starts_at, location: isPhysicalPlace(e.location) ? e.location as string : null, checklist: prepChecklist(e.title, e.notes) }))
+  const prepare = (events ?? []).filter(e => e.starts_at >= tomorrow.start && e.starts_at <= tomorrow.end).map(e => ({ id: e.id, title: e.title, startsAt: e.starts_at, location: isPhysicalPlace(e.location) ? e.location as string : null, checklist: prepChecklist(e.title, e.notes) }))
     .filter(e => e.checklist.length > 0).slice(0, 3);
+  const upcoming = (events ?? []).filter(e => e.starts_at > tomorrow.end).slice(0, 5)
+    .map(e => ({ id: e.id, title: e.title, startsAt: e.starts_at, location: isPhysicalPlace(e.location) ? e.location as string : null }));
   const weather = tastes.city ? await forecast(tastes.city, today.day) : null;
 
-  return NextResponse.json({ departures, prepare, weather, hasCity: Boolean(tastes.city), hasTravel: Boolean(tastes.travelMinutes) }, { headers: noStore });
+  return NextResponse.json({ departures, prepare, upcoming, weather, hasCity: Boolean(tastes.city), hasTravel: Boolean(tastes.travelMinutes) }, { headers: noStore });
 }
