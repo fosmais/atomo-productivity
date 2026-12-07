@@ -504,3 +504,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - ⏳ Não validado: recebimento do webhook (nenhum evento no inbox após a criação; fila provavelmente pausada pelos 503 anteriores) e ativação automática do plano após pagamento.
 - Dono decidiu pagar depois e considerar validado por ora. Risco registrado: enquanto a fila do webhook não estiver ativa e respondendo 200, um pagamento real não ativa o plano sozinho.
 - Pendências: reativar fila do webhook e conferir 200; pagar/estornar o teste ou cancelar a assinatura de teste Premium; nota fiscal no Asaas.
+
+## 54. Publicação #129 — Android pronto (07/12, ~00h10)
+- Dono: "publicar #129". PR mesclado sem conflito; testes locais 381/382 (falha conhecida availability-regression). Deploy dpl_2Gw7iinvm8jFW4GcgaWcd2dZNXS7 promovido.
+- Conferido em produção: /manifest.webmanifest (ícones, maskable, atalhos), /excluir-conta (página pública + botão de entrar), /.well-known/assetlinks.json responde `[]` (aguarda `ANDROID_TWA_SHA256`; é estático no build → exige novo deploy depois de definido).
+- Próximos passos do dono: D-U-N-S → conta Play (organização) → pacote no PWABuilder → envio → SHA-256.
+- Rollback: dpl_H9KwLiL6y4me7iAjKEcXhayHsqWj.
