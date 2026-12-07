@@ -25,7 +25,7 @@ function currentPosition(): Promise<{ lat: number; lng: number } | null> {
 const when = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
 /** "Peça à MIKA": natural-language request → plan with ready-to-tap actions. The person confirms everything. */
-export default function AskMika({ initial = "" }: { initial?: string }) {
+export default function AskMika({ initial = "", compact = false, autoAsk = false }: { initial?: string; compact?: boolean; autoAsk?: boolean }) {
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -41,6 +41,14 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
     queueMicrotask(() => { if (alive) setLocationOn(on); });
     return () => { alive = false; };
   }, []);
+  const [autoDone, setAutoDone] = useState(false);
+  useEffect(() => {
+    if (!autoAsk || autoDone || initial.trim().length < 4) return;
+    let on = false;
+    try { on = localStorage.getItem("myryra_use_location") === "1"; } catch { /* ignore */ }
+    queueMicrotask(() => { setAutoDone(true); void ask(initial, on); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAsk, autoDone, initial]);
   function toggleLocation() {
     const next = !locationOn;
     setLocationOn(next); setLocationNote("");
@@ -48,12 +56,12 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
     if (next) void currentPosition().then(p => { if (!p) { setLocationOn(false); setLocationNote("Não consegui acessar sua localização. Libere a permissão no navegador ou cadastre seu endereço em Meus gostos."); } });
   }
 
-  async function ask(request: string) {
+  async function ask(request: string, useLoc: boolean = locationOn) {
     const value = request.trim();
     if (value.length < 4 || busy) return;
     setBusy(true); setError(""); setPlan(null); setSaved({}); setChosen(null);
     try {
-      const here = locationOn ? await currentPosition() : null;
+      const here = useLoc ? await currentPosition() : null;
       const r = await fetch("/api/mika/concierge-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: value, ...(here ?? {}) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setError(j.error || "A MIKA não conseguiu agora."); return; }
@@ -70,7 +78,8 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
 
   const calendar = plan?.actions.find((a): a is Extract<Action, { kind: "calendar" }> => a.kind === "calendar") ?? null;
   return (
-    <section aria-labelledby="ask-mika-title" className="rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-950/60 to-[#0b1124] p-5">
+    <section aria-labelledby="ask-mika-title" className={compact ? "rounded-2xl border border-violet-400/30 bg-[#0b1124] p-3" : "rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-950/60 to-[#0b1124] p-5"}>
+      {compact ? <p id="ask-mika-title" className="text-xs font-semibold uppercase tracking-wider text-violet-200">⚡ Resolve · {busy ? "preparando..." : "seu plano"}</p> : <>
       <h2 id="ask-mika-title" className="text-lg font-bold">✦ Peça à MIKA</h2>
       <p className="mt-1 text-sm text-slate-300">Diga o que precisa resolver. A MIKA monta o plano com seus gostos e deixa tudo a um toque: restaurantes, hotel, Uber, mensagem e agenda.</p>
       <form onSubmit={e => { e.preventDefault(); void ask(text); }} className="mt-3 space-y-2">
@@ -82,6 +91,7 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
           {!plan && !busy && EXAMPLES.slice(0, 3).map(x => <button key={x} type="button" onClick={() => { setText(x); void ask(x); }} className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/10">{x}</button>)}
         </div>
       </form>
+      </>}
       {locationNote && <p role="status" className="mt-2 text-xs text-amber-200">{locationNote} <Link href="/meus-gostos" className="underline">Meus gostos</Link></p>}
       {error && <p role="alert" className="mt-3 text-sm text-rose-200">{error}{/limite|interações/i.test(error) && <> <Link href="/planos" className="underline">Ver planos</Link></>}</p>}
       {plan && (() => {
@@ -113,11 +123,11 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
                   <h3 className="text-sm font-semibold">{ICON[a.kind]} {a.label}</h3>
                   <a href={a.href} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs text-violet-200 underline">Ver todos no mapa</a>
                 </div>
-                <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2">
+                <div className={`${compact ? "-mx-3 px-3" : "-mx-5 px-5"} flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2`}>
                   {a.places!.map((p, idx) => {
                     const on = chosen?.a === i && chosen?.p === idx;
                     return (
-                      <article key={p.mapsUrl} className={`flex w-64 shrink-0 snap-start flex-col rounded-2xl border p-3 ${on ? "border-emerald-400 bg-emerald-500/10" : "border-white/10 bg-[#0b1124]"}`}>
+                      <article key={p.mapsUrl} className={`flex ${compact ? "w-56" : "w-64"} shrink-0 snap-start flex-col rounded-2xl border p-3 ${on ? "border-emerald-400 bg-emerald-500/10" : "border-white/10 bg-[#0b1124]"}`}>
                         <h4 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5">{p.name}</h4>
                         <p className="mt-1 text-xs text-slate-300">
                           {p.rating !== null && <span className="text-amber-200">★ {p.rating.toFixed(1)}</span>}{p.ratings ? <span className="text-slate-400"> ({p.ratings})</span> : null}

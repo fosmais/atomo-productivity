@@ -48,6 +48,11 @@ export default function MikaProfessorPage() {
     fetch("/api/mika/lessons/progress", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (alive && Array.isArray(j?.subjects)) setSubjects(j.subjects); }).catch(() => undefined);
     return () => { alive = false; };
   }, [sessions.length, reviews.length]);
+  // "Uma MIKA só": /mika-professora?topic=... arrives with the subject filled in.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("topic");
+    if (t) queueMicrotask(() => setTopic(t.slice(0, 120)));
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/journeys", { cache: "no-store", signal: controller.signal })
@@ -232,9 +237,9 @@ export default function MikaProfessorPage() {
       <UniverseNav active="ensina" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <PlanetHeader planet="ensina" title="Sua professora, seu ritmo" subtitle="Aprenda qualquer assunto com a MIKA, com ou sem uma jornada. Agende a aula só quando quiser." />
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-1">
-        {reviews.length > 0 && <section aria-labelledby="reviews-title" className="space-y-3 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-5">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
+        {reviews.length > 0 && <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-1">
+        <section aria-labelledby="reviews-title" className="space-y-3 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-5">
           <div>
             <h2 id="reviews-title" className="font-semibold text-emerald-100">🔁 Revisões de hoje ({reviews.length})</h2>
             <p className="mt-1 text-xs text-emerald-50/80">Lembrar alguns dias depois é o que fixa o aprendizado. Leva uns 5 minutos.</p>
@@ -245,8 +250,8 @@ export default function MikaProfessorPage() {
               <button type="button" disabled={busy || chatBusy || historyBusy} onClick={() => void startReview(review)} className="min-h-10 shrink-0 rounded-lg bg-emerald-500 px-3 text-sm font-semibold text-emerald-950 disabled:opacity-50">Revisar</button>
             </li>)}
           </ul>
-        </section>}
-        </div>
+        </section>
+        </div>}
         <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <section className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
           <label htmlFor="lesson-topic" className="block text-lg font-semibold">O que você quer aprender hoje?</label>
@@ -405,7 +410,7 @@ export default function MikaProfessorPage() {
           </form>)}
         </section>}
         </div>
-        <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-2">
+        <div className={`min-w-0 space-y-5 lg:col-start-2 ${reviews.length > 0 ? "lg:row-start-2" : "lg:row-start-1"}`}>
         {subjects.length > 0 && <section aria-labelledby="progress-title" className="rounded-2xl border border-sky-300/30 bg-sky-400/[0.06] p-5">
           <h2 id="progress-title" className="font-semibold">📈 Seu progresso</h2>
           <p className="mt-1 text-xs text-slate-400">Aulas + revisões em 1, 3 e 7 dias = domínio do assunto.</p>
