@@ -7,7 +7,8 @@ test("new users see the planner open with goal chips on the Journey", () => {
   const page = read("src/app/journey/page.tsx");
   assert.match(page, /!returning && \(\s*<section id="journey-create"/);
   assert.match(page, /<GoalChips \/>/);
-  assert.match(page, /returning && <details id="journey-create-details"/);
+  assert.match(page, /returning && <section id="journey-create-details"/);
+  assert.match(page, /<PlanetTabs label="Seções do Planeja"/);
   assert.match(read("src/app/journey/goal-chips.tsx"), /myryra:prefill-goal/);
   assert.match(read("src/app/dashboard/mika-journey-planner.tsx"), /addEventListener\("myryra:prefill-goal"/);
 });

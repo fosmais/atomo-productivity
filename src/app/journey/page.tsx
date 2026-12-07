@@ -11,6 +11,19 @@ import GoalChips from "./goal-chips";
 import UniverseNav from "@/components/universe-nav";
 import { PAGE_WIDTH } from "@/components/planet-header";
 import TodayBriefing from "./today-briefing";
+import PlanetTabs, { TabPanel, type PlanetTab } from "@/components/planet-tabs";
+
+const TRAIL_ANCHORS = ["journey-trail", "journey-tools", "journey-map", "journey-replan"];
+const RETURNING_TABS: PlanetTab[] = [
+  { id: "jornadas", label: "Minhas jornadas", icon: "◈", anchors: TRAIL_ANCHORS },
+  { id: "nova", label: "Nova jornada", icon: "＋", anchors: ["journey-create", "journey-create-details"] },
+  { id: "mais", label: "Mais", icon: "✦" },
+];
+const NEW_TABS: PlanetTab[] = [
+  { id: "nova", label: "Começar", icon: "＋", anchors: ["journey-create", "journey-create-details"] },
+  { id: "jornadas", label: "Minhas jornadas", icon: "◈", anchors: TRAIL_ANCHORS },
+  { id: "mais", label: "Mais", icon: "✦" },
+];
 
 async function JourneyContent() {
   await connection();
@@ -68,19 +81,9 @@ async function JourneyContent() {
             </div>
           </header>
         )}
+        <PlanetTabs label="Seções do Planeja" tabs={returning ? RETURNING_TABS : NEW_TABS}>
+          <TabPanel id="jornadas" className="space-y-5">
         {returning && <TodayBriefing firstName={firstName} />}
-        {!returning && (
-          <section id="journey-create" aria-labelledby="first-win-title" className="scroll-mt-6 space-y-4 rounded-[24px] border border-violet-400/30 bg-[#120f2a] p-4 sm:p-6">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-orange-300">Comece em 5 minutos</p>
-              <h2 id="first-win-title" className="mt-1 text-xl font-bold sm:text-2xl">Qual é o seu sonho?</h2>
-              <p className="mt-1 text-sm text-slate-300">Toque em um exemplo ou escreva o seu. A MIKA monta o plano e a primeira missão cabe no seu dia de hoje.</p>
-            </div>
-            <GoalChips />
-            <Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link>
-            <MikaJourneyPlanner />
-          </section>
-        )}
         {(() => { const m = new Date().getUTCMonth(); return m === 11 || m === 0; })() && (
           <Link href="/retrospectiva" className="flex items-center gap-3 rounded-2xl border border-orange-300/40 bg-gradient-to-r from-fuchsia-700/40 to-orange-500/20 p-4 transition hover:from-fuchsia-700/60">
             <span aria-hidden="true" className="text-2xl">🎉</span>
@@ -95,6 +98,26 @@ async function JourneyContent() {
           </div>
           <JourneyTrail />
         </section>
+          </TabPanel>
+          <TabPanel id="nova" className="space-y-5">
+        {!returning && (
+          <section id="journey-create" aria-labelledby="first-win-title" className="scroll-mt-6 space-y-4 rounded-[24px] border border-violet-400/30 bg-[#120f2a] p-4 sm:p-6">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-orange-300">Comece em 5 minutos</p>
+              <h2 id="first-win-title" className="mt-1 text-xl font-bold sm:text-2xl">Qual é o seu sonho?</h2>
+              <p className="mt-1 text-sm text-slate-300">Toque em um exemplo ou escreva o seu. A MIKA monta o plano e a primeira missão cabe no seu dia de hoje.</p>
+            </div>
+            <GoalChips />
+            <Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link>
+            <MikaJourneyPlanner />
+          </section>
+        )}
+        {returning && <section id="journey-create-details" className="scroll-mt-24 rounded-2xl border border-violet-400/25 bg-[#15132c] p-4 sm:p-5">
+          <h2 className="text-base font-semibold text-violet-100">＋ Criar ou planejar uma nova jornada</h2>
+          <div className="mt-4 space-y-3"><Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link><MikaJourneyPlanner /></div>
+        </section>}
+          </TabPanel>
+          <TabPanel id="mais" className="space-y-5">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Link href="/mika-professora" className="flex min-h-24 items-center gap-3 rounded-2xl border border-violet-400/30 bg-violet-950/30 p-4 transition hover:bg-violet-900/40">
             <img src="/myka-transparente.png" alt="" className="h-14 w-14 shrink-0 object-contain" />
@@ -105,10 +128,8 @@ async function JourneyContent() {
             <span className="min-w-0 flex-1"><strong className="block text-sm">Meus gostos</strong><span className="mt-1 block text-xs leading-5 text-slate-300">Conte o que você curte e a MIKA Concierge sugere transporte, restaurantes e programas do seu jeito.</span></span><span aria-hidden="true" className="text-fuchsia-200">→</span>
           </Link>
         </div>
-        {returning && <details id="journey-create-details" className="scroll-mt-6 rounded-2xl border border-violet-400/25 bg-[#15132c] p-4 sm:p-5">
-          <summary className="cursor-pointer text-sm font-semibold text-violet-100">＋ Criar ou planejar uma nova jornada</summary>
-          <div className="mt-4 space-y-3"><Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link><MikaJourneyPlanner /></div>
-        </details>}
+          </TabPanel>
+        </PlanetTabs>
       </div>
       <MikaHelpDesk page="Jornada" />
     </main>

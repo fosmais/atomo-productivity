@@ -43,6 +43,12 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
     if (!open || authed !== null) return;
     fetch("/api/support/tickets", { cache: "no-store" }).then(r => setAuthed(r.ok)).catch(() => setAuthed(false));
   }, [open, authed]);
+  // Any page can open the MIKA chat (e.g. the "Peça à MIKA" box on Você), optionally with a draft.
+  useEffect(() => {
+    const onOpen = (e: Event) => { const text = (e as CustomEvent<string>).detail; setOpen(true); if (typeof text === "string" && text) setDraft(text.slice(0, 500)); };
+    window.addEventListener("myryra:open-mika", onOpen);
+    return () => window.removeEventListener("myryra:open-mika", onOpen);
+  }, []);
   useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }); }, [messages, ticket, protocol, open]);
   useEffect(() => {
     if (!open) return;

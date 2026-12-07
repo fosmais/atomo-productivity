@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import UniverseNav from "@/components/universe-nav";
 import PlanetHeader, { PAGE_WIDTH } from "@/components/planet-header";
 import SpeakPractice from "@/components/speak-practice";
+import PlanetTabs, { TabPanel, type PlanetTab } from "@/components/planet-tabs";
 import { detectLanguage } from "@/lib/learning/speech";
 
 type Session = { id: string; journey_id: string | null; topic: string; level: string; status: string; created_at: string; duration_minutes?: number; scheduled_at?: string | null };
@@ -42,6 +43,11 @@ export default function MikaProfessorPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [activeReview, setActiveReview] = useState<Review | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const tabs = useMemo<PlanetTab[]>(() => [
+    { id: "aula", label: "Nova aula", icon: "✎", anchors: ["lesson-topic", "mika-lesson-chat"] },
+    ...(reviews.length > 0 ? [{ id: "revisoes", label: `Revisões (${reviews.length})`, icon: "🔁" }] : []),
+    { id: "historico", label: "Progresso e aulas", icon: "📈", anchors: ["progress-title"] },
+  ], [reviews.length]);
   // Progress per subject (lessons + spaced reviews), refreshed when the lesson list changes.
   useEffect(() => {
     let alive = true;
@@ -118,7 +124,14 @@ export default function MikaProfessorPage() {
     finally { setHistoryBusy(false); }
   }
 
+  /** On the phone, lessons open in the "Nova aula" tab. */
+  function goLesson() {
+    if (window.location.hash === "#aula") return;
+    window.history.replaceState(window.history.state, "", "#aula");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
   async function resumeSession(session: Session) {
+    goLesson();
     if (historyBusy || chatBusy || busy) return;
     setHistoryBusy(true); setError("");
     try {
@@ -134,6 +147,7 @@ export default function MikaProfessorPage() {
   }
 
   async function startReview(review: Review) {
+    goLesson();
     if (historyBusy || chatBusy || busy) return;
     setHistoryBusy(true); setChatBusy(true); setError(""); setSaveWarning(""); setHistoryOutOfSync(false);
     try {
@@ -237,8 +251,9 @@ export default function MikaProfessorPage() {
       <UniverseNav active="ensina" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <PlanetHeader planet="ensina" title="Sua professora, seu ritmo" subtitle="Aprenda qualquer assunto com a MIKA, com ou sem uma jornada. Agende a aula só quando quiser." />
+        <PlanetTabs label="Seções do Ensina" tabs={tabs} mobileOnly>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
-        {reviews.length > 0 && <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-1">
+        {reviews.length > 0 && <TabPanel id="revisoes" className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-1">
         <section aria-labelledby="reviews-title" className="space-y-3 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-5">
           <div>
             <h2 id="reviews-title" className="font-semibold text-emerald-100">🔁 Revisões de hoje ({reviews.length})</h2>
@@ -251,8 +266,8 @@ export default function MikaProfessorPage() {
             </li>)}
           </ul>
         </section>
-        </div>}
-        <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        </TabPanel>}
+        <TabPanel id="aula" className="min-w-0 space-y-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <section className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5">
           <label htmlFor="lesson-topic" className="block text-lg font-semibold">O que você quer aprender hoje?</label>
           <input id="lesson-topic" disabled={chatBusy || busy || historyBusy} value={topic} onChange={(e) => { setTopic(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} maxLength={120} placeholder="Ex.: cumprimentos em italiano" className="mt-1 w-full rounded-lg bg-slate-800 p-3" />
@@ -409,14 +424,14 @@ export default function MikaProfessorPage() {
             <button type="submit" disabled={!answer.trim() || chatBusy || !sessionId || historyOutOfSync} className="w-full rounded-xl bg-violet-600 p-3 font-semibold disabled:opacity-50">{chatBusy ? "MIKA está respondendo..." : "Enviar para a MIKA"}</button>
           </form>)}
         </section>}
-        </div>
-        <div className={`min-w-0 space-y-5 lg:col-start-2 ${reviews.length > 0 ? "lg:row-start-2" : "lg:row-start-1"}`}>
+        </TabPanel>
+        <TabPanel id="historico" className={`min-w-0 space-y-5 lg:col-start-2 ${reviews.length > 0 ? "lg:row-start-2" : "lg:row-start-1"}`}>
         {subjects.length > 0 && <section aria-labelledby="progress-title" className="rounded-2xl border border-sky-300/30 bg-sky-400/[0.06] p-5">
           <h2 id="progress-title" className="font-semibold">📈 Seu progresso</h2>
           <p className="mt-1 text-xs text-slate-400">Aulas + revisões em 1, 3 e 7 dias = domínio do assunto.</p>
           <ul className="mt-3 space-y-3">
             {subjects.map(sub => <li key={sub.topic}>
-              <button type="button" disabled={busy || chatBusy} onClick={() => { setTopic(sub.topic); setLevel(sub.suggestedLevel); setLesson(null); setMessages([]); setSessionId(""); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="w-full text-left disabled:opacity-60">
+              <button type="button" disabled={busy || chatBusy} onClick={() => { setTopic(sub.topic); setLevel(sub.suggestedLevel); setLesson(null); setMessages([]); setSessionId(""); goLesson(); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="w-full text-left disabled:opacity-60">
                 <span className="flex items-baseline justify-between gap-2 text-sm"><span className="truncate font-medium">{sub.topic}</span><span className="shrink-0 text-xs text-sky-200">{sub.mastery}%</span></span>
                 <span className="mt-1 block h-2 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" style={{ width: `${Math.max(4, sub.mastery)}%` }} /></span>
                 <span className="mt-1 block text-[11px] text-slate-400">{sub.lessons} aula{sub.lessons === 1 ? "" : "s"} · {sub.reviewsDone} revis{sub.reviewsDone === 1 ? "ão" : "ões"} · {sub.nextStep} · próximo nível: {sub.suggestedLevel}</span>
@@ -424,7 +439,7 @@ export default function MikaProfessorPage() {
             </li>)}
           </ul>
         </section>}
-        {<details className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
+        {<details open={sessions.length > 0 && sessions.length <= 6} className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
           <summary className="cursor-pointer font-semibold">Minhas aulas {sessions.length > 0 ? `(${sessions.length})` : ""}</summary>
           {historyError && <p className="text-sm text-amber-300">{historyError}</p>}
           {historyLoading && <p className="text-sm text-slate-400">Carregando aulas...</p>}
@@ -442,8 +457,9 @@ export default function MikaProfessorPage() {
             </div>
           </div>)}
         </details>}
+        </TabPanel>
         </div>
-        </div>
+        </PlanetTabs>
       </div>
     </main>
   );

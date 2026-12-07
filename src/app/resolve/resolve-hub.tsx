@@ -1,9 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import PlanetTabs, { TabPanel, type PlanetTab } from "@/components/planet-tabs";
 import { useEffect, useState } from "react";
 import QuickTripActions from "@/components/quick-trip-actions";
 import AskMika from "./ask-mika";
+
+const RESOLVE_TABS: PlanetTab[] = [
+  { id: "pedir", label: "Peça à MIKA", icon: "✦", anchors: ["ask-mika-title"] },
+  { id: "atalhos", label: "Favoritos e faça você mesmo", icon: "💜", anchors: ["fav-title"] },
+];
 
 type Favorite = { name: string; kind: "restaurante" | "hotel" | "outro"; address?: string };
 type Tastes = { likes?: string[]; city?: string; favorites?: Favorite[] };
@@ -40,9 +46,10 @@ export default function ResolveHub() {
   const restaurants = `https://www.google.com/maps/search/?api=1&query=${enc(`${food || "restaurantes"} em ${foodCity}`)}`;
 
   return (
+    <PlanetTabs label="Seções do Resolve" tabs={RESOLVE_TABS} mobileOnly>
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-      <div className="min-w-0"><AskMika key={ask} initial={ask} /></div>
-      <aside className="min-w-0 space-y-4">
+      <TabPanel id="pedir" className="min-w-0"><AskMika key={ask} initial={ask} /></TabPanel>
+      <TabPanel id="atalhos" className="min-w-0"><aside className="min-w-0 space-y-4">
 
       {tastes?.favorites && tastes.favorites.length > 0 && (
         <section aria-labelledby="fav-title">
@@ -104,7 +111,8 @@ export default function ResolveHub() {
       </Link>
 
       <p className="px-2 text-center text-xs text-slate-500">A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente. Em breve: MIKA no WhatsApp e reservas com parceiros.</p>
-      </aside>
+      </aside></TabPanel>
     </div>
+    </PlanetTabs>
   );
 }

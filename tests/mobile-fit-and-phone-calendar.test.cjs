@@ -7,7 +7,7 @@ test("pages never grow wider than the phone screen", () => {
   assert.ok(read("src/app/globals.css").includes("overflow-x: clip"));
   assert.ok(read("src/app/layout.tsx").includes('width: "device-width"'));
   const hoje = read("src/app/hoje/page.tsx");
-  assert.ok(hoje.includes("grid grid-cols-1 gap-5 lg:grid-cols-"));
+  assert.ok(read("src/components/shelf.tsx").includes("overflow-x-auto"));
   assert.ok(!/"grid gap-\d+ (sm|md|lg|xl):grid-cols/.test(hoje));
 });
 

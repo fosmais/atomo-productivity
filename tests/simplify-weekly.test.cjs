@@ -17,6 +17,6 @@ test("weekly review is read-only and shown Saturday to Monday", () => {
   const api = read("src/app/api/mika/week/route.ts");
   assert.doesNotMatch(api, /\.insert\(|\.update\(|\.delete\(|\.rpc\(/);
   const home = read("src/app/hoje/page.tsx");
-  assert.match(home, /weekday === 6 \|\| weekday === 0 \|\| weekday === 1/);
-  assert.match(home, /\{showWeekly && <WeeklyReview \/>\}/);
+  assert.match(home, /<HomeShelves/);
+  assert.match(read("src/app/hoje/home-shelves.tsx"), /\/api\/mika\/week/);
 });

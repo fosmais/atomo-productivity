@@ -30,6 +30,6 @@ test("concierge route is read-only and sends only the city to the weather servic
   assert.doesNotMatch(api, /\.(insert|update|upsert|delete|rpc)\(/);
   assert.match(api, /requireUser\(\)/);
   assert.doesNotMatch(api, /homeAddress|workAddress/);
-  assert.match(read("src/app/hoje/page.tsx"), /<ConciergeDay \/>/);
+  assert.match(read("src/app/hoje/home-shelves.tsx"), /\/api\/mika\/concierge-day/);
   assert.match(read("src/lib/tastes/schema.ts"), /travelMinutes/);
 });
