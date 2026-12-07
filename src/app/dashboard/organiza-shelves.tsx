@@ -21,7 +21,7 @@ export default function OrganizaShelves() {
       void getCloudPlans().then(plans => {
         if (!alive) return;
         const due = plans.flatMap(p => p.tasks.filter(x => !x.completed && (x.dueDate ? x.dueDate <= t : x.priority === "Alta"))
-          .map(x => ({ id: x.id, title: x.title, plan: p.name, dueDate: x.dueDate ?? null, priority: x.priority })))
+          .map((x, i) => ({ id: x.id ?? `${p.id}-${i}`, title: x.title, plan: p.name, dueDate: x.dueDate ?? null, priority: x.priority })))
           .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")).slice(0, 10);
         setTasks(due);
       }).catch(() => { if (alive) setTasks([]); });
