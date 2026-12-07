@@ -678,3 +678,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - **Ensina e Resolve:** abas só no celular.
 - CI: a primeira execução falhou no lint do React Compiler (atribuição a `location.hash`). Troquei por `history.replaceState` + `HashChangeEvent`; CI verde.
 - Render simulado da Você em 393 px: `scrollWidth` 393, só as prateleiras rolam para o lado.
+
+## 77. #144 publicada — 07/12 19:25
+
+- O dono autorizou com "Publicar".
+- Merge 586220d. O deploy dpl_AaD4uNTKH7YNkKpe1CWwBM2itXUT foi promovido e confirmado em /api/version.
+- Rollback: dpl_DQRy8RF3cZqmXs2BVWVHBe51LEBV.
+- Pendente: o dono conferir no celular as 4 páginas (Você, Planeja, Ensina e Resolve).
