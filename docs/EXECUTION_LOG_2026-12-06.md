@@ -597,3 +597,12 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Depois disso, 394 testes passam; a única falha é availability-regression, que já falhava antes. CI verde. Merge b7c3222.
 - Deploy dpl_HLi3ZBaM2dx8UZQDFPEmEW1Qb46T promovido; /api/version confirma. Rollback: dpl_2roZkXyxRY8RLuXSfVDuAsyvockj.
 - Continua pendente: o agendador de push (segredo no Vault + autorização) e o item 3, Concierge com viagem completa.
+
+## 69. Agendador de notificações ligado em PROD — 07/12 14:40
+
+- O dono autorizou com a mensagem "chaves colocadas, autorizo ligar o agendador".
+- O segredo `myryra_push_cron_secret` foi criado no Vault de PROD às 17:34 UTC. Conferi só pelo nome, sem ler o valor.
+- Apliquei a migration `push_scheduler` em PROD (qothgddrvrpeqsprslqk). O job `myryra-push-dispatch` (jobid 1, `*/5 * * * *`) está ativo.
+- Primeira execução às 17:40 UTC: o cron terminou com status succeeded, e a chamada para /api/push/dispatch respondeu **200** `{"sent":0}`. O segredo do Vault bate com o PUSH_CRON_SECRET do Vercel; se não batesse, a resposta seria 401. Ainda não há notificação na fila.
+- Para desligar: `select cron.unschedule('myryra-push-dispatch');`
+- Teste do dono: ativar as notificações em Configurações, tocar em Testar e esperar um lembrete de tarefa ou de compromisso.
