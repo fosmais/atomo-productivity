@@ -620,3 +620,8 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - testar notificações e as features #140/#141;
   - SHA-256 do app Android, depois da aprovação;
   - WhatsApp em 13/12.
+
+## 71. Correções de base: diagnóstico, sem mudança de código — 07/12 14:55
+
+- **availability-regression** falha só no sandbox, por `Cannot find module 'date-fns-tz'`. O sandbox não tem node_modules nem rede para instalar. No CI, `myka-regression` e `validate-preview` rodam `npm ci` e depois `npm test`, e passam. Não há bug no produto; nada a corrigir.
+- **Histórico de migrações:** a versão gravada em PROD (`20261207173538_push_scheduler`) é diferente da do arquivo no repositório (`20261206231000`). Isso vale para **todas** as migrações aplicadas pelo MCP: o banco grava a hora real da aplicação. Nenhum workflow roda `supabase db push`, então não existe risco de reaplicação automática. A doc `mika-professora-recuperacao-migracoes.md` proíbe mexer em `schema_migrations` de PROD, e a mantive como está. A correspondência continua pelo **nome** da migration.
