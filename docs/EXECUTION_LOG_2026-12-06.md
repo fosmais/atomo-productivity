@@ -586,3 +586,14 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - **Agendador:** a migration 20261206231000_push_scheduler.sql continua **sem aplicar** em PROD. Falta o segredo `myryra_push_cron_secret` no Vault do Supabase, com o mesmo valor do PUSH_CRON_SECRET, e a autorização explícita do dono.
 - **#141** (item 2 de 3): progresso por assunto, calculado das aulas e das revisões de 1, 3 e 7 dias, com nível sugerido. Rota GET /api/mika/lessons/progress usa requireUser e lê só as linhas da própria pessoa. Sem migração. Áudio pelo navegador: ouvir a explicação; nas aulas de idioma, ouvir e repetir cada frase com nota de semelhança. Testes: 393 passam; a única falha é availability-regression, que já falhava antes. Aguardando CI e "publicar".
 - **#139** (grade do Ensina): ainda aguarda "publicar".
+
+## 68. #139 e #141 publicadas — 07/12 14:16
+
+- O dono autorizou ("publicar"). A #139, com a grade do Ensina, entrou como c332ff0.
+- A #141 tinha conflito com a #139 e com o `?topic` da #140 no arquivo do Ensina. Mantive as três mudanças:
+  - efeito de progresso;
+  - efeito de `?topic`;
+  - coluna com `row-start` condicional e o cartão Seu progresso.
+- Depois disso, 394 testes passam; a única falha é availability-regression, que já falhava antes. CI verde. Merge b7c3222.
+- Deploy dpl_HLi3ZBaM2dx8UZQDFPEmEW1Qb46T promovido; /api/version confirma. Rollback: dpl_2roZkXyxRY8RLuXSfVDuAsyvockj.
+- Continua pendente: o agendador de push (segredo no Vault + autorização) e o item 3, Concierge com viagem completa.
