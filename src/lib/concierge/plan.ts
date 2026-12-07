@@ -1,0 +1,87 @@
+/** Concierge v2: turns the model's structured plan into safe, ready-to-tap actions. Pure (no I/O). */
+import type { Tastes } from "@/lib/tastes/schema";
+
+export const ACTION_KINDS = ["restaurants", "hotel", "route", "uber", "whatsapp", "calendar", "search"] as const;
+export type ActionKind = (typeof ACTION_KINDS)[number];
+
+/** Raw action as returned by the model (every field present, null when unused). */
+export type RawAction = {
+  kind: string; label: string;
+  query: string | null; area: string | null; destination: string | null; message: string | null;
+  city: string | null; checkIn: string | null; checkOut: string | null; guests: number | null;
+  eventTitle: string | null; eventDate: string | null; eventTime: string | null; durationMinutes: number | null;
+};
+export type RawPlan = { summary: string; steps: string[]; actions: RawAction[] };
+
+export type PlanAction =
+  | { kind: Exclude<ActionKind, "calendar">; label: string; href: string }
+  | { kind: "calendar"; label: string; event: { title: string; startsAt: string; endsAt: string; location: string | null } };
+export type Plan = { summary: string; steps: string[]; actions: PlanAction[] };
+
+const enc = encodeURIComponent;
+const txt = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** "@casa" / "@trabalho" are replaced by the person's own saved addresses (never sent to the model). */
+export function resolvePlace(value: string, tastes: Tastes): string {
+  const v = value.trim();
+  if (/^@casa$/i.test(v)) return tastes.homeAddress ?? tastes.city ?? "";
+  if (/^@trabalho$/i.test(v)) return tastes.workAddress ?? tastes.city ?? "";
+  return v.replace(/@casa/gi, tastes.homeAddress ?? "casa").replace(/@trabalho/gi, tastes.workAddress ?? "trabalho");
+}
+
+function travelMode(t: Tastes["transport"]) {
+  return t === "a_pe" ? "walking" : t === "bicicleta" ? "bicycling" : t === "transporte_publico" ? "transit" : "driving";
+}
+
+/** São Paulo local date+time → ISO (UTC-03:00, no DST in Brazil since 2019). */
+function spIso(date: string, time: string) { return new Date(`${date}T${time}:00-03:00`).toISOString(); }
+
+export function buildPlan(raw: RawPlan, tastes: Tastes, nowMs: number): Plan {
+  const summary = txt(raw.summary, 400) || "Aqui está o que preparei para você.";
+  const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(s => txt(s, 160)).filter(Boolean).slice(0, 5);
+  const actions: PlanAction[] = [];
+  for (const a of (Array.isArray(raw.actions) ? raw.actions : []).slice(0, 6)) {
+    if (!a || !(ACTION_KINDS as readonly string[]).includes(a.kind)) continue;
+    const label = txt(a.label, 60);
+    if (!label) continue;
+    if (a.kind === "restaurants") {
+      const query = txt(a.query, 60) || "restaurantes";
+      const area = resolvePlace(txt(a.area, 120) || tastes.city || "", tastes);
+      if (!area) continue;
+      actions.push({ kind: "restaurants", label, href: `https://www.google.com/maps/search/?api=1&query=${enc(`${query} perto de ${area}`)}` });
+    } else if (a.kind === "hotel") {
+      const city = txt(a.city, 80);
+      if (!city) continue;
+      const ci = a.checkIn && DATE.test(a.checkIn) ? a.checkIn : "";
+      const co = a.checkOut && DATE.test(a.checkOut) && (!ci || a.checkOut > ci) ? a.checkOut : "";
+      const guests = Number.isInteger(a.guests) && a.guests! >= 1 && a.guests! <= 10 ? a.guests! : 2;
+      actions.push({ kind: "hotel", label, href: `https://www.booking.com/searchresults.pt-br.html?ss=${enc(city)}${ci ? `&checkin=${ci}` : ""}${co ? `&checkout=${co}` : ""}&group_adults=${guests}` });
+    } else if (a.kind === "route" || a.kind === "uber") {
+      const dest = resolvePlace(txt(a.destination, 160), tastes);
+      if (!dest) continue;
+      actions.push(a.kind === "uber"
+        ? { kind: "uber", label, href: `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${enc(dest)}` }
+        : { kind: "route", label, href: `https://www.google.com/maps/dir/?api=1&destination=${enc(dest)}&travelmode=${travelMode(tastes.transport)}` });
+    } else if (a.kind === "whatsapp") {
+      const message = txt(a.message, 500);
+      if (!message) continue;
+      actions.push({ kind: "whatsapp", label, href: `https://wa.me/?text=${enc(message)}` });
+    } else if (a.kind === "search") {
+      const query = txt(a.query, 120);
+      if (!query) continue;
+      actions.push({ kind: "search", label, href: `https://www.google.com/search?q=${enc(query)}` });
+    } else if (a.kind === "calendar") {
+      const title = txt(a.eventTitle, 120);
+      if (!title || !a.eventDate || !DATE.test(a.eventDate) || !a.eventTime || !TIME.test(a.eventTime)) continue;
+      const startsAt = spIso(a.eventDate, a.eventTime);
+      const start = new Date(startsAt).getTime();
+      if (Number.isNaN(start) || start < nowMs - 60_000 || start > nowMs + 400 * 86_400_000) continue;
+      const minutes = Number.isInteger(a.durationMinutes) && a.durationMinutes! >= 15 && a.durationMinutes! <= 720 ? a.durationMinutes! : 60;
+      const location = resolvePlace(txt(a.destination, 160), tastes) || null;
+      actions.push({ kind: "calendar", label, event: { title, startsAt, endsAt: new Date(start + minutes * 60_000).toISOString(), location } });
+    }
+  }
+  return { summary, steps, actions };
+}

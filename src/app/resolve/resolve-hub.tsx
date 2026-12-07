@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import QuickTripActions from "@/components/quick-trip-actions";
+import AskMika from "./ask-mika";
+
+type Favorite = { name: string; kind: "restaurante" | "hotel" | "outro"; address?: string };
+type Tastes = { likes?: string[]; city?: string; favorites?: Favorite[] };
 
 const input = "w-full rounded-xl border border-white/15 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500";
 const enc = encodeURIComponent;
@@ -17,17 +21,41 @@ export default function ResolveHub() {
   const [guests, setGuests] = useState(2);
   const [food, setFood] = useState("");
   const [foodCity, setFoodCity] = useState("");
+  const [tastes, setTastes] = useState<Tastes | null>(null);
+  const [ask, setAsk] = useState("");
+  useEffect(() => {
+    let alive = true;
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) queueMicrotask(() => { if (alive) setAsk(q.slice(0, 500)); });
+    fetch("/api/me/tastes", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!alive || !j?.tastes) return;
+      const t = j.tastes as Tastes;
+      setTastes(t);
+      if (t.city) { setFoodCity(c => c || t.city!); setCity(c => c || t.city!); }
+    }).catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
   const datesOk = !checkIn || !checkOut || checkOut > checkIn;
   const booking = `https://www.booking.com/searchresults.pt-br.html?ss=${enc(city)}${checkIn ? `&checkin=${checkIn}` : ""}${checkOut ? `&checkout=${checkOut}` : ""}&group_adults=${guests}`;
   const restaurants = `https://www.google.com/maps/search/?api=1&query=${enc(`${food || "restaurantes"} em ${foodCity}`)}`;
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-violet-400/30 bg-violet-950/30 p-5">
-        <h2 className="font-semibold">✦ Peça à MIKA</h2>
-        <p className="mt-1 text-sm text-slate-300">Descreva o que precisa resolver (“organizar a viagem de sábado”, “onde jantar perto do teatro”) e a MIKA monta o plano com seus gostos.</p>
-        <Link href="/dashboard#vyra-ai" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-violet-600 px-4 text-sm font-semibold hover:bg-violet-500">Conversar com a MIKA</Link>
-      </section>
+      <AskMika key={ask} initial={ask} />
+
+      {tastes?.favorites && tastes.favorites.length > 0 && (
+        <section className="rounded-2xl border border-fuchsia-400/30 bg-fuchsia-950/20 p-5">
+          <h2 className="font-semibold">💜 Seus lugares favoritos</h2>
+          <div className="mt-2 space-y-3">
+            {tastes.favorites.slice(0, 6).map(f => (
+              <div key={f.name} className="rounded-xl border border-white/10 bg-[#0b1124] p-3">
+                <p className="text-sm font-semibold">{f.kind === "restaurante" ? "🍽️" : f.kind === "hotel" ? "🏨" : "📍"} {f.name}</p>
+                <QuickTripActions title={f.name} location={f.address || `${f.name}${tastes.city ? `, ${tastes.city}` : ""}`} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
         <h2 className="font-semibold">🚗 Ir a algum lugar</h2>
@@ -56,6 +84,7 @@ export default function ResolveHub() {
           <input value={food} onChange={e => setFood(e.target.value)} maxLength={40} placeholder="Tipo de comida (ex.: japonesa)" aria-label="Tipo de comida" className={input} />
           <input value={foodCity} onChange={e => setFoodCity(e.target.value)} maxLength={80} placeholder="Bairro ou cidade" aria-label="Bairro ou cidade" className={input} />
         </div>
+        {tastes?.likes && tastes.likes.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{tastes.likes.slice(0, 6).map(l => <button key={l} type="button" onClick={() => setFood(l)} className={`rounded-full border px-3 py-1 text-xs ${food === l ? "border-amber-300 bg-amber-300/20 text-amber-100" : "border-white/15 text-slate-200 hover:bg-white/10"}`}>{l}</button>)}</div>}
         <a href={foodCity.trim() ? restaurants : undefined} aria-disabled={!foodCity.trim()} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${foodCity.trim() ? "bg-amber-400 text-amber-950" : "pointer-events-none bg-white/10 text-slate-400"}`}>Ver restaurantes ↗</a>
       </section>
 
