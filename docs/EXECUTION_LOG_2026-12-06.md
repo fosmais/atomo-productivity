@@ -466,3 +466,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Conta Asaas de **produção aprovada** (Myryra Tecnologia Ltda). Próximo: dono gera chave de API de produção e token do webhook e coloca **direto no Vercel**; cobrança continua desligada até autorização escrita.
 - Variáveis envolvidas: `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENVIRONMENT`; travas: `BILLING_LIVE_CHARGES_AUTHORIZED`, `BILLING_CHECKOUT_ENABLED`, `BILLING_ENTITLEMENTS_ENABLED`.
 - Webhook: https://www.myryra.com/api/billing/webhooks/asaas (header asaas-access-token), eventos de Cobranças e Assinaturas.
+
+## 48. Chaves de produção do Asaas no ar (06/12, ~23h15)
+- Dono colocou `ASAAS_API_KEY`, `ASAAS_ENVIRONMENT`, `ASAAS_WEBHOOK_TOKEN` (Production) no Vercel e configurou o webhook no Asaas. Valores não foram lidos pelo agente.
+- Redeploy da mesma versão (#128) bloqueado até confirmação; dono: "autorizo publicar com as chaves do Asaas". Deploy dpl_FSMDw1uNiFDKE1kNDGHSRkevuZSr promovido (/api/version confirma); webhook ativo na rota (GET → 405, esperado).
+- Travas seguem desligadas em produção: `BILLING_CHECKOUT_ENABLED=false`, `BILLING_ENTITLEMENTS_ENABLED=false`. Nenhuma cobrança possível.
+- Pendente: teste do webhook pelo painel do Asaas (conferir nos logs da Vercel) e autorização escrita para ligar a cobrança real.
+- Rollback: dpl_ADgA5S9TsSwQxcadvjEivZizf2dZ.
