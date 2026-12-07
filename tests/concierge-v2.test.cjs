@@ -44,3 +44,23 @@ test("concierge route: limits, never sends addresses to the model, Resolve + Meu
   assert.match(read("src/app/resolve/resolve-hub.tsx"), /<AskMika/);
   assert.match(read("src/app/meus-gostos/page.tsx"), /Veja a MIKA usando seus gostos agora/);
 });
+
+test("concierge uses device location (@aqui) without home address, only in links", () => {
+  if (Number(process.versions.node.split(".")[0]) < 22) return;
+  fs.writeFileSync("/tmp/cplan2.mts", read("src/lib/concierge/plan.ts").replace(/^import type .*$/m, ""));
+  const out = execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "-e", `
+    import("/tmp/cplan2.mts").then(m => {
+      const n = (o) => Object.assign({ query: null, area: null, destination: null, message: null, city: null, checkIn: null, checkOut: null, guests: null, eventTitle: null, eventDate: null, eventTime: null, durationMinutes: null }, o);
+      const plan = m.buildPlan({ summary: "ok", steps: [], actions: [
+        n({ kind: "restaurants", label: "Italianos", query: "italiano", area: "@casa" }),
+        n({ kind: "restaurants", label: "Perto", query: "pizza", area: null }),
+      ] }, { city: "Porto Alegre" }, Date.now(), { lat: -30.03456, lng: -51.21789 });
+      console.log(JSON.stringify(plan.actions.map(a => a.href)));
+    })`]).toString();
+  const hrefs = JSON.parse(out);
+  assert.equal(hrefs[0], "https://www.google.com/maps/search/italiano/@-30.035,-51.218,15z");
+  assert.equal(hrefs[1], "https://www.google.com/maps/search/pizza/@-30.035,-51.218,15z");
+  const api = read("src/app/api/mika/concierge-plan/route.ts");
+  assert.match(api, /hasCurrentLocation: Boolean\(here\)/);
+  assert.doesNotMatch(api, /lat: here|lng: here|here\.lat/);   // coordinates never go to the model
+});

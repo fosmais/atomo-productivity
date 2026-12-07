@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { saveCloudEvent } from "@/lib/event-cloud";
 
 type Action =
@@ -11,6 +11,15 @@ type Plan = { summary: string; steps: string[]; actions: Action[] };
 
 const ICON: Record<Action["kind"], string> = { restaurants: "🍽️", hotel: "🏨", route: "🗺️", uber: "🚗", whatsapp: "💬", search: "🔎", calendar: "📅" };
 const EXAMPLES = ["Jantar sexta às 20h, algo italiano perto de casa", "Vou a BH quinta e volto sábado, preciso de hotel", "Marcar dentista terça às 15h e chegar no horário", "Convidar amigos para um churrasco no domingo"];
+/** Current position rounded to ~100 m; null when unavailable or not allowed. */
+function currentPosition(): Promise<{ lat: number; lng: number } | null> {
+  if (typeof navigator === "undefined" || !("geolocation" in navigator)) return Promise.resolve(null);
+  return new Promise(resolve => navigator.geolocation.getCurrentPosition(
+    p => resolve({ lat: Math.round(p.coords.latitude * 1000) / 1000, lng: Math.round(p.coords.longitude * 1000) / 1000 }),
+    () => resolve(null),
+    { enableHighAccuracy: false, timeout: 7000, maximumAge: 10 * 60_000 },
+  ));
+}
 const when = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
 /** "Peça à MIKA": natural-language request → plan with ready-to-tap actions. The person confirms everything. */
@@ -20,13 +29,29 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
   const [error, setError] = useState("");
   const [plan, setPlan] = useState<Plan | null>(null);
   const [saved, setSaved] = useState<Record<number, "saving" | "done" | string>>({});
+  const [locationOn, setLocationOn] = useState(false);
+  const [locationNote, setLocationNote] = useState("");
+  useEffect(() => {
+    let alive = true;
+    let on = false;
+    try { on = localStorage.getItem("myryra_use_location") === "1"; } catch { /* ignore */ }
+    queueMicrotask(() => { if (alive) setLocationOn(on); });
+    return () => { alive = false; };
+  }, []);
+  function toggleLocation() {
+    const next = !locationOn;
+    setLocationOn(next); setLocationNote("");
+    try { localStorage.setItem("myryra_use_location", next ? "1" : "0"); } catch { /* ignore */ }
+    if (next) void currentPosition().then(p => { if (!p) { setLocationOn(false); setLocationNote("Não consegui acessar sua localização. Libere a permissão no navegador ou cadastre seu endereço em Meus gostos."); } });
+  }
 
   async function ask(request: string) {
     const value = request.trim();
     if (value.length < 4 || busy) return;
     setBusy(true); setError(""); setPlan(null); setSaved({});
     try {
-      const r = await fetch("/api/mika/concierge-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: value }) });
+      const here = locationOn ? await currentPosition() : null;
+      const r = await fetch("/api/mika/concierge-plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request: value, ...(here ?? {}) }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setError(j.error || "A MIKA não conseguiu agora."); return; }
       setPlan(j);
@@ -49,9 +74,11 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
           className="w-full rounded-xl border border-white/15 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500" />
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" disabled={busy || text.trim().length < 4} className="min-h-11 rounded-xl bg-violet-600 px-5 text-sm font-semibold hover:bg-violet-500 disabled:opacity-40">{busy ? "Preparando..." : "Resolver"}</button>
+          <button type="button" onClick={toggleLocation} aria-pressed={locationOn} className={`min-h-11 rounded-xl border px-3 text-xs font-semibold ${locationOn ? "border-emerald-400/60 bg-emerald-500/10 text-emerald-100" : "border-white/15 text-slate-200 hover:bg-white/10"}`}>📍 {locationOn ? "Usando sua localização" : "Usar minha localização"}</button>
           {!plan && !busy && EXAMPLES.slice(0, 3).map(x => <button key={x} type="button" onClick={() => { setText(x); void ask(x); }} className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/10">{x}</button>)}
         </div>
       </form>
+      {locationNote && <p role="status" className="mt-2 text-xs text-amber-200">{locationNote} <Link href="/meus-gostos" className="underline">Meus gostos</Link></p>}
       {error && <p role="alert" className="mt-3 text-sm text-rose-200">{error}{/limite|interações/i.test(error) && <> <Link href="/planos" className="underline">Ver planos</Link></>}</p>}
       {plan && (
         <div className="mt-4 space-y-3" aria-live="polite">
