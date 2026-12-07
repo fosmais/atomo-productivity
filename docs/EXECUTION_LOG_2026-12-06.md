@@ -641,3 +641,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - `max_output_tokens` passou de 900 para 2200 e o timeout da IA de 20 s para 40 s.
 - O teste concierge-v2 passou a copiar trip.ts junto. Ficaram 395 testes passando; a única falha é availability-regression, que ocorre só no sandbox. CI verde.
 - Risco a validar após publicar: o schema strict com `anyOf` aninhado. Se a OpenAI recusar, o Resolve mostra "indisponível". Rollback: o deploy anterior.
+
+## 73. #142 publicada — 07/12 15:06
+
+- O dono autorizou com "Publicar". Merge 0ef5d8d; deploy dpl_BbZh1wovTYTYiEqNKc6t8UafYwDt promovido e confirmado em /api/version.
+- Rollback: dpl_HLi3ZBaM2dx8UZQDFPEmEW1Qb46T.
+- Pendente: o primeiro pedido real de viagem, para validar o schema strict com `trip` na OpenAI. Depois do teste do dono, conferir os logs de /api/mika/concierge-plan.
