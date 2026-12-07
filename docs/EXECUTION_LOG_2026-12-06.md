@@ -535,3 +535,13 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Dono: "publicar #133". Mesclado; deploy dpl_A1jpjsFgaKYgRqgLVa1DvJdBVeRq promovido; /api/version confirma. Sem migração.
 - Pendente: teste real do "Peça à MIKA" pelo dono (resposta da IA em produção).
 - Rollback: dpl_3Yk18xfYBmSFz9dmrxaDfB11GTu4.
+
+## 60. Concierge: localização + pesquisa de APIs de reserva (07/12, ~00h55)
+- Teste do dono: sem endereço, a MIKA não definiu "perto de casa" e sugeriu "Definir endereço residencial"; não criou o compromisso.
+- PR #134: botão "📍 Usar minha localização" (permissão do aparelho, ~100 m, só no servidor; IA recebe apenas `hasCurrentLocation`/`@aqui`), fallback casa → localização → cidade, proibido sugerir "cadastrar endereço", calendar obrigatório com dia+hora. Sem migração. Aguarda "publicar #134".
+- Pesquisa de integrações (dez/2026):
+  - Booking.com Demand API: só para Managed Affiliate Partner com contrato e gerente de conta (sem autoatendimento).
+  - Amadeus Self-Service: encerrado em 17/07/2026; só Enterprise com contrato.
+  - Uber: Guest Rides API (Uber for Business) permite pedir corrida para terceiros, mas exige conta empresarial e a corrida é cobrada da empresa.
+  - Restaurantes no Brasil: iFood comprou a Get In e lançou "iFood Reservas" (com Get In e Tagme); Tagme/Resy; Reserve with Google só para parceiros com contrato com os restaurantes.
+  - Viável já: Google Places API (autoatendimento, pago por uso) para mostrar restaurantes/hotéis reais; programas de afiliados (Booking/Expedia) para comissão em links.
