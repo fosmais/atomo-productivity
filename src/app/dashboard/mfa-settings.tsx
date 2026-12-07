@@ -47,7 +47,7 @@ export default function MfaSettings() {
           throw new Error("Confirme o segundo fator atual antes de cadastrar outro dispositivo.");
         }
       }
-      const result = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "MYRYRA autenticador adicional" });
+      const result = await supabase.auth.mfa.enroll({ factorType: "totp", issuer: "MYRYRA", friendlyName: "MYRYRA autenticador adicional" });
       if (result.error) throw result.error;
       setCode("");
       setFactorId(result.data.id);
