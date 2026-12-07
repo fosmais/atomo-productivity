@@ -38,6 +38,11 @@ export default function MikaProfessorPage() {
   const [error, setError] = useState("");
   const [reviews, setReviews] = useState<Review[]>([]);
   const [activeReview, setActiveReview] = useState<Review | null>(null);
+  // "Uma MIKA só": /mika-professora?topic=... arrives with the subject filled in.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("topic");
+    if (t) queueMicrotask(() => setTopic(t.slice(0, 120)));
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/journeys", { cache: "no-store", signal: controller.signal })

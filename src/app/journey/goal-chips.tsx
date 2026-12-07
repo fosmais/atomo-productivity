@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+
 const GOALS = [
   "Passar no concurso público",
   "Abrir minha ONG",
@@ -13,6 +15,16 @@ const GOALS = [
 
 /** One tap fills the objective in the planner below (first-win onboarding). */
 export default function GoalChips() {
+  // "Uma MIKA só": /journey?goal=... fills the planner after it mounts.
+  useEffect(() => {
+    const goal = new URLSearchParams(window.location.search).get("goal");
+    if (!goal) return;
+    const t = window.setTimeout(() => {
+      window.dispatchEvent(new CustomEvent("myryra:prefill-goal", { detail: { goal: goal.slice(0, 160) } }));
+      document.getElementById("journey-create")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, []);
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Exemplos de sonhos">
       {GOALS.map(goal => (

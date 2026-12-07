@@ -3,17 +3,24 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fallbackHelpAnswer } from "@/lib/support/mika-knowledge";
+import AskMika from "@/app/resolve/ask-mika";
+import { saveCloudPlan } from "@/lib/plan-cloud";
 
 type Msg = { role: "user" | "assistant"; text: string };
 type TicketDraft = { subject: string; summary: string; category: "general" | "billing" };
 type Plan = { plan: string; planName: string; status: string; until: string | null; renews: boolean; paid: boolean; firstPaidAt: string | null; refundEligible: boolean };
 type Charge = { value: number; dueDate: string; overdue: boolean; invoiceUrl: string | null; pix: { payload: string; image: string | null; expiresAt: string | null } | null } | null;
+type Handoff =
+  | { route: "concierge"; request: string }
+  | { route: "lesson"; topic: string }
+  | { route: "task"; title: string; dueDate: string | null; priority: "Alta" | "Média" | "Normal" }
+  | { route: "journey"; goal: string };
 type SelfService = { kind: "pay"; plan: Plan; charge: Charge } | { kind: "plan_status" | "cancel_renewal" | "refund"; plan: Plan };
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dateBR = (iso: string | null) => iso ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso.length === 10 ? `${iso}T12:00:00-03:00` : iso)) : "";
 
 const SUGGESTIONS_GUEST = ["Quais são os planos?", "Como funciona o Modo Concurso?", "Posso pagar com Pix?"];
-const SUGGESTIONS_USER = ["Qual é o meu plano?", "Quero pagar com Pix", "Não consigo concluir uma missão", "Quero falar com o suporte"];
+const SUGGESTIONS_USER = ["Jantar sexta às 20h, italiano", "Me ensina juros compostos", "Anotar: pagar o IPVA amanhã", "Qual é o meu plano?"];
 
 /** MIKA help desk: answers first, and opens a support ticket (with the user's confirmation) when needed. */
 export default function MikaHelpDesk({ page, onStartFree }: { page: string; onStartFree?: () => void }) {
@@ -27,6 +34,8 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   const [protocol, setProtocol] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [service, setService] = useState<SelfService | null>(null);
+  const [handoff, setHandoff] = useState<Handoff | null>(null);
+  const [handoffState, setHandoffState] = useState<"" | "working" | "done" | string>("");
   const [serviceState, setServiceState] = useState<"" | "working" | "done" | "copied">("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -44,8 +53,9 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   async function ask(question: string) {
     if (loading) return;
     const next: Msg[] = [...messages, { role: "user", text: question }];
-    setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState("");
+    setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState(""); setHandoff(null); setHandoffState("");
     let svc: SelfService | null = null;
+    let route: Handoff | null = null;
     let reply = fallbackHelpAnswer(question).answer;
     let suggestion: TicketDraft | null = null;
     try {
@@ -55,6 +65,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
         if (r.ok && data?.answer) {
           reply = data.answer;
           if (data.selfService && typeof data.selfService.kind === "string") svc = data.selfService as SelfService;
+          if (data.handoff && typeof data.handoff.route === "string") route = data.handoff as Handoff;
           if (data.needsTicket && data.ticket) suggestion = { subject: data.ticket.subject, summary: data.ticket.summary, category: data.category === "billing" ? "billing" : "general" };
         }
       } else {
@@ -63,13 +74,14 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
         if (r.ok && typeof data?.reply === "string") reply = data.reply;
       }
     } catch { /* fallback answer stays */ }
-    if (!suggestion && authed && !svc) {
+    if (!suggestion && authed && !svc && !route) {
       const fb = fallbackHelpAnswer(question);
       if (fb.needsTicket) suggestion = { subject: question.slice(0, 80), summary: next.filter(m => m.role === "user").map(m => m.text).join("\n").slice(0, 1200), category: fb.category };
     }
     setMessages(m => [...m, { role: "assistant", text: reply }]);
     setTicket(suggestion);
     setService(svc);
+    setHandoff(route);
     setLoading(false);
   }
 
@@ -116,25 +128,48 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
       setMessages(m => [...m, { role: "assistant", text: `Pedido de reembolso registrado com prioridade (protocolo ${j.protocol}). Você recebe a confirmação por e-mail, e o estorno volta pelo mesmo meio de pagamento após a aprovação do time.` }]);
     } catch (e) { setServiceState(""); setError(e instanceof Error ? e.message : "Não foi possível registrar agora."); }
   }
+  async function createTask(h: Extract<Handoff, { route: "task" }>) {
+    setHandoffState("working");
+    try {
+      await saveCloudPlan("Tarefas manuais", [{ id: crypto.randomUUID(), title: h.title, priority: h.priority, dueDate: h.dueDate, completed: false }]);
+      window.dispatchEvent(new Event("myryra:tasks-updated"));
+      setHandoffState("done");
+    } catch (e) { setHandoffState(e instanceof Error ? e.message : "Não foi possível criar a tarefa."); }
+  }
   async function copyPix(payload: string) {
     try { await navigator.clipboard.writeText(payload); setServiceState("copied"); } catch { setError("Não consegui copiar. Selecione o código e copie manualmente."); }
   }
 
   const suggestions = authed ? SUGGESTIONS_USER : SUGGESTIONS_GUEST;
-  const welcome: Msg = { role: "assistant", text: authed ? "Oi! Sou a MIKA 💜 Me conte o que está acontecendo. Se eu não resolver, abro um chamado com o nosso time pra você." : "Oi! Sou a MIKA 💜 Posso tirar dúvidas sobre a MYRYRA, os planos e como começar." };
+  const welcome: Msg = { role: "assistant", text: authed ? "Oi! Sou a MIKA 💜 Peça o que precisar: um jantar, uma aula, uma tarefa, um novo sonho ou ajuda com a sua conta. Se eu não resolver, abro um chamado com o time." : "Oi! Sou a MIKA 💜 Posso tirar dúvidas sobre a MYRYRA, os planos e como começar." };
   const shown = authed === null ? messages : [welcome, ...messages];
   return (
     <div className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-4 z-50 lg:bottom-6 lg:right-6">
       {open && (
-        <section id="mika-help-desk" role="dialog" aria-label="Ajuda e suporte da MIKA" className="mb-3 flex h-[min(600px,calc(100dvh-9rem))] w-[min(92vw,400px)] flex-col overflow-hidden rounded-2xl border border-violet-400/35 bg-[#100d22] text-sm text-slate-100 shadow-2xl shadow-violet-950/60">
+        <section id="mika-help-desk" role="dialog" aria-label="Ajuda e suporte da MIKA" className="mb-3 flex h-[min(600px,calc(100dvh-9rem))] w-[min(94vw,420px)] flex-col overflow-hidden rounded-2xl border border-violet-400/35 bg-[#100d22] text-sm text-slate-100 shadow-2xl shadow-violet-950/60">
           <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
             <img src="/myka-transparente.png" alt="" className="h-9 w-9 rounded-full bg-violet-500/15 object-contain" />
-            <div className="min-w-0 flex-1"><p className="font-semibold">MIKA</p><p className="text-xs text-emerald-300">● {authed ? "Resolve dúvidas e abre chamados" : "Tira dúvidas sobre a MYRYRA"}</p></div>
+            <div className="min-w-0 flex-1"><p className="font-semibold">MIKA</p><p className="text-xs text-emerald-300">● {authed ? "Peça qualquer coisa: resolver, aprender, anotar, planejar ou suporte" : "Tira dúvidas sobre a MYRYRA"}</p></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Fechar ajuda" className="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10">✕</button>
           </header>
           <div role="log" aria-live="polite" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
             {shown.map((m, i) => <p key={i} className={m.role === "user" ? "ml-8 rounded-2xl rounded-br-sm bg-violet-600/60 px-3 py-2 text-white" : "mr-6 rounded-2xl rounded-bl-sm bg-white/[0.06] px-3 py-2"}>{m.text}</p>)}
             {loading && <p className="mr-6 w-16 rounded-2xl bg-white/[0.06] px-3 py-2 text-slate-400" aria-label="MIKA digitando">•••</p>}
+            {handoff && authed && (
+              handoff.route === "concierge" ? <AskMika key={handoff.request} initial={handoff.request} compact autoAsk />
+              : <div className="rounded-2xl border border-violet-400/40 bg-violet-500/[0.08] p-3 text-sm">
+                  {handoff.route === "lesson" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">✎ Ensina</p><p className="mt-1 font-semibold">Aula: {handoff.topic}</p>
+                    <Link href={`/mika-professora?topic=${encodeURIComponent(handoff.topic)}`} className="mt-2 flex h-10 items-center justify-center rounded-lg bg-violet-600 font-semibold">Começar a aula</Link></>}
+                  {handoff.route === "journey" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">◈ Planeja</p><p className="mt-1 font-semibold">Novo sonho: {handoff.goal}</p>
+                    <p className="text-xs text-slate-300">A MIKA monta a jornada com missões semanais e a primeira cabe no seu dia de hoje.</p>
+                    <Link href={`/journey?goal=${encodeURIComponent(handoff.goal)}#journey-create`} className="mt-2 flex h-10 items-center justify-center rounded-lg bg-violet-600 font-semibold">Montar meu plano</Link></>}
+                  {handoff.route === "task" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">▦ Organiza</p><p className="mt-1 font-semibold">✅ {handoff.title}</p>
+                    <p className="text-xs text-slate-300">{handoff.dueDate ? `Para ${dateBR(handoff.dueDate)}` : "Sem data"} · prioridade {handoff.priority}</p>
+                    {handoffState === "done" ? <p className="mt-2 text-emerald-200">Tarefa criada ✓ <Link href="/dashboard#vyra-tasks" className="underline">Ver no Organiza</Link></p>
+                      : <button type="button" disabled={handoffState === "working"} onClick={() => void createTask(handoff)} className="mt-2 h-10 w-full rounded-lg bg-violet-600 font-semibold disabled:opacity-50">{handoffState === "working" ? "Criando..." : "Criar tarefa"}</button>}
+                    {handoffState && handoffState !== "done" && handoffState !== "working" && <p role="alert" className="mt-1 text-xs text-rose-200">{handoffState}</p>}</>}
+                </div>
+            )}
             {service && authed && (
               <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/[0.07] p-3 text-sm">
                 <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">Sua conta</p>
