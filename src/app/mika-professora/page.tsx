@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import UniverseNav from "@/components/universe-nav";
 import PlanetHeader, { PAGE_WIDTH } from "@/components/planet-header";
+import SpeakPractice from "@/components/speak-practice";
+import { detectLanguage } from "@/lib/learning/speech";
 
 type Session = { id: string; journey_id: string | null; topic: string; level: string; status: string; created_at: string; duration_minutes?: number; scheduled_at?: string | null };
 type Message = { role: "user" | "assistant"; content: string };
 type Journey = { id: string; title: string; status: string };
 type Review = { id: string; stage: number; dueAt: string; sessionId: string; topic: string; level: string; journeyId: string | null; durationMinutes: number | null };
 const REVIEW_DAYS: Record<number, number> = { 1: 1, 2: 3, 3: 7 };
+type Subject = { topic: string; mastery: number; lessons: number; reviewsDone: number; suggestedLevel: string; nextStep: string };
 type Lesson = { title: string; objective: string; durationMinutes: number; activities: string[]; assessment: string };
 
 export default function MikaProfessorPage() {
@@ -38,6 +41,13 @@ export default function MikaProfessorPage() {
   const [error, setError] = useState("");
   const [reviews, setReviews] = useState<Review[]>([]);
   const [activeReview, setActiveReview] = useState<Review | null>(null);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  // Progress per subject (lessons + spaced reviews), refreshed when the lesson list changes.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/mika/lessons/progress", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (alive && Array.isArray(j?.subjects)) setSubjects(j.subjects); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [sessions.length, reviews.length]);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/journeys", { cache: "no-store", signal: controller.signal })
@@ -277,6 +287,7 @@ export default function MikaProfessorPage() {
           <h2 className="text-lg font-semibold">{lesson.title}</h2>
           <p className="text-sm text-slate-300">{lesson.objective} · {lesson.durationMinutes} minutos</p>
           <ol className="list-inside list-decimal space-y-2 text-sm">{lesson.activities.map((a, i) => <li key={i}>{a}</li>)}</ol>
+          <SpeakPractice text={[lesson.objective, ...lesson.activities].join("\n")} lang={detectLanguage(topic)} />
           <p className="text-sm text-violet-200">{lesson.assessment}</p>
           <p className="text-xs text-slate-400">A conversa é interativa. Para agendar a aula, utilize os controles de data e horário acima.</p>
         </section>}
@@ -302,6 +313,7 @@ export default function MikaProfessorPage() {
           <div className="max-h-80 space-y-2 overflow-y-auto" aria-live="polite">
             {messages.map((m, i) => <div key={i} className={m.role === "user" ? "rounded-xl bg-violet-800/50 p-3 text-sm" : "rounded-xl bg-slate-800 p-3 text-sm whitespace-pre-wrap"}>
               <strong>{m.role === "user" ? "Você" : "MIKA"}</strong><p className="mt-1">{m.content}</p>
+              {m.role === "assistant" && <SpeakPractice text={m.content} lang={detectLanguage(topic)} />}
             </div>)}
           </div>
 
@@ -394,6 +406,19 @@ export default function MikaProfessorPage() {
         </section>}
         </div>
         <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-2">
+        {subjects.length > 0 && <section aria-labelledby="progress-title" className="rounded-2xl border border-sky-300/30 bg-sky-400/[0.06] p-5">
+          <h2 id="progress-title" className="font-semibold">📈 Seu progresso</h2>
+          <p className="mt-1 text-xs text-slate-400">Aulas + revisões em 1, 3 e 7 dias = domínio do assunto.</p>
+          <ul className="mt-3 space-y-3">
+            {subjects.map(sub => <li key={sub.topic}>
+              <button type="button" disabled={busy || chatBusy} onClick={() => { setTopic(sub.topic); setLevel(sub.suggestedLevel); setLesson(null); setMessages([]); setSessionId(""); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="w-full text-left disabled:opacity-60">
+                <span className="flex items-baseline justify-between gap-2 text-sm"><span className="truncate font-medium">{sub.topic}</span><span className="shrink-0 text-xs text-sky-200">{sub.mastery}%</span></span>
+                <span className="mt-1 block h-2 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" style={{ width: `${Math.max(4, sub.mastery)}%` }} /></span>
+                <span className="mt-1 block text-[11px] text-slate-400">{sub.lessons} aula{sub.lessons === 1 ? "" : "s"} · {sub.reviewsDone} revis{sub.reviewsDone === 1 ? "ão" : "ões"} · {sub.nextStep} · próximo nível: {sub.suggestedLevel}</span>
+              </button>
+            </li>)}
+          </ul>
+        </section>}
         {<details className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
           <summary className="cursor-pointer font-semibold">Minhas aulas {sessions.length > 0 ? `(${sessions.length})` : ""}</summary>
           {historyError && <p className="text-sm text-amber-300">{historyError}</p>}
