@@ -545,3 +545,8 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - Uber: Guest Rides API (Uber for Business) permite pedir corrida para terceiros, mas exige conta empresarial e a corrida é cobrada da empresa.
   - Restaurantes no Brasil: iFood comprou a Get In e lançou "iFood Reservas" (com Get In e Tagme); Tagme/Resy; Reserve with Google só para parceiros com contrato com os restaurantes.
   - Viável já: Google Places API (autoatendimento, pago por uso) para mostrar restaurantes/hotéis reais; programas de afiliados (Booking/Expedia) para comissão em links.
+
+## 61. #134 publicado + Google Places (PR #135) (07/12, ~01h00)
+- Dono: "publicar #134" → mesclado; deploy dpl_8iAsMzDitiacmhNdtNLKAH2SqfaR promovido (/api/version confirma). Rollback: dpl_A1jpjsFgaKYgRqgLVa1DvJdBVeRq.
+- Dono aprovou Google Places. PR #135: lugares reais (nota, aberto agora, preço, endereço) com Mapa/Uber/Ligar/Site/Agendar aqui; máx. 2 buscas por pedido; Google nunca recebe endereços salvos (só termos + posição ~100 m ou cidade); atribuição exibida; sem a chave nada muda.
+- Pendente do dono: criar chave no Google Cloud (Places API (New)), restringir à API, limitar cota diária e orçamento, colocar `GOOGLE_PLACES_API_KEY` no Vercel; depois "publicar #135".
