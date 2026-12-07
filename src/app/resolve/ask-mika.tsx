@@ -9,6 +9,7 @@ type Action =
   | { kind: "restaurants" | "hotel" | "route" | "uber" | "whatsapp" | "search"; label: string; href: string; places?: Place[] }
   | { kind: "calendar"; label: string; event: { title: string; startsAt: string; endsAt: string; location: string | null } };
 type Plan = { summary: string; steps: string[]; actions: Action[] };
+type LinkAction = Exclude<Action, { kind: "calendar" }>;
 
 const ICON: Record<Action["kind"], string> = { restaurants: "🍽️", hotel: "🏨", route: "🗺️", uber: "🚗", whatsapp: "💬", search: "🔎", calendar: "📅" };
 const EXAMPLES = ["Jantar sexta às 20h, algo italiano perto de casa", "Vou a BH quinta e volto sábado, preciso de hotel", "Marcar dentista terça às 15h e chegar no horário", "Convidar amigos para um churrasco no domingo"];
@@ -84,10 +85,10 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
       {locationNote && <p role="status" className="mt-2 text-xs text-amber-200">{locationNote} <Link href="/meus-gostos" className="underline">Meus gostos</Link></p>}
       {error && <p role="alert" className="mt-3 text-sm text-rose-200">{error}{/limite|interações/i.test(error) && <> <Link href="/planos" className="underline">Ver planos</Link></>}</p>}
       {plan && (() => {
-        const quick = plan.actions.map((a, i) => ({ a, i })).filter(({ a }) => a.kind !== "calendar" && !(("places" in a) && a.places?.length));
-        const groups = plan.actions.map((a, i) => ({ a, i })).filter(({ a }) => a.kind !== "calendar" && "places" in a && a.places && a.places.length > 0) as { a: Extract<Action, { kind: "restaurants" }>; i: number }[];
-        const whats = plan.actions.find((a): a is Extract<Action, { kind: "whatsapp" }> => a.kind === "whatsapp");
-        const pick = chosen ? (plan.actions[chosen.a] as Extract<Action, { kind: "restaurants" }>).places?.[chosen.p] ?? null : null;
+        const quick = plan.actions.map((a, i) => ({ a, i })).filter((x): x is { a: LinkAction; i: number } => x.a.kind !== "calendar" && !("places" in x.a && x.a.places?.length));
+        const groups = plan.actions.map((a, i) => ({ a, i })).filter((x): x is { a: LinkAction; i: number } => x.a.kind !== "calendar" && "places" in x.a && Boolean(x.a.places?.length));
+        const whats = plan.actions.find((a): a is LinkAction => a.kind === "whatsapp");
+        const pick = chosen ? (plan.actions[chosen.a] as LinkAction).places?.[chosen.p] ?? null : null;
         const inviteHref = (place: Place) => {
           let base = "";
           try { base = whats ? new URL(whats.href).searchParams.get("text") ?? "" : ""; } catch { base = ""; }
@@ -102,7 +103,7 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
 
             {quick.length > 0 && (
               <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-                {quick.map(({ a, i }) => a.kind !== "calendar" && <a key={i} href={a.href} target="_blank" rel="noopener noreferrer" className={chip}><span aria-hidden="true">{ICON[a.kind]}</span>{a.label}</a>)}
+                {quick.map(({ a, i }) => <a key={i} href={a.href} target="_blank" rel="noopener noreferrer" className={chip}><span aria-hidden="true">{ICON[a.kind]}</span>{a.label}</a>)}
               </div>
             )}
 
@@ -145,7 +146,7 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
                 {calendar && <p className="text-xs text-slate-300">{when(calendar.event.startsAt)}</p>}
                 <div className="mt-3 grid grid-cols-2 gap-2 text-sm font-semibold">
                   {calendar && (saved.pick === "done"
-                    ? <p className="col-span-2 rounded-xl bg-emerald-500/20 p-3 text-center text-xs text-emerald-100">Na agenda ✓ A MIKA vai avisar a hora de sair. <Link href="/hoje" className="underline">Ver Hoje</Link></p>
+                    ? <p className="col-span-2 rounded-xl bg-emerald-500/20 p-3 text-center text-xs text-emerald-100">Na agenda ✓ Ele aparece em Organiza → Agenda, e no dia a MIKA avisa a hora de sair. <Link href="/dashboard#vyra-calendar" className="underline">Ver na agenda</Link></p>
                     : <button type="button" disabled={saved.pick === "saving"} onClick={() => void addToAgenda("pick", { ...calendar.event, title: `${calendar.event.title} — ${pick.name}`.slice(0, 120), location: pick.address ?? pick.name })} className="col-span-2 min-h-12 rounded-xl bg-emerald-500 text-emerald-950 disabled:opacity-50">{saved.pick === "saving" ? "Agendando..." : "📅 Agendar aqui"}</button>)}
                   <a href={pick.uberUrl} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10">🚗 Uber</a>
                   {pick.phone ? <a href={`tel:${pick.phone.replace(/[^\d+]/g, "")}`} className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10">📞 Reservar</a>
@@ -161,7 +162,7 @@ export default function AskMika({ initial = "" }: { initial?: string }) {
             {calendar && !groups.length && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-500/[0.07] p-3">
                 <div><p className="text-sm font-semibold">📅 {calendar.event.title}</p><p className="text-xs text-slate-300">{when(calendar.event.startsAt)}{calendar.event.location ? ` · ${calendar.event.location}` : ""}</p></div>
-                {saved.cal === "done" ? <p className="text-xs text-emerald-200">Na agenda ✓ <Link href="/hoje" className="underline">Ver Hoje</Link></p>
+                {saved.cal === "done" ? <p className="text-xs text-emerald-200">Na agenda ✓ <Link href="/dashboard#vyra-calendar" className="underline">Ver na agenda</Link></p>
                   : <button type="button" disabled={saved.cal === "saving"} onClick={() => void addToAgenda("cal", calendar.event)} className="min-h-10 rounded-xl bg-emerald-500 px-4 text-xs font-semibold text-emerald-950 disabled:opacity-50">{saved.cal === "saving" ? "Adicionando..." : "Adicionar à agenda"}</button>}
               </div>
             )}

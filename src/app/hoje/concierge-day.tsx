@@ -7,7 +7,8 @@ import PushToggle from "@/components/push-toggle";
 
 type Departure = { id: string; title: string; startsAt: string; location: string; leaveAt: string; travel: number; margin: number; estimated: boolean; checklist: string[] };
 type Prep = { id: string; title: string; startsAt: string; location: string | null; checklist: string[] };
-type Data = { departures: Departure[]; prepare: Prep[]; weather: { place: string; advice: string[] } | null; hasCity: boolean; hasTravel: boolean };
+type Upcoming = { id: string; title: string; startsAt: string; location: string | null };
+type Data = { departures: Departure[]; prepare: Prep[]; upcoming?: Upcoming[]; weather: { place: string; advice: string[] } | null; hasCity: boolean; hasTravel: boolean };
 
 const hhmm = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const enc = encodeURIComponent;
@@ -23,7 +24,7 @@ export default function ConciergeDay() {
   }, []);
 
   if (!data) return null;
-  const empty = !data.weather && !data.departures.length && !data.prepare.length;
+  const empty = !data.weather && !data.departures.length && !data.prepare.length && !data.upcoming?.length;
   return (
     <section aria-labelledby="concierge-day-title" className="rounded-2xl border border-sky-300/30 bg-sky-400/[0.06] p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -52,6 +53,19 @@ export default function ConciergeDay() {
         </article>
       ))}
 
+      {data.upcoming && data.upcoming.length > 0 && (
+        <div className="mt-4">
+          <div className="flex items-baseline justify-between"><h3 className="text-sm font-semibold">📅 Próximos compromissos</h3><Link href="/dashboard#vyra-calendar" className="text-xs text-sky-200 underline">Ver agenda</Link></div>
+          <ul className="mt-2 divide-y divide-white/5 rounded-xl border border-white/10 bg-[#0b1124]">
+            {data.upcoming.map(u => (
+              <li key={u.id} className="flex items-center gap-3 px-3 py-2.5 text-sm">
+                <span className="w-24 shrink-0 text-xs capitalize text-sky-200">{new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "short", day: "2-digit", month: "2-digit" }).format(new Date(u.startsAt))} · {hhmm(u.startsAt)}</span>
+                <span className="min-w-0 flex-1 truncate">{u.title}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {empty && <p className="mt-2 text-sm text-slate-300">Nenhum compromisso com endereço hoje. Quando tiver, a MIKA mostra aqui a hora de sair e o que levar.</p>}
       <PushToggle />
       {(!data.hasCity || !data.hasTravel) && <p className="mt-3 text-xs text-slate-400">{!data.hasCity ? "Diga sua cidade para ver o tempo do dia. " : ""}{!data.hasTravel ? "Informe quanto tempo costuma levar para a hora de sair ficar mais precisa. " : ""}<Link href="/meus-gostos" className="text-sky-200 underline">Ajustar em Meus gostos</Link></p>}
