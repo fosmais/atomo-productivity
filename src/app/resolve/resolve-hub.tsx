@@ -102,7 +102,7 @@ export default function ResolveHub() {
         <span aria-hidden="true">→</span>
       </Link>
 
-      <p className="px-2 text-center text-xs text-slate-500">Em breve: MIKA no WhatsApp e reservas confirmadas com parceiros.</p>
+      <p className="px-2 text-center text-xs text-slate-500">A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente. Em breve: MIKA no WhatsApp e reservas com parceiros.</p>
     </div>
   );
 }
