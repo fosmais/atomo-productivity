@@ -3,7 +3,8 @@ import OpenAI from "openai";
 import { noStore, readSmallJson, requireUser } from "@/lib/supabase/route-auth";
 import { checkConciergeRateLimit } from "@/lib/rate-limit";
 import { tastesForPrompt, validateTastes, type Tastes } from "@/lib/tastes/schema";
-import { ACTION_KINDS, buildPlan, type Here, type RawPlan } from "@/lib/concierge/plan";
+import { ACTION_KINDS, buildPlan, uberTo, type Here, type Plan, type RawPlan } from "@/lib/concierge/plan";
+import { placesConfigured, searchPlaces } from "@/lib/concierge/places";
 
 const nullableString = { type: ["string", "null"] };
 const nullableInt = { type: ["integer", "null"] };
@@ -92,8 +93,23 @@ export async function POST(request: Request) {
     let raw: RawPlan;
     try { raw = JSON.parse(response.output_text ?? ""); }
     catch { return NextResponse.json({ error: "A MIKA não conseguiu montar o plano. Tente reformular." }, { status: 503, headers: noStore }); }
-    return NextResponse.json(buildPlan(raw, tastes, Date.now(), here), { headers: noStore });
+    const plan = await withPlaces(buildPlan(raw, tastes, Date.now(), here), here);
+    return NextResponse.json(plan, { headers: noStore });
   } catch {
     return NextResponse.json({ error: "A MIKA está indisponível agora. Tente em instantes." }, { status: 503, headers: noStore });
   }
+}
+
+/** Real places from Google for the first restaurant and hotel actions (max 2 searches); internal search terms removed. */
+async function withPlaces(plan: Plan, here: Here): Promise<Plan> {
+  const done = new Set<string>();
+  const actions = await Promise.all(plan.actions.map(async a => {
+    if (a.kind === "calendar" || !("search" in a) || !a.search) return a;
+    const { search, ...rest } = a;
+    if (!placesConfigured() || done.has(search.kind)) return rest;
+    done.add(search.kind);
+    const found = await searchPlaces({ query: search.query, near: search.kind === "restaurant" ? here : null, city: search.city, kind: search.kind });
+    return found.length ? { ...rest, places: found.map(p => ({ ...p, uberUrl: uberTo(p.address ?? p.name) })) } : rest;
+  }));
+  return { ...plan, actions };
 }
