@@ -526,3 +526,7 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - ✅ **Fluxo de cobrança validado de ponta a ponta**: pagamento Pix de R$ 49,90 → aviso do Asaas → sincronização → Premium ativo até 10/01/2027 (billing_payment_activations + billing_subscriptions premium/active/asaas).
 - Problema de tela: /planos seguia mostrando "Assinar Premium" para quem já é Premium → PR #132 mostra "Seu plano atual". CI pendente; aguarda "publicar".
 - Concierge: dono relatou que "Meus gostos" salva mas nada visível acontece (os gostos só alimentam a conversa com a MIKA no Organiza). Proposta de Concierge v2 apresentada.
+
+## 58. #132 publicado + Concierge v2 (PR #133) (07/12, ~00h40)
+- #132 (plano atual na página de Planos) mesclado e publicado: dpl_3Yk18xfYBmSFz9dmrxaDfB11GTu4 (/api/version confirma). Rollback: dpl_GEnhj4gjQs2wMnYh5Z8L28C5xffS.
+- Concierge v2 (PR #133, CI verde): "Peça à MIKA" no Resolve → plano + ações prontas (restaurantes, hotel, rota, Uber, WhatsApp, Adicionar à agenda). Links montados no servidor; endereços nunca vão à IA (@casa/@trabalho); eventos validados; conta no limite diário da MIKA. Resolve mostra favoritos e gostos; Meus gostos mostra pedidos prontos após salvar. Sem migração. Aguarda "publicar #133".
