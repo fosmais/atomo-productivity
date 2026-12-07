@@ -453,3 +453,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Geração das chaves pelo agente foi **bloqueada pela política de segurança** (segredos ficam com o dono). Sem as chaves o recurso fica desligado (botão oculto, despachante sem efeito).
 - Próximos passos do dono: gerar as chaves no próprio navegador, colocar `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `PUSH_CRON_SECRET` no Vercel (Production) e o segredo `myryra_push_cron_secret` no Vault do Supabase PROD. Depois: migração `push_scheduler` + novo deploy.
 - Rollback: dpl_2AzHn51ENyiFqNiNCgcDF3ERJLSs (#127).
+
+## 46. Android: site pronto para a Google Play (PR #129, 06/12, ~21h15)
+- Decisão do dono: **empacotar o site como app (TWA)**; ainda não tem conta na Play.
+- Achado: não existia "Excluir minha conta" (exigência da Play e da LGPD). Criado /excluir-conta + /api/me/delete-account (confirmação EXCLUIR, login recente, 2ª etapa, bloqueia assinatura paga ativa). Cascata testada no HML (D1 PASS). Única FK sem cascata: billing_financial_care_audit.actor_id (atores de suporte) → erro tratado com contato do suporte.
+- Manifesto completo + ícones (adaptável), service worker global com tela offline (sem cache), assetlinks via `ANDROID_TWA_SHA256`, detecção do app (`/hoje?app=android`) escondendo contratação (UI e API).
+- `apps/android-twa/twa-manifest.json` e `docs/ANDROID_PLAY_LAUNCH.md`. Recomendação: conta de organização (CNPJ + D-U-N-S) para evitar o teste fechado de 12 pessoas/14 dias.
+- CI verde. Aguarda "publicar #129".
