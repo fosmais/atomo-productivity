@@ -125,7 +125,11 @@ export default function MikaProfessorPage() {
   }
 
   /** On the phone, lessons open in the "Nova aula" tab. */
-  function goLesson() { if (window.location.hash !== "#aula") window.location.hash = "aula"; }
+  function goLesson() {
+    if (window.location.hash === "#aula") return;
+    window.history.replaceState(window.history.state, "", "#aula");
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
   async function resumeSession(session: Session) {
     goLesson();
     if (historyBusy || chatBusy || busy) return;
