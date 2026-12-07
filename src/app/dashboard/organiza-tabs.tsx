@@ -1,6 +1,7 @@
 "use client";
 
 import GlobalSearch from "./global-search";
+import PlanetHeader from "@/components/planet-header";
 import { useVyraNavigation } from "./vyra-module-context";
 
 export const ORGANIZA_SECTIONS = [
@@ -14,10 +15,7 @@ export default function OrganizaTabs() {
   const { activeModule, navigateTo } = useVyraNavigation();
   return (
     <div className="mb-5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="text-xs font-bold uppercase tracking-[.2em] text-violet-300">▦ Organiza</p><h1 className="mt-1 text-2xl font-bold">Sua vida organizada</h1></div>
-        <GlobalSearch />
-      </div>
+      <PlanetHeader planet="organiza" title="Sua vida organizada" subtitle="Tarefas, agenda e sua conta em um só lugar." actions={<GlobalSearch />} />
       <nav aria-label="Seções do Organiza" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {ORGANIZA_SECTIONS.map(s => (
           <button key={s.id} type="button" onClick={() => navigateTo(s.id)} aria-current={activeModule === s.id ? "page" : undefined}

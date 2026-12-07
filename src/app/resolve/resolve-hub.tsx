@@ -40,8 +40,9 @@ export default function ResolveHub() {
   const restaurants = `https://www.google.com/maps/search/?api=1&query=${enc(`${food || "restaurantes"} em ${foodCity}`)}`;
 
   return (
-    <div className="space-y-4">
-      <AskMika key={ask} initial={ask} />
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="min-w-0"><AskMika key={ask} initial={ask} /></div>
+      <aside className="min-w-0 space-y-4">
 
       {tastes?.favorites && tastes.favorites.length > 0 && (
         <section aria-labelledby="fav-title">
@@ -103,6 +104,7 @@ export default function ResolveHub() {
       </Link>
 
       <p className="px-2 text-center text-xs text-slate-500">A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente. Em breve: MIKA no WhatsApp e reservas com parceiros.</p>
+      </aside>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import JourneyTrail from "./journey-trail";
 import MikaHelpDesk from "@/components/mika-help-desk";
 import GoalChips from "./goal-chips";
 import UniverseNav from "@/components/universe-nav";
+import { PAGE_WIDTH } from "@/components/planet-header";
 import TodayBriefing from "./today-briefing";
 
 async function JourneyContent() {
@@ -28,7 +29,7 @@ async function JourneyContent() {
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="planeja" />
-      <div className="mx-auto max-w-7xl space-y-5">
+      <div className={`${PAGE_WIDTH} space-y-5`}>
         {returning ? (
           <header className="relative isolate flex items-center gap-4 overflow-hidden rounded-[24px] border border-violet-400/30 bg-gradient-to-br from-[#26104d] via-[#151330] to-[#0b1124] p-4 sm:p-6">
             <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-fuchsia-500/20 blur-3xl" />

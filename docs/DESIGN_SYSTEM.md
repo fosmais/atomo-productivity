@@ -23,3 +23,10 @@ Decidido em 06/12/2026 após feedback do dono ("precisa definir o padrão de cor
 ## Formas
 - Cartões `rounded-2xl`, botões `rounded-xl`, chips/abas `rounded-full`.
 - Alvos de toque com pelo menos 40–44 px de altura.
+
+## Layout padrão de página (07/12/2026)
+- **Largura única:** todo planeta e página interna usa `PAGE_WIDTH` (`mx-auto w-full max-w-6xl`, de `src/components/planet-header.tsx`). A barra superior (UniverseNav) usa a mesma largura: o logo começa onde o conteúdo começa.
+- **Cabeçalho único:** `<PlanetHeader planet=… title=… subtitle=… actions=… />` — ícone + nome do planeta, título, uma frase, ações à direita. Não criar cabeçalhos próprios.
+- **Desktop (lg+):** conteúdo principal à esquerda (`minmax(0,1fr)`) e coluna lateral de 360–380px à direita para contexto (Concierge do dia, revisões, favoritos). Mobile: uma coluna, na ordem de importância.
+- **Formulários e páginas de leitura:** dentro de `PAGE_WIDTH`, limitar o bloco a `max-w-3xl` alinhado à esquerda (nunca centralizar em uma coluna estreita).
+- **Fundo:** `#070b1a` em todas as páginas; espaçamento externo `px-3 sm:px-6`, `pt-5 lg:pt-0`.
