@@ -6,9 +6,14 @@ import { fallbackHelpAnswer } from "@/lib/support/mika-knowledge";
 
 type Msg = { role: "user" | "assistant"; text: string };
 type TicketDraft = { subject: string; summary: string; category: "general" | "billing" };
+type Plan = { plan: string; planName: string; status: string; until: string | null; renews: boolean; paid: boolean; firstPaidAt: string | null; refundEligible: boolean };
+type Charge = { value: number; dueDate: string; overdue: boolean; invoiceUrl: string | null; pix: { payload: string; image: string | null; expiresAt: string | null } | null } | null;
+type SelfService = { kind: "pay"; plan: Plan; charge: Charge } | { kind: "plan_status" | "cancel_renewal" | "refund"; plan: Plan };
+const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const dateBR = (iso: string | null) => iso ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso.length === 10 ? `${iso}T12:00:00-03:00` : iso)) : "";
 
 const SUGGESTIONS_GUEST = ["Quais são os planos?", "Como funciona o Modo Concurso?", "Posso pagar com Pix?"];
-const SUGGESTIONS_USER = ["Não consigo concluir uma missão", "Como gero meu certificado?", "Quero falar com o suporte"];
+const SUGGESTIONS_USER = ["Qual é o meu plano?", "Quero pagar com Pix", "Não consigo concluir uma missão", "Quero falar com o suporte"];
 
 /** MIKA help desk: answers first, and opens a support ticket (with the user's confirmation) when needed. */
 export default function MikaHelpDesk({ page, onStartFree }: { page: string; onStartFree?: () => void }) {
@@ -21,6 +26,8 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   const [sending, setSending] = useState(false);
   const [protocol, setProtocol] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [service, setService] = useState<SelfService | null>(null);
+  const [serviceState, setServiceState] = useState<"" | "working" | "done" | "copied">("");
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +44,8 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   async function ask(question: string) {
     if (loading) return;
     const next: Msg[] = [...messages, { role: "user", text: question }];
-    setMessages(next); setLoading(true); setError(null); setProtocol(null);
+    setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState("");
+    let svc: SelfService | null = null;
     let reply = fallbackHelpAnswer(question).answer;
     let suggestion: TicketDraft | null = null;
     try {
@@ -46,6 +54,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
         const data = await r.json().catch(() => null);
         if (r.ok && data?.answer) {
           reply = data.answer;
+          if (data.selfService && typeof data.selfService.kind === "string") svc = data.selfService as SelfService;
           if (data.needsTicket && data.ticket) suggestion = { subject: data.ticket.subject, summary: data.ticket.summary, category: data.category === "billing" ? "billing" : "general" };
         }
       } else {
@@ -54,12 +63,13 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
         if (r.ok && typeof data?.reply === "string") reply = data.reply;
       }
     } catch { /* fallback answer stays */ }
-    if (!suggestion && authed) {
+    if (!suggestion && authed && !svc) {
       const fb = fallbackHelpAnswer(question);
       if (fb.needsTicket) suggestion = { subject: question.slice(0, 80), summary: next.filter(m => m.role === "user").map(m => m.text).join("\n").slice(0, 1200), category: fb.category };
     }
     setMessages(m => [...m, { role: "assistant", text: reply }]);
     setTicket(suggestion);
+    setService(svc);
     setLoading(false);
   }
 
@@ -85,6 +95,31 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
     finally { setSending(false); }
   }
 
+  async function cancelRenewal() {
+    setServiceState("working"); setError(null);
+    try {
+      const r = await fetch("/api/billing/subscription/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: true }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Não foi possível cancelar agora.");
+      setServiceState("done");
+      setMessages(m => [...m, { role: "assistant", text: "Pronto: a renovação foi cancelada. Você continua com o plano até o fim do período já pago e não haverá novas cobranças. 💜" }]);
+    } catch (e) { setServiceState(""); setError(e instanceof Error ? e.message : "Não foi possível cancelar agora."); }
+  }
+  async function requestRefund(plan: Plan) {
+    setServiceState("working"); setError(null);
+    try {
+      const message = `Pedido de reembolso dentro de 7 dias (direito de desistência).\nPlano: ${plan.planName}\nPrimeiro pagamento: ${dateBR(plan.firstPaidAt)}\nAcesso até: ${dateBR(plan.until)}\nSolicitado pela MIKA no chat.`;
+      const r = await fetch("/api/support/tickets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subject: `Reembolso (7 dias) — Plano ${plan.planName}`, message, category: "billing" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.protocol) throw new Error(j.error || "Não foi possível registrar agora.");
+      setServiceState("done"); setProtocol(j.protocol);
+      setMessages(m => [...m, { role: "assistant", text: `Pedido de reembolso registrado com prioridade (protocolo ${j.protocol}). Você recebe a confirmação por e-mail, e o estorno volta pelo mesmo meio de pagamento após a aprovação do time.` }]);
+    } catch (e) { setServiceState(""); setError(e instanceof Error ? e.message : "Não foi possível registrar agora."); }
+  }
+  async function copyPix(payload: string) {
+    try { await navigator.clipboard.writeText(payload); setServiceState("copied"); } catch { setError("Não consegui copiar. Selecione o código e copie manualmente."); }
+  }
+
   const suggestions = authed ? SUGGESTIONS_USER : SUGGESTIONS_GUEST;
   const welcome: Msg = { role: "assistant", text: authed ? "Oi! Sou a MIKA 💜 Me conte o que está acontecendo. Se eu não resolver, abro um chamado com o nosso time pra você." : "Oi! Sou a MIKA 💜 Posso tirar dúvidas sobre a MYRYRA, os planos e como começar." };
   const shown = authed === null ? messages : [welcome, ...messages];
@@ -100,6 +135,31 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
           <div role="log" aria-live="polite" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
             {shown.map((m, i) => <p key={i} className={m.role === "user" ? "ml-8 rounded-2xl rounded-br-sm bg-violet-600/60 px-3 py-2 text-white" : "mr-6 rounded-2xl rounded-bl-sm bg-white/[0.06] px-3 py-2"}>{m.text}</p>)}
             {loading && <p className="mr-6 w-16 rounded-2xl bg-white/[0.06] px-3 py-2 text-slate-400" aria-label="MIKA digitando">•••</p>}
+            {service && authed && (
+              <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/[0.07] p-3 text-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">Sua conta</p>
+                <p className="mt-1"><strong>Plano {service.plan.planName}</strong>{service.plan.paid && service.plan.until ? <> · até {dateBR(service.plan.until)}</> : null}{service.plan.paid && <span className="text-slate-300"> · {service.plan.renews ? "renova automaticamente" : "não renova"}</span>}</p>
+                {service.kind === "pay" && (service.charge ? (
+                  <div className="mt-3 space-y-2">
+                    <p>{service.charge.overdue ? <span className="font-semibold text-rose-300">Vencida</span> : "Em aberto"}: <strong>{brl(service.charge.value)}</strong> · vencimento {dateBR(service.charge.dueDate)}</p>
+                    {service.charge.pix?.image && <img src={`data:image/png;base64,${service.charge.pix.image}`} alt="QR code Pix para pagamento" className="h-40 w-40 rounded-lg bg-white p-1" />}
+                    {service.charge.pix && <button type="button" onClick={() => void copyPix(service.charge!.pix!.payload)} className="h-9 w-full rounded-lg bg-emerald-500 text-sm font-semibold text-emerald-950">{serviceState === "copied" ? "Código Pix copiado ✓" : "Copiar Pix copia e cola"}</button>}
+                    {service.charge.invoiceUrl && <a href={service.charge.invoiceUrl} target="_blank" rel="noopener noreferrer" className="block text-center text-xs text-violet-200 underline">Pagar com cartão ou boleto (página segura do Asaas)</a>}
+                    <p className="text-[11px] text-slate-400">Assim que o pagamento for confirmado, seu plano é liberado automaticamente.</p>
+                  </div>
+                ) : <p className="mt-2 text-slate-300">{service.plan.paid ? "Não há cobrança em aberto. Está tudo em dia! 🎉" : "Você está no plano Free, sem cobranças."} {!service.plan.paid && <Link href="/planos" className="text-violet-200 underline">Ver planos</Link>}</p>)}
+                {service.kind === "plan_status" && !service.plan.paid && <p className="mt-2 text-slate-300">Para mais jornadas e conversas com a MIKA, <Link href="/planos" className="text-violet-200 underline">veja os planos</Link>.</p>}
+                {service.kind === "cancel_renewal" && (!service.plan.paid ? <p className="mt-2 text-slate-300">Você está no plano Free: não há renovação para cancelar.</p>
+                  : !service.plan.renews ? <p className="mt-2 text-slate-300">A renovação já está cancelada. Você usa o plano até {dateBR(service.plan.until)}.</p>
+                  : serviceState === "done" ? <p className="mt-2 text-emerald-200">Renovação cancelada ✓</p>
+                  : <div className="mt-2 space-y-2"><p className="text-slate-300">Se cancelar, você continua com o {service.plan.planName} até {dateBR(service.plan.until)} e não haverá novas cobranças. Nada é apagado.</p>
+                      <button type="button" disabled={serviceState === "working"} onClick={() => void cancelRenewal()} className="h-9 w-full rounded-lg border border-rose-300/60 text-sm font-semibold text-rose-100 disabled:opacity-50">{serviceState === "working" ? "Cancelando..." : "Confirmar cancelamento da renovação"}</button></div>)}
+                {service.kind === "refund" && (service.plan.refundEligible ? (serviceState === "done" ? <p className="mt-2 text-emerald-200">Pedido de reembolso registrado ✓</p>
+                  : <div className="mt-2 space-y-2"><p className="text-slate-300">Você está dentro dos 7 dias do primeiro pagamento ({dateBR(service.plan.firstPaidAt)}): o reembolso é integral, pelo direito de desistência.</p>
+                      <button type="button" disabled={serviceState === "working"} onClick={() => void requestRefund(service.plan)} className="h-9 w-full rounded-lg bg-amber-400 text-sm font-semibold text-slate-900 disabled:opacity-50">{serviceState === "working" ? "Registrando..." : "Pedir reembolso"}</button></div>)
+                  : <p className="mt-2 text-slate-300">{service.plan.paid ? `O prazo de 7 dias para desistência terminou (primeiro pagamento em ${dateBR(service.plan.firstPaidAt)}). Você pode cancelar a renovação; se quiser, abro um chamado para o time avaliar.` : "Não encontrei pagamentos na sua conta."}{service.plan.paid && <> <button type="button" onClick={() => setTicket({ subject: "Pedido de reembolso fora do prazo", summary: "Pedido de reembolso após 7 dias. Avaliar caso.", category: "billing" })} className="text-violet-200 underline">Abrir chamado</button></>}</p>)}
+              </div>
+            )}
             {ticket && authed && (
               <div className="rounded-2xl border border-amber-300/40 bg-amber-300/10 p-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">Abrir chamado com o time</p>
