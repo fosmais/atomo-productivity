@@ -44,12 +44,12 @@ export default function ResolveHub() {
       <AskMika key={ask} initial={ask} />
 
       {tastes?.favorites && tastes.favorites.length > 0 && (
-        <section className="rounded-2xl border border-fuchsia-400/30 bg-fuchsia-950/20 p-5">
-          <h2 className="font-semibold">💜 Seus lugares favoritos</h2>
-          <div className="mt-2 space-y-3">
-            {tastes.favorites.slice(0, 6).map(f => (
-              <div key={f.name} className="rounded-xl border border-white/10 bg-[#0b1124] p-3">
-                <p className="text-sm font-semibold">{f.kind === "restaurante" ? "🍽️" : f.kind === "hotel" ? "🏨" : "📍"} {f.name}</p>
+        <section aria-labelledby="fav-title">
+          <h2 id="fav-title" className="mb-2 px-1 text-sm font-semibold text-slate-200">💜 Seus lugares favoritos</h2>
+          <div className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-2">
+            {tastes.favorites.slice(0, 8).map(f => (
+              <div key={f.name} className="w-64 shrink-0 snap-start rounded-2xl border border-fuchsia-400/25 bg-fuchsia-950/20 p-3">
+                <p className="truncate text-sm font-semibold">{f.kind === "restaurante" ? "🍽️" : f.kind === "hotel" ? "🏨" : "📍"} {f.name}</p>
                 <QuickTripActions title={f.name} location={f.address || `${f.name}${tastes.city ? `, ${tastes.city}` : ""}`} />
               </div>
             ))}
@@ -57,36 +57,44 @@ export default function ResolveHub() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-        <h2 className="font-semibold">🚗 Ir a algum lugar</h2>
-        <form onSubmit={e => { e.preventDefault(); setGoingTo(place.trim()); }} className="mt-3 flex gap-2">
-          <input value={place} onChange={e => setPlace(e.target.value)} maxLength={160} placeholder="Endereço ou nome do lugar" aria-label="Para onde você vai?" className={input} />
-          <button type="submit" disabled={!place.trim()} className="shrink-0 rounded-xl bg-violet-600 px-4 text-sm font-semibold disabled:opacity-40">Ir</button>
-        </form>
-        {goingTo && <QuickTripActions title={goingTo} location={goingTo} />}
-      </section>
+      <details className="group rounded-2xl border border-white/10 bg-white/[0.03]">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold text-slate-200">
+          <span>🧰 Prefere fazer você mesmo? <span className="font-normal text-slate-400">Ir a um lugar · Hotel · Onde comer</span></span>
+          <span aria-hidden="true" className="transition group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="space-y-4 p-3 pt-0">
+        <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <h2 className="font-semibold">🚗 Ir a algum lugar</h2>
+          <form onSubmit={e => { e.preventDefault(); setGoingTo(place.trim()); }} className="mt-3 flex gap-2">
+            <input value={place} onChange={e => setPlace(e.target.value)} maxLength={160} placeholder="Endereço ou nome do lugar" aria-label="Para onde você vai?" className={input} />
+            <button type="submit" disabled={!place.trim()} className="shrink-0 rounded-xl bg-violet-600 px-4 text-sm font-semibold disabled:opacity-40">Ir</button>
+          </form>
+          {goingTo && <QuickTripActions title={goingTo} location={goingTo} />}
+        </section>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-        <h2 className="font-semibold">🏨 Hospedagem</h2>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <input value={city} onChange={e => setCity(e.target.value)} maxLength={80} placeholder="Cidade" aria-label="Cidade da hospedagem" className={input + " sm:col-span-2"} />
-          <label className="text-xs text-slate-300">Entrada<input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} className={input + " mt-1"} /></label>
-          <label className="text-xs text-slate-300">Saída<input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)} className={input + " mt-1"} /></label>
-          <label className="text-xs text-slate-300">Pessoas<select value={guests} onChange={e => setGuests(Number(e.target.value))} className={input + " mt-1"}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
-        </div>
-        {!datesOk && <p role="alert" className="mt-2 text-xs text-rose-200">A saída precisa ser depois da entrada.</p>}
-        <a href={city.trim() && datesOk ? booking : undefined} aria-disabled={!city.trim() || !datesOk} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${city.trim() && datesOk ? "bg-sky-500 text-sky-950" : "pointer-events-none bg-white/10 text-slate-400"}`}>Ver hotéis disponíveis ↗</a>
-      </section>
+        <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <h2 className="font-semibold">🏨 Hospedagem</h2>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <input value={city} onChange={e => setCity(e.target.value)} maxLength={80} placeholder="Cidade" aria-label="Cidade da hospedagem" className={input + " sm:col-span-2"} />
+            <label className="text-xs text-slate-300">Entrada<input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} className={input + " mt-1"} /></label>
+            <label className="text-xs text-slate-300">Saída<input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)} className={input + " mt-1"} /></label>
+            <label className="text-xs text-slate-300">Pessoas<select value={guests} onChange={e => setGuests(Number(e.target.value))} className={input + " mt-1"}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+          </div>
+          {!datesOk && <p role="alert" className="mt-2 text-xs text-rose-200">A saída precisa ser depois da entrada.</p>}
+          <a href={city.trim() && datesOk ? booking : undefined} aria-disabled={!city.trim() || !datesOk} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${city.trim() && datesOk ? "bg-sky-500 text-sky-950" : "pointer-events-none bg-white/10 text-slate-400"}`}>Ver hotéis disponíveis ↗</a>
+        </section>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-        <h2 className="font-semibold">🍽️ Onde comer</h2>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          <input value={food} onChange={e => setFood(e.target.value)} maxLength={40} placeholder="Tipo de comida (ex.: japonesa)" aria-label="Tipo de comida" className={input} />
-          <input value={foodCity} onChange={e => setFoodCity(e.target.value)} maxLength={80} placeholder="Bairro ou cidade" aria-label="Bairro ou cidade" className={input} />
+        <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+          <h2 className="font-semibold">🍽️ Onde comer</h2>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <input value={food} onChange={e => setFood(e.target.value)} maxLength={40} placeholder="Tipo de comida (ex.: japonesa)" aria-label="Tipo de comida" className={input} />
+            <input value={foodCity} onChange={e => setFoodCity(e.target.value)} maxLength={80} placeholder="Bairro ou cidade" aria-label="Bairro ou cidade" className={input} />
+          </div>
+          {tastes?.likes && tastes.likes.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{tastes.likes.slice(0, 6).map(l => <button key={l} type="button" onClick={() => setFood(l)} className={`rounded-full border px-3 py-1 text-xs ${food === l ? "border-amber-300 bg-amber-300/20 text-amber-100" : "border-white/15 text-slate-200 hover:bg-white/10"}`}>{l}</button>)}</div>}
+          <a href={foodCity.trim() ? restaurants : undefined} aria-disabled={!foodCity.trim()} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${foodCity.trim() ? "bg-amber-400 text-amber-950" : "pointer-events-none bg-white/10 text-slate-400"}`}>Ver restaurantes ↗</a>
+        </section>
         </div>
-        {tastes?.likes && tastes.likes.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{tastes.likes.slice(0, 6).map(l => <button key={l} type="button" onClick={() => setFood(l)} className={`rounded-full border px-3 py-1 text-xs ${food === l ? "border-amber-300 bg-amber-300/20 text-amber-100" : "border-white/15 text-slate-200 hover:bg-white/10"}`}>{l}</button>)}</div>}
-        <a href={foodCity.trim() ? restaurants : undefined} aria-disabled={!foodCity.trim()} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${foodCity.trim() ? "bg-amber-400 text-amber-950" : "pointer-events-none bg-white/10 text-slate-400"}`}>Ver restaurantes ↗</a>
-      </section>
+      </details>
 
       <Link href="/meus-gostos" className="flex items-center gap-3 rounded-2xl border border-fuchsia-400/30 bg-fuchsia-950/20 p-4 hover:bg-fuchsia-900/30">
         <span aria-hidden="true" className="text-2xl">💜</span>
@@ -94,14 +102,7 @@ export default function ResolveHub() {
         <span aria-hidden="true">→</span>
       </Link>
 
-      <section className="rounded-2xl border border-dashed border-white/15 p-4 text-sm text-slate-300">
-        <h2 className="font-semibold text-white">Em breve</h2>
-        <ul className="mt-2 space-y-1">
-          <li>💬 MIKA no WhatsApp: bom dia, lembretes e “saia agora”.</li>
-          <li>🤝 Reservas e corridas confirmadas direto pela MIKA, com parceiros.</li>
-        </ul>
-      </section>
-      <p className="text-center text-xs text-slate-400">A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente.</p>
+      <p className="px-2 text-center text-xs text-slate-500">Em breve: MIKA no WhatsApp e reservas confirmadas com parceiros.</p>
     </div>
   );
 }
