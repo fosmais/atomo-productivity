@@ -37,7 +37,7 @@ async function HomeContent() {
       <ReferralClaimer />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <PlanetHeader planet="voce" mascot title={firstName ? `Olá, ${firstName}!` : "Olá!"} subtitle="A MIKA organiza, ensina, planeja e resolve. Você no centro." />
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:items-start">
           <div className="space-y-5 lg:col-start-1">
             {(count ?? 0) > 0 ? <TodayBriefing firstName={firstName} /> : (
               <section className="rounded-2xl border border-orange-300/40 bg-orange-400/10 p-5">
