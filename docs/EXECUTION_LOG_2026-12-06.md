@@ -565,3 +565,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 ## 64. Publicação #136 — novo layout do concierge (07/12, ~12h15)
 - Dono: "Publicar". Mesclado; deploy dpl_GwwMCJhL5tib7YmEGagrfXNj88n7 promovido; /api/version confirma. Sem migração.
 - Rollback: dpl_6khpbXx1r6gQ6Zi1rqz6fqMjHgts.
+
+## 65. Padrão de layout (PR #137) + MIKA Suporte N1 (PR #138) (07/12, ~13h20)
+- Dono: "sim, seguir" para os dois.
+- #137 (CI verde): `PAGE_WIDTH` (max-w-6xl) em todos os planetas e páginas internas; barra superior alinhada; `PlanetHeader` único; desktop em 2 colunas (Hoje, Resolve, Ensina); fundo/padding iguais; regra em docs/DESIGN_SYSTEM.md. Sem migração.
+- #138 (CI verde): MIKA resolve no chat, só na própria conta: plano/validade/renovação; cobrança em aberto com QR Pix + copia e cola + link Asaas; cancelar renovação com confirmação; reembolso ≤7 dias vira pedido prioritário (aprovação humana); e-mails automáticos de chamado (cliente + `SUPPORT_ALERT_EMAIL`/support@). Cliente Asaas ganhou só GET pixQrCode. Sem migração.
+- Diagnóstico registrado: antes, e-mail só saía quando o time respondia; sem alerta de chamado novo; sem Pix/cancelamento/reembolso no chat.
+- Aguardam "publicar #137 e #138".
