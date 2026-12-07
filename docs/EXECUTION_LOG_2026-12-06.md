@@ -516,3 +516,8 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Causa: IDs de produção do Asaas têm sublinhado (`pay_0_…`); validações no código e no banco só aceitavam `[A-Za-z0-9]` → ativação ignorada em silêncio. O pagamento manual de R$ 10 (cobrança criada à mão) foi ignorado corretamente (não ligado a conta).
 - PR #131: aceita `[A-Za-z0-9_-]` (prefixo fixo, tamanho limitado) no código e no banco. HML A1–A3 PASS.
 - Migração PROD bloqueada até autorização explícita do dono. Após aplicar + publicar, o pagamento já feito ativa na sincronização ao abrir /planos ou no reenvio do Asaas.
+
+## 56. Correção da ativação publicada (07/12, ~00h25)
+- Dono: "autorizo". Migração `asaas_production_ids` aplicada em PROD; PR #131 mesclado (CI verde); deploy dpl_GEnhj4gjQs2wMnYh5Z8L28C5xffS promovido.
+- Ativação do pagamento já feito: ao abrir /planos logado, o site chama /api/billing/subscription/sync, que relê o pagamento no Asaas e ativa (idempotente).
+- Rollback: dpl_2Gw7iinvm8jFW4GcgaWcd2dZNXS7 (a migração só amplia validações e pode ficar).
