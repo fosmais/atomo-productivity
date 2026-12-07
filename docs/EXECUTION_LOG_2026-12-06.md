@@ -625,3 +625,19 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 
 - **availability-regression** falha só no sandbox, por `Cannot find module 'date-fns-tz'`. O sandbox não tem node_modules nem rede para instalar. No CI, `myka-regression` e `validate-preview` rodam `npm ci` e depois `npm test`, e passam. Não há bug no produto; nada a corrigir.
 - **Histórico de migrações:** a versão gravada em PROD (`20261207173538_push_scheduler`) é diferente da do arquivo no repositório (`20261206231000`). Isso vale para **todas** as migrações aplicadas pelo MCP: o banco grava a hora real da aplicação. Nenhum workflow roda `supabase db push`, então não existe risco de reaplicação automática. A doc `mika-professora-recuperacao-migracoes.md` proíbe mexer em `schema_migrations` de PROD, e a mantive como está. A correspondência continua pelo **nome** da migration.
+
+## 72. Concierge com viagem completa (#142) — em revisão — 07/12
+
+- O plano estruturado ganhou o campo opcional `trip` (anyOf null/objeto no schema strict). `buildTrip` valida:
+  - datas futuras e no máximo 10 dias;
+  - pessoas de 1 a 10;
+  - transporte em uma lista fechada;
+  - paradas sem duplicatas e dentro das datas.
+- Todos os links são montados no servidor: Google Voos, ônibus, rota de carro, Booking, eventos, tempo e Maps de cada parada.
+- Toda viagem recebe hotéis reais por 1 busca no Places, mesmo sem a ação de hotel.
+- TripCard tem abas por dia e dois botões:
+  - "Colocar viagem na agenda": um bloco com a viagem toda mais os itens com horário, só futuros, até 20;
+  - "Criar checklist da mala": tarefas com prazo na véspera da viagem.
+- `max_output_tokens` passou de 900 para 2200 e o timeout da IA de 20 s para 40 s.
+- O teste concierge-v2 passou a copiar trip.ts junto. Ficaram 395 testes passando; a única falha é availability-regression, que ocorre só no sandbox. CI verde.
+- Risco a validar após publicar: o schema strict com `anyOf` aninhado. Se a OpenAI recusar, o Resolve mostra "indisponível". Rollback: o deploy anterior.
