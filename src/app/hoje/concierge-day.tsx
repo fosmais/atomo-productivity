@@ -60,7 +60,7 @@ export default function ConciergeDay() {
             {data.upcoming.map(u => (
               <li key={u.id} className="flex items-center gap-3 px-3 py-2.5 text-sm">
                 <span className="w-24 shrink-0 text-xs capitalize text-sky-200">{new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "short", day: "2-digit", month: "2-digit" }).format(new Date(u.startsAt))} · {hhmm(u.startsAt)}</span>
-                <span className="min-w-0 flex-1 truncate">{u.title}</span>
+                <span className="min-w-0 flex-1 line-clamp-2">{u.title}</span>
               </li>
             ))}
           </ul>

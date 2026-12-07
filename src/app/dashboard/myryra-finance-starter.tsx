@@ -202,7 +202,7 @@ export default function MyryraFinanceStarter() {
         </div>
       )}
       {handoffError && <p role="alert" className="text-sm text-rose-300">Não foi possível abrir a MIKA. Verifique as permissões do navegador.</p>}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-white/15 bg-slate-900/75 p-5">
           <p className="text-sm text-slate-300">Saldo estimado</p>
           <p className="mt-2 text-2xl font-semibold text-white">{currency(totals / 100)}</p>
@@ -227,7 +227,7 @@ export default function MyryraFinanceStarter() {
       </form>
       <form onSubmit={addEntry} className="space-y-3 rounded-2xl border border-white/15 bg-slate-900/75 p-4 sm:p-5">
         <h3 className="font-semibold text-white">Novo lançamento manual</h3>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className="text-sm text-slate-300">Descrição
             <input required maxLength={100} value={name} onChange={event => setName(event.target.value)} placeholder="Ex.: Mercado" className="mt-1 w-full rounded-lg border border-white/20 bg-slate-950 p-3 text-white" />
           </label>

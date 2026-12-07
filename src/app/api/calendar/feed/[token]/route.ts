@@ -37,6 +37,14 @@ export async function GET(_request: Request, context: Context) {
   for (const l of lessons ?? []) {
     events.push({ uid: "lesson-" + l.id, title: "📚 Aula: " + l.topic, startIso: l.scheduled_at as string, minutes: (l.duration_minutes as number | null) ?? 30, description: "Aula com a MIKA Professora\nhttps://www.myryra.com/mika-professora" });
   }
+  // Appointments from the MYRYRA agenda (incl. those created by the MIKA Concierge). Lessons already come above.
+  const { data: appointments } = await admin.from("events").select("id,title,starts_at,ends_at,location")
+    .eq("user_id", ownerId).is("deleted_at", null).is("teacher_session_id", null).gte("starts_at", since).order("starts_at").limit(300);
+  for (const a of appointments ?? []) {
+    const minutes = Math.round((Date.parse(a.ends_at as string) - Date.parse(a.starts_at as string)) / 60_000);
+    events.push({ uid: "event-" + a.id, title: a.title as string, startIso: a.starts_at as string, minutes: Number.isFinite(minutes) && minutes > 0 ? minutes : 60,
+      location: (a.location as string | null) ?? undefined, description: "Agenda MYRYRA\nhttps://www.myryra.com/dashboard#vyra-calendar" });
+  }
   return new Response(buildIcs(events, new Date(now).toISOString()), {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",

@@ -237,7 +237,7 @@ export default function MikaProfessorPage() {
       <UniverseNav active="ensina" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <PlanetHeader planet="ensina" title="Sua professora, seu ritmo" subtitle="Aprenda qualquer assunto com a MIKA, com ou sem uma jornada. Agende a aula só quando quiser." />
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
         {reviews.length > 0 && <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-1">
         <section aria-labelledby="reviews-title" className="space-y-3 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-5">
           <div>

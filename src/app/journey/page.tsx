@@ -95,7 +95,7 @@ async function JourneyContent() {
           </div>
           <JourneyTrail />
         </section>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <Link href="/mika-professora" className="flex min-h-24 items-center gap-3 rounded-2xl border border-violet-400/30 bg-violet-950/30 p-4 transition hover:bg-violet-900/40">
             <img src="/myka-transparente.png" alt="" className="h-14 w-14 shrink-0 object-contain" />
             <span className="min-w-0 flex-1"><strong className="block text-sm">MIKA Professora</strong><span className="mt-1 block text-xs leading-5 text-slate-300">Aprenda com aulas personalizadas conectadas aos seus objetivos.</span></span><span aria-hidden="true" className="text-violet-200">→</span>

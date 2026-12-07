@@ -47,7 +47,7 @@ export default function HealthWorkoutPlanner() {
     <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">MIKA · Planejamento personalizado</p>
     <h3 className="text-lg font-semibold text-white">Crie seu treino com a MIKA</h3>
     <p className="text-sm text-slate-300">Escolha seu objetivo e a MIKA ajuda a montar uma rotina semanal de exercícios. Ela confirma sua experiência e cuidados necessários antes de sugerir o treino.</p>
-    {profile && <div className="grid gap-2 sm:grid-cols-3">
+    {profile && <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
       <div className="rounded-xl border border-white/10 bg-slate-950/50 p-3"><p className="text-xs text-slate-400">Objetivo</p><p className="mt-1 text-sm text-white">{goalLabels[profile.goal] || "Bem-estar"}</p></div>
       <div className="rounded-xl border border-white/10 bg-slate-950/50 p-3"><p className="text-xs text-slate-400">Disponibilidade</p><p className="mt-1 text-sm text-white">{profile.days_per_week} dias · {profile.minutes_per_session} min</p></div>
       <div className="rounded-xl border border-white/10 bg-slate-950/50 p-3"><p className="text-xs text-slate-400">Preferências</p><p className="mt-1 text-sm text-white">{profile.activities.join(", ") || "A definir"}</p></div>

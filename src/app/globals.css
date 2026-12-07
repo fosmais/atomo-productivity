@@ -33,3 +33,7 @@ body {
   background-color: var(--myryra-accent);
   color: #101018;
 }
+
+/* Mobile safety: nothing may widen the page beyond the screen (prevents zoomed-out tiny text on Android/iPhone). */
+html, body { overflow-x: clip; }
+body { overflow-wrap: break-word; }

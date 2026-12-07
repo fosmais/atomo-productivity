@@ -663,7 +663,7 @@ setConversationId(data.conversationId);
         {!historyLoading && messages.length === 0 && (
           <div className="space-y-3 text-sm text-slate-300">
             <p>Olá! Sou a MIKA. Como posso ajudar?</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {[
                 { label: "Planejar meu dia", prompt: "Ajude-me a organizar minhas prioridades e tarefas de hoje." },
                 { label: "Organizar compromissos", prompt: "Ajude-me a revisar meus compromissos e encontrar horários livres." },
