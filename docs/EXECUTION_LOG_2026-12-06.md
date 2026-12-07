@@ -460,3 +460,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Manifesto completo + ícones (adaptável), service worker global com tela offline (sem cache), assetlinks via `ANDROID_TWA_SHA256`, detecção do app (`/hoje?app=android`) escondendo contratação (UI e API).
 - `apps/android-twa/twa-manifest.json` e `docs/ANDROID_PLAY_LAUNCH.md`. Recomendação: conta de organização (CNPJ + D-U-N-S) para evitar o teste fechado de 12 pessoas/14 dias.
 - CI verde. Aguarda "publicar #129".
+
+## 47. Andamento do dono (06/12, ~22h40)
+- D-U-N-S solicitado (conta Google Play de organização).
+- Conta Asaas de **produção aprovada** (Myryra Tecnologia Ltda). Próximo: dono gera chave de API de produção e token do webhook e coloca **direto no Vercel**; cobrança continua desligada até autorização escrita.
+- Variáveis envolvidas: `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENVIRONMENT`; travas: `BILLING_LIVE_CHARGES_AUTHORIZED`, `BILLING_CHECKOUT_ENABLED`, `BILLING_ENTITLEMENTS_ENABLED`.
+- Webhook: https://www.myryra.com/api/billing/webhooks/asaas (header asaas-access-token), eventos de Cobranças e Assinaturas.
