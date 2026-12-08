@@ -15,5 +15,5 @@ test("Uma MIKA só: one chat routes to concierge, lesson, task, journey and supp
   assert.match(ui, /\/journey\?goal=/);
   assert.match(ui, /saveCloudPlan\("Tarefas manuais"/);              // task only after the person taps "Criar tarefa"
   assert.match(read("src/app/mika-professora/page.tsx"), /get\("topic"\)/);
-  assert.match(read("src/app/journey/goal-chips.tsx"), /get\("goal"\)/);
+  assert.match(read("src/app/dashboard/mika-journey-planner.tsx"), /searchParams\.get\("goal"\)/);
 });
