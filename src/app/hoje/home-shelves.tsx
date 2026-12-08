@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { Shelf, ShelfCard, ShortcutRow, type Shortcut } from "@/components/shelf";
 import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
+import BestTimeCard from "./best-time-card";
+import GoodMorning, { morningScript } from "./good-morning";
 
 type Today = { nextMissions: { journeyId: string; journeyTitle: string; title: string }[]; lessonsToday: { id: string; topic: string; scheduledAt: string }[]; reviewsDue: number };
 type Departure = { id: string; title: string; startsAt: string; location: string; leaveAt: string; travel: number; margin: number; estimated: boolean; checklist: string[] };
@@ -66,6 +68,15 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
             <h1 className="text-lg font-bold leading-tight">{hello}{firstName ? `, ${firstName}` : ""}!</h1>
             <p className="line-clamp-2 text-xs text-slate-300">{day?.weather?.advice[0] ?? "A MIKA organiza, ensina, planeja e resolve. Você no centro."}</p>
           </div>
+          <GoodMorning script={morningScript({
+          hello, firstName, weather: day?.weather?.advice[0],
+          items: [
+            ...(day?.departures ?? []).map(d => `${d.title} às ${hhmm(d.startsAt)}, saia às ${hhmm(d.leaveAt)}`),
+            ...(today?.lessonsToday ?? []).map(l => `aula de ${l.topic} às ${hhmm(l.scheduledAt)}`),
+            ...(today && today.reviewsDue > 0 ? [today.reviewsDue === 1 ? "uma revisão" : `${today.reviewsDue} revisões`] : []),
+            ...(today?.nextMissions ?? []).slice(0, 2).map(m => `a missão ${m.title}`),
+          ],
+        })} />
         </div>
         <button type="button" onClick={openMika} className="mt-3 flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-3 text-left text-sm text-slate-400 hover:border-violet-400/50">
           <span aria-hidden="true" className="text-violet-300">✦</span> Peça à MIKA: jantar, aula, tarefa, viagem...
@@ -98,6 +109,8 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
       })()}
 
       <ShortcutRow items={SHORTCUTS} />
+
+      {hasJourneys && <BestTimeCard />}
 
       {!hasJourneys && steps?.dismissed && (
         <section className="rounded-2xl border border-orange-300/40 bg-orange-400/10 p-4">
