@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 type SavedJourneySummary = { id: string; title: string; status: string; target_date: string | null };
 import { createJourneyDraft, type JourneyDraft } from "@/lib/journey/create-journey-draft";
+import { dreamBySlug } from "@/lib/dreams/catalog";
 
 export default function MikaJourneyPlanner() {
   const [title, setTitle] = useState("");
@@ -181,9 +182,12 @@ export default function MikaJourneyPlanner() {
   // Goal chips on the Journey page prefill the objective (first-win onboarding).
   useEffect(() => {
     function onPrefill(event: Event) {
-      const goal = (event as CustomEvent<{ goal?: unknown }>).detail?.goal;
+      const detail = (event as CustomEvent<{ goal?: unknown; context?: unknown }>).detail;
+      const goal = detail?.goal;
       if (typeof goal !== "string" || !goal.trim()) return;
       setTitle(goal.trim().slice(0, 120));
+      // A "Sonho do Brasil" brings what the MIKA should cover; the AI plan uses it.
+      if (typeof detail?.context === "string" && detail.context.trim()) { setContext(detail.context.trim().slice(0, 800)); setUseAI(true); }
       confirmationKeyRef.current = null;
       setDraft(null); setSnapshotId(null); setSaved(false); setMessage(""); setJustCreated(false);
       requestAnimationFrame(() => document.getElementById("journey-goal-input")?.focus());
@@ -197,9 +201,10 @@ export default function MikaJourneyPlanner() {
   const autoGoalRef = useRef<string | null>(null);
   useEffect(() => {
     const url = new URL(window.location.href);
-    const goal = url.searchParams.get("goal")?.trim().slice(0, 120);
+    const dream = dreamBySlug(url.searchParams.get("dream"));
+    const goal = (dream?.label ?? url.searchParams.get("goal"))?.trim().slice(0, 120);
     if (!goal) return;
-    url.searchParams.delete("goal");
+    url.searchParams.delete("goal"); url.searchParams.delete("dream");
     const anchor = document.getElementById("journey-create") ? "journey-create" : "journey-create-details";
     url.hash = anchor;
     window.history.replaceState(window.history.state, "", url.toString());
@@ -207,6 +212,7 @@ export default function MikaJourneyPlanner() {
     autoGoalRef.current = goal;
     queueMicrotask(() => {
       setTitle(goal);
+      if (dream) { setContext(dream.context.slice(0, 800)); setUseAI(true); }
       confirmationKeyRef.current = null;
       setDraft(null); setSnapshotId(null); setSaved(false); setJustCreated(false);
       setMessage("A MIKA está montando o seu plano...");

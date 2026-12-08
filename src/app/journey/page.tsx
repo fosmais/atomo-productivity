@@ -114,7 +114,7 @@ async function JourneyContent() {
         )}
         {returning && <section id="journey-create-details" className="scroll-mt-24 rounded-2xl border border-violet-400/25 bg-[#15132c] p-4 sm:p-5">
           <h2 className="text-base font-semibold text-violet-100">＋ Criar ou planejar uma nova jornada</h2>
-          <div className="mt-4 space-y-3"><Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link><MikaJourneyPlanner /></div>
+          <div className="mt-4 space-y-3"><Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link><details className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><summary className="cursor-pointer text-sm font-semibold text-violet-100">✨ Sonhos do Brasil: jornadas prontas</summary><div className="mt-3"><GoalChips /></div></details><MikaJourneyPlanner /></div>
         </section>}
           </TabPanel>
           <TabPanel id="mais" className="space-y-5">

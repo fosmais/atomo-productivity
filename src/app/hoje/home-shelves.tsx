@@ -6,6 +6,7 @@ import { Shelf, ShelfCard, ShortcutRow, type Shortcut } from "@/components/shelf
 import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
 import BestTimeCard from "./best-time-card";
+import DreamPiggy from "./dream-piggy";
 import CompanionEntry from "@/components/companion-entry";
 import GoodMorning, { morningScript } from "./good-morning";
 
@@ -25,7 +26,7 @@ const get = <T,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.o
 const SHORTCUTS: Shortcut[] = [
   { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
   { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" },
-  { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Viagem", href: "/resolve#ask-mika-title", icon: "✈️" },
+  { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Viagem", href: "/resolve#ask-mika-title", icon: "✈️" }, { label: "Cofrinho", href: "#cofrinho", icon: "🐷" },
   { label: "Meus gostos", href: "/meus-gostos", icon: "💜" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
   { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" }, { label: "Planos", href: "/planos", icon: "💎" },
   { label: "No celular", href: "/dashboard#calendar-feed", icon: "📲" }, { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" },
@@ -183,6 +184,8 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
           ))}
         </Shelf>
       )}
+
+      <DreamPiggy />
 
       {week && week.activeJourneys > 0 && (
         <section aria-label="Sua semana" className="min-w-0">

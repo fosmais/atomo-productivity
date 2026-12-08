@@ -36,6 +36,7 @@ export default function Home() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <span className="text-xl font-extrabold tracking-[0.3em]">MYRYRA</span>
         <nav className="flex items-center gap-5 text-sm">
+          <Link href="/sonhos" className="text-violet-200 hover:text-white">Sonhos</Link>
           <Link href="/planos" className="text-violet-200 hover:text-white">Planos</Link>
           <Link href="/login" className="rounded-full border border-violet-400/60 px-4 py-2 font-semibold hover:bg-violet-500/20">Entrar</Link>
         </nav>
