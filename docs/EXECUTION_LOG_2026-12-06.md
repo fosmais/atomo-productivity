@@ -873,3 +873,11 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - CI verde (quality, myka-regression). Publicado com autorização do dono ("Publicar").
 - **Deploy:** merge 23bff25; dpl_56pHjAgzjVvyyNnqz2erkQVyVRgu promovido. O domínio www.myryra.com aponta para ele; /api/version ainda devolve a resposta antiga do cache da CDN. Rollback: dpl_HEhGa4hMPCyiMNshiwz2HYUUqTuy.
 - Fora do código: avatar da MIKA para o WhatsApp feito a partir da arte do dono (recorte quadrado e pelagem roxa). Nada no repositório.
+
+## 94. "Montar meu plano" da MIKA sem ação (#155), 08/12
+
+- O dono mandou print: pediu à MIKA "Quero ter a missão de ser musculoso", tocou em **Montar meu plano** e nada aconteceu.
+- **Causa:** `?goal` só era lido pelo `GoalChips`, que aparece apenas para quem não tem jornadas. Para quem já tem, a âncora é `journey-create-details`.
+- **Correção:** `mika-journey-planner.tsx` passa a tratar `?goal`. Ele abre a aba certa, preenche o sonho, rola até a seção e gera só a prévia; salvar continua dependendo da confirmação da pessoa. O `?goal` sai da URL e o teste `one-mika` foi atualizado.
+- CI verde. Publicado com autorização do dono ("Publicar 155").
+- **Deploy:** merge a362516; dpl_5QgyPLPvtqjXh7xtBL5RNPYTByPX. Rollback: dpl_56pHjAgzjVvyyNnqz2erkQVyVRgu.
