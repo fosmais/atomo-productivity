@@ -45,17 +45,18 @@ export function proposeMikaLesson(input: LessonProposalInput): LessonProposal {
   return {
     journeyId,
     title: `Aula: ${topic}`,
-    objective: `Praticar ${topic} com exemplos e demonstrar compreensão sobre ${goal}.`,
+    objective: `Praticar ${topic} com exemplos e mostrar que você entendeu, rumo a: ${goal}.`,
     durationMinutes: duration,
     level,
     language,
     activities: [
-      review ? `Revisar o conteúdo anterior: ${review}` : `Diagnosticar o conhecimento prévio sobre ${topic}`,
-      `Explicar ${topic} com exemplos adequados ao nível ${level}`,
-      `Conduzir uma atividade prática sobre ${topic}`,
-      "Solicitar resposta do aluno e oferecer correção fundamentada",
+      review ? `Lembrar o que vimos: ${review}` : `Ver o que você já sabe sobre ${topic}`,
+      `Entender ${topic} com exemplos no nível ${level}`,
+      `Praticar ${topic} com um exercício curto`,
+      "Responder e receber a correção da MIKA",
     ],
-    assessment: `Pedir ao aluno que aplique ${topic} em um exemplo novo; registrar avaliação somente após resposta efetiva.`,
+    // Shown to the student: written to them, never as teacher instructions.
+    assessment: `No fim, você aplica ${topic} em um exemplo novo. A aula só conta depois da sua resposta.`,
     requiresConfirmation: true,
   };
 }

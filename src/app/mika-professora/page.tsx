@@ -7,6 +7,8 @@ import PlanetHeader, { PAGE_WIDTH } from "@/components/planet-header";
 import SpeakPractice from "@/components/speak-practice";
 import PlanetTabs, { TabPanel, type PlanetTab } from "@/components/planet-tabs";
 import { Shelf, ShelfCard } from "@/components/shelf";
+import LessonSeries from "./lesson-series";
+import { parseSeriesRequest, levelFrom, type Frequency, type Level } from "@/lib/learning/series";
 import { detectLanguage } from "@/lib/learning/speech";
 
 type Session = { id: string; journey_id: string | null; topic: string; level: string; status: string; created_at: string; duration_minutes?: number; scheduled_at?: string | null };
@@ -27,6 +29,8 @@ export default function MikaProfessorPage() {
   const [saveWarning, setSaveWarning] = useState("");
   const [historyOutOfSync, setHistoryOutOfSync] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState("");
+  const [series, setSeries] = useState<null | { from?: Level; to?: Level; frequency?: Frequency }>(null);
+  const [seriesDone, setSeriesDone] = useState("");
   const [historyBusy, setHistoryBusy] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyReady, setHistoryReady] = useState(false);
@@ -223,6 +227,15 @@ export default function MikaProfessorPage() {
       setError("Informe uma mensagem valida de ate 2000 caracteres.");
       return;
     }
+    // "Crie aulas periódicas...": the MIKA opens the lesson-series planner instead of refusing (no AI cost).
+    const ask = parseSeriesRequest(message);
+    if (ask.wanted) {
+      setMessages((current) => [...current, { role: "user", content: message }, { role: "assistant", content: "Combinado! Montei uma trilha de aulas para você aqui embaixo. Escolha os dias e eu coloco tudo na sua agenda, com aviso antes de cada aula. 💜" }]);
+      setAnswer(""); setError("");
+      setSeries({ from: ask.from ?? (levelFrom(level) ?? undefined), to: ask.to, frequency: ask.frequency });
+      requestAnimationFrame(() => document.getElementById("series-title")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+      return;
+    }
     setChatBusy(true); setError(""); setSaveWarning(""); setAnswer("");
     try {
       const response = await fetch("/api/mika/lessons/chat", {
@@ -247,6 +260,19 @@ export default function MikaProfessorPage() {
       setError(e instanceof Error ? e.message : "Falha na conversa.");
     } finally { setChatBusy(false); }
   }
+  const seriesCard = series && (
+    <LessonSeries
+      topic={(topic.trim() || journeys.find((j) => j.id === journeyId)?.title || "").slice(0, 100)}
+      from={series.from} to={series.to} frequency={series.frequency}
+      durationMinutes={durationMinutes} journeyId={journeyId}
+      onClose={() => setSeries(null)}
+      onCreated={(created) => {
+        setSessions((previous) => [...created, ...previous]);
+        setSeries(null);
+        setSeriesDone(`Pronto! ${created.length} aula${created.length === 1 ? "" : "s"} na sua agenda. Elas aparecem em Progresso e aulas; a MIKA avisa 15 minutos antes de cada uma.`);
+      }}
+    />
+  );
   return (
     <main className="min-h-screen bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="ensina" />
@@ -301,8 +327,11 @@ export default function MikaProfessorPage() {
           <button type="button" onClick={propose} disabled={(learningMode === "existing" && !journeyId) || (!journeyId && !topic.trim()) || busy || chatBusy || historyBusy || !historyReady || historyLoading} className="w-full rounded-xl bg-violet-600 p-3 font-semibold disabled:opacity-50">
             {busy ? "Preparando..." : "Preparar minha aula"}
           </button>
+          <button type="button" disabled={!topic.trim() && !journeyId} onClick={() => { setSeriesDone(""); setSeries({ from: levelFrom(level) ?? undefined }); }} className="w-full rounded-xl border border-fuchsia-300/40 p-2.5 text-sm font-semibold text-fuchsia-100 hover:bg-fuchsia-500/10 disabled:opacity-40">🗓️ Criar trilha de aulas (várias datas)</button>
           <p className="text-center text-xs text-slate-400">Quer um objetivo maior? <Link href="/journey#journey-create" className="text-violet-300 underline">Crie uma jornada</Link>.</p>
         </section>
+        {!lesson && seriesCard}
+        {seriesDone && <p role="status" className="rounded-xl border border-emerald-300/40 bg-emerald-500/10 p-3 text-sm text-emerald-100">{seriesDone}</p>}
         {error && <p role="alert" className="rounded-lg border border-rose-400/50 p-3 text-sm text-rose-300">{error}</p>}
         {lesson && <section className="space-y-3 rounded-2xl border border-violet-400/30 p-5" aria-live="polite">
           <h2 className="text-lg font-semibold">{lesson.title}</h2>
@@ -310,7 +339,7 @@ export default function MikaProfessorPage() {
           <ol className="list-inside list-decimal space-y-2 text-sm">{lesson.activities.map((a, i) => <li key={i}>{a}</li>)}</ol>
           <SpeakPractice text={[lesson.objective, ...lesson.activities].join("\n")} lang={detectLanguage(topic)} />
           <p className="text-sm text-violet-200">{lesson.assessment}</p>
-          <p className="text-xs text-slate-400">A conversa é interativa. Para agendar a aula, utilize os controles de data e horário acima.</p>
+          <p className="text-xs text-slate-400">A conversa é interativa. Quer aulas em vários dias? Peça à MIKA uma trilha de aulas.</p>
         </section>}
         {lesson && <section id="mika-lesson-chat" className="scroll-mt-6 space-y-3 rounded-2xl border border-violet-400/25 bg-[#120f2a] p-5">
           <h2 className="font-semibold">{activeReview ? "Revisão com a MIKA" : "Conversar com a MIKA Professora"}</h2>
@@ -337,6 +366,7 @@ export default function MikaProfessorPage() {
               {m.role === "assistant" && <SpeakPractice text={m.content} lang={detectLanguage(topic)} />}
             </div>)}
           </div>
+          {seriesCard}
 
 {messages.length === 0 && !chatBusy && (
   <div className="space-y-4">

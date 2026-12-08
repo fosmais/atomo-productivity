@@ -19,7 +19,8 @@ type Sub = PushSubscription & { id: string; owner_id: string; failure_count: num
 
 /**
  * Called every 5 minutes by the database scheduler (pg_cron + pg_net).
- * Sends "hora de sair" 10 min before the departure time, "prepare-se" for tomorrow at 19h and due reviews at 9h (São Paulo).
+ * Sends "hora de sair" 10 min before the departure time, "prepare-se" for tomorrow at 19h, scheduled lessons
+ * ~15 min before they start and due reviews at 9h (São Paulo).
  * Each notice is logged once per person (myryra_push_log primary key) before sending.
  */
 export async function POST(request: Request) {
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
   ]);
   const tasteBy = new Map((tastes ?? []).map(t => [t.owner_id as string, (t.tastes ?? {}) as { transport?: string; travelMinutes?: number }]));
 
-  const notices: { owner: string; kind: "leave" | "prep" | "review" | "buddy_nudge"; ref: string; title: string; body: string; tag: string; url?: string }[] = [];
+  const notices: { owner: string; kind: "leave" | "prep" | "review" | "buddy_nudge" | "lesson"; ref: string; title: string; body: string; tag: string; url?: string }[] = [];
   const prepDone = new Set<string>();
   for (const e of events ?? []) {
     const t = tasteBy.get(e.user_id) ?? {};
@@ -59,6 +60,12 @@ export async function POST(request: Request) {
       notices.push({ owner: e.user_id, kind: "prep", ref: tomorrow, title: "Amanhã: prepare-se", body: `${e.title} às ${hhmm(e.starts_at)}. Toque para ver o que levar.`, tag: "prep-" + tomorrow });
     }
   }
+
+  // Scheduled lessons (single or "trilha de aulas"): one reminder ~15 minutes before the start.
+  const { data: lessons } = await admin.from("mika_teacher_sessions").select("id,owner_id,topic,scheduled_at").in("owner_id", owners)
+    .eq("status", "active").gte("scheduled_at", now.toISOString()).lte("scheduled_at", new Date(now.getTime() + 20 * 60_000).toISOString()).limit(2000);
+  for (const l of lessons ?? []) notices.push({ owner: l.owner_id as string, kind: "lesson", ref: l.id as string, title: `📚 Aula às ${hhmm(l.scheduled_at as string)}`,
+    body: `${String(l.topic).slice(0, 90)}. A MIKA Professora já está te esperando.`, tag: "lesson-" + l.id, url: "/mika-professora" });
 
   // Spaced reviews (1, 3 and 7 days after a lesson): one reminder at 9h (São Paulo) when something is due.
   if (localNow.getUTCHours() === 9) {

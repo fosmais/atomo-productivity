@@ -2,6 +2,7 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { getUserEntitlements } from "@/lib/billing/entitlements";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { hasUnlimitedAccess } from "@/lib/billing/owner-access";
 
 const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
 const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -38,6 +39,8 @@ const dailyLimiters = redis
   : null;
 
 export async function checkConciergeRateLimit(userId: string) {
+  // Owner/team accounts (MYRYRA_OWNER_EMAILS) are never blocked by the daily quota.
+  if (await hasUnlimitedAccess(userId)) return { allowed: true, reset: Date.now(), reason: null, dailyLimit: Number.MAX_SAFE_INTEGER };
   // When Redis is not configured, use an atomic, server-only Supabase quota.
   // Redis outages still fail closed to avoid switching quota stores mid-window.
   const billingEnabled = process.env.BILLING_ENTITLEMENTS_ENABLED === "true";

@@ -133,7 +133,10 @@ export async function POST(request: Request) {
     .select("id,journey_id,mission_id,topic,level,status,scheduled_at,duration_minutes,created_at").single();
   if (error) return NextResponse.json({ error: "Não foi possível criar sessão. Verifique se a migração foi aplicada." }, { status: 503 });
   // Spaced repetition (1, 3 and 7 days). Best effort: the lesson itself never fails because of it.
-  const { error: reviewError } = await supabase.rpc("myryra_schedule_lesson_reviews", { p_session_id: data.id });
+  // A lesson scheduled for later (e.g. a "trilha de aulas") gets its reviews when it is actually
+  // studied (first chat message), so no review comes before the lesson.
+  const future = typeof data.scheduled_at === "string" && Date.parse(data.scheduled_at) > Date.now() + 3_600_000;
+  const { error: reviewError } = future ? { error: null } : await supabase.rpc("myryra_schedule_lesson_reviews", { p_session_id: data.id });
   if (reviewError) console.error("[lesson-reviews] schedule failed", { code: reviewError.code });
-  return NextResponse.json({ session: data, reviewsScheduled: !reviewError }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ session: data, reviewsScheduled: !future && !reviewError }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
 }

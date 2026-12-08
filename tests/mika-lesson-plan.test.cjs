@@ -22,7 +22,8 @@ test("creates a personalized proposal without scheduling", () => {
   assert.equal(lesson.title, "Aula: Cumprimentos");
   assert.equal(lesson.durationMinutes, 20);
   assert.equal(lesson.requiresConfirmation, true);
-  assert.match(lesson.assessment, /resposta efetiva/);
+  assert.match(lesson.assessment, /depois da sua resposta/); // written to the student, not as teacher notes
+  assert.doesNotMatch(lesson.assessment, /aluno/);
 });
 
 test("works for other topics and revisits previous work", () => {
