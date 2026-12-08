@@ -805,3 +805,26 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - O dono autorizou com "Subir o 152".
 - Merge 4db080a; deploy dpl_GRAHWfkCMDnfRGTWYyT4M6r1As7L promovido e confirmado em /api/version.
 - Rollback: dpl_GPqC9gG9wEpyXhiabqrChHrf3opj.
+
+## 89. WhatsApp: áudio, foto e prova de missão (no #145) + backlog — 08/12 00:30
+
+- O dono aprovou os itens 1, 2 e 3 e pediu os itens 4 e 5 no backlog, com lembrete.
+- Implementado no branch do #145, ainda não publicado:
+  - **Áudio:** Whisper pt, com eco "🎙️ Entendi".
+  - **Texto e áudio:** uma chamada de IA decide entre:
+    - compromisso com data e hora, gravado na tabela `events` sem conflito com o horário atual;
+    - tarefa com data;
+    - link para Concierge, Ensina ou Planeja;
+    - resposta curta.
+  - **Foto:** leitura de convite, panfleto ou cartão de consulta vira compromisso; foto que é prova vai para o fluxo de prova.
+  - **"prova: ..."**, em texto ou foto:
+    - a IA escolhe a missão e julga a prova;
+    - missão comum é concluída com o mesmo status-guard, a mesma RPC de política e o mesmo guard do banco usados pelo app;
+    - missão de aula exige a avaliação no app.
+    - Extraí `EDUCATIONAL_MISSION` para `src/lib/journey/mission-assessment.ts`; o app e o WhatsApp passam a usar o mesmo.
+  - **Mídia:** só de hosts da Meta, no máximo 8 MB.
+  - Fiz o merge da base (#140 a #152) no branch, com o conflito em home-shelves resolvido. 418 testes passando; CI verde.
+- **Backlog**, com lembrete em 13/12 às 10h:
+  - item 4: revisão de aula pelo WhatsApp;
+  - item 5: Bom dia diário no WhatsApp.
+  - Os dois dependem de modelos aprovados pela Meta, têm custo por envio e devem ser recurso Premium.
