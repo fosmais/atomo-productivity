@@ -43,8 +43,10 @@ export type Shortcut = { label: string; href: string; icon: string };
 
 /** Round shortcut tiles ("categorias" da Amazon): one row that slides on the phone, wraps on desktop. */
 export function ShortcutRow({ items, label = "Atalhos" }: { items: Shortcut[]; label?: string }) {
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => { if (row.current) row.current.scrollLeft = 0; }, []);
   return (
-    <nav aria-label={label} className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
+    <nav ref={row} aria-label={label} className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
       {items.map(s => {
         const inner = <><span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-xl">{s.icon}</span><span className="mt-1 block w-16 truncate text-center text-[11px] text-slate-300">{s.label}</span></>;
         const cls = "flex shrink-0 flex-col items-center rounded-xl p-1 hover:bg-white/[0.05]";

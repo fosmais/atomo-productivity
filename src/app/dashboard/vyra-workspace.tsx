@@ -27,6 +27,12 @@ export default function VyraWorkspace({
   useEffect(() => {
     const syncFromUrl = () => {
       const requested = decodeURIComponent(window.location.hash.slice(1));
+      // "#calendar-feed" (atalho "No celular"): open the Agenda and go straight to the phone calendar link.
+      if (requested === "calendar-feed") {
+        setActiveModule("vyra-calendar");
+        window.setTimeout(() => document.getElementById("calendar-feed-title")?.scrollIntoView({ behavior: "smooth", block: "center" }), 400);
+        return;
+      }
       setActiveModule(requested === "vyra-planner" ? "vyra-tasks" : validModules.includes(requested) ? requested : "home");
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     };
