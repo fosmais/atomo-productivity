@@ -19,7 +19,7 @@ type Sub = PushSubscription & { id: string; owner_id: string; failure_count: num
 
 /**
  * Called every 5 minutes by the database scheduler (pg_cron + pg_net).
- * Sends "hora de sair" 10 min before the departure time, and "prepare-se" for tomorrow at 19h (São Paulo).
+ * Sends "hora de sair" 10 min before the departure time, "prepare-se" for tomorrow at 19h and due reviews at 9h (São Paulo).
  * Each notice is logged once per person (myryra_push_log primary key) before sending.
  */
 export async function POST(request: Request) {
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
   ]);
   const tasteBy = new Map((tastes ?? []).map(t => [t.owner_id as string, (t.tastes ?? {}) as { transport?: string; travelMinutes?: number }]));
 
-  const notices: { owner: string; kind: "leave" | "prep"; ref: string; title: string; body: string; tag: string }[] = [];
+  const notices: { owner: string; kind: "leave" | "prep" | "review"; ref: string; title: string; body: string; tag: string; url?: string }[] = [];
   const prepDone = new Set<string>();
   for (const e of events ?? []) {
     const t = tasteBy.get(e.user_id) ?? {};
@@ -60,6 +60,17 @@ export async function POST(request: Request) {
     }
   }
 
+  // Spaced reviews (1, 3 and 7 days after a lesson): one reminder at 9h (São Paulo) when something is due.
+  if (localNow.getUTCHours() === 9) {
+    const today = localNow.toISOString().slice(0, 10);
+    const { data: due } = await admin.from("myryra_lesson_reviews").select("owner_id,session_id").in("owner_id", owners)
+      .is("completed_at", null).lte("due_at", now.toISOString()).limit(5000);
+    const byOwner = new Map<string, number>();
+    for (const r of due ?? []) byOwner.set(r.owner_id as string, (byOwner.get(r.owner_id as string) ?? 0) + 1);
+    for (const [owner, n] of byOwner) notices.push({ owner, kind: "review", ref: today, title: n === 1 ? "🔁 Hora de revisar" : `🔁 ${n} revisões para hoje`,
+      body: "5 minutinhos agora fixam o que você aprendeu com a MIKA. Toque para revisar.", tag: "review-" + today, url: "/mika-professora#revisoes" });
+  }
+
   let sent = 0, removed = 0;
   for (const n of notices) {
     // log first: a notice is never sent twice, even if two runs overlap
@@ -67,7 +78,7 @@ export async function POST(request: Request) {
     if (error) continue;
     for (const s of subs.filter(x => x.owner_id === n.owner)) {
       try {
-        const r = await sendPush(s, { title: n.title, body: n.body, url: "/hoje", tag: n.tag });
+        const r = await sendPush(s, { title: n.title, body: n.body, url: n.url ?? "/hoje", tag: n.tag });
         if (r.ok) { sent++; await admin.from("myryra_push_subscriptions").update({ last_sent_at: now.toISOString(), failure_count: 0 }).eq("id", s.id); }
         else if (r.gone || s.failure_count >= 9) { removed++; await admin.from("myryra_push_subscriptions").delete().eq("id", s.id); }
         else await admin.from("myryra_push_subscriptions").update({ failure_count: s.failure_count + 1 }).eq("id", s.id);
