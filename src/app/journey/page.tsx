@@ -13,7 +13,7 @@ import { PAGE_WIDTH } from "@/components/planet-header";
 import TodayBriefing from "./today-briefing";
 import PlanetTabs, { TabPanel, type PlanetTab } from "@/components/planet-tabs";
 
-const TRAIL_ANCHORS = ["journey-trail", "journey-tools", "journey-map", "journey-replan"];
+const TRAIL_ANCHORS = ["journey-trail", "journey-tools", "journey-map", "journey-replan", "journey-following"];
 const RETURNING_TABS: PlanetTab[] = [
   { id: "jornadas", label: "Minhas jornadas", icon: "◈", anchors: TRAIL_ANCHORS },
   { id: "nova", label: "Nova jornada", icon: "＋", anchors: ["journey-create", "journey-create-details"] },

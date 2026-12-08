@@ -1,8 +1,20 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 /** "Amazon" shelf: a titled row that slides sideways on the phone and becomes a grid on desktop. */
 export function Shelf({ title, href, hrefLabel = "Ver tudo", children, id }: { title: string; href?: string; hrefLabel?: string; children: ReactNode; id?: string }) {
+  const row = useRef<HTMLDivElement>(null);
+  // Always open at the first card (some Android browsers jump to the last one when cards arrive later).
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const reset = () => { if (el.scrollLeft !== 0) el.scrollLeft = 0; };
+    reset();
+    const t = window.setTimeout(reset, 400);
+    return () => window.clearTimeout(t);
+  }, []);
   return (
     <section id={id} aria-label={title} className="min-w-0 scroll-mt-24">
       <div className="mb-2 flex items-baseline justify-between gap-3">
@@ -11,7 +23,7 @@ export function Shelf({ title, href, hrefLabel = "Ver tudo", children, id }: { t
           ? <a href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{hrefLabel}</a>
           : <Link href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{hrefLabel}</Link>)}
       </div>
-      <div className="-mx-3 flex snap-x snap-mandatory scroll-px-3 gap-3 overflow-x-auto px-3 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+      <div ref={row} className="-mx-3 flex snap-x snap-proximity scroll-px-3 gap-3 overflow-x-auto px-3 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
         {children}
       </div>
     </section>
@@ -31,8 +43,10 @@ export type Shortcut = { label: string; href: string; icon: string };
 
 /** Round shortcut tiles ("categorias" da Amazon): one row that slides on the phone, wraps on desktop. */
 export function ShortcutRow({ items, label = "Atalhos" }: { items: Shortcut[]; label?: string }) {
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => { if (row.current) row.current.scrollLeft = 0; }, []);
   return (
-    <nav aria-label={label} className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
+    <nav ref={row} aria-label={label} className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
       {items.map(s => {
         const inner = <><span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-xl">{s.icon}</span><span className="mt-1 block w-16 truncate text-center text-[11px] text-slate-300">{s.label}</span></>;
         const cls = "flex shrink-0 flex-col items-center rounded-xl p-1 hover:bg-white/[0.05]";

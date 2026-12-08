@@ -38,9 +38,12 @@ export default function SubscriptionPanel() {
   const [data, setData] = useState<ResponseData | null>(null);
   const [canceling, setCanceling] = useState(false);
   const [cancelNote, setCancelNote] = useState<string | null>(null);
+  const [retain, setRetain] = useState(false);
+  const [reason, setReason] = useState("");
   async function cancel() {
-    if (!window.confirm("Cancelar a renovação? Você continua com o plano até o fim do período já pago.")) return;
-    setCanceling(true); setCancelNote(null);
+    setRetain(false); setCanceling(true); setCancelNote(null);
+    // Reason only (no personal data), so we learn why people leave.
+    if (reason) void fetch("/api/telemetry/client-error", { method: "POST", body: JSON.stringify({ kind: "feedback", page: "/planos", message: `cancel_reason:${reason}` }), keepalive: true }).catch(() => undefined);
     try {
       const r = await fetch("/api/billing/subscription/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", body: JSON.stringify({ confirm: true }) });
       const out = await r.json().catch(() => null);
@@ -83,7 +86,33 @@ export default function SubscriptionPanel() {
           {data.subscription.cancelAtPeriodEnd && <p>Cancelamento programado para o fim do período.</p>}
           <p className="text-xs text-zinc-400">O acesso efetivo depende da confirmação de pagamento e das regras de assinatura.</p>
           {data.checkoutEnabled && data.subscription.status === "active" && !data.subscription.cancelAtPeriodEnd && (
-            <button type="button" disabled={canceling} onClick={() => void cancel()} className="mt-2 rounded-lg border border-red-400/40 px-3 py-2 text-xs text-red-200 disabled:opacity-50">{canceling ? "Cancelando..." : "Cancelar renovação"}</button>
+            <button type="button" disabled={canceling} onClick={() => setRetain(true)} className="mt-2 rounded-lg border border-red-400/40 px-3 py-2 text-xs text-red-200 disabled:opacity-50">{canceling ? "Cancelando..." : "Cancelar renovação"}</button>
+          )}
+          {retain && (
+            <div role="dialog" aria-labelledby="retain-title" className="mt-3 space-y-3 rounded-2xl border border-violet-400/30 bg-[#160f33] p-4 text-sm">
+              <h3 id="retain-title" className="font-semibold text-white">Antes de cancelar, você sabia?</h3>
+              <ul className="space-y-1 text-xs text-slate-300">
+                <li>• Você continua com tudo até {data.subscription.currentPeriodEnd ? new Date(data.subscription.currentPeriodEnd).toLocaleDateString("pt-BR") : "o fim do período pago"}.</li>
+                <li>• Depois, volta ao plano grátis: 10 conversas com a MIKA por dia e 1 jornada ativa. Suas jornadas e aulas ficam guardadas.</li>
+                {data.subscription.planId === "premium" && <li>• Se o preço pesa, o <strong className="text-white">Pro</strong> custa R$ 29,90/mês e mantém 100 conversas por dia e 5 jornadas.</li>}
+              </ul>
+              <label className="block text-xs text-slate-300">O que mais pesou? (opcional)
+                <select value={reason} onChange={e => setReason(e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-slate-900 px-2 text-sm text-white">
+                  <option value="">Prefiro não dizer</option>
+                  <option value="price">Preço</option>
+                  <option value="not_using">Não estou usando</option>
+                  <option value="missing_feature">Falta algo que eu preciso</option>
+                  <option value="problem">Tive um problema</option>
+                  <option value="other">Outro motivo</option>
+                </select>
+              </label>
+              {reason === "problem" && <p className="text-xs text-amber-200">Sentimos muito. Toque em ✦ MIKA (canto da tela) e conte o que aconteceu: a gente resolve rápido.</p>}
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => setRetain(false)} className="min-h-10 rounded-lg bg-violet-500 px-3 text-xs font-semibold text-white">Manter meu plano</button>
+                {data.subscription.planId === "premium" && <a href="#atendimento-financeiro" onClick={() => setRetain(false)} className="inline-flex min-h-10 items-center rounded-lg border border-white/20 px-3 text-xs font-semibold text-white">Mudar para o Pro</a>}
+                <button type="button" disabled={canceling} onClick={() => void cancel()} className="min-h-10 rounded-lg border border-red-400/40 px-3 text-xs text-red-200 disabled:opacity-50">Cancelar a renovação mesmo assim</button>
+              </div>
+            </div>
           )}
           {cancelNote && <p role="status" className="text-xs text-violet-100">{cancelNote}</p>}
           <p className="text-xs text-zinc-400">Desistência em até 7 dias com reembolso integral: peça à MIKA em “Ajuda MIKA” ou escreva para support@myryra.com.</p>

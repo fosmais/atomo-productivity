@@ -6,6 +6,8 @@ import { Shelf, ShelfCard, ShortcutRow, type Shortcut } from "@/components/shelf
 import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
 import WhatsAppConnect from "@/components/whatsapp-connect";
+import BestTimeCard from "./best-time-card";
+import GoodMorning, { morningScript } from "./good-morning";
 
 type Today = { nextMissions: { journeyId: string; journeyTitle: string; title: string }[]; lessonsToday: { id: string; topic: string; scheduledAt: string }[]; reviewsDue: number };
 type Departure = { id: string; title: string; startsAt: string; location: string; leaveAt: string; travel: number; margin: number; estimated: boolean; checklist: string[] };
@@ -26,7 +28,7 @@ const SHORTCUTS: Shortcut[] = [
   { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Viagem", href: "/resolve#ask-mika-title", icon: "✈️" },
   { label: "Meus gostos", href: "/meus-gostos", icon: "💜" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
   { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" }, { label: "Planos", href: "/planos", icon: "💎" },
-  { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" }, { label: "Privacidade", href: "/privacidade", icon: "🔒" },
+  { label: "No celular", href: "/dashboard#calendar-feed", icon: "📲" }, { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" },
 ];
 
 /** Você, "formato Amazon": compact top, shortcut tiles, and sideways shelves instead of one long column. */
@@ -35,14 +37,24 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
   const [day, setDay] = useState<Day | null>(null);
   const [week, setWeek] = useState<Week | null>(null);
   const [hello, setHello] = useState("Olá");
+  const [steps, setSteps] = useState<{ mission: boolean; push: boolean; dismissed: boolean } | null>(null);
   useEffect(() => {
     let alive = true;
     const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(new Date()));
     queueMicrotask(() => { if (alive) setHello(hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite"); });
     void get<Today>("/api/mika/today").then(j => { if (alive && j) setToday(j); });
     void get<Day>("/api/mika/concierge-day").then(j => { if (alive && j) setDay(j); });
-    if (hasJourneys) void get<Week>("/api/mika/week").then(j => { if (alive && j) setWeek(j); });
-    return () => { alive = false; };
+    if (hasJourneys) void get<Week>("/api/mika/week").then(j => { if (alive && j) { setWeek(j); if (j.proved > 0) { try { localStorage.setItem("myryra_first_mission", "1"); } catch { /* ignore */ } } } });
+    const readSteps = () => {
+      let mission = false, dismissed = false;
+      try { mission = localStorage.getItem("myryra_first_mission") === "1"; dismissed = localStorage.getItem("myryra_onboarding_done") === "1"; } catch { /* ignore */ }
+      const push = typeof Notification !== "undefined" && Notification.permission === "granted";
+      if (alive) setSteps({ mission, push, dismissed });
+    };
+    queueMicrotask(readSteps);
+    const onCelebrate = () => { try { localStorage.setItem("myryra_first_mission", "1"); } catch { /* ignore */ } readSteps(); };
+    window.addEventListener("myryra:celebrate", onCelebrate);
+    return () => { alive = false; window.removeEventListener("myryra:celebrate", onCelebrate); };
   }, [hasJourneys]);
 
   const openMika = () => window.dispatchEvent(new CustomEvent("myryra:open-mika", { detail: "" }));
@@ -57,15 +69,51 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
             <h1 className="text-lg font-bold leading-tight">{hello}{firstName ? `, ${firstName}` : ""}!</h1>
             <p className="line-clamp-2 text-xs text-slate-300">{day?.weather?.advice[0] ?? "A MIKA organiza, ensina, planeja e resolve. Você no centro."}</p>
           </div>
+          <GoodMorning script={morningScript({
+          hello, firstName, weather: day?.weather?.advice[0],
+          items: [
+            ...(day?.departures ?? []).map(d => `${d.title} às ${hhmm(d.startsAt)}, saia às ${hhmm(d.leaveAt)}`),
+            ...(today?.lessonsToday ?? []).map(l => `aula de ${l.topic} às ${hhmm(l.scheduledAt)}`),
+            ...(today && today.reviewsDue > 0 ? [today.reviewsDue === 1 ? "uma revisão" : `${today.reviewsDue} revisões`] : []),
+            ...(today?.nextMissions ?? []).slice(0, 2).map(m => `a missão ${m.title}`),
+          ],
+        })} />
         </div>
         <button type="button" onClick={openMika} className="mt-3 flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-3 text-left text-sm text-slate-400 hover:border-violet-400/50">
           <span aria-hidden="true" className="text-violet-300">✦</span> Peça à MIKA: jantar, aula, tarefa, viagem...
         </button>
       </header>
 
+      {steps && !steps.dismissed && !(hasJourneys && steps.mission && steps.push) && (() => {
+        const items = [
+          { done: hasJourneys, label: "Conte seu sonho para a MIKA", href: "/journey#journey-create", cta: "Começar" },
+          { done: steps.mission, label: "Faça a primeira missão (10 minutos)", href: "/journey#journey-trail", cta: "Fazer agora" },
+          { done: steps.push, label: "Ative os avisos para não esquecer", href: "#avisos", cta: "Ativar" },
+        ];
+        const doneCount = items.filter(i => i.done).length;
+        return (
+          <section aria-labelledby="start-title" className="rounded-2xl border border-orange-300/40 bg-orange-400/[0.08] p-4">
+            <div className="flex items-baseline justify-between gap-2"><h2 id="start-title" className="font-bold">Seus primeiros passos</h2><span className="text-xs text-orange-100">{doneCount} de 3</span></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-orange-400 to-fuchsia-400" style={{ width: `${Math.max(6, doneCount * 33.4)}%` }} /></div>
+            <ol className="mt-3 space-y-2">
+              {items.map((i, n) => (
+                <li key={i.label} className="flex items-center gap-3 text-sm">
+                  <span aria-hidden="true" className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${i.done ? "bg-emerald-500 text-emerald-950" : "border border-white/20 text-slate-300"}`}>{i.done ? "✓" : n + 1}</span>
+                  <span className={`min-w-0 flex-1 ${i.done ? "text-slate-400 line-through" : ""}`}>{i.label}</span>
+                  {!i.done && (i.href.startsWith("#") ? <a href={i.href} className="shrink-0 rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-[#1a0d00]">{i.cta}</a> : <Link href={i.href} className="shrink-0 rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-[#1a0d00]">{i.cta}</Link>)}
+                </li>
+              ))}
+            </ol>
+            <button type="button" onClick={() => { try { localStorage.setItem("myryra_onboarding_done", "1"); } catch { /* ignore */ } setSteps({ ...steps, dismissed: true }); }} className="mt-3 text-xs text-slate-400 underline">Esconder</button>
+          </section>
+        );
+      })()}
+
       <ShortcutRow items={SHORTCUTS} />
 
-      {!hasJourneys && (
+      {hasJourneys && <BestTimeCard />}
+
+      {!hasJourneys && steps?.dismissed && (
         <section className="rounded-2xl border border-orange-300/40 bg-orange-400/10 p-4">
           <h2 className="font-bold">Qual é o seu sonho?</h2>
           <p className="mt-1 text-sm text-orange-50/90">A MIKA transforma seu sonho em um plano, e a primeira missão cabe no seu dia de hoje.</p>
@@ -149,7 +197,7 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
 
       <WhatsAppConnect />
 
-      <section aria-label="Avisos" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <section id="avisos" aria-label="Avisos" className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <PushToggle compact />
         {day && (!day.hasCity || !day.hasTravel) && <p className="mt-2 text-xs text-slate-400">{!day.hasCity ? "Diga sua cidade para ver o tempo do dia. " : ""}{!day.hasTravel ? "Informe quanto tempo costuma levar para a hora de sair ficar mais precisa. " : ""}<Link href="/meus-gostos" className="text-sky-200 underline">Ajustar em Meus gostos</Link></p>}
       </section>

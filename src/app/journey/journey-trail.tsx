@@ -1,5 +1,6 @@
 "use client";
 import { detectLifeHappened } from "@/lib/journey/life-happened";
+import JourneyStudy from "./journey-study";
 import CalendarFeedPanel from "./calendar-feed-panel";
 import { educationalLessonFor } from "@/lib/journey/lesson-topics";
 
@@ -394,6 +395,7 @@ export default function JourneyTrail() {
       setEarnedMyra(false);
       if (updatedStatus === "completed") {
         setCelebratedMission(mission.id);
+        window.dispatchEvent(new CustomEvent("myryra:celebrate", { detail: "mission" }));
         try {
           const afterResponse = await fetch("/api/journeys/myra", { cache: "no-store" });
           if (afterResponse.ok) {
@@ -478,6 +480,7 @@ export default function JourneyTrail() {
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="Missões concluídas" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-400 transition-all" style={{ width: percent + "%" }} /></div>
           <p className="mt-2 text-[11px] text-slate-300">{done} de {missions.length} missões concluídas{finished ? " · Jornada conquistada!" : ""}</p>
         </div>
+        <JourneyStudy journeyId={current.id} journeyTitle={current.title} />
         {editing && <div className="mt-3 space-y-3 rounded-xl border border-violet-300/20 bg-slate-950/70 p-3">
           <label className="block text-xs text-slate-200">Nome da meta<input value={goalTitle} maxLength={120} onChange={e => setGoalTitle(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white" /></label>
           <label className="block text-xs text-slate-200">Data-alvo (opcional)<input type="date" value={goalDate} onChange={e => setGoalDate(e.target.value)} className="mt-1 w-full rounded-lg border border-white/20 bg-slate-900 p-2 text-sm text-white" /></label>

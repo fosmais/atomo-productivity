@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { PLANETS, type PlanetId } from "@/lib/universe/planets";
 import { PAGE_WIDTH } from "@/components/planet-header";
+import GrowthLayer from "@/components/growth-layer";
 
 /** One navigation for the whole universe: bottom bar on mobile, top bar on desktop. */
 export default function UniverseNav({ active }: { active: PlanetId }) {
   return (
     <>
+      <GrowthLayer />
       <nav aria-label="Universo MYRYRA" className="sticky top-0 z-30 -mx-3 mb-5 hidden border-b border-white/10 bg-[#070b1a]/90 px-3 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:block">
         <div className={`${PAGE_WIDTH} flex items-center gap-2`}>
         <Link href="/hoje" className="mr-auto text-sm font-extrabold tracking-[.3em] text-white">MYRYRA</Link>

@@ -35,7 +35,6 @@ import VyraHeader from "./vyra-header";
 import VyraNavigation from "./vyra-navigation";
 import VyraWorkspace from "./vyra-workspace";
 import VyraModule from "./vyra-module";
-import VyraHome from "./vyra-home";
 import PlannerQuickNav from "./planner-quick-nav";
 import VyraSection from "./vyra-section";
 import { FeatureAccordion } from "./feature-accordion";
@@ -81,8 +80,7 @@ async function DashboardContent() {
     >
       <DashboardThemeInitializer />
       <VyraWorkspace>
-      <VyraHome />
-      <VyraModule id="home">
+      <VyraModule id="legacy-home">
         <details className="mt-2 rounded-2xl border border-white/10 bg-slate-900/50 p-3">
           <summary className="cursor-pointer text-sm font-medium text-violet-200">Planejamento avançado com a MIKA</summary>
           <div className="mt-3"><MikaResolveMyDay /></div>

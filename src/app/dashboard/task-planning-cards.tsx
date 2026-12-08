@@ -38,6 +38,12 @@ export default function TaskPlanningCards({ tasks, today, intelligence, focus }:
     }, 80);
     return () => { active = false; window.clearTimeout(timer); };
   }, [activeModule, quickAction]);
+  // Organiza › Início shortcuts open a specific view (Meu dia, Foco, Planejar).
+  useEffect(() => {
+    const onView = (e: Event) => { const v = (e as CustomEvent<string>).detail; if (sections.some(x => x.id === v)) setActive(v as View); };
+    window.addEventListener("myryra:planner-view", onView);
+    return () => window.removeEventListener("myryra:planner-view", onView);
+  }, []);
   const panels: Record<View, ReactNode> = { tasks, today, intelligence, focus };
 
   function selectSection(id: View) {
@@ -71,7 +77,7 @@ export default function TaskPlanningCards({ tasks, today, intelligence, focus }:
 
   return (
     <div className="min-w-0 space-y-5">
-      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2" role="tablist" aria-label="Áreas de tarefas e planejamento">
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Áreas de tarefas e planejamento">
         {sections.map((section, index) => (
           <button
             key={section.id}
@@ -83,27 +89,13 @@ export default function TaskPlanningCards({ tasks, today, intelligence, focus }:
             onKeyDown={event => onTabKeyDown(event, index)}
             aria-controls={`planning-panel-${section.id}`}
             onClick={() => selectSection(section.id)}
-            className={`flex min-h-[116px] min-w-0 flex-col justify-center rounded-2xl border p-5 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
-              active === section.id
-                ? "border-violet-400/70 bg-violet-600/15 shadow-lg shadow-violet-950/20"
-                : "border-white/15 bg-slate-900/75 hover:border-violet-400/50 hover:bg-slate-800/80"
-            }`}
+            title={section.description}
+            className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 ${active === section.id ? "border-violet-400 bg-violet-500/20 text-white" : "border-white/10 text-slate-300 hover:border-violet-400/40 hover:text-white"}`}
           >
-            <span aria-hidden="true" className="mb-3 block text-2xl text-violet-300">{section.icon}</span>
-            <span className="block text-base font-semibold text-white">{section.title}</span>
-            <span className="mt-1 block text-xs text-slate-300">{section.description}</span>
+            <span aria-hidden="true" className="mr-1 text-violet-300">{section.icon}</span>{section.title}
           </button>
         ))}
       </div>
-      <details className="rounded-xl border border-violet-400/20 bg-slate-900/60 p-4 text-sm text-slate-200">
-        <summary className="cursor-pointer font-semibold text-violet-200">Qual a diferença entre plano, compromisso e tarefa?</summary>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <div><strong className="text-white">🎯 Plano</strong><p className="mt-1 text-slate-300">Um objetivo com várias etapas. Ex.: organizar uma viagem.</p></div>
-          <div><strong className="text-white">📅 Compromisso</strong><p className="mt-1 text-slate-300">Algo com data e horário definidos. Ex.: consulta às 15h.</p></div>
-          <div><strong className="text-white">☑ Tarefa</strong><p className="mt-1 text-slate-300">Uma ação para concluir. Ex.: comprar as passagens.</p></div>
-        </div>
-        <p className="mt-3 text-xs text-violet-200">Dica: um plano pode gerar tarefas e compromissos. Peça ajuda à MIKA para decidir por onde começar.</p>
-      </details>
       {sections.map(section => (
         <section
           key={section.id}
@@ -116,6 +108,15 @@ export default function TaskPlanningCards({ tasks, today, intelligence, focus }:
           {panels[section.id]}
         </section>
       ))}
+      <details className="rounded-xl border border-white/10 bg-transparent p-3 text-xs text-slate-200">
+        <summary className="cursor-pointer text-slate-400">Qual a diferença entre plano, compromisso e tarefa?</summary>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div><strong className="text-white">🎯 Plano</strong><p className="mt-1 text-slate-300">Um objetivo com várias etapas. Ex.: organizar uma viagem.</p></div>
+          <div><strong className="text-white">📅 Compromisso</strong><p className="mt-1 text-slate-300">Algo com data e horário definidos. Ex.: consulta às 15h.</p></div>
+          <div><strong className="text-white">☑ Tarefa</strong><p className="mt-1 text-slate-300">Uma ação para concluir. Ex.: comprar as passagens.</p></div>
+        </div>
+        <p className="mt-3 text-xs text-violet-200">Dica: um plano pode gerar tarefas e compromissos. Peça ajuda à MIKA para decidir por onde começar.</p>
+      </details>
     </div>
   );
 }

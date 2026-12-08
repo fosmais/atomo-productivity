@@ -24,13 +24,14 @@ export default function SettingsCards({ appearance, security, integrations, data
   }, []);
   const panels = { appearance, security, integrations, data };
   return <div className="w-full min-w-0 space-y-4">
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-3" aria-label="Categorias de preferências">
-      {sections.filter(section => panels[section.id] !== null).map(section => <button key={section.id} type="button" aria-expanded={active === section.id} onClick={() => setActive(current => current === section.id ? null : section.id)}
-        className={`flex min-h-24 flex-col items-start justify-start gap-2 rounded-2xl border p-4 text-left transition focus-visible:outline-2 focus-visible:outline-violet-400 ${active === section.id ? "border-violet-400 bg-violet-500/15 shadow-lg shadow-violet-950/20" : "border-white/15 bg-slate-900/75 hover:border-violet-400/50"}`}>
-        <span className="text-xl text-violet-300" aria-hidden="true">{section.icon}</span>
-        <span className="block"><span className="block text-sm font-semibold text-white">{section.title}</span><span className="mt-1 block text-xs leading-relaxed text-slate-400">{section.description}</span></span>
-      </button>)}
-    </div>
+    <ul className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10 bg-slate-900/60" aria-label="Categorias de preferências">
+      {sections.filter(section => panels[section.id] !== null).map(section => <li key={section.id}><button type="button" aria-expanded={active === section.id} onClick={() => setActive(current => current === section.id ? null : section.id)}
+        className={`flex min-h-14 w-full items-center gap-3 px-4 text-left transition focus-visible:outline-2 focus-visible:outline-violet-400 ${active === section.id ? "bg-violet-500/15" : "hover:bg-white/[0.04]"}`}>
+        <span className="w-6 text-center text-lg text-violet-300" aria-hidden="true">{section.icon}</span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-white">{section.title}</span><span className="block truncate text-xs text-slate-400">{section.description}</span></span>
+        <span aria-hidden="true" className={`text-slate-400 transition ${active === section.id ? "rotate-90" : ""}`}>›</span>
+      </button></li>)}
+    </ul>
     {active && <section className="min-w-0 rounded-2xl border border-violet-400/30 bg-slate-950/35 p-3 sm:p-5" aria-label={sections.find(item => item.id === active)?.title}>
       <div className="mb-3 flex items-center justify-between gap-3">
         <h3 className="text-base font-semibold text-white">{sections.find(item => item.id === active)?.title}</h3>

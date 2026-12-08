@@ -1,7 +1,8 @@
 import { NextResponse, after } from "next/server";
 import OpenAI from "openai";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
-import { parseInbound, sendText, validSignature, whatsappConfigured, type Inbound } from "@/lib/whatsapp/cloud";
+import { downloadMedia, parseInbound, sendText, validSignature, whatsappConfigured, type Inbound } from "@/lib/whatsapp/cloud";
+import { EDUCATIONAL_MISSION } from "@/lib/journey/mission-assessment";
 import { HELP, LINK_CODE, dueFromText, linkFor, quickIntent } from "@/lib/whatsapp/brain";
 
 const DAILY_CAP = 40;
@@ -61,16 +62,28 @@ async function handle(m: Inbound) {
     .eq("wa_id", m.from).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
   if ((count ?? 0) > DAILY_CAP) { if ((count ?? 0) === DAILY_CAP + 1) await sendText(m.from, "Chegamos ao limite de mensagens de hoje por aqui. Continue no app: https://www.myryra.com/hoje"); return; }
 
-  const quick = quickIntent(m.text);
+  // 1) Áudio vira texto (Whisper) e segue o mesmo caminho do texto.
+  let text = m.text;
+  if (m.kind === "audio") {
+    const heard = await transcribe(m.mediaId!);
+    if (!heard) { await sendText(m.from, "Não consegui ouvir esse áudio. Pode mandar de novo ou escrever?"); return; }
+    text = heard;
+  }
+  // 2) Foto: convite, panfleto, cartão de consulta → agenda; foto com "prova/missão" → prova de missão.
+  if (m.kind === "image") { await sendText(m.from, await fromImage(admin, ownerId, m.mediaId!, text)); return; }
+
+  const echo = m.kind === "audio" ? `🎙️ Entendi: “${text.slice(0, 200)}”\n\n` : "";
+  const quick = quickIntent(text);
   if (quick?.kind === "help") { await sendText(m.from, HELP); return; }
   if (quick?.kind === "unlink") {
     await admin.from("myryra_whatsapp_links").delete().eq("owner_id", ownerId);
     await sendText(m.from, "WhatsApp desconectado da sua conta. Para voltar, gere um novo código no app.");
     return;
   }
-  if (quick?.kind === "today") { await sendText(m.from, await todaySummary(admin, ownerId)); return; }
-  if (quick?.kind === "task") { await sendText(m.from, await createTask(admin, ownerId, quick.title)); return; }
-  await sendText(m.from, await askMika(admin, ownerId, m.text));
+  if (quick?.kind === "today") { await sendText(m.from, echo + await todaySummary(admin, ownerId)); return; }
+  if (quick?.kind === "task") { await sendText(m.from, echo + await createTask(admin, ownerId, quick.title)); return; }
+  if (PROOF.test(text)) { await sendText(m.from, echo + await missionProof(admin, ownerId, text, null)); return; }
+  await sendText(m.from, echo + await understand(admin, ownerId, text));
 }
 
 async function todaySummary(admin: Admin, ownerId: string) {
@@ -105,40 +118,149 @@ async function createTask(admin: Admin, ownerId: string, text: string) {
   return error ? "Não consegui anotar agora. Tente de novo em instantes." : `✅ Anotado${due ? ` para ${due.slice(8, 10)}/${due.slice(5, 7)}` : ""}: ${title}\nEstá em Organiza → Tarefas.`;
 }
 
-const SCHEMA = {
-  type: "object", additionalProperties: false, required: ["reply", "route", "route_text", "task_title"],
+const PROOF = /^(prova|provei|miss[aã]o feita|fiz a miss[aã]o|conclu[ií] a miss[aã]o)\b/i;
+const SP = "-03:00";
+const todaySP = () => new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
+const ai = () => new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 20000, maxRetries: 0 });
+const nullableString = { anyOf: [{ type: "string" }, { type: "null" }] };
+
+const UNDERSTAND = {
+  type: "object", additionalProperties: false, required: ["route", "reply", "title", "date", "time", "location", "route_text"],
   properties: {
-    reply: { type: "string" },
-    route: { type: "string", enum: ["none", "concierge", "lesson", "journey", "task"] },
-    route_text: { type: "string" },
-    task_title: { type: "string" },
+    route: { type: "string", enum: ["event", "task", "concierge", "lesson", "journey", "none"] },
+    reply: { type: "string" }, title: { type: "string" }, date: nullableString, time: nullableString, location: nullableString, route_text: { type: "string" },
+  },
+} as const;
+const RULES = [
+  "Você é a MIKA, assistente da MYRYRA, no WhatsApp, em português do Brasil, calorosa e breve (até 2 frases em reply).",
+  "route 'event': compromisso com dia E horário (consulta, reunião, festa, aula marcada). 'task': algo a fazer, com ou sem data, sem horário marcado. 'concierge': sair, comer, hotel, viagem. 'lesson': aprender algo. 'journey': sonho/meta longa. 'none': o resto.",
+  "date AAAA-MM-DD (resolva 'amanhã', 'quinta' etc. a partir de hoje), time HH:MM 24h, ou null. title curto e claro. location só se dita. route_text: o pedido resumido para abrir no app.",
+  "Nunca diga que reservou, pagou ou marcou com terceiros. Não peça senha, documento ou cartão. Sem conselho médico, jurídico ou financeiro.",
+].join("\n");
+
+type Understood = { route: string; reply: string; title: string; date: string | null; time: string | null; location: string | null; route_text: string };
+
+async function act(admin: Admin, ownerId: string, u: Understood, original: string) {
+  if (u.route === "event" && u.title && u.date && u.time) return createEvent(admin, ownerId, u.title, u.date, u.time, u.location);
+  if (u.route === "event" || u.route === "task") return createTask(admin, ownerId, u.date ? `${u.title || original} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}` : (u.title || original));
+  if (u.route === "concierge" || u.route === "lesson" || u.route === "journey") {
+    const label = u.route === "concierge" ? "Ver o plano com lugares e agenda" : u.route === "lesson" ? "Começar a aula" : "Montar meu plano";
+    return `${u.reply.slice(0, 600)}\n\n👉 ${label}: ${linkFor(u.route, u.route_text || original)}`;
+  }
+  return u.reply.slice(0, 600) || HELP;
+}
+
+/** Texto (ou áudio transcrito): entende e age — compromisso, tarefa, link para o app ou resposta. */
+async function understand(admin: Admin, ownerId: string, text: string) {
+  if (!process.env.OPENAI_API_KEY) return HELP;
+  try {
+    const r = await ai().responses.create({
+      model: "gpt-4.1-mini", max_output_tokens: 400, instructions: `${RULES}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
+      text: { format: { type: "json_schema", name: "mika_whatsapp", strict: true, schema: UNDERSTAND as unknown as Record<string, unknown> } },
+    });
+    return await act(admin, ownerId, JSON.parse(r.output_text) as Understood, text);
+  } catch { return "Tive um probleminha agora. Tente de novo em instantes ou abra o app: https://www.myryra.com/hoje"; }
+}
+
+async function transcribe(mediaId: string) {
+  if (!process.env.OPENAI_API_KEY) return null;
+  const media = await downloadMedia(mediaId);
+  if (!media || !/^audio\//.test(media.mime)) return null;
+  try {
+    const ext = media.mime.includes("ogg") ? "ogg" : media.mime.includes("mpeg") ? "mp3" : media.mime.includes("mp4") || media.mime.includes("aac") ? "m4a" : "ogg";
+    const file = new File([new Uint8Array(media.bytes)], `audio.${ext}`, { type: media.mime });
+    const t = await ai().audio.transcriptions.create({ file, model: "whisper-1", language: "pt" });
+    return t.text.trim().slice(0, 1000) || null;
+  } catch { return null; }
+}
+
+const IMAGE = {
+  type: "object", additionalProperties: false, required: ["route", "reply", "title", "date", "time", "location", "route_text"],
+  properties: {
+    route: { type: "string", enum: ["event", "task", "proof", "none"] },
+    reply: { type: "string" }, title: { type: "string" }, date: nullableString, time: nullableString, location: nullableString, route_text: { type: "string" },
   },
 } as const;
 
-async function askMika(admin: Admin, ownerId: string, text: string) {
+/** Foto → compromisso (convite, panfleto, cartão de consulta), tarefa, ou prova de missão. */
+async function fromImage(admin: Admin, ownerId: string, mediaId: string, caption: string) {
   if (!process.env.OPENAI_API_KEY) return HELP;
+  const media = await downloadMedia(mediaId);
+  if (!media || !/^image\/(jpeg|png|webp)$/.test(media.mime)) return "Não consegui abrir essa imagem. Pode mandar de novo (JPG ou PNG)?";
+  if (PROOF.test(caption)) return missionProof(admin, ownerId, caption, media);
   try {
-    const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 15000, maxRetries: 0 });
-    const res = await ai.responses.create({
+    const r = await ai().responses.create({
       model: "gpt-4.1-mini", max_output_tokens: 400,
-      instructions: [
-        "Você é a MIKA, assistente da MYRYRA, respondendo pelo WhatsApp em português do Brasil, com calor humano e no máximo 3 frases curtas.",
-        "Escolha route: 'concierge' para sair, comer, hotel, viagem, compromisso com lugar; 'lesson' para aprender/estudar algo; 'journey' para um sonho/meta de longo prazo; 'task' para anotar/lembrar algo; 'none' para o resto.",
-        "route_text: o pedido resumido para abrir no app (ex.: 'jantar italiano sexta 20h'). task_title: só quando route='task'; senão vazio.",
-        "Nunca invente que algo foi reservado, pago ou agendado. Não peça senha, documento ou dados de cartão. Não dê conselho médico, jurídico ou financeiro.",
-      ].join("\n"),
-      input: text.slice(0, 1000),
-      text: { format: { type: "json_schema", name: "mika_whatsapp", strict: true, schema: SCHEMA as unknown as Record<string, unknown> } },
+      instructions: `${RULES}\nVocê recebeu uma FOTO. route 'event' se ela mostra um evento com data e horário (convite, ingresso, panfleto, cartão de retorno médico); 'task' se mostra algo a fazer (lista, recado); 'proof' se a pessoa mostra algo que fez para uma meta; 'none' se não der para entender. Leia só o que está visível; não invente data ou horário. Hoje é ${todaySP()}.`,
+      input: [{ role: "user", content: [
+        { type: "input_text", text: caption ? `Legenda: ${caption}` : "Sem legenda." },
+        { type: "input_image", image_url: `data:${media.mime};base64,${media.bytes.toString("base64")}`, detail: "auto" },
+      ] }],
+      text: { format: { type: "json_schema", name: "mika_whatsapp_image", strict: true, schema: IMAGE as unknown as Record<string, unknown> } },
     });
-    const out = JSON.parse(res.output_text) as { reply: string; route: string; route_text: string; task_title: string };
-    const reply = String(out.reply ?? "").slice(0, 600);
-    if (out.route === "task" && out.task_title) return await createTask(admin, ownerId, out.task_title);
-    if (out.route === "concierge" || out.route === "lesson" || out.route === "journey") {
-      const label = out.route === "concierge" ? "Ver o plano com lugares e agenda" : out.route === "lesson" ? "Começar a aula" : "Montar meu plano";
-      return `${reply}\n\n👉 ${label}: ${linkFor(out.route, out.route_text || text)}`;
-    }
-    return reply || HELP;
-  } catch {
-    return "Tive um probleminha agora. Tente de novo em instantes ou abra o app: https://www.myryra.com/hoje";
+    const u = JSON.parse(r.output_text) as Understood;
+    if (u.route === "proof") return missionProof(admin, ownerId, caption || u.title, media);
+    if (u.route === "none") return "Não consegui entender essa imagem. Se for um convite ou consulta, mande uma foto mais nítida da data e do horário. 🙂";
+    return await act(admin, ownerId, u, caption);
+  } catch { return "Tive um probleminha para ler a imagem. Tente de novo em instantes."; }
+}
+
+async function createEvent(admin: Admin, ownerId: string, title: string, date: string, time: string, location: string | null) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return createTask(admin, ownerId, title);
+  const start = Date.parse(`${date}T${time}:00${SP}`);
+  if (Number.isNaN(start) || start < Date.now() - 60_000) return `Esse horário já passou (${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}). Me diga a data certa que eu agendo. 🙂`;
+  const clean = title.replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!/[\p{L}\p{N}]/u.test(clean)) return "Me diga o nome do compromisso, por exemplo: dentista quinta às 15h.";
+  const { error } = await admin.from("events").insert({ user_id: ownerId, title: clean, starts_at: new Date(start).toISOString(), ends_at: new Date(start + 60 * 60_000).toISOString(),
+    location: location?.slice(0, 200) || null, notes: "Criado pela MIKA no WhatsApp", event_type: "appointment", blocks_time: false, category: "personal" });
+  if (error) return "Não consegui colocar na agenda agora. Tente de novo em instantes.";
+  return `📅 Agendado: ${clean}, ${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}${location ? ` · ${location}` : ""}.\nEstá na sua agenda MYRYRA (Organiza → Agenda). Se algo estiver errado, ajuste por lá.`;
+}
+
+const PROOF_SCHEMA = {
+  type: "object", additionalProperties: false, required: ["mission", "accepted", "feedback"],
+  properties: { mission: { type: "integer" }, accepted: { type: "boolean" }, feedback: { type: "string" } },
+} as const;
+
+/** Prova de missão pelo WhatsApp: a MIKA confere a prova; aulas continuam exigindo a avaliação no app. */
+async function missionProof(admin: Admin, ownerId: string, text: string, media: { bytes: Buffer; mime: string } | null) {
+  const { data: journeys } = await admin.from("myryra_journeys").select("id,title").eq("owner_id", ownerId).eq("status", "active").limit(10);
+  const ids = (journeys ?? []).map(j => j.id as string);
+  if (!ids.length) return "Você ainda não tem uma jornada ativa. Comece pelo app: https://www.myryra.com/journey";
+  const { data: pending } = await admin.from("myryra_journey_missions").select("id,journey_id,title,status,created_at").in("journey_id", ids).neq("status", "completed").order("created_at").limit(60);
+  const options = ids.map(id => pending?.find(p => p.journey_id === id)).filter((x): x is NonNullable<typeof x> => Boolean(x)).slice(0, 5);
+  if (!options.length) return "Todas as suas missões estão concluídas! 🎉";
+  if (!process.env.OPENAI_API_KEY) return `Para registrar a prova, abra a missão no app: ${linkFor("journey", "")}`;
+  let verdict: { mission: number; accepted: boolean; feedback: string };
+  try {
+    const list = options.map((o, i) => `${i}: ${o.title} (jornada: ${journeys?.find(j => j.id === o.journey_id)?.title ?? ""})`).join("\n");
+    const content: Array<Record<string, unknown>> = [{ type: "input_text", text: `Missões em aberto:\n${list}\n\nProva enviada: ${text.slice(0, 800) || "(só a foto)"}` }];
+    if (media) content.push({ type: "input_image", image_url: `data:${media.mime};base64,${media.bytes.toString("base64")}`, detail: "low" });
+    const r = await ai().responses.create({
+      model: "gpt-4.1-mini", max_output_tokens: 300,
+      instructions: "Você é a MIKA. Escolha a missão (índice) a que a prova se refere; -1 se nenhuma. accepted=true só se a prova mostra de forma plausível que a missão foi feita; seja justa, sem exigir perfeição, mas recuse prova vazia ou sem relação. feedback: 1 a 2 frases carinhosas em português, dizendo o que ficou bom ou o que falta.",
+      input: [{ role: "user", content }] as never,
+      text: { format: { type: "json_schema", name: "mika_mission_proof", strict: true, schema: PROOF_SCHEMA as unknown as Record<string, unknown> } },
+    });
+    verdict = JSON.parse(r.output_text);
+  } catch { return "Tive um probleminha para conferir a prova. Tente de novo em instantes."; }
+  const mission = options[verdict.mission];
+  if (!mission) return `${verdict.feedback.slice(0, 300)}\n\nNão encontrei a missão. Diga qual foi, por exemplo: "prova: corri 3 km hoje".`;
+  if (!verdict.accepted) return `${verdict.feedback.slice(0, 300)}\n\nQuando tiver, mande de novo começando com "prova:". 💜`;
+
+  // Lessons still need the saved MIKA assessment (same rule as the app and the database guard).
+  const [{ data: policy }, { data: linkedLesson }] = await Promise.all([
+    admin.from("myryra_journey_mission_assessment_policy").select("requires_assessment").eq("mission_id", mission.id).maybeSingle(),
+    admin.from("mika_teacher_sessions").select("id").eq("mission_id", mission.id).eq("owner_id", ownerId).limit(1).maybeSingle(),
+  ]);
+  const requiresAssessment = EDUCATIONAL_MISSION.test(mission.title as string) || policy?.requires_assessment === true || Boolean(linkedLesson);
+  if (requiresAssessment) return `${verdict.feedback.slice(0, 300)}\n\nEssa missão é uma aula: para contar, faça a avaliação rápida no app: https://www.myryra.com/journey#journey-trail`;
+  if (!policy) {
+    const { error } = await admin.rpc("myryra_initialize_mission_policy", { p_mission_id: mission.id, p_owner_id: ownerId, p_requires_assessment: false });
+    if (error) return "Não consegui registrar agora. Conclua pelo app: https://www.myryra.com/journey#journey-trail";
   }
+  const { data: done, error } = await admin.from("myryra_journey_missions").update({ status: "completed", completed_at: new Date().toISOString() })
+    .eq("id", mission.id).eq("status", mission.status as string).select("id").maybeSingle();
+  if (error || !done) return "Não consegui registrar agora. Conclua pelo app: https://www.myryra.com/journey#journey-trail";
+  return `✅ Missão provada: ${mission.title}\n${verdict.feedback.slice(0, 300)}\n\nVeja sua jornada: https://www.myryra.com/journey#journey-trail`;
 }

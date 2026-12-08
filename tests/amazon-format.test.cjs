@@ -15,3 +15,18 @@ test("Planeja, Ensina and Resolve show one section at a time, like Organiza", ()
   assert.ok(read("src/app/mika-professora/page.tsx").includes('<PlanetTabs label="Seções do Ensina" tabs={tabs} mobileOnly>'));
   assert.ok(read("src/app/resolve/resolve-hub.tsx").includes('<PlanetTabs label="Seções do Resolve"'));
 });
+
+test("shelves always open at the first card; Organiza opens on Início with shortcuts", () => {
+  const shelf = read("src/components/shelf.tsx");
+  assert.ok(shelf.includes("snap-proximity") && shelf.includes("el.scrollLeft = 0"));
+  assert.ok(read("src/app/dashboard/organiza-home.tsx").includes('aria-label="Atalhos do Organiza"'));
+  assert.ok(read("src/app/dashboard/task-planning-cards.tsx").includes("myryra:planner-view"));
+  assert.ok(!read("src/app/dashboard/page.tsx").includes("<VyraHome />"));
+});
+
+test("Você shortcut 'No celular' replaces Privacidade and opens the phone calendar link", () => {
+  const home = read("src/app/hoje/home-shelves.tsx");
+  assert.ok(home.includes('{ label: "No celular", href: "/dashboard#calendar-feed"'));
+  assert.ok(!home.includes('label: "Privacidade"'));
+  assert.ok(read("src/app/dashboard/vyra-workspace.tsx").includes('requested === "calendar-feed"'));
+});

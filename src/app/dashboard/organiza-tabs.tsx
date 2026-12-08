@@ -1,13 +1,15 @@
 "use client";
 
 import GlobalSearch from "./global-search";
+import OrganizaHome from "./organiza-home";
 import PlanetHeader from "@/components/planet-header";
 import { useVyraNavigation } from "./vyra-module-context";
 
 export const ORGANIZA_SECTIONS = [
+  { id: "home", label: "Início" },
   { id: "vyra-tasks", label: "Tarefas" },
   { id: "vyra-calendar", label: "Agenda" },
-  { id: "vyra-settings", label: "Minha conta" },
+  { id: "vyra-settings", label: "Conta" },
 ] as const;
 
 /** Organiza planet: its sections as tabs under the universe bar (same pattern on every planet). */
@@ -24,6 +26,7 @@ export default function OrganizaTabs() {
           </button>
         ))}
       </nav>
+      {activeModule === "home" && <OrganizaHome />}
     </div>
   );
 }
