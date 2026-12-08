@@ -6,6 +6,7 @@ import { Shelf, ShelfCard, ShortcutRow, type Shortcut } from "@/components/shelf
 import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
 import BestTimeCard from "./best-time-card";
+import CompanionEntry from "@/components/companion-entry";
 import GoodMorning, { morningScript } from "./good-morning";
 
 type Today = { nextMissions: { journeyId: string; journeyTitle: string; title: string }[]; lessonsToday: { id: string; topic: string; scheduledAt: string }[]; reviewsDue: number };
@@ -81,6 +82,7 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
         <button type="button" onClick={openMika} className="mt-3 flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-3 text-left text-sm text-slate-400 hover:border-violet-400/50">
           <span aria-hidden="true" className="text-violet-300">✦</span> Peça à MIKA: jantar, aula, tarefa, viagem...
         </button>
+        <CompanionEntry />
       </header>
 
       {steps && !steps.dismissed && !(hasJourneys && steps.mission && steps.push) && (() => {

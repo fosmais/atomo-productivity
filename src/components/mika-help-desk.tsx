@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fallbackHelpAnswer } from "@/lib/support/mika-knowledge";
 import AskMika from "@/app/resolve/ask-mika";
 import { saveCloudPlan } from "@/lib/plan-cloud";
+import CompanionChat from "@/components/companion-chat";
 
 type Msg = { role: "user" | "assistant"; text: string };
 type TicketDraft = { subject: string; summary: string; category: "general" | "billing" };
@@ -25,6 +26,8 @@ const SUGGESTIONS_USER = ["Jantar sexta às 20h, italiano", "Me ensina juros com
 /** MIKA help desk: answers first, and opens a support ticket (with the user's confirmation) when needed. */
 export default function MikaHelpDesk({ page, onStartFree }: { page: string; onStartFree?: () => void }) {
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"help" | "talk">("help");
+  const [talk, setTalk] = useState(false);
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
@@ -46,9 +49,18 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   // Any page can open the MIKA chat (e.g. the "Peça à MIKA" box on Você), optionally with a draft.
   useEffect(() => {
     const onOpen = (e: Event) => { const text = (e as CustomEvent<string>).detail; setOpen(true); if (typeof text === "string" && text) setDraft(text.slice(0, 500)); };
+    const onTalk = () => { setOpen(true); setMode("talk"); };
     window.addEventListener("myryra:open-mika", onOpen);
-    return () => window.removeEventListener("myryra:open-mika", onOpen);
+    window.addEventListener("myryra:open-companion", onTalk);
+    return () => { window.removeEventListener("myryra:open-mika", onOpen); window.removeEventListener("myryra:open-companion", onTalk); };
   }, []);
+  // "Conversar" (MIKA Companheira) appears only for people in the pilot.
+  useEffect(() => {
+    if (!open || !authed || talk) return;
+    let alive = true;
+    fetch("/api/mika/companion", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (alive && j?.available) setTalk(true); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, [open, authed, talk]);
   useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }); }, [messages, ticket, protocol, open]);
   useEffect(() => {
     if (!open) return;
@@ -158,6 +170,13 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
             <div className="min-w-0 flex-1"><p className="font-semibold">MIKA</p><p className="text-xs text-emerald-300">● {authed ? "Peça qualquer coisa: resolver, aprender, anotar, planejar ou suporte" : "Tira dúvidas sobre a MYRYRA"}</p></div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Fechar ajuda" className="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10">✕</button>
           </header>
+          {talk && (
+            <div role="tablist" aria-label="Modo da MIKA" className="flex gap-1 border-b border-white/10 px-3 py-2 text-xs">
+              <button type="button" role="tab" aria-selected={mode === "help"} onClick={() => setMode("help")} className={`min-h-9 flex-1 rounded-lg ${mode === "help" ? "bg-violet-500/25 text-white" : "text-slate-300 hover:bg-white/5"}`}>✦ Pedidos e suporte</button>
+              <button type="button" role="tab" aria-selected={mode === "talk"} onClick={() => setMode("talk")} className={`min-h-9 flex-1 rounded-lg ${mode === "talk" ? "bg-violet-500/25 text-white" : "text-slate-300 hover:bg-white/5"}`}>💬 Conversar</button>
+            </div>
+          )}
+          {talk && mode === "talk" ? <CompanionChat /> : <>
           <div role="log" aria-live="polite" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
             {shown.map((m, i) => <p key={i} className={m.role === "user" ? "ml-8 rounded-2xl rounded-br-sm bg-violet-600/60 px-3 py-2 text-white" : "mr-6 rounded-2xl rounded-bl-sm bg-white/[0.06] px-3 py-2"}>{m.text}</p>)}
             {loading && <p className="mr-6 w-16 rounded-2xl bg-white/[0.06] px-3 py-2 text-slate-400" aria-label="MIKA digitando">•••</p>}
@@ -229,6 +248,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
             </form>
             <p className="mt-2 text-[11px] text-slate-500">Nunca informe senhas, códigos de verificação ou dados de cartão.{authed && <> · <Link href="/dashboard#vyra-ai" className="text-violet-300 underline">Conversa completa com a MIKA</Link></>}</p>
           </div>
+          </>}
         </section>
       )}
       <div className="flex justify-end">
