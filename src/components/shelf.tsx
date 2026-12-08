@@ -41,7 +41,7 @@ function useStartAtLeft(ref: RefObject<HTMLElement | null>) {
 }
 
 /** "Amazon" shelf: a titled row that slides sideways on the phone and becomes a grid on desktop. */
-export function Shelf({ title, href, hrefLabel = "Ver tudo", children, id }: { title: string; href?: string; hrefLabel?: string; children: ReactNode; id?: string }) {
+export function Shelf({ title, href, hrefLabel = "Ver tudo", children, id, lgCols = 3 }: { title: string; href?: string; hrefLabel?: string; children: ReactNode; id?: string; lgCols?: 1 | 2 | 3 }) {
   const row = useRef<HTMLDivElement>(null);
   useStartAtLeft(row);
   return (
@@ -52,7 +52,7 @@ export function Shelf({ title, href, hrefLabel = "Ver tudo", children, id }: { t
           ? <a href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{hrefLabel}</a>
           : <Link href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{hrefLabel}</Link>)}
       </div>
-      <div ref={row} className="-mx-3 flex snap-x snap-proximity overscroll-x-contain scroll-px-3 gap-3 overflow-x-auto px-3 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+      <div ref={row} className={`-mx-3 flex snap-x snap-proximity overscroll-x-contain scroll-px-3 gap-3 overflow-x-auto px-3 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid ${{ 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3" }[lgCols]} lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden`}>
         {children}
       </div>
     </section>

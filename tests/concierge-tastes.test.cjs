@@ -26,5 +26,8 @@ test("one-tap actions open partner apps pre-filled, never book or pay", () => {
   assert.match(qa, /wa\.me\/\?text=/);
   assert.doesNotMatch(qa, /fetch\("\/api\/(billing|payments)/);
   assert.match(read("src/app/dashboard/calendar-events.tsx"), /<QuickTripActions title=\{event\.title\} location=\{event\.location\} \/>/);
-  assert.match(read("src/app/journey/page.tsx"), /href="\/meus-gostos"/);
+  // Meus gostos lives in Resolve (Concierge) and in the Você shortcuts, not in Planeja.
+  assert.match(read("src/app/resolve/resolve-hub.tsx"), /href="\/meus-gostos"/);
+  assert.match(read("src/app/hoje/home-shelves.tsx"), /href: "\/meus-gostos"/);
+  assert.doesNotMatch(read("src/app/journey/page.tsx"), /MIKA Professora/);
 });
