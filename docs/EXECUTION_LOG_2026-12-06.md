@@ -773,3 +773,15 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Merge 0f0678f.
 - Deploy dpl_H7jzTLA2NrffBmLYam2UuPqPL5X5 promovido e confirmado em /api/version.
 - Rollback: dpl_8BpQnQtsHBQFcZxuk76G2eJgghLX.
+
+## 85. Prateleiras e Organiza no formato Amazon (#151) — em revisão — 08/12 00:05
+
+- O dono mandou um print do Android: as prateleiras da Você abriam já roladas para a direita.
+  - Causa: `snap-mandatory` fazia o navegador encaixar no último card quando os dados carregavam.
+  - Correção: `snap-proximity` + `scrollLeft = 0` ao montar.
+- **Organiza** (o dono achou a tela "muito carregada"):
+  - novo módulo padrão `home` com atalhos redondos e prateleiras, ou um estado vazio;
+  - Tarefas com abas em pílula no lugar dos 4 cartões de 116 px;
+  - Conta em lista compacta;
+  - o VyraHome legado deixou de ser renderizado.
+- Testes antigos ajustados ao novo padrão `home`. O CI do tsc falhou porque `navigateToQuickAction` é opcional; corrigido com `?.()`. CI verde.
