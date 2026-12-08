@@ -828,3 +828,15 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - item 4: revisão de aula pelo WhatsApp;
   - item 5: Bom dia diário no WhatsApp.
   - Os dois dependem de modelos aprovados pela Meta, têm custo por envio e devem ser recurso Premium.
+
+## 90. Especificação "MIKA Companheira" para aprovação — 08/12 00:45
+
+- Ideia do dono: a MIKA como companheira, para apoiar pessoas isoladas.
+- Escrevi a especificação no doc https://claude.ai/artifact/UeeUZ8P1drLApzhHxEzCsF. Ela cobre:
+  - princípios: ponte para pessoas reais; sem romance nem dependência;
+  - momentos em que a MIKA puxa conversa (no máximo 1 por dia, nunca das 21h às 8h);
+  - protocolo de segurança: CVV 188, SAMU 192, 190, 180, Disque 100, fora da cota;
+  - memória (30 dias + resumo editável; conteúdo de crise nunca entra na memória);
+  - planos;
+  - 5 etapas, com piloto fechado.
+- Nada foi construído: aguarda as 6 decisões do dono.
