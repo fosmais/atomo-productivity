@@ -901,3 +901,12 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - `Shelf` ganhou a opção `lgCols`. Os testes concierge-tastes e professora-reviews foram atualizados.
 - CI verde. Publicado com autorização do dono ("Publicar").
 - **Deploy:** merge 00e5b1e; dpl_FW3kE8sn31ScXpQp8uR9uvwpPz2x. Rollback: dpl_8i5yhruYUP2dcASun4syfSNArW8i.
+
+## 97. Trilha de aulas e acesso ilimitado do dono (#158), 08/12
+
+- O dono mandou prints: a MIKA Professora recusou "aulas periódicas do intermediário ao avançado", e ele bateu no limite de 10 conversas.
+- **Trilha de aulas:** `src/lib/learning/series.ts` e `lesson-series.tsx`. O pedido no chat abre o planejador, sem custo de IA. Cria de 2 a 12 sessões agendadas com o nível subindo. Aulas futuras só agendam as revisões 1/3/7 quando forem estudadas. Push cerca de 15 min antes (`kind=lesson`). O texto da aula agora fala com o aluno.
+- **Dono:** `MYRYRA_OWNER_EMAILS`, com e-mail confirmado lido via service role. Sem limite diário e com plano Premium nas permissões. `support_admins` está vazio em PROD.
+- **Migration** `push_lesson_kind` aplicada em HML e em PROD; constraint conferida. O dono autorizou com "Publicar", em resposta ao pedido "autorizo aplicar em produção e publicar #158", seguindo o padrão já usado em #149/#153.
+- CI verde. **Deploy:** merge e3fe8ea; dpl_F3FLv5iJ5vgSErVjVGJTds7eJ7wB. Rollback: dpl_FW3kE8sn31ScXpQp8uR9uvwpPz2x.
+- **Pendente com o dono:** cadastrar `MYRYRA_OWNER_EMAILS` no Vercel. A listagem veio truncada, então não foi possível confirmar a variável pelo nome. Depois de cadastrar, é preciso um novo deploy.
