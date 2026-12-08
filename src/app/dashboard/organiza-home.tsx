@@ -15,7 +15,7 @@ export default function OrganizaHome() {
   const tiles: Tile[] = [
     { label: "Tarefas", icon: "☑", go: view("tasks") },
     { label: "Meu dia", icon: "☼", go: view("today") },
-    { label: "Nova ideia", icon: "＋", go: () => navigateToQuickAction("capture") },
+    { label: "Nova ideia", icon: "＋", go: () => navigateToQuickAction?.("capture") },
     { label: "Agenda", icon: "📅", go: () => navigateTo("vyra-calendar") },
     { label: "Foco", icon: "◎", go: view("focus") },
     { label: "Planejar", icon: "✧", go: view("intelligence") },
@@ -36,7 +36,7 @@ export default function OrganizaHome() {
         <div className="rounded-2xl border border-emerald-300/25 bg-emerald-500/[0.06] p-4 text-sm">
           <p className="font-semibold">Tudo em dia ✨</p>
           <p className="mt-1 text-xs text-slate-300">Nada atrasado e nenhum compromisso nos próximos 7 dias.</p>
-          <button type="button" onClick={() => navigateToQuickAction("capture")} className="mt-3 min-h-10 rounded-xl bg-emerald-500 px-3 text-xs font-semibold text-emerald-950">＋ Anotar uma tarefa</button>
+          <button type="button" onClick={() => navigateToQuickAction?.("capture")} className="mt-3 min-h-10 rounded-xl bg-emerald-500 px-3 text-xs font-semibold text-emerald-950">＋ Anotar uma tarefa</button>
         </div>
       } />
     </div>
