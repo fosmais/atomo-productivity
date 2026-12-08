@@ -858,3 +858,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - HML: na primeira tentativa a migration falhou porque `cron.job` não existe lá; reapliquei com a condição e passou.
   - PROD aguarda autorização.
 - CI verde.
+
+## 92. #153 publicada: MIKA Companheira em piloto fechado — 08/12 10:10
+
+- O dono autorizou com "Publicar 153", em resposta ao pedido "autorizo aplicar em produção e publicar #153".
+- **Migration `mika_companion` aplicada em PROD:** 2 tabelas com RLS e o job `myryra-companion-retention` ativo. Ficam 4 jobs: push-dispatch, cron-history-cleanup, weekly-email e companion-retention.
+- **Deploy:** merge 0e71afb; dpl_HEhGa4hMPCyiMNshiwz2HYUUqTuy promovido e confirmado em /api/version. Rollback: dpl_GRAHWfkCMDnfRGTWYyT4M6r1As7L.
+- **Pendente com o dono:** cadastrar `COMPANION_PILOT_EMAILS` no Vercel. Enquanto não cadastrar, ninguém vê o modo. Ele também precisa testar conversas difíceis antes de convidar outras pessoas.
