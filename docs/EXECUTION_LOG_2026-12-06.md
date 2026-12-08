@@ -712,3 +712,20 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - as chaves;
   - o teste de RLS em HML;
   - a autorização da migração em PROD.
+
+## 80. Limpeza em PROD; e-mail N1 (#147); estudo, revisão, resumo semanal e cancelamento (#148) — 07/12 22:40
+
+- **Limpeza autorizada** pelo dono ("autorizo a limpeza"): job `myryra-cron-history-cleanup` (`17 4 * * *`) ativo em PROD, apagando `cron.job_run_details` com mais de 7 dias. Migration registrada no #147.
+- **#147, MIKA responde e-mails N1:**
+  - webhook Resend Inbound com assinatura Svix e conteúdo buscado na Receiving API;
+  - sem dados de conta nas respostas, porque remetente de e-mail pode ser falsificado;
+  - só responde remetente autenticado (DMARC/SPF/DKIM); anti-loop; até 3 respostas por remetente por dia;
+  - encaminha para `SUPPORT_HUMAN_EMAIL` o que precisa de humano; o remetente fica guardado como hash.
+  - Migration `support_email_log`: HML aplicada, PROD aguarda autorização. CI verde.
+- **#148:**
+  1. estudo por jornada (`/api/journeys/study`, somente leitura);
+  2. lembrete de revisão às 9h (push kind `review`);
+  3. resumo semanal por e-mail (domingo, uma vez por semana ISO, opt-out com link em um clique; GET mostra um botão e POST descadastra);
+  4. retenção no cancelamento (o que continua valendo, opção Pro, motivo registrado sem dados pessoais).
+  - Migration `push_review_kind`: HML aplicada. PROD aguarda autorização para ela e para o agendador do e-mail semanal. CI verde.
+- Sem autorização, o deploy não quebra nada: as inserções com os novos `kind` falham de forma controlada e o envio é pulado.
