@@ -785,3 +785,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - Conta em lista compacta;
   - o VyraHome legado deixou de ser renderizado.
 - Testes antigos ajustados ao novo padrão `home`. O CI do tsc falhou porque `navigateToQuickAction` é opcional; corrigido com `?.()`. CI verde.
+
+## 86. #151 publicada — 08/12 00:05
+
+- O dono autorizou com "Publicar 151".
+- Merge 55f96df.
+- Deploy dpl_GPqC9gG9wEpyXhiabqrChHrf3opj promovido e confirmado em /api/version.
+- Rollback: dpl_H7jzTLA2NrffBmLYam2UuPqPL5X5.
