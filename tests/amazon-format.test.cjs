@@ -23,3 +23,10 @@ test("shelves always open at the first card; Organiza opens on Início with shor
   assert.ok(read("src/app/dashboard/task-planning-cards.tsx").includes("myryra:planner-view"));
   assert.ok(!read("src/app/dashboard/page.tsx").includes("<VyraHome />"));
 });
+
+test("Você shortcut 'No celular' replaces Privacidade and opens the phone calendar link", () => {
+  const home = read("src/app/hoje/home-shelves.tsx");
+  assert.ok(home.includes('{ label: "No celular", href: "/dashboard#calendar-feed"'));
+  assert.ok(!home.includes('label: "Privacidade"'));
+  assert.ok(read("src/app/dashboard/vyra-workspace.tsx").includes('requested === "calendar-feed"'));
+});

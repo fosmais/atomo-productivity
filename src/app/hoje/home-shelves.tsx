@@ -27,7 +27,7 @@ const SHORTCUTS: Shortcut[] = [
   { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Viagem", href: "/resolve#ask-mika-title", icon: "✈️" },
   { label: "Meus gostos", href: "/meus-gostos", icon: "💜" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
   { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" }, { label: "Planos", href: "/planos", icon: "💎" },
-  { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" }, { label: "Privacidade", href: "/privacidade", icon: "🔒" },
+  { label: "No celular", href: "/dashboard#calendar-feed", icon: "📲" }, { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" },
 ];
 
 /** Você, "formato Amazon": compact top, shortcut tiles, and sideways shelves instead of one long column. */
