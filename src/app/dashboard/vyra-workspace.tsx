@@ -15,19 +15,19 @@ type VyraWorkspaceProps = {
 export default function VyraWorkspace({
   children,
 }: VyraWorkspaceProps) {
-  const [activeModule, setActiveModule] = useState("vyra-tasks");
+  const [activeModule, setActiveModule] = useState("home");
   const [focusedTaskId, setFocusedTaskId] = useState<string | null>(null);
   const [quickAction, setQuickAction] = useState<string | null>(null);
 
   // Simplificação 06/12: Resumo, Agendamentos, Evolução, Finanças e Saúde ficam ocultos (dados preservados).
-  const validModules = ["vyra-ai", "vyra-planner", "vyra-tasks", "vyra-calendar", "vyra-settings"];
+  const validModules = ["home", "vyra-ai", "vyra-planner", "vyra-tasks", "vyra-calendar", "vyra-settings"];
 
   // Persist the active workspace section in the URL so refresh and browser
   // navigation preserve the user's context without relying on local storage.
   useEffect(() => {
     const syncFromUrl = () => {
       const requested = decodeURIComponent(window.location.hash.slice(1));
-      setActiveModule(requested === "vyra-planner" ? "vyra-tasks" : validModules.includes(requested) ? requested : "vyra-tasks");
+      setActiveModule(requested === "vyra-planner" ? "vyra-tasks" : validModules.includes(requested) ? requested : "home");
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     };
     syncFromUrl();

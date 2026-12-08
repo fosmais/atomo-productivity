@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Shelf, ShelfCard } from "@/components/shelf";
 import { getCloudPlans } from "@/lib/plan-cloud";
 import { getCloudEvents, type CalendarEvent } from "@/lib/event-cloud";
@@ -11,7 +11,7 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(ne
 const hhmm = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: tz, weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
 /** Organiza, "formato Amazon": what needs attention now, before the full modules. Read-only. */
-export default function OrganizaShelves() {
+export default function OrganizaShelves({ emptyState = null }: { emptyState?: ReactNode }) {
   const [tasks, setTasks] = useState<DueTask[] | null>(null);
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   useEffect(() => {
@@ -36,9 +36,10 @@ export default function OrganizaShelves() {
     return () => { alive = false; window.removeEventListener("myryra:tasks-updated", load); };
   }, []);
   const t = today();
-  if (!tasks?.length && !events?.length) return null;
+  if (tasks === null || events === null) return null;
+  if (!tasks.length && !events.length) return <>{emptyState}</>;
   return (
-    <div className="mb-5 space-y-5">
+    <div className="space-y-5">
       {tasks && tasks.length > 0 && (
         <Shelf title="Precisa de atenção" href="#vyra-tasks" hrefLabel="Todas as tarefas">
           {tasks.map(x => (
