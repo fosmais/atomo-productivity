@@ -79,7 +79,7 @@ export default function FinancialCarePanel() {
 
   const eligible = subscription?.provider === "asaas" && ["active","trialing"].includes(subscription.status);
   return (
-    <section className="mt-8 rounded-3xl border border-white/15 bg-slate-900/90 p-6" aria-label="Atendimento financeiro MIKA">
+    <section id="atendimento-financeiro" className="mt-8 scroll-mt-24 rounded-3xl border border-white/15 bg-slate-900/90 p-6" aria-label="Atendimento financeiro MIKA">
       <h2 className="text-xl font-semibold text-white">Atendimento de assinatura com a MIKA</h2>
       <p className="mt-2 text-sm text-zinc-300">Tire dúvidas sobre cobrança, conheça alternativas de plano e acompanhe suas solicitações. Alterações financeiras dependem de confirmação e homologação.</p>
       {state === "loading" && <p className="mt-4 text-sm text-zinc-300">Carregando atendimento financeiro…</p>}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { pathOnly, scrub } from "@/lib/telemetry/scrub";
 
-const KINDS = new Set(["js", "promise", "api", "render"]);
+const KINDS = new Set(["js", "promise", "api", "render", "feedback"]);
 
 /**
  * Errors seen by people in the browser, logged (scrubbed, no personal data) so they show up in the
