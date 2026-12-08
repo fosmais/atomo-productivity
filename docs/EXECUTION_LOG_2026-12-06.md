@@ -881,3 +881,14 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - **Correção:** `mika-journey-planner.tsx` passa a tratar `?goal`. Ele abre a aba certa, preenche o sonho, rola até a seção e gera só a prévia; salvar continua dependendo da confirmação da pessoa. O `?goal` sai da URL e o teste `one-mika` foi atualizado.
 - CI verde. Publicado com autorização do dono ("Publicar 155").
 - **Deploy:** merge a362516; dpl_5QgyPLPvtqjXh7xtBL5RNPYTByPX. Rollback: dpl_56pHjAgzjVvyyNnqz2erkQVyVRgu.
+
+## 95. Sonhos do Brasil (#156), 08/12
+
+- O dono pediu valor e marketing a partir do ranking de sonhos dos brasileiros. Os números usados são os da GEM 2025 (Sebrae), mais recentes que os do print, que eram da GEM 2024.
+- **Catálogo** `src/lib/dreams/catalog.ts`: 8 sonhos, cada um com contexto para a IA, missões de exemplo e dado com fonte.
+- **Planeja:** chips dos sonhos, também para quem já tem jornadas. `?dream=slug` preenche o sonho e gera só a prévia com IA.
+- **Você:** Cofrinho do sonho (`dream-piggy.tsx`) sobre `myryra_finance_goals`, com RLS e sem migration. O "Guardei" fica limitado à meta, e o texto diz que o app só anota valores e não movimenta dinheiro. Novo atalho 🐷.
+- **Marketing:** páginas estáticas /sonhos e /sonhos/[slug], sitemap.xml, robots.txt e link na página inicial. `safeReturnPath` aceita `/journey?dream=[a-z0-9-]`, com testes contra open redirect.
+- CI verde. Página /sonhos/proprio-negocio conferida no Preview. Publicado com autorização do dono ("Publicar").
+- **Deploy:** merge 9980a8f; dpl_8i5yhruYUP2dcASun4syfSNArW8i. Rollback: dpl_5QgyPLPvtqjXh7xtBL5RNPYTByPX.
+- **Configuração do git local:** o refspec do remote só trazia `main`, o que deixava `origin/fix/mika-professora-hml-20261203` desatualizado. Foi corrigido. #154 e #155 tinham sido feitos sobre uma base antiga, mas o merge squash no GitHub foi limpo e nada se perdeu (#153 segue no ar).
