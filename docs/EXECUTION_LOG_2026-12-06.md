@@ -892,3 +892,12 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - CI verde. Página /sonhos/proprio-negocio conferida no Preview. Publicado com autorização do dono ("Publicar").
 - **Deploy:** merge 9980a8f; dpl_8i5yhruYUP2dcASun4syfSNArW8i. Rollback: dpl_5QgyPLPvtqjXh7xtBL5RNPYTByPX.
 - **Configuração do git local:** o refspec do remote só trazia `main`, o que deixava `origin/fix/mika-professora-hml-20261203` desatualizado. Foi corrigido. #154 e #155 tinham sido feitos sobre uma base antiga, mas o merge squash no GitHub foi limpo e nada se perdeu (#153 segue no ar).
+
+## 96. MIKA Professora só no Ensina e Ensina no padrão visual (#157), 08/12
+
+- O dono mandou prints: a MIKA Professora aparecia na aba "Mais" do Planeja, e o Ensina estava fora do padrão de cores e de layout.
+- **Planeja:** a aba "Mais" foi removida. Meus gostos segue no Resolve e nos atalhos da Você.
+- **Ensina:** cabeçalho com mascote ("MIKA Professora no seu ritmo."). Superfícies slate e sky foram trocadas pela paleta roxa. Minhas aulas virou Shelf, com "Continuar aula →" como ação principal e agendar/excluir recolhidos.
+- `Shelf` ganhou a opção `lgCols`. Os testes concierge-tastes e professora-reviews foram atualizados.
+- CI verde. Publicado com autorização do dono ("Publicar").
+- **Deploy:** merge 00e5b1e; dpl_FW3kE8sn31ScXpQp8uR9uvwpPz2x. Rollback: dpl_8i5yhruYUP2dcASun4syfSNArW8i.
