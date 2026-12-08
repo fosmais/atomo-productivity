@@ -4,7 +4,8 @@ const fs = require("node:fs");
 const read = p => fs.readFileSync(p, "utf8");
 
 test("6: Organiza opens with what needs attention", () => {
-  assert.ok(read("src/app/dashboard/organiza-tabs.tsx").includes('activeModule === "vyra-tasks" && <OrganizaShelves />'));
+  assert.ok(read("src/app/dashboard/organiza-tabs.tsx").includes('activeModule === "home" && <OrganizaHome />'));
+  assert.ok(read("src/app/dashboard/organiza-home.tsx").includes("<OrganizaShelves"));
   assert.ok(read("src/app/dashboard/organiza-shelves.tsx").includes("Precisa de atenção"));
 });
 

@@ -3,12 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const read = p => fs.readFileSync(p, "utf8");
 
-test("Organiza keeps only Tarefas, Agenda and Minha conta; hidden modules keep their data", () => {
+test("Organiza keeps only Início, Tarefas, Agenda and Conta; hidden modules keep their data", () => {
   const tabs = read("src/app/dashboard/organiza-tabs.tsx");
   for (const gone of ["Finanças", "Saúde", "Agendamentos", "Evolução", "Resumo"]) assert.doesNotMatch(tabs, new RegExp(`label: "${gone}"`));
   const ws = read("src/app/dashboard/vyra-workspace.tsx");
-  assert.match(ws, /const validModules = \["vyra-ai", "vyra-planner", "vyra-tasks", "vyra-calendar", "vyra-settings"\];/);
-  assert.match(ws, /useState\("vyra-tasks"\)/);
+  assert.match(ws, /const validModules = \["home", "vyra-ai", "vyra-planner", "vyra-tasks", "vyra-calendar", "vyra-settings"\];/);
+  assert.match(ws, /useState\("home"\)/);
   assert.doesNotMatch(read("src/app/dashboard/page.tsx"), /<DailyCopilot \/>/);
   assert.match(read("src/app/dashboard/theme-preferences.tsx"), /return "violet";\n\}/);
 });
