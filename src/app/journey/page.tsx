@@ -17,12 +17,10 @@ const TRAIL_ANCHORS = ["journey-trail", "journey-tools", "journey-map", "journey
 const RETURNING_TABS: PlanetTab[] = [
   { id: "jornadas", label: "Minhas jornadas", icon: "◈", anchors: TRAIL_ANCHORS },
   { id: "nova", label: "Nova jornada", icon: "＋", anchors: ["journey-create", "journey-create-details"] },
-  { id: "mais", label: "Mais", icon: "✦" },
 ];
 const NEW_TABS: PlanetTab[] = [
   { id: "nova", label: "Começar", icon: "＋", anchors: ["journey-create", "journey-create-details"] },
   { id: "jornadas", label: "Minhas jornadas", icon: "◈", anchors: TRAIL_ANCHORS },
-  { id: "mais", label: "Mais", icon: "✦" },
 ];
 
 async function JourneyContent() {
@@ -116,18 +114,6 @@ async function JourneyContent() {
           <h2 className="text-base font-semibold text-violet-100">＋ Criar ou planejar uma nova jornada</h2>
           <div className="mt-4 space-y-3"><Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link><details className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><summary className="cursor-pointer text-sm font-semibold text-violet-100">✨ Sonhos do Brasil: jornadas prontas</summary><div className="mt-3"><GoalChips /></div></details><MikaJourneyPlanner /></div>
         </section>}
-          </TabPanel>
-          <TabPanel id="mais" className="space-y-5">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <Link href="/mika-professora" className="flex min-h-24 items-center gap-3 rounded-2xl border border-violet-400/30 bg-violet-950/30 p-4 transition hover:bg-violet-900/40">
-            <img src="/myka-transparente.png" alt="" className="h-14 w-14 shrink-0 object-contain" />
-            <span className="min-w-0 flex-1"><strong className="block text-sm">MIKA Professora</strong><span className="mt-1 block text-xs leading-5 text-slate-300">Aprenda com aulas personalizadas conectadas aos seus objetivos.</span></span><span aria-hidden="true" className="text-violet-200">→</span>
-          </Link>
-          <Link href="/meus-gostos" className="flex min-h-24 items-center gap-3 rounded-2xl border border-fuchsia-400/30 bg-fuchsia-950/20 p-4 transition hover:bg-fuchsia-900/30">
-            <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center text-3xl">💜</span>
-            <span className="min-w-0 flex-1"><strong className="block text-sm">Meus gostos</strong><span className="mt-1 block text-xs leading-5 text-slate-300">Conte o que você curte e a MIKA Concierge sugere transporte, restaurantes e programas do seu jeito.</span></span><span aria-hidden="true" className="text-fuchsia-200">→</span>
-          </Link>
-        </div>
           </TabPanel>
         </PlanetTabs>
       </div>
