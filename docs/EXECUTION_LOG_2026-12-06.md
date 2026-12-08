@@ -766,3 +766,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - **Pausar/Continuar/Parar:** a pausa é emulada por `cancel` + posição via `onboundary`, porque `pause()` não é confiável no Android.
   - **Bug do print:** a prática de mandarim usava "olá". Agora o filtro de escrita vale para zh, ja, ko e ru, e a romanização entre parênteses não é falada nem avaliada.
   - CI verde.
+
+## 84. #150 publicada — 07/12 23:48
+
+- O dono autorizou com "Publicar 150".
+- Merge 0f0678f.
+- Deploy dpl_H7jzTLA2NrffBmLYam2UuPqPL5X5 promovido e confirmado em /api/version.
+- Rollback: dpl_8BpQnQtsHBQFcZxuk76G2eJgghLX.
