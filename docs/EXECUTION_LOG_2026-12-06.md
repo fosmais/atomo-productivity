@@ -840,3 +840,21 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - planos;
   - 5 etapas, com piloto fechado.
 - Nada foi construído: aguarda as 6 decisões do dono.
+
+## 91. MIKA Companheira, etapas 1 e 2 (#153) — em revisão — 08/12 01:05
+
+- O dono respondeu "Aprovado" às 6 decisões, todas com a minha recomendação. A aprovação ficou registrada no doc da especificação.
+- **Etapa 1, segurança:** `phraseRisk` (frases em pt-BR, com exceções para piadas e expressões comuns) + `omni-moderation-latest`.
+  - Red team local com 51 frases: 28/28 de risco detectadas e 0/23 falsos alarmes.
+  - A resposta de crise não conta na cota, não entra na memória e é registrada só como contagem (`[companion-safety]`).
+  - A resposta do modelo também passa pela checagem.
+- **Etapa 2:**
+  - aba Conversar no painel da MIKA + entrada na Você;
+  - consentimento com 18+;
+  - persona conforme a especificação;
+  - memória visível e editável, opção de puxar conversa, Apagar tudo.
+  - O piloto é controlado por `COMPANION_PILOT_EMAILS`, ou por `COMPANION_MODE=on` para todos.
+- **Migration `mika_companion`:** RLS do dono; sem UPDATE em messages; retenção de 30 dias via pg_cron, pulada quando o pg_cron não existe (HML não tem).
+  - HML: na primeira tentativa a migration falhou porque `cron.job` não existe lá; reapliquei com a condição e passou.
+  - PROD aguarda autorização.
+- CI verde.
