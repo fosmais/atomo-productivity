@@ -729,3 +729,18 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   4. retenção no cancelamento (o que continua valendo, opção Pro, motivo registrado sem dados pessoais).
   - Migration `push_review_kind`: HML aplicada. PROD aguarda autorização para ela e para o agendador do e-mail semanal. CI verde.
 - Sem autorização, o deploy não quebra nada: as inserções com os novos `kind` falham de forma controlada e o envio é pulado.
+
+## 81. #147 e #148 publicadas, com as estruturas em PROD — 07/12 22:58
+
+- O dono autorizou com a mensagem "autorizo aplicar em produção as estruturas do e-mail e das revisões e publicar #147 e #148".
+- **Migrações aplicadas em PROD:**
+  - `support_email_log` (RLS ativa);
+  - `push_review_kind` (tipos leave, prep, test, review e weekly_email);
+  - `weekly_email_scheduler`.
+  - Na primeira tentativa, o scheduler colidiu na versão de `schema_migrations` porque as três foram aplicadas em paralelo. Reapliquei sozinho e funcionou. Agora há 3 jobs ativos: push-dispatch, cron-history-cleanup e weekly-email (`41,51 21 * * 0`).
+- **Publicação:**
+  - merges eec1b72 (#147) e c45407f (#148);
+  - deploy dpl_AyGQJJURaCjDLHd5GVZGF3Zg9MDv promovido e confirmado em /api/version;
+  - rollback: dpl_59GqmhGquQSQnJJTjijJUWnxqpgJ.
+- **Pendente com o dono:** configurar o Resend Inbound, o encaminhamento do support@ e as variáveis `SUPPORT_EMAIL_AUTOREPLY`, `RESEND_INBOUND_WEBHOOK_SECRET`, `SUPPORT_HUMAN_EMAIL` e `WEEKLY_EMAIL_ENABLED`.
+- O comando em segundo plano que esperava o CI foi interrompido pelo ambiente. Não fazia falta: o CI dos dois PRs já tinha sido conferido como verde antes dos merges.
