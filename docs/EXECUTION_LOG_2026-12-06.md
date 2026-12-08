@@ -799,3 +799,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - `/dashboard#calendar-feed` abre a Agenda e rola até o painel do link da agenda do celular. A Privacidade continua no rodapé e em Conta.
 - A ShortcutRow também volta ao início quando a tela carrega.
 - CI verde.
+
+## 88. #152 publicada — 08/12 00:14
+
+- O dono autorizou com "Subir o 152".
+- Merge 4db080a; deploy dpl_GRAHWfkCMDnfRGTWYyT4M6r1As7L promovido e confirmado em /api/version.
+- Rollback: dpl_GPqC9gG9wEpyXhiabqrChHrf3opj.
