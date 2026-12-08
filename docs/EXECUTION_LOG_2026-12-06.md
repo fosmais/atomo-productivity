@@ -744,3 +744,15 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - rollback: dpl_59GqmhGquQSQnJJTjijJUWnxqpgJ.
 - **Pendente com o dono:** configurar o Resend Inbound, o encaminhamento do support@ e as variáveis `SUPPORT_EMAIL_AUTOREPLY`, `RESEND_INBOUND_WEBHOOK_SECRET`, `SUPPORT_HUMAN_EMAIL` e `WEEKLY_EMAIL_ENABLED`.
 - O comando em segundo plano que esperava o CI foi interrompido pelo ambiente. Não fazia falta: o CI dos dois PRs já tinha sido conferido como verde antes dos merges.
+
+## 82. Valor único (#149) — em revisão — 07/12 23:40
+
+- O dono aprovou os itens 1 a 4 e pediu uma apresentação leve, fluida e coerente.
+- **Itens:**
+  1. agenda que aprende (`/api/mika/best-times`, somente leitura; agendamento só no toque);
+  2. parceiro de compromisso (cheer só do parceiro aceito, 1 por dia; nudge semanal às 18h depois de 4 dias parado);
+  3. Bom dia com a MIKA (voz do navegador, sem servidor);
+  4. LinkedIn (Add to Profile com `certUrl` + compartilhar).
+- **Layout:** voz como botão redondo ao lado da saudação; melhor horário em uma linha só, oculta enquanto a MIKA aprende; certificado com uma ação principal e o resto em "Compartilhar e gerenciar"; link cru removido da tela.
+- **Migração** `push_buddy_kinds`: HML aplicada; PROD aguarda autorização.
+- **Testes:** 413 passando; a única falha é availability-regression, que ocorre só no sandbox. CI verde.
