@@ -1,6 +1,7 @@
 import "server-only";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { getBillingPlan, hasBillingFeature, type BillingPlanId } from "./plans";
+import { hasUnlimitedAccess } from "./owner-access";
 
 type SubscriptionRow = {
   plan_id: string;
@@ -37,7 +38,8 @@ export async function getUserEntitlements(userId: string) {
     Number.isFinite(Date.parse(data.current_period_end)) &&
     Date.parse(data.current_period_end) > now;
 
-  const planId: BillingPlanId =
+  const owner = await hasUnlimitedAccess(userId);
+  const planId: BillingPlanId = owner ? "premium" :
     paidActive && (data.plan_id === "pro" || data.plan_id === "premium")
       ? data.plan_id
       : "free";
