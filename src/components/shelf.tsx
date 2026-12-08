@@ -1,20 +1,49 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+
+/**
+ * Keep a sideways row at its first item until the person swipes it.
+ * Android Chrome can open a row scrolled to the side: cards arriving after the
+ * first paint, snap re-alignment, the app coming back from the background or
+ * a page restored from history. We reset on each of those, never after a touch.
+ */
+function useStartAtLeft(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let touched = false;
+    const reset = () => { if (!touched && el.scrollLeft !== 0) el.scrollLeft = 0; };
+    const touch = () => { touched = true; };
+    const onShow = () => { touched = false; reset(); };
+    const onVisible = () => { if (document.visibilityState === "visible") onShow(); };
+    reset();
+    const raf = requestAnimationFrame(reset);
+    const timers = [150, 500, 1200].map(ms => window.setTimeout(reset, ms));
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(reset) : null;
+    ro?.observe(el);
+    const mo = new MutationObserver(() => { ro?.disconnect(); ro?.observe(el); for (const c of Array.from(el.children)) ro?.observe(c); reset(); });
+    mo.observe(el, { childList: true });
+    for (const c of Array.from(el.children)) ro?.observe(c);
+    el.addEventListener("pointerdown", touch, { passive: true });
+    el.addEventListener("touchstart", touch, { passive: true });
+    el.addEventListener("wheel", touch, { passive: true });
+    el.addEventListener("keydown", touch);
+    window.addEventListener("pageshow", onShow);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelAnimationFrame(raf); timers.forEach(t => window.clearTimeout(t)); ro?.disconnect(); mo.disconnect();
+      el.removeEventListener("pointerdown", touch); el.removeEventListener("touchstart", touch); el.removeEventListener("wheel", touch); el.removeEventListener("keydown", touch);
+      window.removeEventListener("pageshow", onShow); document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [ref]);
+}
 
 /** "Amazon" shelf: a titled row that slides sideways on the phone and becomes a grid on desktop. */
 export function Shelf({ title, href, hrefLabel = "Ver tudo", children, id }: { title: string; href?: string; hrefLabel?: string; children: ReactNode; id?: string }) {
   const row = useRef<HTMLDivElement>(null);
-  // Always open at the first card (some Android browsers jump to the last one when cards arrive later).
-  useEffect(() => {
-    const el = row.current;
-    if (!el) return;
-    const reset = () => { if (el.scrollLeft !== 0) el.scrollLeft = 0; };
-    reset();
-    const t = window.setTimeout(reset, 400);
-    return () => window.clearTimeout(t);
-  }, []);
+  useStartAtLeft(row);
   return (
     <section id={id} aria-label={title} className="min-w-0 scroll-mt-24">
       <div className="mb-2 flex items-baseline justify-between gap-3">
@@ -23,7 +52,7 @@ export function Shelf({ title, href, hrefLabel = "Ver tudo", children, id }: { t
           ? <a href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{hrefLabel}</a>
           : <Link href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{hrefLabel}</Link>)}
       </div>
-      <div ref={row} className="-mx-3 flex snap-x snap-proximity scroll-px-3 gap-3 overflow-x-auto px-3 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+      <div ref={row} className="-mx-3 flex snap-x snap-proximity overscroll-x-contain scroll-px-3 gap-3 overflow-x-auto px-3 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
         {children}
       </div>
     </section>
@@ -44,7 +73,7 @@ export type Shortcut = { label: string; href: string; icon: string };
 /** Round shortcut tiles ("categorias" da Amazon): one row that slides on the phone, wraps on desktop. */
 export function ShortcutRow({ items, label = "Atalhos" }: { items: Shortcut[]; label?: string }) {
   const row = useRef<HTMLElement>(null);
-  useEffect(() => { if (row.current) row.current.scrollLeft = 0; }, []);
+  useStartAtLeft(row);
   return (
     <nav ref={row} aria-label={label} className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
       {items.map(s => {
