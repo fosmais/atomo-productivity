@@ -865,3 +865,11 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - **Migration `mika_companion` aplicada em PROD:** 2 tabelas com RLS e o job `myryra-companion-retention` ativo. Ficam 4 jobs: push-dispatch, cron-history-cleanup, weekly-email e companion-retention.
 - **Deploy:** merge 0e71afb; dpl_HEhGa4hMPCyiMNshiwz2HYUUqTuy promovido e confirmado em /api/version. Rollback: dpl_GRAHWfkCMDnfRGTWYyT4M6r1As7L.
 - **Pendente com o dono:** cadastrar `COMPANION_PILOT_EMAILS` no Vercel. Enquanto não cadastrar, ninguém vê o modo. Ele também precisa testar conversas difíceis antes de convidar outras pessoas.
+
+## 93. Prateleiras abrindo deslocadas no Android (#154), 08/12
+
+- O dono mandou print: "Para hoje" e "Próximos compromissos" abriam no segundo card, com o primeiro cortado à esquerda. A correção do #151 só agia nos primeiros 400 ms.
+- Novo hook `useStartAtLeft` em `src/components/shelf.tsx`, usado por `Shelf` e `ShortcutRow`. Ele reseta a rolagem lateral nos casos que deslocavam a fila: cards chegando depois (Mutation/ResizeObserver), `pageshow` e o app voltando a ficar visível. Não reseta depois que a pessoa toca na fila. Também foi adicionado `overscroll-x-contain`.
+- CI verde (quality, myka-regression). Publicado com autorização do dono ("Publicar").
+- **Deploy:** merge 23bff25; dpl_56pHjAgzjVvyyNnqz2erkQVyVRgu promovido. O domínio www.myryra.com aponta para ele; /api/version ainda devolve a resposta antiga do cache da CDN. Rollback: dpl_HEhGa4hMPCyiMNshiwz2HYUUqTuy.
+- Fora do código: avatar da MIKA para o WhatsApp feito a partir da arte do dono (recorte quadrado e pelagem roxa). Nada no repositório.
