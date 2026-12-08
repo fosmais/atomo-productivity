@@ -792,3 +792,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Merge 55f96df.
 - Deploy dpl_GPqC9gG9wEpyXhiabqrChHrf3opj promovido e confirmado em /api/version.
 - Rollback: dpl_H7jzTLA2NrffBmLYam2UuPqPL5X5.
+
+## 87. Atalho "No celular" no lugar de "Privacidade" (#152) — em revisão — 08/12 00:15
+
+- O dono sugeriu a troca.
+- `/dashboard#calendar-feed` abre a Agenda e rola até o painel do link da agenda do celular. A Privacidade continua no rodapé e em Conta.
+- A ShortcutRow também volta ao início quando a tela carrega.
+- CI verde.
