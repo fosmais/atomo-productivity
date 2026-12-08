@@ -192,6 +192,34 @@ export default function MikaJourneyPlanner() {
     return () => window.removeEventListener("myryra:prefill-goal", onPrefill);
   }, []);
 
+  // "Montar meu plano" from the MIKA chat lands here as /journey?goal=...:
+  // open the creation section, fill the dream and start the preview right away.
+  const autoGoalRef = useRef<string | null>(null);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const goal = url.searchParams.get("goal")?.trim().slice(0, 120);
+    if (!goal) return;
+    url.searchParams.delete("goal");
+    const anchor = document.getElementById("journey-create") ? "journey-create" : "journey-create-details";
+    url.hash = anchor;
+    window.history.replaceState(window.history.state, "", url.toString());
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    autoGoalRef.current = goal;
+    queueMicrotask(() => {
+      setTitle(goal);
+      confirmationKeyRef.current = null;
+      setDraft(null); setSnapshotId(null); setSaved(false); setJustCreated(false);
+      setMessage("A MIKA está montando o seu plano...");
+    });
+    const t = window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    return () => window.clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (!autoGoalRef.current || title !== autoGoalRef.current) return;
+    autoGoalRef.current = null;
+    queueMicrotask(() => { void submit(false); });
+  });
+
   async function submit(confirm: boolean) {
     if (submittingRef.current || (confirm && saved)) return;
     submittingRef.current = true;
