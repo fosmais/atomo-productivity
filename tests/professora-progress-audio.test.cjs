@@ -20,3 +20,11 @@ test("Ensina shows mastery per subject and listen/repeat practice", () => {
   assert.ok(page.includes("<SpeakPractice"));
   assert.ok(page.includes("Seu progresso"));
 });
+
+test("explanation audio can be paused and resumed; non-Latin practice uses the target script", () => {
+  const comp = fs.readFileSync("src/components/speak-practice.tsx", "utf8");
+  assert.ok(comp.includes("⏸ Pausar") && comp.includes("▶ Continuar") && comp.includes("⏹ Parar"));
+  assert.ok(comp.includes("onboundary"));
+  const speech = fs.readFileSync("src/lib/learning/speech.ts", "utf8");
+  assert.ok(speech.includes('"zh-CN": /[\\u3400-\\u9fff]/'));
+});

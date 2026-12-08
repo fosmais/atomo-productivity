@@ -14,13 +14,19 @@ export function detectLanguage(topic: string): { code: string; name: string } | 
 }
 
 /** Short phrases to practice: text in quotes or bold, 1–12 words, up to 5. */
-export function extractPhrases(text: string): string[] {
+const SCRIPT: Record<string, RegExp> = {
+  "zh-CN": /[\u3400-\u9fff]/, "ja-JP": /[\u3040-\u30ff\u3400-\u9fff]/, "ko-KR": /[\uac00-\ud7af]/, "ru-RU": /[\u0400-\u04ff]/,
+};
+
+/** Short phrases to practice. For non-Latin languages only phrases written in that script count (so "olá" is never practiced as Mandarin). */
+export function extractPhrases(text: string, langCode?: string): string[] {
   const found = new Set<string>();
   const re = /\*\*([^*\n]{2,80})\*\*|“([^”\n]{2,80})”|"([^"\n]{2,80})"|«([^»\n]{2,80})»/g;
   for (const m of text.matchAll(re)) {
     const phrase = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? "").replace(/[:：]$/, "").trim();
     const words = phrase.split(/\s+/).length;
-    if (phrase && words <= 12 && /[\p{L}]/u.test(phrase)) found.add(phrase);
+    const script = langCode ? SCRIPT[langCode] : undefined;
+    if (phrase && words <= 12 && /[\p{L}]/u.test(phrase) && (!script || script.test(phrase))) found.add(phrase);
     if (found.size >= 5) break;
   }
   return [...found];
