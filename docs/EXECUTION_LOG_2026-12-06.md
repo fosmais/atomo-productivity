@@ -756,3 +756,13 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - **Layout:** voz como botão redondo ao lado da saudação; melhor horário em uma linha só, oculta enquanto a MIKA aprende; certificado com uma ação principal e o resto em "Compartilhar e gerenciar"; link cru removido da tela.
 - **Migração** `push_buddy_kinds`: HML aplicada; PROD aguarda autorização.
 - **Testes:** 413 passando; a única falha é availability-regression, que ocorre só no sandbox. CI verde.
+
+## 83. #149 publicada; #150 (pausar áudio + prática de idioma) em revisão — 07/12 23:31
+
+- O dono autorizou com "Publicar 149", em resposta ao pedido "autorizo aplicar em produção e publicar #149".
+- Migração `push_buddy_kinds` aplicada em PROD.
+- Merge cabc005; deploy dpl_8BpQnQtsHBQFcZxuk76G2eJgghLX promovido e confirmado em /api/version. Rollback: dpl_AyGQJJURaCjDLHd5GVZGF3Zg9MDv.
+- **#150**, a pedido do dono, com print do Android:
+  - **Pausar/Continuar/Parar:** a pausa é emulada por `cancel` + posição via `onboundary`, porque `pause()` não é confiável no Android.
+  - **Bug do print:** a prática de mandarim usava "olá". Agora o filtro de escrita vale para zh, ja, ko e ru, e a romanização entre parênteses não é falada nem avaliada.
+  - CI verde.
