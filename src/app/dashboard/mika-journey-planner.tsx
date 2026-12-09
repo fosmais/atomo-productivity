@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 type SavedJourneySummary = { id: string; title: string; status: string; target_date: string | null };
 import { createJourneyDraft, type JourneyDraft } from "@/lib/journey/create-journey-draft";
-import { dreamBySlug } from "@/lib/dreams/catalog";
+import { dreamBySlug, MONEY_DREAMS } from "@/lib/dreams/catalog";
+import QuickPiggy from "@/components/quick-piggy";
 
 export default function MikaJourneyPlanner() {
   const [title, setTitle] = useState("");
@@ -324,6 +325,8 @@ export default function MikaJourneyPlanner() {
     setMessage("");
   }
 
+  // Primeiro minuto: a money dream that just became a journey offers its cofrinho right away.
+  const moneyDream = MONEY_DREAMS.find(d => d.label.toLowerCase() === title.trim().toLowerCase()) ?? null;
   return (
     <section className="rounded-2xl border border-violet-400/25 bg-slate-900/75 p-4 text-white" aria-label="Minha jornada com a MIKA">
       <h3 className="text-lg font-semibold">Sua trilha inteligente</h3>
@@ -386,6 +389,7 @@ export default function MikaJourneyPlanner() {
           <p className="text-base font-bold text-emerald-100">🎉 Jornada criada! Agora, sua primeira vitória.</p>
           <p className="mt-1 text-sm text-emerald-50/90">A primeira missão foi pensada para caber em poucos minutos. Faça agora e veja seu progresso começar hoje.</p>
           <a href="#journey-trail" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">Começar minha 1ª missão ↓</a>
+          {moneyDream && <QuickPiggy title={moneyDream.label} emoji={moneyDream.emoji} />}
         </div>
       )}
       {message && <p role="status" className="mt-3 text-sm">{message} {/conheça os planos|planos Pro/i.test(message) && <Link href="/planos" className="font-semibold underline">Ver planos</Link>}</p>}
