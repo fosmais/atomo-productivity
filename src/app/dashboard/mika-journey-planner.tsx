@@ -233,12 +233,20 @@ export default function MikaJourneyPlanner() {
     setBusy(true);
     setMessage("");
     if (confirm && !confirmationKeyRef.current) confirmationKeyRef.current = crypto.randomUUID();
+    // The AI preview plans up to 12 weeks. For longer goals (e.g. a trip next year) the
+    // button must still work: use the complete automatic plan and say why.
+    let aiForThis = useAI;
+    let longGoal = false;
+    if (!confirm && useAI) {
+      try { longGoal = createJourneyDraft({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days }).weeks > 12; } catch { longGoal = false; }
+      if (longGoal) aiForThis = false;
+    }
     try {
-      const response = await fetch(confirm ? "/api/journeys/confirm" : useAI ? "/api/journeys/ai-preview" : "/api/journeys/draft", {
+      const response = await fetch(confirm ? "/api/journeys/confirm" : aiForThis ? "/api/journeys/ai-preview" : "/api/journeys/draft", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title, ...(useAI && !confirm && context.trim() ? { context: context.trim() } : {}), ...(targetDate ? { targetDate } : {}),
+          title, ...(aiForThis && !confirm && context.trim() ? { context: context.trim() } : {}), ...(targetDate ? { targetDate } : {}),
           weeklyAvailabilityDays: days,
           ...(confirm ? { confirmed: true, confirmationKey: confirmationKeyRef.current, plannedOn: draft?.plannedOn, ...(snapshotId ? { snapshotId } : {}) } : {}),
         }),
@@ -246,7 +254,7 @@ export default function MikaJourneyPlanner() {
       // An AI endpoint can fail with an HTML error page. Recover to the basic
       // draft only when the AI preview failed; never retry confirmation writes.
       const isJson = (response.headers.get("content-type") ?? "").toLowerCase().includes("application/json");
-      const aiUnavailable = !confirm && useAI && (!isJson || response.status >= 500 || response.status === 429);
+      const aiUnavailable = !confirm && aiForThis && (!isJson || response.status >= 500 || response.status === 429 || response.status === 400);
       if (!confirm && !isJson) {
         const localDraft = createJourneyDraft({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days });
         setDraft(localDraft);
@@ -307,6 +315,7 @@ export default function MikaJourneyPlanner() {
         setDraft(payload.draft);
         setSnapshotId(typeof payload.snapshotId === "string" ? payload.snapshotId : null);
         setSaved(false);
+        if (longGoal) setMessage("Como a data-alvo passa de 12 semanas, a MIKA montou o plano completo no modelo automático. Revise e salve; depois você pode ajustar as missões.");
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Ocorreu um erro.");
@@ -363,7 +372,7 @@ export default function MikaJourneyPlanner() {
         </div>
         <label className="flex items-center gap-2 text-sm text-slate-200">
           <input type="checkbox" checked={useAI} onChange={(e) => { setUseAI(e.target.checked); resetDraft(); }} disabled={busy} />
-          Personalizar com a MIKA (IA, até 12 semanas)
+          Personalizar com a MIKA (IA em planos de até 12 semanas; acima disso, plano automático completo)
         </label>
         {!draft && <button type="submit" disabled={busy} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold disabled:opacity-50">
           {busy ? "Preparando..." : "Criar prévia"}
