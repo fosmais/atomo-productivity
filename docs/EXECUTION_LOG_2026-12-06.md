@@ -952,3 +952,15 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - Nenhum dado pessoal foi registrado neste log.
 - CI verde, incluindo E2E. Publicado com autorização do dono ("Publicar").
 - **Deploy:** merge 085509d; dpl_GUk1fb3E87uXnKsCVZpKMRtZkzFb. Rollback: dpl_7HqiqF2opWqbE4m7EKzPqxTHYjsE.
+
+## 102. Ritmo "1x por mês" (#165), 09/12
+
+- Sugestão de usuário: opção mensal para sonhos de juntar dinheiro, como uma viagem.
+- `createJourneyDraft` ganhou `cadence: "monthly"`. Gera um bloco por mês nas semanas 1, 5, 9…
+  - Sonhos de dinheiro recebem a missão de parcela do cofrinho.
+  - Sem data-alvo, o plano mensal cobre 6 meses.
+  - O plano mensal usa o modelo automático; a IA continua só semanal.
+- As APIs draft, ai-preview e confirm validam `cadence`.
+- **Limitação:** "Replanejar" volta ao ritmo semanal, porque a cadência não é salva na jornada.
+- CI verde, incluindo E2E. Publicado com autorização do dono ("Publicar").
+- **Deploy:** merge 5ae7779; dpl_49VLpWwbouufZxtKYwswgfwL2abx. Rollback: dpl_GUk1fb3E87uXnKsCVZpKMRtZkzFb.
