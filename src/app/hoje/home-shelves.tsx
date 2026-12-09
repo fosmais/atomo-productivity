@@ -7,6 +7,7 @@ import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
 import BestTimeCard from "./best-time-card";
 import DreamPiggy from "./dream-piggy";
+import { DREAMS } from "@/lib/dreams/catalog";
 import CompanionEntry from "@/components/companion-entry";
 import GoodMorning, { morningScript } from "./good-morning";
 
@@ -86,7 +87,21 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
         <CompanionEntry />
       </header>
 
-      {steps && !steps.dismissed && !(hasJourneys && steps.mission && steps.push) && (() => {
+      {!hasJourneys && (
+        <section aria-labelledby="first-minute" className="rounded-2xl border border-orange-300/40 bg-gradient-to-br from-orange-400/[0.12] to-fuchsia-500/[0.08] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-orange-200">Seu primeiro minuto</p>
+          <h2 id="first-minute" className="mt-1 text-lg font-bold">Qual é o seu sonho?</h2>
+          <p className="mt-1 text-sm text-orange-50/90">Toque em um: a MIKA monta o plano, a primeira missão cabe no seu dia de hoje{" "}e, se for um sonho de dinheiro, já cria o cofrinho.</p>
+          <ul className="mt-3 grid grid-cols-2 gap-2">
+            {DREAMS.map(d => (
+              <li key={d.slug}><Link href={`/journey?dream=${d.slug}`} className="flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-sm font-semibold hover:border-orange-300/60 hover:bg-orange-400/10"><span aria-hidden="true" className="text-lg">{d.emoji}</span><span className="min-w-0 leading-tight">{d.label}</span></Link></li>
+            ))}
+          </ul>
+          <Link href="/journey#journey-create" className="mt-3 inline-block text-xs text-orange-100 underline">Outro sonho? Escreva do seu jeito</Link>
+        </section>
+      )}
+
+      {hasJourneys && steps && !steps.dismissed && !(steps.mission && steps.push) && (() => {
         const items = [
           { done: hasJourneys, label: "Conte seu sonho para a MIKA", href: "/journey#journey-create", cta: "Começar" },
           { done: steps.mission, label: "Faça a primeira missão (10 minutos)", href: "/journey#journey-trail", cta: "Fazer agora" },
@@ -115,13 +130,6 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
 
       {hasJourneys && <BestTimeCard />}
 
-      {!hasJourneys && steps?.dismissed && (
-        <section className="rounded-2xl border border-orange-300/40 bg-orange-400/10 p-4">
-          <h2 className="font-bold">Qual é o seu sonho?</h2>
-          <p className="mt-1 text-sm text-orange-50/90">A MIKA transforma seu sonho em um plano, e a primeira missão cabe no seu dia de hoje.</p>
-          <Link href="/journey#journey-create" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-orange-500 px-4 text-sm font-semibold text-[#1a0d00] hover:bg-orange-400">Começar meu primeiro sonho</Link>
-        </section>
-      )}
 
       {nowCards > 0 && (
         <Shelf title="Para hoje" href="/journey" hrefLabel="Jornadas">
