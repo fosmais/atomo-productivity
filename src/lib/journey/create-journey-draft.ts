@@ -2,6 +2,8 @@ export type JourneyGoal = {
   title: string;
   targetDate?: string;
   weeklyAvailabilityDays?: number;
+  /** "monthly" = one block of missions per month (e.g. saving for a trip); default weekly. */
+  cadence?: "weekly" | "monthly";
 };
 
 export type JourneyMission = {
@@ -145,6 +147,22 @@ export function createJourneyDraft(goal: JourneyGoal, today = new Date()): Journ
     "Consolidação: revisar conquistas e planejar a continuidade",
   ];
   const missions: JourneyMission[] = [];
+  if (goal.cadence === "monthly") {
+    if (!goal.targetDate) weeks = 24; // sem data-alvo: 6 meses de plano mensal
+    // 1x por mês: one block per month, on weeks 1, 5, 9... (deterministic for confirmation).
+    const isMoney = isTravel || isStudyAbroad || /casa|apartamento|imovel|carro|moto|negocio|empresa|guardar|juntar|economizar|poupar|reserva|dinheiro|quitar|divida|entrada/.test(normalized);
+    const months = Math.max(1, Math.ceil(weeks / 4));
+    const steps = isStudyAbroad ? studyAbroadSteps : travelSteps;
+    for (let m = 1; m <= months; m++) {
+      const week = Math.min(weeks, 1 + (m - 1) * 4);
+      const stage = stages[Math.min(3, Math.floor(((m - 1) * 4) / months))];
+      const step = steps[Math.min(steps.length - 1, Math.floor((m - 1) * steps.length / months))];
+      missions.push({ id: `month-${m}-plan`, title: (isStudyAbroad || isTravel ? `Mês ${m}: ${step[0]}` : `Mês ${m}: ${stage}`).slice(0, 160), week, status: "pending" });
+      if (isMoney) missions.push({ id: `month-${m}-save`, title: `Mês ${m}: Guardar a parcela do mês para o sonho e anotar no cofrinho`, week, status: "pending" });
+      missions.push({ id: `month-${m}-review`, title: (isStudyAbroad || isTravel ? `Mês ${m}: ${step[1]}` : `Mês ${m}: Revisar o mês, ver quanto avançou e ajustar o próximo passo`).slice(0, 160), week, status: "pending" });
+    }
+    return { title, ...(goal.targetDate ? { targetDate: goal.targetDate } : {}), plannedOn: today.toISOString().slice(0, 10), weeks, missions, requiresUserConfirmation: true };
+  }
   for (let week = 1; week <= weeks; week++) {
     const stageIndex = Math.min(3, Math.floor(((week - 1) * 4) / weeks));
     const stage = stages[stageIndex];

@@ -37,7 +37,8 @@ export async function POST(request: Request) {
   const data = input as Record<string, unknown>;
   if (typeof data.title !== "string" ||
       (data.targetDate !== undefined && typeof data.targetDate !== "string") ||
-      (data.weeklyAvailabilityDays !== undefined && typeof data.weeklyAvailabilityDays !== "number")) {
+      (data.weeklyAvailabilityDays !== undefined && typeof data.weeklyAvailabilityDays !== "number") ||
+      (data.cadence !== undefined && data.cadence !== "weekly" && data.cadence !== "monthly")) {
     return NextResponse.json({ error: "Dados da jornada inválidos." }, { status: 400 });
   }
   try {
@@ -45,6 +46,7 @@ export async function POST(request: Request) {
       title: data.title,
       targetDate: data.targetDate as string | undefined,
       weeklyAvailabilityDays: data.weeklyAvailabilityDays as number | undefined,
+      ...(data.cadence === "monthly" ? { cadence: "monthly" as const } : {}),
     });
     return NextResponse.json({ draft, saved: false }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {

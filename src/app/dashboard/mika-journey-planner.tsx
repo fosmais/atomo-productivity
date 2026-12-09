@@ -13,6 +13,8 @@ export default function MikaJourneyPlanner() {
   const [context, setContext] = useState("");
   const [targetDate, setTargetDate] = useState("");
   const [days, setDays] = useState(3);
+  // "1x por mês" (e.g. guardar dinheiro para uma viagem): one block of missions per month.
+  const [monthly, setMonthly] = useState(false);
   const [draft, setDraft] = useState<JourneyDraft | null>(null);
   const [useAI, setUseAI] = useState(false);
   const [snapshotId, setSnapshotId] = useState<string | null>(null);
@@ -238,8 +240,8 @@ export default function MikaJourneyPlanner() {
     let aiForThis = useAI;
     let longGoal = false;
     if (!confirm && useAI) {
-      try { longGoal = createJourneyDraft({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days }).weeks > 12; } catch { longGoal = false; }
-      if (longGoal) aiForThis = false;
+      try { longGoal = createJourneyDraft({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days, ...(monthly ? { cadence: "monthly" as const } : {}) }).weeks > 12; } catch { longGoal = false; }
+      if (longGoal || monthly) aiForThis = false;
     }
     try {
       const response = await fetch(confirm ? "/api/journeys/confirm" : aiForThis ? "/api/journeys/ai-preview" : "/api/journeys/draft", {
@@ -247,7 +249,7 @@ export default function MikaJourneyPlanner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title, ...(aiForThis && !confirm && context.trim() ? { context: context.trim() } : {}), ...(targetDate ? { targetDate } : {}),
-          weeklyAvailabilityDays: days,
+          weeklyAvailabilityDays: days, ...(monthly ? { cadence: "monthly" } : {}),
           ...(confirm ? { confirmed: true, confirmationKey: confirmationKeyRef.current, plannedOn: draft?.plannedOn, ...(snapshotId ? { snapshotId } : {}) } : {}),
         }),
       });
@@ -256,7 +258,7 @@ export default function MikaJourneyPlanner() {
       const isJson = (response.headers.get("content-type") ?? "").toLowerCase().includes("application/json");
       const aiUnavailable = !confirm && aiForThis && (!isJson || response.status >= 500 || response.status === 429 || response.status === 400);
       if (!confirm && !isJson) {
-        const localDraft = createJourneyDraft({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days });
+        const localDraft = createJourneyDraft({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days, ...(monthly ? { cadence: "monthly" as const } : {}) });
         setDraft(localDraft);
         setSnapshotId(null);
         setSaved(false);
@@ -269,10 +271,10 @@ export default function MikaJourneyPlanner() {
         const fallback = await fetch("/api/journeys/draft", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days }),
+          body: JSON.stringify({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days, ...(monthly ? { cadence: "monthly" as const } : {}) }),
         });
         if (!(fallback.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
-          const localDraft = createJourneyDraft({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days });
+          const localDraft = createJourneyDraft({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days, ...(monthly ? { cadence: "monthly" as const } : {}) });
           setDraft(localDraft);
           setSnapshotId(null);
           setSaved(false);
@@ -315,7 +317,8 @@ export default function MikaJourneyPlanner() {
         setDraft(payload.draft);
         setSnapshotId(typeof payload.snapshotId === "string" ? payload.snapshotId : null);
         setSaved(false);
-        if (longGoal) setMessage("Como a data-alvo passa de 12 semanas, a MIKA montou o plano completo no modelo automático. Revise e salve; depois você pode ajustar as missões.");
+        if (monthly) setMessage("Plano mensal: um bloco de missões por mês (com a parcela do cofrinho quando for um sonho de dinheiro). Revise e salve.");
+        else if (longGoal) setMessage("Como a data-alvo passa de 12 semanas, a MIKA montou o plano completo no modelo automático. Revise e salve; depois você pode ajustar as missões.");
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Ocorreu um erro.");
@@ -363,10 +366,11 @@ export default function MikaJourneyPlanner() {
               </button>
             )}
           </label>
-          <label className="block text-sm">Dias disponíveis por semana
-            <select value={days} onChange={(e) => { setDays(Number(e.target.value)); resetDraft(); }}
+          <label className="block text-sm">Ritmo (dias disponíveis)
+            <select value={monthly ? "m" : String(days)} onChange={(e) => { const v = e.target.value; if (v === "m") { setMonthly(true); setDays(1); } else { setMonthly(false); setDays(Number(v)); } resetDraft(); }}
               className="mt-1 w-full rounded-lg border border-white/20 bg-slate-950 p-3 text-white">
-              {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n} dia{n > 1 ? "s" : ""}</option>)}
+              {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n} dia{n > 1 ? "s" : ""} por semana</option>)}
+              <option value="m">1x por mês (ex.: guardar dinheiro)</option>
             </select>
           </label>
         </div>

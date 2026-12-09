@@ -33,7 +33,8 @@ export async function POST(request: Request) {
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.snapshotId))) ||
       (input.snapshotId === undefined && typeof input.plannedOn !== "string") ||
       (input.targetDate !== undefined && typeof input.targetDate !== "string") ||
-      (input.weeklyAvailabilityDays !== undefined && typeof input.weeklyAvailabilityDays !== "number")) {
+      (input.weeklyAvailabilityDays !== undefined && typeof input.weeklyAvailabilityDays !== "number") ||
+      (input.cadence !== undefined && input.cadence !== "weekly" && input.cadence !== "monthly")) {
     return NextResponse.json({ error: "Dados da jornada inválidos." }, { status: 400 });
   }
   // Preserve the exact day used to generate the draft the user reviewed.
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
       title: input.title as string,
       targetDate: input.targetDate as string | undefined,
       weeklyAvailabilityDays: input.weeklyAvailabilityDays as number | undefined,
+      ...(input.cadence === "monthly" ? { cadence: "monthly" as const } : {}),
     }, parsed);
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Objetivo inválido." }, { status: 400 });
