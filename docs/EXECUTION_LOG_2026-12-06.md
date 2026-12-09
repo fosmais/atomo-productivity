@@ -924,3 +924,21 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - **Você:** "Só conversar com a MIKA" virou botão em destaque.
 - CI verde. Publicado com autorização do dono ("Publicar").
 - **Deploy:** merge 6e648a3; dpl_83zykyPGeWcCBdoiuWB5nY2xht2Q. Rollback: dpl_H4eHtskMthGfDkM5urbHFsKFa6Bb.
+
+## 100. Melhorias 1, 2, 3 e 5 (#160–#163), 09/12
+
+- O dono pediu "Publicar 1 ao 5".
+- Para o item 4, decidiu: teste grátis de 7 dias com cartão no início, e 1 mês de Pro por indicação.
+- **#160 E2E:** Playwright no CI (Pixel 7 + desktop).
+  - A suíte pública roda sempre.
+  - A suíte logada só roda com secrets de HML; há trava contra o projeto de PROD.
+  - **Achado do E2E:** /mika-professora, /meus-gostos, /concurso e /retrospectiva abriam sem sessão. Agora há guarda de servidor (`RequireLogin`).
+- **#161 Funil:** `myryra_owner_funnel`, só com contagens e executável só pelo `service_role`. Aplicada em HML. Página /dono só para `MYRYRA_OWNER_EMAILS`.
+  - **A migration em PROD ainda não foi aplicada:** aguarda autorização explícita. Até lá, /dono mostra "Não foi possível carregar".
+- **#162 Primeiro minuto:** grade de sonhos na Você para quem não tem jornada; cofrinho logo após criar a jornada de um sonho de dinheiro.
+- **#163 Voz neural:** `/api/mika/voice` (OpenAI TTS, voz feminina pt-BR) com limite próprio e fallback para a voz do aparelho. Usada na Companheira e no Bom dia.
+- **Item 4 (receita):**
+  - O prêmio de indicação **já existe** desde 06/12: 1 mês de Pro quando o amigo conclui a 1ª missão, com limite de 12 por ano.
+  - O teste com cartão **não é possível no fluxo atual**. Pela documentação do Asaas, se o cartão é informado depois da criação da assinatura, a cobrança é imediata. Seria preciso migrar para o Checkout do Asaas e validar no sandbox.
+  - Pendente de decisão do dono.
+- **Deploy:** merges fb481d8, 467301e, 76dc026 e fd5dcf7; dpl_7HqiqF2opWqbE4m7EKzPqxTHYjsE. Rollback: dpl_83zykyPGeWcCBdoiuWB5nY2xht2Q.
