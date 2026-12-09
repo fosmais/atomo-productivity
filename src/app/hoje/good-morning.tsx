@@ -1,4 +1,5 @@
 "use client";
+import { speakNeural, stopSpeaking } from "@/lib/voice/speak";
 
 import { useEffect, useState } from "react";
 import { saveCloudPlan } from "@/lib/plan-cloud";
@@ -54,21 +55,14 @@ export default function GoodMorning({ script }: { script: string }) {
     window.dispatchEvent(new CustomEvent("myryra:open-mika", { detail: said }));
     setPhase("idle");
   }
-  function say(text: string, then?: () => void) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "pt-BR"; u.rate = 1.02;
-    const voice = window.speechSynthesis.getVoices().find(v => v.lang.replace("_", "-").toLowerCase().startsWith("pt"));
-    if (voice) u.voice = voice;
-    if (then) u.onend = then;
-    window.speechSynthesis.speak(u);
-  }
+  // MIKA's neural voice (same voice as the Companheira), device voice as fallback.
+  function say(text: string, then?: () => void) { void speakNeural(text, then); }
   function start() { setPhase("speaking"); say(script, listen); }
 
   const label = phase === "speaking" ? "Parar" : phase === "listening" ? "Ouvindo, pode falar" : "Bom dia com a MIKA: ouvir meu dia";
   return (
     <div className="relative shrink-0">
-      <button type="button" aria-label={label} title={label} onClick={phase === "speaking" ? () => { window.speechSynthesis.cancel(); setPhase("idle"); } : start}
+      <button type="button" aria-label={label} title={label} onClick={phase === "speaking" ? () => { stopSpeaking(); setPhase("idle"); } : start}
         className={`grid h-11 w-11 place-items-center rounded-full border text-lg transition ${phase === "listening" ? "animate-pulse border-emerald-300 bg-emerald-500/20" : "border-violet-300/40 bg-violet-500/15 hover:bg-violet-500/25"}`}>
         <span aria-hidden="true">{phase === "speaking" ? "⏹" : phase === "listening" ? "🎙️" : "🔊"}</span>
       </button>

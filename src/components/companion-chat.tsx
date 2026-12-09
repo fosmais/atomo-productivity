@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { baseAudioType, canSpeak, speak, stopSpeaking } from "@/lib/voice/speak";
+import { baseAudioType, speakNeural, stopSpeaking } from "@/lib/voice/speak";
 
 type Msg = { role: "user" | "assistant"; content: string; safety?: boolean };
 type Status = { available: boolean; consented?: boolean; memory?: string[]; proactive?: boolean; messages?: Msg[] };
@@ -59,7 +59,7 @@ export default function CompanionChat() {
     if (out?.reply) {
       let index = 0;
       setMessages(m => { index = m.length; return [...m, { role: "assistant", content: out.reply, safety: Boolean(out.safety) }]; });
-      if (viaVoice && canSpeak()) { setSpeaking(index); speak(out.reply, () => setSpeaking(null)); }
+      if (viaVoice) { setSpeaking(index); void speakNeural(out.reply, () => setSpeaking(null)); }
     } else setError(out?.error ?? "Não consegui responder agora. Tenta de novo?");
     setBusy(false);
   }
@@ -69,7 +69,7 @@ export default function CompanionChat() {
   }
   function toggleSpeak(i: number, text: string) {
     if (speaking === i) { stopSpeaking(); setSpeaking(null); return; }
-    setSpeaking(i); speak(text, () => setSpeaking(null));
+    setSpeaking(i); void speakNeural(text, () => setSpeaking(null));
   }
   async function startRecording() {
     if (recording || transcribing || busy) return;
@@ -148,7 +148,7 @@ export default function CompanionChat() {
           ? <p key={i} className="ml-8 whitespace-pre-line rounded-2xl rounded-br-sm bg-violet-600/60 px-3 py-2 text-white">{m.content}</p>
           : <div key={i} className={`mr-6 rounded-2xl rounded-bl-sm px-3 py-2 ${m.safety ? "border border-amber-300/40 bg-amber-400/10" : "bg-white/[0.06]"}`}>
               <p className="whitespace-pre-line">{m.content}</p>
-              {canSpeak() && <button type="button" onClick={() => toggleSpeak(i, m.content)} className="mt-1 text-[11px] text-violet-200 hover:underline">{speaking === i ? "⏹ Parar" : "🔊 Ouvir"}</button>}
+              <button type="button" onClick={() => toggleSpeak(i, m.content)} className="mt-1 text-[11px] text-violet-200 hover:underline">{speaking === i ? "⏹ Parar" : "🔊 Ouvir"}</button>
               {m.safety && <div className="mt-2 flex flex-wrap gap-2">{HELP_LINKS.map(l => <a key={l.href} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="rounded-lg bg-amber-300 px-2.5 py-1.5 text-xs font-semibold text-amber-950">{l.label}</a>)}</div>}
             </div>)}
         {transcribing && <p className="ml-8 rounded-2xl bg-violet-600/30 px-3 py-2 text-xs text-violet-100">🎙️ Entendendo seu áudio...</p>}

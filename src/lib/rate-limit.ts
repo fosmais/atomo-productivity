@@ -94,3 +94,14 @@ export async function checkConciergeRateLimit(userId: string) {
     dailyLimit,
   };
 }
+
+// MIKA's neural voice (text-to-speech): its own budget, so listening never eats chat messages.
+const voiceMinute = redis ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(15, "1 m"), prefix: "myryra:voice:minute", analytics: false }) : null;
+const voiceDaily = redis ? new Ratelimit({ redis, limiter: Ratelimit.fixedWindow(150, "1 d"), prefix: "myryra:voice:daily:v1", analytics: false }) : null;
+
+export async function checkVoiceRateLimit(userId: string): Promise<{ allowed: boolean }> {
+  if (await hasUnlimitedAccess(userId)) return { allowed: true };
+  if (!voiceMinute || !voiceDaily) return { allowed: true }; // no Redis (dev): text is capped by the route
+  const [minute, daily] = await Promise.all([voiceMinute.limit(userId), voiceDaily.limit(userId)]);
+  return { allowed: minute.success && daily.success };
+}
