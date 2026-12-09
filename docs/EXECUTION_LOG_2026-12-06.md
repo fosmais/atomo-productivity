@@ -915,3 +915,12 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 
 - O dono disse que cadastrou as variáveis, menos as da Meta (WhatsApp): `MYRYRA_OWNER_EMAILS`, `COMPANION_PILOT_EMAILS`, `WEEKLY_EMAIL_ENABLED` e as do suporte por e-mail. Os valores não foram lidos.
 - Redeploy do mesmo commit e3fe8ea: dpl_H4eHtskMthGfDkM5urbHFsKFa6Bb, promovido e conferido no domínio. Rollback: dpl_F3FLv5iJ5vgSErVjVGJTds7eJ7wB.
+
+## 99. MIKA Companheira por áudio (#159), 08/12
+
+- O dono testou a Companheira: a frase de risco mostrou o acolhimento e os botões do CVV/SAMU. Ele pediu para mandar e receber áudio e quis mais destaque para a entrada.
+- **Mandar áudio:** botão 🎙️ (MediaRecorder, até 1 min) que chama `/api/myka/transcribe`. O MIME é normalizado para `audio/webm` ou `audio/mp4`. O texto transcrito passa pelo mesmo POST, com triagem de risco antes da IA.
+- **Receber áudio:** `src/lib/voice/speak.ts` usa speechSynthesis em pt-BR, com voz feminina quando houver e sem ler emojis nem links. A resposta a um áudio é lida automaticamente, e cada resposta tem Ouvir/Parar.
+- **Você:** "Só conversar com a MIKA" virou botão em destaque.
+- CI verde. Publicado com autorização do dono ("Publicar").
+- **Deploy:** merge 6e648a3; dpl_83zykyPGeWcCBdoiuWB5nY2xht2Q. Rollback: dpl_H4eHtskMthGfDkM5urbHFsKFa6Bb.
