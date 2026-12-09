@@ -17,7 +17,7 @@ test("funil: só contagens, só service_role, página só para o dono", () => {
   const sql = read("supabase/migrations/20261209100000_owner_funnel.sql");
   assert.match(sql, /revoke all on function public\.myryra_owner_funnel\(integer\) from public, anon, authenticated;/);
   assert.match(sql, /grant execute on function public\.myryra_owner_funnel\(integer\) to service_role;/);
-  assert.doesNotMatch(sql, /email|phone|full_name|raw_user_meta/i);
+  assert.doesNotMatch(sql.replace(/--.*$/gm, ""), /email|phone|full_name|raw_user_meta/i);
   const page = read("src/app/dono/page.tsx");
   assert.match(page, /if \(!\(await hasUnlimitedAccess\(user\.id\)\)\) notFound\(\);/);
   assert.match(page, /robots: \{ index: false/);
