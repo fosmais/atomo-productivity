@@ -6,6 +6,7 @@ import { fallbackHelpAnswer } from "@/lib/support/mika-knowledge";
 import AskMika from "@/app/resolve/ask-mika";
 import { saveCloudPlan } from "@/lib/plan-cloud";
 import CompanionChat from "@/components/companion-chat";
+import { createClient } from "@/lib/supabase/client";
 
 type Msg = { role: "user" | "assistant"; text: string };
 type TicketDraft = { subject: string; summary: string; category: "general" | "billing" };
@@ -29,6 +30,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   const [mode, setMode] = useState<"help" | "talk">("help");
   const [talk, setTalk] = useState(false);
   const [authed, setAuthed] = useState<boolean | null>(null);
+  const [firstName, setFirstName] = useState("");
   const [messages, setMessages] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(false);
@@ -45,6 +47,11 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   useEffect(() => {
     if (!open || authed !== null) return;
     fetch("/api/support/tickets", { cache: "no-store" }).then(r => setAuthed(r.ok)).catch(() => setAuthed(false));
+    // First name for a warmer hello (from the session; never sent anywhere).
+    createClient().auth.getUser().then(({ data }) => {
+      const full = data.user?.user_metadata?.full_name;
+      if (typeof full === "string" && full.trim()) setFirstName(full.trim().split(/\s+/)[0].slice(0, 30));
+    }).catch(() => undefined);
   }, [open, authed]);
   // Any page can open the MIKA chat (e.g. the "Peça à MIKA" box on Você), optionally with a draft.
   useEffect(() => {
@@ -159,7 +166,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   }
 
   const suggestions = authed ? SUGGESTIONS_USER : SUGGESTIONS_GUEST;
-  const welcome: Msg = { role: "assistant", text: authed ? "Oi! Sou a MIKA 💜 Peça o que precisar: um jantar, uma aula, uma tarefa, um novo sonho ou ajuda com a sua conta. Se eu não resolver, abro um chamado com o time." : "Oi! Sou a MIKA 💜 Posso tirar dúvidas sobre a MYRYRA, os planos e como começar." };
+  const welcome: Msg = { role: "assistant", text: authed ? `Oi${firstName ? `, ${firstName}` : ""}! 💜 No que posso te ajudar hoje?` : "Oi! Sou a MIKA 💜 Posso tirar dúvidas sobre a MYRYRA, os planos e como começar." };
   const shown = authed === null ? messages : [welcome, ...messages];
   return (
     <div className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-4 z-50 lg:bottom-6 lg:right-6">
