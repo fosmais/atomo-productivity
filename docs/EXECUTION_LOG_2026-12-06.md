@@ -964,3 +964,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - **Limitação:** "Replanejar" volta ao ritmo semanal, porque a cadência não é salva na jornada.
 - CI verde, incluindo E2E. Publicado com autorização do dono ("Publicar").
 - **Deploy:** merge 5ae7779; dpl_49VLpWwbouufZxtKYwswgfwL2abx. Rollback: dpl_GUk1fb3E87uXnKsCVZpKMRtZkzFb.
+
+## 103. Boas-vindas da MIKA (#166), 09/12
+
+- O dono não gostou da frase de boas-vindas do balão e escolheu o estilo "curta e calorosa".
+- O texto agora é "Oi, {primeiro nome}! 💜 No que posso te ajudar hoje?". O nome vem da sessão.
+- CI verde, incluindo E2E. Publicado com autorização do dono ("Publicar").
+- **Deploy:** merge 29344da; dpl_7v1QGDm8jdQ4wAatxmopVi6yuzkC. Rollback: dpl_49VLpWwbouufZxtKYwswgfwL2abx.
