@@ -14,5 +14,6 @@ export default defineConfig({
     { name: "android", use: { ...devices["Pixel 7"] } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
-  webServer: { command: `npx next start -p ${port}`, url: `http://127.0.0.1:${port}/sonhos`, timeout: 120_000, reuseExistingServer: false },
+  // Runs from the repo root, where `next build` left .next/.
+  webServer: { command: `npx next start -p ${port}`, cwd: "..", url: `http://127.0.0.1:${port}/sonhos`, timeout: 120_000, reuseExistingServer: false },
 });
