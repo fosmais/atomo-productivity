@@ -36,7 +36,34 @@ export function speak(text: string, onEnd?: () => void) {
   synth.speak(u);
 }
 
-export function stopSpeaking() { if (canSpeak()) window.speechSynthesis.cancel(); }
+let current: HTMLAudioElement | null = null;
+let currentUrl: string | null = null;
+
+export function stopSpeaking() {
+  if (current) { current.pause(); current.onended = null; current = null; }
+  if (currentUrl) { URL.revokeObjectURL(currentUrl); currentUrl = null; }
+  if (canSpeak()) window.speechSynthesis.cancel();
+}
+
+/**
+ * MIKA's neural voice (server TTS, always the same warm pt-BR voice).
+ * Falls back to the device voice when offline, limited or unavailable.
+ */
+export async function speakNeural(text: string, onEnd?: () => void) {
+  stopSpeaking();
+  try {
+    const res = await fetch("/api/mika/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: text.slice(0, 1500) }) });
+    if (!res.ok || !(res.headers.get("content-type") ?? "").startsWith("audio/")) throw new Error("voice");
+    const url = URL.createObjectURL(await res.blob());
+    const audio = new Audio(url);
+    current = audio; currentUrl = url;
+    const done = () => { if (current === audio) { current = null; URL.revokeObjectURL(url); currentUrl = null; } onEnd?.(); };
+    audio.onended = done; audio.onerror = done;
+    await audio.play();
+  } catch {
+    speak(text, onEnd);
+  }
+}
 
 /** Base MIME the transcription API accepts ("audio/webm;codecs=opus" → "audio/webm"). */
 export function baseAudioType(type: string): { type: string; ext: string } {
