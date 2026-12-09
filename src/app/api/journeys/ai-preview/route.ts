@@ -47,7 +47,8 @@ export async function POST(request: Request) {
   if (typeof data.title !== "string" ||
       (data.targetDate !== undefined && typeof data.targetDate !== "string") ||
       (data.context !== undefined && (typeof data.context !== "string" || data.context.length > 800)) ||
-      (data.weeklyAvailabilityDays !== undefined && typeof data.weeklyAvailabilityDays !== "number")) {
+      (data.weeklyAvailabilityDays !== undefined && typeof data.weeklyAvailabilityDays !== "number") ||
+      (data.cadence !== undefined && data.cadence !== "weekly" && data.cadence !== "monthly")) {
     return NextResponse.json({ error: "Dados da jornada inválidos." }, { status: 400 });
   }
   let base;
@@ -56,9 +57,13 @@ export async function POST(request: Request) {
       title: data.title,
       targetDate: data.targetDate as string | undefined,
       weeklyAvailabilityDays: data.weeklyAvailabilityDays as number | undefined,
+      ...(data.cadence === "monthly" ? { cadence: "monthly" as const } : {}),
     });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Objetivo inválido." }, { status: 400 });
+  }
+  if (data.cadence === "monthly") {
+    return NextResponse.json({ error: "O plano mensal usa o modelo automático da MIKA." }, { status: 400 });
   }
   if (base.weeks > 12) {
     return NextResponse.json({ error: "A prévia por IA aceita jornadas de até 12 semanas." }, { status: 400 });
