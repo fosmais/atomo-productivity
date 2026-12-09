@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { baseAudioType, canSpeak, speak, stopSpeaking } from "@/lib/voice/speak";
 
 type Msg = { role: "user" | "assistant"; content: string; safety?: boolean };
 type Status = { available: boolean; consented?: boolean; memory?: string[]; proactive?: boolean; messages?: Msg[] };
@@ -20,6 +21,17 @@ export default function CompanionChat() {
   const [adult, setAdult] = useState(false);
   const [showMemory, setShowMemory] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  // Voice: record → transcribe (whisper) → send; replies to a voice message are read aloud.
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [speaking, setSpeaking] = useState<number | null>(null);
+  const [voiceOk, setVoiceOk] = useState(false);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const stopTimer = useRef<number | null>(null);
+  useEffect(() => {
+    queueMicrotask(() => setVoiceOk(typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia));
+    return () => { stopSpeaking(); recorderRef.current?.stream.getTracks().forEach(t => t.stop()); if (stopTimer.current) window.clearTimeout(stopTimer.current); };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -38,18 +50,60 @@ export default function CompanionChat() {
     return Boolean(res?.ok);
   }
   async function consent() { if (await put({ consent: true, adult: true })) setStatus(s => ({ ...s!, consented: true })); }
-  async function send(e: FormEvent) {
-    e.preventDefault();
-    const text = draft.trim();
+  async function sendText(text: string, viaVoice = false) {
     if (!text || busy) return;
-    setDraft(""); setError(""); setBusy(true);
+    setDraft(""); setError(""); setBusy(true); stopSpeaking(); setSpeaking(null);
     setMessages(m => [...m, { role: "user", content: text }]);
     const res = await fetch("/api/mika/companion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }) }).catch(() => null);
     const out = res ? await res.json().catch(() => null) : null;
-    if (out?.reply) setMessages(m => [...m, { role: "assistant", content: out.reply, safety: Boolean(out.safety) }]);
-    else setError(out?.error ?? "Não consegui responder agora. Tenta de novo?");
+    if (out?.reply) {
+      let index = 0;
+      setMessages(m => { index = m.length; return [...m, { role: "assistant", content: out.reply, safety: Boolean(out.safety) }]; });
+      if (viaVoice && canSpeak()) { setSpeaking(index); speak(out.reply, () => setSpeaking(null)); }
+    } else setError(out?.error ?? "Não consegui responder agora. Tenta de novo?");
     setBusy(false);
   }
+  async function send(e: FormEvent) {
+    e.preventDefault();
+    await sendText(draft.trim());
+  }
+  function toggleSpeak(i: number, text: string) {
+    if (speaking === i) { stopSpeaking(); setSpeaking(null); return; }
+    setSpeaking(i); speak(text, () => setSpeaking(null));
+  }
+  async function startRecording() {
+    if (recording || transcribing || busy) return;
+    setError(""); stopSpeaking(); setSpeaking(null);
+    let stream: MediaStream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch { setError("Libere o microfone para mandar áudio."); return; }
+    const recorder = new MediaRecorder(stream);
+    const chunks: Blob[] = [];
+    recorder.ondataavailable = ev => { if (ev.data.size) chunks.push(ev.data); };
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      setRecording(false);
+      if (stopTimer.current) { window.clearTimeout(stopTimer.current); stopTimer.current = null; }
+      const { type, ext } = baseAudioType(recorder.mimeType || chunks[0]?.type || "audio/webm");
+      const blob = new Blob(chunks, { type });
+      if (blob.size < 1200) { setError("Áudio muito curto. Segure um pouco mais e fale."); return; }
+      setTranscribing(true);
+      try {
+        const form = new FormData();
+        form.append("file", new File([blob], `voz.${ext}`, { type }));
+        const res = await fetch("/api/myka/transcribe", { method: "POST", body: form });
+        const out = await res.json().catch(() => null);
+        if (!res.ok || typeof out?.text !== "string") throw new Error(out?.error ?? "Não entendi o áudio. Tenta de novo?");
+        setTranscribing(false);
+        await sendText(out.text.trim().slice(0, 1500), true);
+      } catch (cause) { setError(cause instanceof Error ? cause.message : "Não entendi o áudio. Tenta de novo?"); setTranscribing(false); }
+    };
+    recorderRef.current = recorder;
+    recorder.start();
+    setRecording(true);
+    stopTimer.current = window.setTimeout(() => { if (recorder.state === "recording") recorder.stop(); }, 60_000);
+  }
+  function stopRecording() { const r = recorderRef.current; if (r && r.state === "recording") r.stop(); }
   async function forget(item: string) {
     const next = (status?.memory ?? []).filter(i => i !== item);
     if (await put({ memory: next })) setStatus(s => ({ ...s!, memory: next }));
@@ -94,15 +148,21 @@ export default function CompanionChat() {
           ? <p key={i} className="ml-8 whitespace-pre-line rounded-2xl rounded-br-sm bg-violet-600/60 px-3 py-2 text-white">{m.content}</p>
           : <div key={i} className={`mr-6 rounded-2xl rounded-bl-sm px-3 py-2 ${m.safety ? "border border-amber-300/40 bg-amber-400/10" : "bg-white/[0.06]"}`}>
               <p className="whitespace-pre-line">{m.content}</p>
+              {canSpeak() && <button type="button" onClick={() => toggleSpeak(i, m.content)} className="mt-1 text-[11px] text-violet-200 hover:underline">{speaking === i ? "⏹ Parar" : "🔊 Ouvir"}</button>}
               {m.safety && <div className="mt-2 flex flex-wrap gap-2">{HELP_LINKS.map(l => <a key={l.href} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="rounded-lg bg-amber-300 px-2.5 py-1.5 text-xs font-semibold text-amber-950">{l.label}</a>)}</div>}
             </div>)}
+        {transcribing && <p className="ml-8 rounded-2xl bg-violet-600/30 px-3 py-2 text-xs text-violet-100">🎙️ Entendendo seu áudio...</p>}
         {busy && <p className="mr-6 w-16 rounded-2xl bg-white/[0.06] px-3 py-2 text-slate-400" aria-label="MIKA digitando">•••</p>}
         {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
         <div ref={endRef} />
       </div>
       <form onSubmit={e => void send(e)} className="flex gap-2 border-t border-white/10 p-3">
-        <input aria-label="Converse com a MIKA" value={draft} maxLength={1500} onChange={e => setDraft(e.target.value)} placeholder="Como foi seu dia?" className="h-10 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm" />
-        <button type="submit" disabled={!draft.trim() || busy} className="h-10 rounded-xl bg-violet-600 px-4 font-semibold disabled:opacity-50">Enviar</button>
+        {recording
+          ? <button type="button" onClick={stopRecording} className="h-10 min-w-0 flex-1 animate-pulse rounded-xl border border-rose-300/50 bg-rose-500/15 px-3 text-sm font-semibold text-rose-100">⏺ Gravando... toque para enviar</button>
+          : <input aria-label="Converse com a MIKA" value={draft} maxLength={1500} onChange={e => setDraft(e.target.value)} placeholder="Escreva ou mande um áudio" className="h-10 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-sm" />}
+        {!recording && (draft.trim() || !voiceOk
+          ? <button type="submit" disabled={!draft.trim() || busy} className="h-10 rounded-xl bg-violet-600 px-4 font-semibold disabled:opacity-50">Enviar</button>
+          : <button type="button" onClick={() => void startRecording()} disabled={busy || transcribing} aria-label="Gravar áudio para a MIKA" className="h-10 w-12 rounded-xl bg-violet-600 text-lg disabled:opacity-50">🎙️</button>)}
       </form>
     </>
   );
