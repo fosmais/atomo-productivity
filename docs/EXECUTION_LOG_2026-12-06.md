@@ -942,3 +942,13 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
   - O teste com cartão **não é possível no fluxo atual**. Pela documentação do Asaas, se o cartão é informado depois da criação da assinatura, a cobrança é imediata. Seria preciso migrar para o Checkout do Asaas e validar no sandbox.
   - Pendente de decisão do dono.
 - **Deploy:** merges fb481d8, 467301e, 76dc026 e fd5dcf7; dpl_7HqiqF2opWqbE4m7EKzPqxTHYjsE. Rollback: dpl_83zykyPGeWcCBdoiuWB5nY2xht2Q.
+
+## 101. Reclamação de cliente: Criar prévia e login Google (#164), 09/12
+
+- **Prévia:** a meta tinha mais de 12 semanas e a IA estava ligada, então a API de IA respondia 400 e o botão parecia não fazer nada.
+  - Agora o app usa o plano automático completo e mostra uma mensagem explicando. Um 400 da IA também cai no plano automático.
+- **Login:** os auth_logs mostram que a conta entrou na 2ª tentativa, segundos depois da primeira. Não houve erro do servidor.
+  - O login ganhou um aviso para quem abre dentro de outro app (WhatsApp, Instagram, Facebook, WebView), e a mensagem de erro do Google ficou mais clara.
+  - Nenhum dado pessoal foi registrado neste log.
+- CI verde, incluindo E2E. Publicado com autorização do dono ("Publicar").
+- **Deploy:** merge 085509d; dpl_GUk1fb3E87uXnKsCVZpKMRtZkzFb. Rollback: dpl_7HqiqF2opWqbE4m7EKzPqxTHYjsE.
