@@ -23,7 +23,7 @@ test("Sonhos do Brasil: lista leva à página do sonho e o CTA guarda o sonho no
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Abrir meu negócio");
   const cta = page.getByRole("link", { name: "Começar meu plano grátis" });
   await expect(cta).toHaveAttribute("href", "/login?mode=signup&next=%2Fjourney%3Fdream%3Dproprio-negocio");
-  await expect(page.getByText("Sebrae / Global Entrepreneurship Monitor (GEM 2025)")).toBeVisible();
+  await expect(page.getByRole("link", { name: /GEM 2025/ })).toBeVisible();
 });
 
 test("sonho inexistente responde 404", async ({ page }) => {
@@ -43,7 +43,7 @@ test("Login aceita voltar para a jornada do sonho", async ({ page }) => {
 });
 
 test("páginas do app exigem login", async ({ page }) => {
-  for (const path of ["/hoje", "/journey", "/mika-professora", "/dashboard", "/resolve"]) {
+  for (const path of ["/hoje", "/journey", "/mika-professora", "/dashboard", "/resolve", "/meus-gostos", "/concurso", "/retrospectiva", "/convidar"]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(/\/login/);
   }
