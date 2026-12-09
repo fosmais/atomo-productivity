@@ -910,3 +910,8 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - **Migration** `push_lesson_kind` aplicada em HML e em PROD; constraint conferida. O dono autorizou com "Publicar", em resposta ao pedido "autorizo aplicar em produção e publicar #158", seguindo o padrão já usado em #149/#153.
 - CI verde. **Deploy:** merge e3fe8ea; dpl_F3FLv5iJ5vgSErVjVGJTds7eJ7wB. Rollback: dpl_FW3kE8sn31ScXpQp8uR9uvwpPz2x.
 - **Pendente com o dono:** cadastrar `MYRYRA_OWNER_EMAILS` no Vercel. A listagem veio truncada, então não foi possível confirmar a variável pelo nome. Depois de cadastrar, é preciso um novo deploy.
+
+## 98. Redeploy para ler as variáveis novas, 08/12
+
+- O dono disse que cadastrou as variáveis, menos as da Meta (WhatsApp): `MYRYRA_OWNER_EMAILS`, `COMPANION_PILOT_EMAILS`, `WEEKLY_EMAIL_ENABLED` e as do suporte por e-mail. Os valores não foram lidos.
+- Redeploy do mesmo commit e3fe8ea: dpl_H4eHtskMthGfDkM5urbHFsKFa6Bb, promovido e conferido no domínio. Rollback: dpl_F3FLv5iJ5vgSErVjVGJTds7eJ7wB.
