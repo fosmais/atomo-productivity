@@ -1,4 +1,5 @@
 "use client";
+import AutopilotToggle from "./autopilot-toggle";
 import { detectLifeHappened } from "@/lib/journey/life-happened";
 import JourneyStudy from "./journey-study";
 import CalendarFeedPanel from "./calendar-feed-panel";
@@ -622,6 +623,7 @@ export default function JourneyTrail() {
           <span className="flex items-center justify-between gap-3"><span><span className="block text-sm font-bold text-violet-100">🧰 Ferramentas da jornada</span><span className="mt-1 block text-xs text-slate-400">Agenda (inclusive Outlook e Apple), prazo realista, replanejar, dupla de meta, certificado e portfólio.</span></span><span aria-hidden="true" className="text-violet-300">▾</span></span>
         </summary>
         <div className="mt-2">
+      {current && <AutopilotToggle journeyId={current.id} />}
       {current && missions.length > 0 && <div id="journey-replan" className="mt-4 scroll-mt-6 rounded-2xl border border-violet-400/30 bg-slate-900/70 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><p className="text-sm font-bold text-violet-100">✨ Replanejar com a MIKA</p><p className="mt-1 text-xs text-slate-300">Veja uma proposta mais objetiva sem alterar seu progresso.</p></div>

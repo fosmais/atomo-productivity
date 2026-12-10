@@ -1,0 +1,37 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { MEDALS } from "@/lib/engagement/momentum";
+
+type Data = { streak: number; idle: number | null; comeback: boolean; medal: { earned: { name: string; emoji: string } | null; next: { name: string; emoji: string; weeks: number } | null; weeksToNext: number }; next: { title: string; journey: string } | null };
+
+/** "Voltar rápido": no punishment for a missed day; weeks in a row, medals and a gentle comeback. */
+export default function MomentumCard() {
+  const [d, setD] = useState<Data | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/mika/momentum", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (alive && j) setD(j as Data); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+  if (!d || (!d.comeback && d.streak === 0)) return null;
+  if (d.comeback) {
+    return (
+      <section aria-label="Voltar hoje" className="rounded-2xl border border-fuchsia-300/40 bg-gradient-to-r from-fuchsia-600/20 to-violet-600/20 p-4">
+        <p className="font-bold">💜 Sentimos sua falta, sem cobrança</p>
+        <p className="mt-1 text-sm text-fuchsia-50/90">Faz {d.idle} dias. Recomeçar com uma missão curta já conta para a sua semana{d.streak ? ` e mantém suas ${d.streak} semana(s) seguidas` : ""}.</p>
+        {d.next && <Link href="/journey#journey-trail" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-fuchsia-600 px-4 text-sm font-semibold hover:bg-fuchsia-500">Fazer agora: {d.next.title.slice(0, 50)}{d.next.title.length > 50 ? "…" : ""} →</Link>}
+      </section>
+    );
+  }
+  return (
+    <section aria-label="Semanas seguidas" className="flex items-center gap-3 rounded-2xl border border-amber-300/30 bg-amber-400/[0.07] p-3">
+      <span aria-hidden="true" className="text-2xl">{d.medal.earned?.emoji ?? "🔥"}</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-bold">{d.streak} semana{d.streak > 1 ? "s" : ""} seguida{d.streak > 1 ? "s" : ""} avançando{d.medal.earned ? ` · Medalha ${d.medal.earned.name}` : ""}</p>
+        <p className="text-xs text-amber-50/80">{d.medal.next ? `Faltam ${d.medal.weeksToNext} para a ${d.medal.next.emoji} ${d.medal.next.name}. ` : "Você chegou ao Diamante! "}Uma missão por semana mantém a sequência.</p>
+        <p className="sr-only">Medalhas: {MEDALS.map(m => `${m.name} em ${m.weeks} semanas`).join(", ")}.</p>
+      </div>
+    </section>
+  );
+}

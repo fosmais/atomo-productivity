@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { isPhysicalPlace, leaveBy, prepChecklist } from "@/lib/concierge/day";
 import { pushConfigured, sendPush, type PushSubscription } from "@/lib/push/web-push";
+import { idleDays, isComeback, reschedulePlan, spDate } from "@/lib/engagement/momentum";
 
 const headers = { "Cache-Control": "no-store" };
 const SP = 3 * 3_600_000; // São Paulo, UTC-03:00
@@ -25,12 +26,18 @@ type Sub = PushSubscription & { id: string; owner_id: string; failure_count: num
  */
 export async function POST(request: Request) {
   if (!authorized(request)) return NextResponse.json({ error: "Não autorizado." }, { status: 401, headers });
-  if (!pushConfigured()) return NextResponse.json({ skipped: "not_configured" }, { headers });
   const admin = createSupabaseAdmin();
   const now = new Date();
+  // Piloto automático (5h, São Paulo): overdue pending missions of journeys with autopilot on
+  // move forward, one per day from today. Independent of push; idempotent across the 5-min runs.
+  let rescheduled = 0;
+  if (new Date(now.getTime() - SP).getUTCHours() === 5) {
+    try { rescheduled = await runMissionAutopilot(admin, now.getTime()); } catch { rescheduled = -1; }
+  }
+  if (!pushConfigured()) return NextResponse.json({ skipped: "not_configured", rescheduled }, { headers });
   const { data: subsData } = await admin.from("myryra_push_subscriptions").select("id,owner_id,endpoint,p256dh,auth,failure_count").limit(5000);
   const subs = (subsData ?? []) as Sub[];
-  if (!subs.length) return NextResponse.json({ sent: 0 }, { headers });
+  if (!subs.length) return NextResponse.json({ rescheduled, sent: 0 }, { headers });
   const owners = [...new Set(subs.map(s => s.owner_id))];
 
   const localNow = new Date(now.getTime() - SP);
@@ -45,7 +52,7 @@ export async function POST(request: Request) {
   ]);
   const tasteBy = new Map((tastes ?? []).map(t => [t.owner_id as string, (t.tastes ?? {}) as { transport?: string; travelMinutes?: number }]));
 
-  const notices: { owner: string; kind: "leave" | "prep" | "review" | "buddy_nudge" | "lesson"; ref: string; title: string; body: string; tag: string; url?: string }[] = [];
+  const notices: { owner: string; kind: "leave" | "prep" | "review" | "buddy_nudge" | "lesson" | "companion"; ref: string; title: string; body: string; tag: string; url?: string }[] = [];
   const prepDone = new Set<string>();
   for (const e of events ?? []) {
     const t = tasteBy.get(e.user_id) ?? {};
@@ -98,6 +105,36 @@ export async function POST(request: Request) {
     }
   }
 
+  // Check-in da MIKA (20h, after the 19h "prepare-se"; no máximo 1 por dia): after 2-10 idle days a gentle "voltar hoje";
+  // otherwise, for people who allowed the MIKA to start conversations, a question about the dream.
+  if (localNow.getUTCHours() === 20) {
+    const today = spDate(now.getTime());
+    const { data: journeys } = await admin.from("myryra_journeys").select("id,owner_id,title").in("owner_id", owners).eq("status", "active").limit(5000);
+    const { data: profiles } = await admin.from("myryra_companion_profile").select("owner_id,proactive,consented_at,adult_confirmed").in("owner_id", owners).limit(5000);
+    const proactive = new Set((profiles ?? []).filter(p => p.proactive !== false && p.consented_at && p.adult_confirmed).map(p => p.owner_id as string));
+    const ids = (journeys ?? []).map(j => j.id as string);
+    const { data: ms } = ids.length ? await admin.from("myryra_journey_missions").select("journey_id,title,status,due_at,completed_at").in("journey_id", ids).limit(20000) : { data: [] };
+    const byOwner = new Map<string, { title: string; done: string[]; next: { title: string; due: number } | null }>();
+    const journeyOwner = new Map((journeys ?? []).map(j => [j.id as string, { owner: j.owner_id as string, title: j.title as string }]));
+    for (const m of ms ?? []) {
+      const j = journeyOwner.get(m.journey_id as string); if (!j) continue;
+      const o = byOwner.get(j.owner) ?? { title: j.title, done: [], next: null };
+      if (m.completed_at) o.done.push(m.completed_at as string);
+      else if (m.status !== "completed") { const due = m.due_at ? Date.parse(m.due_at as string) : Number.MAX_SAFE_INTEGER; if (!o.next || due < o.next.due) o.next = { title: String(m.title), due }; }
+      byOwner.set(j.owner, o);
+    }
+    for (const [owner, o] of byOwner) {
+      if (o.done.some(d => spDate(Date.parse(d)) === today)) continue; // already moved today
+      const idle = idleDays(o.done, now.getTime());
+      const next = o.next ? o.next.title.replace(/^(Semana|Mês) \d+: /, "").slice(0, 90) : null;
+      if (isComeback(idle)) {
+        notices.push({ owner, kind: "companion", ref: today, title: "💜 Que tal voltar hoje?", body: `Faz ${idle} dias. Uma missão curta já conta${next ? `: ${next}` : "."}`, tag: "checkin-" + today, url: "/hoje" });
+      } else if (proactive.has(owner) && next) {
+        notices.push({ owner, kind: "companion", ref: today, title: "💬 A MIKA quer saber", body: `Como está "${o.title.slice(0, 40)}"? Próximo passo: ${next}`, tag: "checkin-" + today, url: "/hoje#conversar" });
+      }
+    }
+  }
+
   let sent = 0, removed = 0;
   for (const n of notices) {
     // log first: a notice is never sent twice, even if two runs overlap
@@ -112,5 +149,26 @@ export async function POST(request: Request) {
       } catch { /* network error: try next device */ }
     }
   }
-  return NextResponse.json({ notices: notices.length, sent, removed }, { headers });
+  return NextResponse.json({ rescheduled, notices: notices.length, sent, removed }, { headers });
+}
+
+
+/** Piloto automático das missões: see the 5h block in POST. Returns how many missions moved. */
+async function runMissionAutopilot(admin: ReturnType<typeof createSupabaseAdmin>, nowMs: number): Promise<number> {
+  const todayStart = Date.parse(spDate(nowMs) + "T03:00:00Z"); // 00:00 in São Paulo
+  const { data: journeys, error } = await admin.from("myryra_journeys").select("id").eq("status", "active").eq("autopilot", true).limit(5000);
+  if (error || !journeys?.length) return 0;
+  const { data: overdue } = await admin.from("myryra_journey_missions").select("id,journey_id,due_at")
+    .in("journey_id", journeys.map(j => j.id as string)).neq("status", "completed").is("completed_at", null)
+    .not("due_at", "is", null).lt("due_at", new Date(todayStart).toISOString()).limit(10000);
+  const byJourney = new Map<string, { id: string; due_at: string }[]>();
+  for (const m of overdue ?? []) byJourney.set(m.journey_id as string, [...(byJourney.get(m.journey_id as string) ?? []), { id: m.id as string, due_at: m.due_at as string }]);
+  let moved = 0;
+  for (const list of byJourney.values()) {
+    for (const [id, due] of reschedulePlan(list, nowMs)) {
+      const { error: e } = await admin.from("myryra_journey_missions").update({ due_at: due }).eq("id", id).lt("due_at", new Date(todayStart).toISOString());
+      if (!e) moved++;
+    }
+  }
+  return moved;
 }
