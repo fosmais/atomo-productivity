@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   ]);
   const tasteBy = new Map((tastes ?? []).map(t => [t.owner_id as string, (t.tastes ?? {}) as { transport?: string; travelMinutes?: number }]));
 
-  const notices: { owner: string; kind: "leave" | "prep" | "review" | "buddy_nudge" | "lesson" | "companion"; ref: string; title: string; body: string; tag: string; url?: string }[] = [];
+  const notices: { owner: string; kind: "leave" | "prep" | "review" | "buddy_nudge" | "lesson" | "companion" | "price_check"; ref: string; title: string; body: string; tag: string; url?: string }[] = [];
   const prepDone = new Set<string>();
   for (const e of events ?? []) {
     const t = tasteBy.get(e.user_id) ?? {};
@@ -132,6 +132,17 @@ export async function POST(request: Request) {
       } else if (proactive.has(owner) && next) {
         notices.push({ owner, kind: "companion", ref: today, title: "💬 A MIKA quer saber", body: `Como está "${o.title.slice(0, 40)}"? Próximo passo: ${next}`, tag: "checkin-" + today, url: "/hoje#conversar" });
       }
+    }
+  }
+
+  // Preço-alvo da viagem: on Wednesdays at 12h (São Paulo), a weekly "confira a passagem" per watch.
+  if (localNow.getUTCDay() === 3 && localNow.getUTCHours() === 12) {
+    const week = Math.floor(now.getTime() / (7 * 86_400_000));
+    const { data: watches } = await admin.from("myryra_price_watches").select("id,owner_id,origin,destination,target_cents").in("owner_id", owners).is("archived_at", null).limit(5000);
+    for (const w of watches ?? []) {
+      const target = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(Number(w.target_cents) / 100);
+      notices.push({ owner: w.owner_id as string, kind: "price_check", ref: `${w.id}:${week}`.slice(0, 80), title: `✈️ ${String(w.origin).slice(0, 20)} → ${String(w.destination).slice(0, 20)}`,
+        body: `Dia de conferir a passagem. Sua meta é ${target}: anote o preço de hoje e veja se baixou.`, tag: "price-" + w.id, url: "/resolve#preco-title" });
     }
   }
 
