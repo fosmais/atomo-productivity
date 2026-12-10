@@ -7,6 +7,7 @@ import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
 import BestTimeCard from "./best-time-card";
 import DreamPiggy from "./dream-piggy";
+import MomentumCard from "./momentum-card";
 import { DREAMS } from "@/lib/dreams/catalog";
 import CompanionEntry from "@/components/companion-entry";
 import GoodMorning, { morningScript } from "./good-morning";
@@ -100,6 +101,8 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
           <Link href="/journey#journey-create" className="mt-3 inline-block text-xs text-orange-100 underline">Outro sonho? Escreva do seu jeito</Link>
         </section>
       )}
+
+      {hasJourneys && <MomentumCard />}
 
       {hasJourneys && steps && !steps.dismissed && !(steps.mission && steps.push) && (() => {
         const items = [

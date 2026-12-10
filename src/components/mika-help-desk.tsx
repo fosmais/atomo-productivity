@@ -59,6 +59,11 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
     const onTalk = () => { setOpen(true); setMode("talk"); };
     window.addEventListener("myryra:open-mika", onOpen);
     window.addEventListener("myryra:open-companion", onTalk);
+    // Push "A MIKA quer saber" opens /hoje#conversar straight into the conversation.
+    if (window.location.hash === "#conversar") {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      queueMicrotask(onTalk);
+    }
     return () => { window.removeEventListener("myryra:open-mika", onOpen); window.removeEventListener("myryra:open-companion", onTalk); };
   }, []);
   // "Conversar" (MIKA Companheira) appears only for people in the pilot.
