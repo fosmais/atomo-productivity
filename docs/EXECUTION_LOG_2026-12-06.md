@@ -971,3 +971,15 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - O texto agora é "Oi, {primeiro nome}! 💜 No que posso te ajudar hoje?". O nome vem da sessão.
 - CI verde, incluindo E2E. Publicado com autorização do dono ("Publicar").
 - **Deploy:** merge 29344da; dpl_7v1QGDm8jdQ4wAatxmopVi6yuzkC. Rollback: dpl_49VLpWwbouufZxtKYwswgfwL2abx.
+
+## 104. Engajamento, memória editável, Decidir com a MIKA e preço-alvo (#167–#170) — 10/12/2026
+
+- Autorização: "Publicar" (10/12 10:47) para as migrações em PROD e a publicação de #167–#170.
+- PROD (qothgddrvrpeqsprslqk): migrações `engagement_autopilot` (coluna `myryra_journeys.autopilot`; kinds `companion` e `price_check` no push_log) e `price_watches` (tabelas `myryra_price_watches` e `myryra_price_checks`, RLS dono-only, sem acesso anon). Verificado após aplicar: RLS ligada, políticas presentes, anon sem select.
+- HML: mesmas migrações aplicadas antes; RLS testada com dois usuários sintéticos em transação revertida (B não vê nem insere preço na meta de A).
+- #167 check-in da MIKA às 20h (retorno após 2–10 dias ou conversa proativa consentida), piloto automático das missões atrasadas às 5h, medalhas por sequência de semanas.
+- #168 memória da MIKA editável; uso em aulas e planejamento só com aceite explícito (+18 e consentimento).
+- #169 Decidir com a MIKA no Resolve (risco → CVV/SAMU primeiro; nunca decide pela pessoa; sem recomendação de investimento).
+- #170 preço-alvo da passagem: registro manual, tendência, link Google Voos, lembrete às quartas 12h. Nenhum preço é buscado automaticamente (exigiria API paga).
+- #170 conflitava com #167/#169; refeito sobre a base atualizada, CI verde, merge.
+- Deploy: dpl_5MyR6ZmW51GWhtbYAxYXEX9CeMNn (commit 9c030b1) promovido e confirmado em www.myryra.com. Rollback: dpl_7v1QGDm8jdQ4wAatxmopVi6yuzkC.
