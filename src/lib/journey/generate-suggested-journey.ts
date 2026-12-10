@@ -32,7 +32,7 @@ export async function generateSuggestedJourney(base: JourneyDraft, context = "")
       "Não diga que missões foram executadas. Todas dependem da aprovação do usuário.",
     ].join(" ") }, { role: "user", content: JSON.stringify({
       goal: base.title,
-      userContext: context.slice(0, 800),
+      userContext: context.slice(0, 1600), // dream context (≤800) + opt-in memory
       targetDate: base.targetDate ?? null,
       weeks: base.weeks,
       plannedOn: base.plannedOn,
