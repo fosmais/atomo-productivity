@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { baseAudioType, speakNeural, stopSpeaking } from "@/lib/voice/speak";
+import { createClient } from "@/lib/supabase/client";
 
 type Msg = { role: "user" | "assistant"; content: string; safety?: boolean };
 type Status = { available: boolean; consented?: boolean; memory?: string[]; proactive?: boolean; messages?: Msg[] };
@@ -108,6 +109,32 @@ export default function CompanionChat() {
     const next = (status?.memory ?? []).filter(i => i !== item);
     if (await put({ memory: next })) setStatus(s => ({ ...s!, memory: next }));
   }
+  // Memória editável: change a line, teach a new one, or allow its use in lessons and plans.
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editText, setEditText] = useState("");
+  const [teach, setTeach] = useState("");
+  const [everywhere, setEverywhere] = useState<boolean | null>(null);
+  useEffect(() => {
+    let alive = true;
+    createClient().auth.getUser().then(({ data }) => { if (alive) setEverywhere(data.user?.user_metadata?.companion_memory_everywhere === true); }).catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+  async function saveEdit(item: string) {
+    const text = editText.trim();
+    const next = (status?.memory ?? []).map(i => i === item ? text : i).filter(Boolean);
+    if (await put({ memory: next })) setStatus(s => ({ ...s!, memory: next }));
+    setEditing(null);
+  }
+  async function addMemory() {
+    const text = teach.trim();
+    if (text.length < 3) return;
+    const next = [...(status?.memory ?? []), text.slice(0, 140)];
+    if (await put({ memory: next })) { setStatus(s => ({ ...s!, memory: next })); setTeach(""); }
+  }
+  async function toggleEverywhere(v: boolean) {
+    const { error: e } = await createClient().auth.updateUser({ data: { companion_memory_everywhere: v } });
+    if (!e) setEverywhere(v); else setError("Não foi possível salvar agora.");
+  }
   async function wipe() {
     const res = await fetch("/api/mika/companion", { method: "DELETE" }).catch(() => null);
     if (res?.ok) { setMessages([]); setStatus(s => ({ ...s!, memory: [] })); setShowMemory(false); } else setError("Não foi possível apagar agora.");
@@ -136,8 +163,14 @@ export default function CompanionChat() {
       {showMemory && (
         <div className="space-y-2 border-b border-white/10 bg-white/[0.03] p-3 text-xs">
           {(status.memory ?? []).length === 0 ? <p className="text-slate-400">Ainda não guardei nada sobre você.</p> : (
-            <ul className="space-y-1">{status.memory!.map(item => <li key={item} className="flex items-center gap-2"><span className="min-w-0 flex-1">• {item}</span><button type="button" onClick={() => void forget(item)} aria-label={`Esquecer: ${item}`} className="rounded px-1.5 text-slate-400 hover:bg-white/10">✕</button></li>)}</ul>
+            <ul className="space-y-1">{status.memory!.map(item => editing === item ? (
+              <li key={item} className="flex items-center gap-2"><input value={editText} onChange={e => setEditText(e.target.value)} maxLength={140} aria-label="Corrigir lembrança" className="h-8 min-w-0 flex-1 rounded border border-white/15 bg-white/[0.05] px-2" /><button type="button" onClick={() => void saveEdit(item)} className="rounded bg-violet-600 px-2 py-1">Salvar</button><button type="button" onClick={() => setEditing(null)} className="px-1 text-slate-400">Cancelar</button></li>
+            ) : (
+              <li key={item} className="flex items-center gap-2"><span className="min-w-0 flex-1">• {item}</span><button type="button" onClick={() => { setEditing(item); setEditText(item); }} aria-label={`Corrigir: ${item}`} className="rounded px-1.5 text-slate-400 hover:bg-white/10">✎</button><button type="button" onClick={() => void forget(item)} aria-label={`Esquecer: ${item}`} className="rounded px-1.5 text-slate-400 hover:bg-white/10">✕</button></li>
+            ))}</ul>
           )}
+          <div className="flex gap-2"><input value={teach} onChange={e => setTeach(e.target.value)} maxLength={140} placeholder="Ensine algo sobre você (ex.: estudo à noite)" aria-label="Ensinar algo à MIKA" className="h-8 min-w-0 flex-1 rounded border border-white/15 bg-white/[0.05] px-2" /><button type="button" onClick={() => void addMemory()} disabled={teach.trim().length < 3} className="rounded bg-violet-600 px-2 py-1 disabled:opacity-40">Guardar</button></div>
+          {everywhere !== null && <label className="flex items-start gap-2"><input type="checkbox" checked={everywhere} onChange={e => void toggleEverywhere(e.target.checked)} className="mt-0.5" /> <span>Usar o que ela lembra também nas aulas e no planejamento dos sonhos</span></label>}
           <label className="flex items-center gap-2"><input type="checkbox" checked={status.proactive !== false} onChange={e => { const v = e.target.checked; void put({ proactive: v }).then(ok => ok && setStatus(s => ({ ...s!, proactive: v }))); }} /> A MIKA pode puxar conversa (no máximo 1 vez por dia)</label>
           <button type="button" onClick={() => void wipe()} className="rounded-lg border border-rose-300/40 px-2 py-1 text-rose-200 hover:bg-rose-500/10">Apagar tudo</button>
         </div>

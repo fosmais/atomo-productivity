@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { createClient } from "@/lib/supabase/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+import { memoryContext } from "@/lib/companion/memory-context";
 
 /** Interactive teaching only. Does not save progress, create events or award MYRAs. */
 export async function POST(request: Request) {
@@ -173,6 +174,8 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Controle de mensagens temporariamente indisponível." }, { status: 503 });
   }
+  // Opt-in: what the person told the MIKA (Companheira) personalizes the lesson.
+  const remembered = user ? await memoryContext(supabase, user).catch(() => "") : "";
   try {
     const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 20000, maxRetries: 0 });
     const completion = await client.chat.completions.create({
@@ -193,7 +196,8 @@ export async function POST(request: Request) {
           `Assunto atual: ${String(input.topic || journey.title).slice(0, 120)}`,
           `Nível declarado: ${String(input.level || "iniciante").slice(0, 40)}`,
           "Responda em português brasileiro, salvo pedido explícito para praticar outro idioma.",
-        ].join("\n") },
+          remembered,
+        ].filter(Boolean).join("\n") },
         ...history.map((item) => ({ role: item.role, content: item.content })),
         { role: "user", content: input.message.trim() },
       ],
