@@ -30,7 +30,18 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // The public landing page ("/") is static; signed-in visitors go straight
+  // to their dashboard (previous behavior), keeping any refreshed cookies.
+  if (request.nextUrl.pathname === "/" && request.method === "GET" && data?.claims?.sub) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/dashboard";
+    destination.search = "";
+    const redirect = NextResponse.redirect(destination, 307);
+    response.cookies.getAll().forEach(cookie => redirect.cookies.set(cookie));
+    return redirect;
+  }
 
   return response;
 }
