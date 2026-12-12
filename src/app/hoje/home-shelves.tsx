@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Shelf, ShelfCard, ShortcutRow, type Shortcut } from "@/components/shelf";
 import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
+import WhatsAppConnect from "@/components/whatsapp-connect";
 import BestTimeCard from "./best-time-card";
 import DreamPiggy from "./dream-piggy";
 import MomentumCard from "./momentum-card";
@@ -209,6 +210,8 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
           {week.pending > 0 && <Link href="/journey#journey-tools" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">Montar minha próxima semana</Link>}
         </section>
       )}
+
+      <WhatsAppConnect />
 
       <section id="avisos" aria-label="Avisos" className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <PushToggle compact />
