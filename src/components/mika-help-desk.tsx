@@ -46,6 +46,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   const [handoff, setHandoff] = useState<Handoff | null>(null);
   const [handoffState, setHandoffState] = useState<"" | "working" | "done" | string>("");
   const [routineId, setRoutineId] = useState<string | null>(null);
+  const [quick, setQuick] = useState<string[]>([]);
   const [serviceState, setServiceState] = useState<"" | "working" | "done" | "copied">("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -88,7 +89,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   async function ask(question: string) {
     if (loading) return;
     const next: Msg[] = [...messages, { role: "user", text: question }];
-    setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState(""); setHandoff(null); setHandoffState(""); setRoutineId(null);
+    setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState(""); setHandoff(null); setHandoffState(""); setRoutineId(null); setQuick([]);
     let svc: SelfService | null = null;
     let route: Handoff | null = null;
     let reply = fallbackHelpAnswer(question).answer;
@@ -101,6 +102,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
           reply = data.answer;
           if (data.selfService && typeof data.selfService.kind === "string") svc = data.selfService as SelfService;
           if (data.handoff && typeof data.handoff.route === "string") route = data.handoff as Handoff;
+          if (Array.isArray(data.quickReplies)) setQuick((data.quickReplies as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 3));
           if (data.needsTicket && data.ticket) suggestion = { subject: data.ticket.subject, summary: data.ticket.summary, category: data.category === "billing" ? "billing" : "general" };
         }
       } else {
@@ -268,6 +270,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
             {!authed && authed !== null && messages.length > 1 && (
               <p className="rounded-xl bg-white/[0.04] p-3 text-xs text-slate-300">Para abrir um chamado, <Link href="/login" className="font-semibold text-violet-300 underline">entre na sua conta</Link> ou escreva para <a href="mailto:support@myryra.com" className="text-violet-300 underline">support@myryra.com</a>.</p>
             )}
+            {!loading && quick.length > 0 && <div className="flex flex-wrap gap-2">{quick.map(q => <button key={q} type="button" onClick={() => void ask(q)} className="rounded-full border border-violet-400/40 bg-violet-500/10 px-3 py-1.5 text-left text-xs text-violet-100 hover:bg-violet-600/25">{q}</button>)}</div>}
             {protocol && <p className="text-center text-xs text-emerald-300">✓ Protocolo {protocol}</p>}
             {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
             <div ref={endRef} />
