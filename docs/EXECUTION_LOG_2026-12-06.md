@@ -1012,3 +1012,11 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Atalhos: uma linha em carrossel, com setas e borda esmaecida no computador.
 - Rotinas: pedido vago → a MIKA pergunta o que lembrar e quando; mensagem = texto que chega no celular (descrições do tipo "Aqui está uma rotina" são barradas); card com "O que vai acontecer", prévia da notificação, ligar avisos e "Testar agora" (POST /api/mika/routines/test: só rotinas do próprio dono, 1x/min, aparelhos do próprio dono). /rotinas mostra a mensagem e "Testar agora". Sem migração.
 - Autorização: "publicar" (12/12 17:57). Deploy: dpl_Hr3GGyEWaf6bzy1kjvZiNvupX5qU (commit 91ea656) promovido e confirmado em www.myryra.com. Rollback: dpl_3azGvZeTLxzbh94jhDdABJFhkLd8.
+
+## 109. Pedidos prontos (#175) e rotinas inteligentes (#176) — 12/12/2026
+
+- #175: em pedido vago, a MIKA mostra até 3 pedidos prontos para tocar (texto puro, sem links) e não repete a explicação.
+- #176: rotina personalizada "Inteligente": na hora marcada a MIKA lê dados da própria pessoa (missões, sonhos, cofrinho, preço-alvo; memória só com aceite), executa o pedido e envia o resultado; resultado completo no histórico. Execução reservada antes da IA (liberada se falhar), 4 em paralelo, 12 por chamada; dispatcher com maxDuration 60. Limite de inteligentes ligadas: Free 1, Pro 5, Premium 10 (3 com limites de plano desligados). Pedido com risco recusado com indicação do CVV; saída verificada antes do envio. "Rodar agora" mostra a prévia na página.
+- PROD: migração `routines_smart` (coluna mode, mensagem até 400, inteligente só em personalizada, runs.detail até 1500). Aplicada antes em HML.
+- #176 conflitou após o merge de #175; refeito sobre a base atualizada, CI verde, merge.
+- Autorização: "autoriazado" (12/12 18:32). Deploy: dpl_4JB1BCctpZYbWh9pPKwLbUxKCxkB (commit ac75af5) promovido e confirmado em www.myryra.com. Rollback: dpl_Hr3GGyEWaf6bzy1kjvZiNvupX5qU.
