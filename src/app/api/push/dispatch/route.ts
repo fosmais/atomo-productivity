@@ -4,6 +4,7 @@ import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { isPhysicalPlace, leaveBy, prepChecklist } from "@/lib/concierge/day";
 import { pushConfigured, sendPush, type PushSubscription } from "@/lib/push/web-push";
 import { idleDays, isComeback, reschedulePlan, spDate } from "@/lib/engagement/momentum";
+import { runRoutines, type RoutineNotice } from "@/lib/routines/run";
 
 const headers = { "Cache-Control": "no-store" };
 const SP = 3 * 3_600_000; // São Paulo, UTC-03:00
@@ -34,10 +35,13 @@ export async function POST(request: Request) {
   if (new Date(now.getTime() - SP).getUTCHours() === 5) {
     try { rescheduled = await runMissionAutopilot(admin, now.getTime()); } catch { rescheduled = -1; }
   }
-  if (!pushConfigured()) return NextResponse.json({ skipped: "not_configured", rescheduled }, { headers });
+  // Rotinas da MIKA: run even without push (e.g. "Montar minha semana" creates tasks); notices go out below.
+  let routineNotices: RoutineNotice[] = [], routines = 0;
+  try { const r = await runRoutines(admin, now.getTime()); routineNotices = r.notices; routines = r.ran; } catch { routines = -1; }
+  if (!pushConfigured()) return NextResponse.json({ skipped: "not_configured", rescheduled, routines }, { headers });
   const { data: subsData } = await admin.from("myryra_push_subscriptions").select("id,owner_id,endpoint,p256dh,auth,failure_count").limit(5000);
   const subs = (subsData ?? []) as Sub[];
-  if (!subs.length) return NextResponse.json({ rescheduled, sent: 0 }, { headers });
+  if (!subs.length) return NextResponse.json({ rescheduled, routines, sent: 0 }, { headers });
   const owners = [...new Set(subs.map(s => s.owner_id))];
 
   const localNow = new Date(now.getTime() - SP);
@@ -52,7 +56,7 @@ export async function POST(request: Request) {
   ]);
   const tasteBy = new Map((tastes ?? []).map(t => [t.owner_id as string, (t.tastes ?? {}) as { transport?: string; travelMinutes?: number }]));
 
-  const notices: { owner: string; kind: "leave" | "prep" | "review" | "buddy_nudge" | "lesson" | "companion" | "price_check"; ref: string; title: string; body: string; tag: string; url?: string }[] = [];
+  const notices: { owner: string; kind: "leave" | "prep" | "review" | "buddy_nudge" | "lesson" | "companion" | "price_check" | "routine"; ref: string; title: string; body: string; tag: string; url?: string }[] = [...routineNotices];
   const prepDone = new Set<string>();
   for (const e of events ?? []) {
     const t = tasteBy.get(e.user_id) ?? {};
@@ -160,7 +164,7 @@ export async function POST(request: Request) {
       } catch { /* network error: try next device */ }
     }
   }
-  return NextResponse.json({ rescheduled, notices: notices.length, sent, removed }, { headers });
+  return NextResponse.json({ rescheduled, routines, notices: notices.length, sent, removed }, { headers });
 }
 
 
