@@ -1,5 +1,7 @@
 "use client";
 
+import PushToggle from "@/components/push-toggle";
+import RoutineTestButton from "@/components/routine-test-button";
 import { scheduleLabel } from "@/lib/routines/templates";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -43,6 +45,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   const [service, setService] = useState<SelfService | null>(null);
   const [handoff, setHandoff] = useState<Handoff | null>(null);
   const [handoffState, setHandoffState] = useState<"" | "working" | "done" | string>("");
+  const [routineId, setRoutineId] = useState<string | null>(null);
   const [serviceState, setServiceState] = useState<"" | "working" | "done" | "copied">("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -85,7 +88,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   async function ask(question: string) {
     if (loading) return;
     const next: Msg[] = [...messages, { role: "user", text: question }];
-    setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState(""); setHandoff(null); setHandoffState("");
+    setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState(""); setHandoff(null); setHandoffState(""); setRoutineId(null);
     let svc: SelfService | null = null;
     let route: Handoff | null = null;
     let reply = fallbackHelpAnswer(question).answer;
@@ -172,6 +175,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
     setHandoffState("working");
     const r = await fetch("/api/mika/routines", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: "personalizada", title: h.title, message: h.message, hour: h.hour, weekday: h.weekday }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
+    if (r?.ok) setRoutineId(((j as { routine?: { id?: string } }).routine?.id) ?? null);
     setHandoffState(r?.ok ? "done" : ((j as { error?: string }).error ?? "Não foi possível criar a rotina agora."));
   }
   async function copyPix(payload: string) {
@@ -209,9 +213,12 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
                     <p className="text-xs text-slate-300">A MIKA monta a jornada com missões semanais e a primeira cabe no seu dia de hoje.</p>
                     <Link href={`/journey?goal=${encodeURIComponent(handoff.goal)}#journey-create`} className="mt-2 flex h-10 items-center justify-center rounded-lg bg-violet-600 font-semibold">Montar meu plano</Link></>}
                   {handoff.route === "routine" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">🤖 Rotina da MIKA</p><p className="mt-1 font-semibold">{handoff.title}</p>
-                    <p className="text-xs text-slate-300">{scheduleLabel(handoff)} · notificação no celular</p>
-                    <p className="mt-1 rounded-lg bg-white/[0.05] px-2 py-1.5 text-xs text-slate-200">“{handoff.message}”</p>
-                    {handoffState === "done" ? <p className="mt-2 text-emerald-200">Rotina criada e ligada ✓ <Link href="/rotinas" className="underline">Ajustar em Rotinas</Link></p>
+                    <p className="mt-1 text-xs text-slate-300">O que vai acontecer: <strong className="text-white">{scheduleLabel(handoff).toLowerCase()}</strong>, a MIKA manda esta notificação no seu celular:</p>
+                    <div className="mt-1 rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2"><p className="text-[11px] font-semibold text-violet-200">🤖 {handoff.title}</p><p className="text-xs text-slate-100">{handoff.message}</p></div>
+                    {handoffState === "done" ? <div className="mt-2 space-y-2"><p className="text-emerald-200">Rotina criada e ligada ✓</p>
+                        <p className="text-xs text-slate-300">Para chegar, os avisos precisam estar ligados neste aparelho:</p>
+                        <div className="flex flex-wrap items-start gap-2"><PushToggle compact />{routineId && <RoutineTestButton id={routineId} />}</div>
+                        <Link href="/rotinas" className="block text-xs underline">Mudar horário, desligar ou apagar em Rotinas</Link></div>
                       : <button type="button" disabled={handoffState === "working"} onClick={() => void createRoutine(handoff)} className="mt-2 h-10 w-full rounded-lg bg-violet-600 font-semibold disabled:opacity-50">{handoffState === "working" ? "Criando..." : "Criar e ligar esta rotina"}</button>}
                     {handoffState && handoffState !== "done" && handoffState !== "working" && <p role="alert" className="mt-1 text-xs text-rose-200">{handoffState}{handoffState.includes("plano") && <> <Link href="/planos" className="underline">Ver planos</Link></>}</p>}</>}
                   {handoff.route === "task" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">▦ Organiza</p><p className="mt-1 font-semibold">✅ {handoff.title}</p>
