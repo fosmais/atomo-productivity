@@ -998,3 +998,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Regras da companheira: conhece Rotinas, os cinco planetas e o Cofrinho; pedido de agente/automação → Rotinas da MIKA; Alexa e outros aparelhos → diz que a MYRYRA não os controla e oferece Rotinas + agenda no celular.
 - Resposta pode trazer um botão de atalho, escolhido de uma lista fixa no servidor (validado de novo no cliente); nunca em resposta com risco. Sem migração.
 - Autorização: "Publicar" (12/12 12:21). Deploy: dpl_FsEKEpn7cFNyuR1qZYwF4Cfvqsog (commit 703aef6) promovido e confirmado em www.myryra.com. Rollback: dpl_6FWqJ5MR9ofA5Hp2BDJWViqqPuzM.
+
+## 107. A MIKA cria rotinas personalizadas (#173) — 12/12/2026
+
+- Motivo: em Pedidos e suporte, "criar um agente para a Alexa" virou uma aula; o dono quer que a MIKA crie o agente.
+- PROD: migração `routines_custom` (template `personalizada`; colunas `title` e `message` com checagem; modelos continuam únicos por índice parcial; personalizada exige nome e mensagem). Testada antes em HML com usuário sintético em transação revertida.
+- Roteador de Pedidos e suporte: nova rota `routine` (nome, mensagem, horário, dia) com botão "Criar e ligar esta rotina"; Alexa → diz que a MYRYRA não controla aparelhos e cria a rotina no celular. /rotinas: "Suas rotinas" (criar, ligar/desligar, apagar; até 10). Dispatcher envia a mensagem no horário.
+- Autorização: "Publicar" (12/12 17:26). Deploy: dpl_3azGvZeTLxzbh94jhDdABJFhkLd8 (commit 37ed2c6) promovido e confirmado em www.myryra.com. Rollback: dpl_FsEKEpn7cFNyuR1qZYwF4Cfvqsog.
