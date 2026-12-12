@@ -17,7 +17,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Permita que a MYKA use o microfone para gravar suas mensagens de voz.",
+          "microphonePermission": "Permita que a MIKA use o microfone para gravar suas mensagens de voz.",
           "recordAudioAndroid": true
         }
       ],
