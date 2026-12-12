@@ -19,6 +19,8 @@ function authorized(request: Request): boolean {
 
 type Sub = PushSubscription & { id: string; owner_id: string; failure_count: number };
 
+export const maxDuration = 60;
+
 /**
  * Called every 5 minutes by the database scheduler (pg_cron + pg_net).
  * Sends "hora de sair" 10 min before the departure time, "prepare-se" for tomorrow at 19h, scheduled lessons

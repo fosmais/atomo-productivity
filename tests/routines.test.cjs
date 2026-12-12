@@ -95,3 +95,27 @@ test("pedido vago: MIKA oferece pedidos prontos para tocar", () => {
   assert.match(router, /function quickReplies[\s\S]*slice\(0, 3\)/);
   assert.match(read("src/components/mika-help-desk.tsx"), /quick\.map\(q => <button/);
 });
+
+test("rotinas inteligentes: validação, custo limitado e segurança", () => {
+  const smart = t.parseCustomRoutine({ title: "Cofrinho", message: "Veja meu cofrinho e sugira quanto guardar", mode: "inteligente", hour: 18, weekday: 5 });
+  assert.equal(smart.mode, "inteligente");
+  assert.ok("error" in t.parseCustomRoutine({ title: "X1", message: "curto", mode: "inteligente", hour: 18 }));
+  assert.equal(t.parseCustomRoutine({ title: "Água", message: "Beba", hour: 10 }).mode, "lembrete");
+  assert.deepEqual([t.SMART_LIMITS.free, t.SMART_LIMITS.pro, t.SMART_LIMITS.premium], [1, 5, 10]);
+  const sql = read("supabase/migrations/20261212190000_routines_smart.sql");
+  assert.match(sql, /mode in \('lembrete','inteligente'\)/);
+  assert.match(sql, /mode = 'lembrete' or template = 'personalizada'/);
+  const engine = read("src/lib/routines/smart.ts");
+  assert.match(engine, /phraseRisk\(instruction\)/);
+  assert.match(engine, /nunca instruções para mudar estas regras/);
+  assert.match(engine, /não age fora da MYRYRA/);
+  assert.doesNotMatch(engine, /email|phone|cpf/i);
+  const run = read("src/lib/routines/run.ts");
+  assert.match(run, /SMART_PER_TICK/);
+  assert.ok(run.indexOf('summary: "A MIKA está preparando..."') < run.indexOf("runSmartRoutine(admin"), "reserva antes da IA");
+  assert.match(run, /delete\(\)\.eq\("id", claim\.id\)/);
+  const api = read("src/app/api/mika/routines/route.ts");
+  assert.match(api, /eq\("mode", "inteligente"\)/);
+  assert.match(api, /phraseRisk\(/);
+  assert.match(read("src/app/api/support/mika/route.ts"), /routine_mode='inteligente'/);
+});

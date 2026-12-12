@@ -1,7 +1,8 @@
 import "server-only";
 import type { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { idleDays, spDate } from "@/lib/engagement/momentum";
-import { isRoutineDue, shouldNudgeIdle, type RoutineTemplateId } from "./templates";
+import { isRoutineDue, shouldNudgeIdle, SMART_PER_TICK, type RoutineTemplateId } from "./templates";
+import { runSmartRoutine } from "./smart";
 
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 export type RoutineNotice = { owner: string; kind: "routine"; ref: string; title: string; body: string; tag: string; url: string };
@@ -19,7 +20,7 @@ const brl = (cents: number) => new Intl.NumberFormat("pt-BR", { style: "currency
 export async function runRoutines(admin: Admin, nowMs: number): Promise<{ notices: RoutineNotice[]; ran: number }> {
   const localNow = new Date(nowMs - SP);
   const today = spDate(nowMs);
-  const { data: due, error } = await admin.from("myryra_routines").select("id,owner_id,template,hour,weekday,title,message")
+  const { data: due, error } = await admin.from("myryra_routines").select("id,owner_id,template,hour,weekday,title,message,mode")
     .eq("enabled", true).eq("hour", localNow.getUTCHours()).limit(5000);
   if (error || !due?.length) return { notices: [], ran: 0 };
   const routines = due.filter(r => isRoutineDue({ hour: r.hour as number, weekday: r.weekday as number | null }, localNow));
@@ -40,8 +41,10 @@ export async function runRoutines(admin: Admin, nowMs: number): Promise<{ notice
 
   const notices: RoutineNotice[] = [];
   let ran = 0;
+  const smartQueue: typeof routines = []; // the rest are picked up by the next 5-min call this hour
   for (const r of routines) {
     const owner = r.owner_id as string, id = r.id as string;
+    if (r.template === "personalizada" && r.mode === "inteligente") { if (smartQueue.length < SMART_PER_TICK) smartQueue.push(r); continue; }
     const out = r.template === "personalizada"
       ? { summary: `Lembrete "${String(r.title ?? "").slice(0, 60)}" enviado.`, notice: { title: `🤖 ${String(r.title ?? "Sua rotina").slice(0, 60)}`, body: String(r.message ?? "").slice(0, 200), url: "/rotinas" } } as Plan
       : await plan(admin, r.template as Exclude<RoutineTemplateId, "personalizada">, owner, nowMs, today, pendingOf(owner), doneOf(owner));
@@ -51,6 +54,20 @@ export async function runRoutines(admin: Admin, nowMs: number): Promise<{ notice
     if (out.act) { try { await out.act(); } catch { /* the run stays logged; the notice still helps */ } }
     ran++;
     if (out.notice) notices.push({ owner, kind: "routine", ref: `${id}:${today}`.slice(0, 80), tag: "routine-" + (r.template === "personalizada" ? id : r.template), url: "/hoje", ...out.notice });
+  }
+  // Smart routines: 4 at a time. Today's run is claimed first, so overlapping calls never pay twice;
+  // a failed AI run releases the claim and is retried on the next call this hour.
+  for (let i = 0; i < smartQueue.length; i += 4) {
+    await Promise.all(smartQueue.slice(i, i + 4).map(async r => {
+      const owner = r.owner_id as string, id = r.id as string;
+      const { data: claim, error: ce } = await admin.from("myryra_routine_runs").insert({ routine_id: id, owner_id: owner, run_date: today, summary: "A MIKA está preparando..." }).select("id").single();
+      if (ce || !claim) return;
+      const result = await runSmartRoutine(admin, owner, String(r.message ?? ""), nowMs);
+      if (!result) { await admin.from("myryra_routine_runs").delete().eq("id", claim.id); return; }
+      await admin.from("myryra_routine_runs").update({ summary: result.notification.slice(0, 300), detail: result.detail.slice(0, 1500) }).eq("id", claim.id);
+      ran++;
+      notices.push({ owner, kind: "routine", ref: `${id}:${today}`.slice(0, 80), tag: "routine-" + id, url: "/rotinas#runs-title", title: `✨ ${String(r.title ?? "Sua rotina").slice(0, 60)}`, body: result.notification });
+    }));
   }
   return { notices, ran };
 }

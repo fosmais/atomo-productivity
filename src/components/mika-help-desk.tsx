@@ -20,7 +20,7 @@ type Handoff =
   | { route: "lesson"; topic: string }
   | { route: "task"; title: string; dueDate: string | null; priority: "Alta" | "Média" | "Normal" }
   | { route: "journey"; goal: string }
-  | { route: "routine"; title: string; message: string; hour: number; weekday: number | null };
+  | { route: "routine"; title: string; message: string; mode?: "lembrete" | "inteligente"; hour: number; weekday: number | null };
 type SelfService = { kind: "pay"; plan: Plan; charge: Charge } | { kind: "plan_status" | "cancel_renewal" | "refund"; plan: Plan };
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dateBR = (iso: string | null) => iso ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso.length === 10 ? `${iso}T12:00:00-03:00` : iso)) : "";
@@ -175,7 +175,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   }
   async function createRoutine(h: Extract<Handoff, { route: "routine" }>) {
     setHandoffState("working");
-    const r = await fetch("/api/mika/routines", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: "personalizada", title: h.title, message: h.message, hour: h.hour, weekday: h.weekday }) }).catch(() => null);
+    const r = await fetch("/api/mika/routines", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: "personalizada", title: h.title, message: h.message, mode: h.mode ?? "lembrete", hour: h.hour, weekday: h.weekday }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
     if (r?.ok) setRoutineId(((j as { routine?: { id?: string } }).routine?.id) ?? null);
     setHandoffState(r?.ok ? "done" : ((j as { error?: string }).error ?? "Não foi possível criar a rotina agora."));
@@ -214,12 +214,15 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
                   {handoff.route === "journey" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">◈ Planeja</p><p className="mt-1 font-semibold">Novo sonho: {handoff.goal}</p>
                     <p className="text-xs text-slate-300">A MIKA monta a jornada com missões semanais e a primeira cabe no seu dia de hoje.</p>
                     <Link href={`/journey?goal=${encodeURIComponent(handoff.goal)}#journey-create`} className="mt-2 flex h-10 items-center justify-center rounded-lg bg-violet-600 font-semibold">Montar meu plano</Link></>}
-                  {handoff.route === "routine" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">🤖 Rotina da MIKA</p><p className="mt-1 font-semibold">{handoff.title}</p>
-                    <p className="mt-1 text-xs text-slate-300">O que vai acontecer: <strong className="text-white">{scheduleLabel(handoff).toLowerCase()}</strong>, a MIKA manda esta notificação no seu celular:</p>
-                    <div className="mt-1 rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2"><p className="text-[11px] font-semibold text-violet-200">🤖 {handoff.title}</p><p className="text-xs text-slate-100">{handoff.message}</p></div>
+                  {handoff.route === "routine" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">{handoff.mode === "inteligente" ? "✨ Rotina inteligente" : "🤖 Lembrete da MIKA"}</p><p className="mt-1 font-semibold">{handoff.title}</p>
+                    {handoff.mode === "inteligente"
+                      ? <><p className="mt-1 text-xs text-slate-300">O que vai acontecer: <strong className="text-white">{scheduleLabel(handoff).toLowerCase()}</strong>, a MIKA olha os seus dados no MYRYRA, faz isto e te manda o resultado no celular:</p>
+                        <div className="mt-1 rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2"><p className="text-[11px] font-semibold text-violet-200">✨ {handoff.title}</p><p className="text-xs text-slate-100">{handoff.message}</p></div></>
+                      : <><p className="mt-1 text-xs text-slate-300">O que vai acontecer: <strong className="text-white">{scheduleLabel(handoff).toLowerCase()}</strong>, a MIKA manda esta notificação no seu celular:</p>
+                        <div className="mt-1 rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2"><p className="text-[11px] font-semibold text-violet-200">🤖 {handoff.title}</p><p className="text-xs text-slate-100">{handoff.message}</p></div></>}
                     {handoffState === "done" ? <div className="mt-2 space-y-2"><p className="text-emerald-200">Rotina criada e ligada ✓</p>
                         <p className="text-xs text-slate-300">Para chegar, os avisos precisam estar ligados neste aparelho:</p>
-                        <div className="flex flex-wrap items-start gap-2"><PushToggle compact />{routineId && <RoutineTestButton id={routineId} />}</div>
+                        <div className="flex flex-wrap items-start gap-2"><PushToggle compact />{routineId && <RoutineTestButton id={routineId} smart={handoff.mode === "inteligente"} />}</div>
                         <Link href="/rotinas" className="block text-xs underline">Mudar horário, desligar ou apagar em Rotinas</Link></div>
                       : <button type="button" disabled={handoffState === "working"} onClick={() => void createRoutine(handoff)} className="mt-2 h-10 w-full rounded-lg bg-violet-600 font-semibold disabled:opacity-50">{handoffState === "working" ? "Criando..." : "Criar e ligar esta rotina"}</button>}
                     {handoffState && handoffState !== "done" && handoffState !== "working" && <p role="alert" className="mt-1 text-xs text-rose-200">{handoffState}{handoffState.includes("plano") && <> <Link href="/planos" className="underline">Ver planos</Link></>}</p>}</>}
