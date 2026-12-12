@@ -87,3 +87,11 @@ test("atalhos do Você: uma linha em carrossel, com setas no computador", () => 
   assert.match(row, /Ver mais atalhos/);
   assert.match(row, /scrollBy/);
 });
+
+test("pedido vago: MIKA oferece pedidos prontos para tocar", () => {
+  const router = read("src/app/api/support/mika/route.ts");
+  assert.match(router, /quick_replies/);
+  assert.match(router, /quickReplies: handoff \|\| selfService \? \[\] : quick/);
+  assert.match(router, /function quickReplies[\s\S]*slice\(0, 3\)/);
+  assert.match(read("src/components/mika-help-desk.tsx"), /quick\.map\(q => <button/);
+});
