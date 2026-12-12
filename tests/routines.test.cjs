@@ -46,3 +46,23 @@ test("rotinas: segurança e execução única por dia", () => {
   assert.match(read("src/app/api/push/dispatch/route.ts"), /runRoutines\(admin, now\.getTime\(\)\)[\s\S]*if \(!pushConfigured\(\)\)/);
   assert.match(read("src/lib/auth/safe-return.ts"), /"\/rotinas"/);
 });
+
+test("rotinas personalizadas: validação e criação pela MIKA", () => {
+  assert.ok("error" in t.parseCustomRoutine({ title: "A", message: "oi", hour: 8 }));
+  assert.ok("error" in t.parseCustomRoutine({ title: "Academia", message: "", hour: 8 }));
+  assert.ok("error" in t.parseCustomRoutine({ title: "Academia", message: "Bora", hour: 23 }));
+  const ok = t.parseCustomRoutine({ title: "  Academia <b> ", message: "Bora treinar?", hour: 8, weekday: 1 });
+  assert.deepEqual([ok.title, ok.hour, ok.weekday, ok.enabled], ["Academia b", 8, 1, true]);
+  assert.equal(t.parseCustomRoutine({ title: "Água", message: "Beba água", hour: 10, weekday: null }).weekday, null);
+  const sql = read("supabase/migrations/20261212170000_routines_custom.sql");
+  assert.match(sql, /where template <> 'personalizada'/);
+  assert.match(sql, /\(template = 'personalizada'\) = \(title is not null and message is not null\)/);
+  const api = read("src/app/api/mika/routines/route.ts");
+  assert.match(api, /delete\(\)\.eq\("id", id\)\.eq\("owner_id", auth\.user\.id\)\.eq\("template", CUSTOM_TEMPLATE\)/);
+  assert.match(api, /MAX_CUSTOM_ROUTINES/);
+  const router = read("src/app/api/support/mika/route.ts");
+  assert.match(router, /'routine' quando a pessoa pedir para criar um agente/);
+  assert.match(router, /parseCustomRoutine\(\{ title: p\.routine_title/);
+  assert.match(read("src/components/mika-help-desk.tsx"), /Criar e ligar esta rotina/);
+  assert.match(read("src/lib/routines/run.ts"), /r\.template === "personalizada"/);
+});

@@ -3,7 +3,7 @@ import { noStore, readSmallJson, requireUser } from "@/lib/supabase/route-auth";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { getUserEntitlements } from "@/lib/billing/entitlements";
 import { planLimitsEnforced } from "@/lib/billing/plan-limits";
-import { parseRoutineInput, ROUTINE_LIMITS } from "@/lib/routines/templates";
+import { CUSTOM_TEMPLATE, MAX_CUSTOM_ROUTINES, parseCustomRoutine, parseRoutineInput, ROUTINE_LIMITS } from "@/lib/routines/templates";
 
 async function routineLimit(userId: string): Promise<number | null> {
   if (!planLimitsEnforced()) return null;
@@ -17,7 +17,7 @@ export async function GET() {
   if ("response" in auth) return auth.response;
   const { supabase, user } = auth;
   const [{ data: routines, error }, { data: runs }] = await Promise.all([
-    supabase.from("myryra_routines").select("id,template,enabled,hour,weekday").eq("owner_id", user.id).limit(20),
+    supabase.from("myryra_routines").select("id,template,enabled,hour,weekday,title,message").eq("owner_id", user.id).order("created_at").limit(30),
     supabase.from("myryra_routine_runs").select("routine_id,run_date,summary,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(15),
   ]);
   if (error) return NextResponse.json({ error: "Indisponível." }, { status: 503, headers: noStore });
@@ -26,32 +26,75 @@ export async function GET() {
   return NextResponse.json({ routines: routines ?? [], runs: runs ?? [], limit }, { headers: noStore });
 }
 
-/** Turn a routine on/off or change its time. Writes go through the server so the plan limit holds. */
+const ROW = "id,template,enabled,hour,weekday,title,message";
+const uuid = (v: unknown) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null;
+
+/**
+ * Turn a ready routine on/off or change its time, or create/edit a custom one (own name and message,
+ * also created by the MIKA when the person asks for an "agente"). Writes go through the server so the plan limit holds.
+ */
 export async function POST(request: Request) {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
-  const body = await readSmallJson(request, 300);
+  const body = await readSmallJson(request, 800);
   if (body instanceof NextResponse) return body;
-  const input = parseRoutineInput(body);
+  const custom = body.template === CUSTOM_TEMPLATE;
+  const input = custom ? parseCustomRoutine(body) : parseRoutineInput(body);
   if ("error" in input) return NextResponse.json({ error: input.error }, { status: 400, headers: noStore });
   const { user } = auth;
   const admin = createSupabaseAdmin();
+  const template = custom ? CUSTOM_TEMPLATE : (input as Extract<ReturnType<typeof parseRoutineInput>, { template: unknown }>).template.id;
+
+  // The row this request changes, if it exists (a custom routine by id; a ready one by template).
+  let existing: string | null = null;
+  if (custom) {
+    const id = uuid(body.id);
+    if (id) {
+      const { data } = await admin.from("myryra_routines").select("id").eq("id", id).eq("owner_id", user.id).eq("template", CUSTOM_TEMPLATE).maybeSingle();
+      if (!data) return NextResponse.json({ error: "Rotina não encontrada." }, { status: 404, headers: noStore });
+      existing = data.id as string;
+    } else {
+      const { count } = await admin.from("myryra_routines").select("id", { count: "exact", head: true }).eq("owner_id", user.id).eq("template", CUSTOM_TEMPLATE);
+      if ((count ?? 0) >= MAX_CUSTOM_ROUTINES) return NextResponse.json({ error: `Você já tem ${MAX_CUSTOM_ROUTINES} rotinas suas. Apague uma para criar outra.` }, { status: 409, headers: noStore });
+    }
+  } else {
+    const { data } = await admin.from("myryra_routines").select("id").eq("owner_id", user.id).eq("template", template).maybeSingle();
+    existing = (data?.id as string | undefined) ?? null;
+  }
 
   if (input.enabled) {
     let limit: number | null;
     try { limit = await routineLimit(user.id); } catch { return NextResponse.json({ error: "Não foi possível verificar seu plano agora." }, { status: 503, headers: noStore }); }
     if (limit !== null) {
-      const { count, error } = await admin.from("myryra_routines").select("id", { count: "exact", head: true })
-        .eq("owner_id", user.id).eq("enabled", true).neq("template", input.template.id);
+      let q = admin.from("myryra_routines").select("id", { count: "exact", head: true }).eq("owner_id", user.id).eq("enabled", true);
+      if (existing) q = q.neq("id", existing);
+      const { count, error } = await q;
       if (error) return NextResponse.json({ error: "Indisponível." }, { status: 503, headers: noStore });
       if ((count ?? 0) >= limit) return NextResponse.json({
-        error: `Seu plano permite ${limit} rotinas ligadas. Desligue uma ou conheça os planos para ligar todas.`, code: "PLAN_LIMIT_ROUTINES", upgradeUrl: "/planos",
+        error: `Seu plano permite ${limit} rotinas ligadas. Desligue uma ou conheça os planos para ligar mais.`, code: "PLAN_LIMIT_ROUTINES", upgradeUrl: "/planos",
       }, { status: 403, headers: noStore });
     }
   }
-  const { data, error } = await admin.from("myryra_routines").upsert({
-    owner_id: user.id, template: input.template.id, enabled: input.enabled, hour: input.hour, weekday: input.weekday, updated_at: new Date().toISOString(),
-  }, { onConflict: "owner_id,template" }).select("id,template,enabled,hour,weekday").single();
+  const row = {
+    owner_id: user.id, template, enabled: input.enabled, hour: input.hour, weekday: input.weekday, updated_at: new Date().toISOString(),
+    ...(custom ? { title: (input as { title: string }).title, message: (input as { message: string }).message } : {}),
+  };
+  const { data, error } = existing
+    ? await admin.from("myryra_routines").update(row).eq("id", existing).eq("owner_id", user.id).select(ROW).single()
+    : await admin.from("myryra_routines").insert(row).select(ROW).single();
   if (error || !data) return NextResponse.json({ error: "Não foi possível salvar agora." }, { status: 503, headers: noStore });
   return NextResponse.json({ routine: data }, { headers: noStore });
+}
+
+/** Delete one of the person's own custom routines (its history goes with it). */
+export async function DELETE(request: Request) {
+  const auth = await requireUser();
+  if ("response" in auth) return auth.response;
+  const body = await readSmallJson(request, 200);
+  if (body instanceof NextResponse) return body;
+  const id = uuid(body.id);
+  if (!id) return NextResponse.json({ error: "Rotina inválida." }, { status: 400, headers: noStore });
+  const { error } = await createSupabaseAdmin().from("myryra_routines").delete().eq("id", id).eq("owner_id", auth.user.id).eq("template", CUSTOM_TEMPLATE);
+  if (error) return NextResponse.json({ error: "Não foi possível apagar agora." }, { status: 503, headers: noStore });
+  return NextResponse.json({ ok: true }, { headers: noStore });
 }

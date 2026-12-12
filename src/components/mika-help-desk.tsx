@@ -1,5 +1,6 @@
 "use client";
 
+import { scheduleLabel } from "@/lib/routines/templates";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fallbackHelpAnswer } from "@/lib/support/mika-knowledge";
@@ -16,13 +17,14 @@ type Handoff =
   | { route: "concierge"; request: string }
   | { route: "lesson"; topic: string }
   | { route: "task"; title: string; dueDate: string | null; priority: "Alta" | "Média" | "Normal" }
-  | { route: "journey"; goal: string };
+  | { route: "journey"; goal: string }
+  | { route: "routine"; title: string; message: string; hour: number; weekday: number | null };
 type SelfService = { kind: "pay"; plan: Plan; charge: Charge } | { kind: "plan_status" | "cancel_renewal" | "refund"; plan: Plan };
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dateBR = (iso: string | null) => iso ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso.length === 10 ? `${iso}T12:00:00-03:00` : iso)) : "";
 
 const SUGGESTIONS_GUEST = ["Quais são os planos?", "Como funciona o Modo Concurso?", "Posso pagar com Pix?"];
-const SUGGESTIONS_USER = ["Jantar sexta às 20h, italiano", "Me ensina juros compostos", "Anotar: pagar o IPVA amanhã", "Qual é o meu plano?"];
+const SUGGESTIONS_USER = ["Jantar sexta às 20h, italiano", "Me ensina juros compostos", "Toda segunda 8h, me lembre da academia", "Anotar: pagar o IPVA amanhã"];
 
 /** MIKA help desk: answers first, and opens a support ticket (with the user's confirmation) when needed. */
 export default function MikaHelpDesk({ page, onStartFree }: { page: string; onStartFree?: () => void }) {
@@ -166,6 +168,12 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
       setHandoffState("done");
     } catch (e) { setHandoffState(e instanceof Error ? e.message : "Não foi possível criar a tarefa."); }
   }
+  async function createRoutine(h: Extract<Handoff, { route: "routine" }>) {
+    setHandoffState("working");
+    const r = await fetch("/api/mika/routines", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: "personalizada", title: h.title, message: h.message, hour: h.hour, weekday: h.weekday }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    setHandoffState(r?.ok ? "done" : ((j as { error?: string }).error ?? "Não foi possível criar a rotina agora."));
+  }
   async function copyPix(payload: string) {
     try { await navigator.clipboard.writeText(payload); setServiceState("copied"); } catch { setError("Não consegui copiar. Selecione o código e copie manualmente."); }
   }
@@ -200,6 +208,12 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
                   {handoff.route === "journey" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">◈ Planeja</p><p className="mt-1 font-semibold">Novo sonho: {handoff.goal}</p>
                     <p className="text-xs text-slate-300">A MIKA monta a jornada com missões semanais e a primeira cabe no seu dia de hoje.</p>
                     <Link href={`/journey?goal=${encodeURIComponent(handoff.goal)}#journey-create`} className="mt-2 flex h-10 items-center justify-center rounded-lg bg-violet-600 font-semibold">Montar meu plano</Link></>}
+                  {handoff.route === "routine" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">🤖 Rotina da MIKA</p><p className="mt-1 font-semibold">{handoff.title}</p>
+                    <p className="text-xs text-slate-300">{scheduleLabel(handoff)} · notificação no celular</p>
+                    <p className="mt-1 rounded-lg bg-white/[0.05] px-2 py-1.5 text-xs text-slate-200">“{handoff.message}”</p>
+                    {handoffState === "done" ? <p className="mt-2 text-emerald-200">Rotina criada e ligada ✓ <Link href="/rotinas" className="underline">Ajustar em Rotinas</Link></p>
+                      : <button type="button" disabled={handoffState === "working"} onClick={() => void createRoutine(handoff)} className="mt-2 h-10 w-full rounded-lg bg-violet-600 font-semibold disabled:opacity-50">{handoffState === "working" ? "Criando..." : "Criar e ligar esta rotina"}</button>}
+                    {handoffState && handoffState !== "done" && handoffState !== "working" && <p role="alert" className="mt-1 text-xs text-rose-200">{handoffState}{handoffState.includes("plano") && <> <Link href="/planos" className="underline">Ver planos</Link></>}</p>}</>}
                   {handoff.route === "task" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">▦ Organiza</p><p className="mt-1 font-semibold">✅ {handoff.title}</p>
                     <p className="text-xs text-slate-300">{handoff.dueDate ? `Para ${dateBR(handoff.dueDate)}` : "Sem data"} · prioridade {handoff.priority}</p>
                     {handoffState === "done" ? <p className="mt-2 text-emerald-200">Tarefa criada ✓ <Link href="/dashboard#vyra-tasks" className="underline">Ver no Organiza</Link></p>
