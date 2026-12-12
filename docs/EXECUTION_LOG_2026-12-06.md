@@ -983,3 +983,11 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - #170 preço-alvo da passagem: registro manual, tendência, link Google Voos, lembrete às quartas 12h. Nenhum preço é buscado automaticamente (exigiria API paga).
 - #170 conflitava com #167/#169; refeito sobre a base atualizada, CI verde, merge.
 - Deploy: dpl_5MyR6ZmW51GWhtbYAxYXEX9CeMNn (commit 9c030b1) promovido e confirmado em www.myryra.com. Rollback: dpl_7v1QGDm8jdQ4wAatxmopVi6yuzkC.
+
+## 105. Rotinas da MIKA (#171) — 12/12/2026
+
+- Autorização: "Publicar" (12/12 10:23) para a migração em PROD e a publicação de #171.
+- PROD: migração `routines` (tabelas `myryra_routines` e `myryra_routine_runs`, RLS só leitura pelo dono, sem insert/update/delete para authenticated, sem acesso anon; kind `routine` no push_log). Verificado após aplicar.
+- HML: mesma migração; RLS testada com dois usuários sintéticos em transação revertida.
+- /rotinas com 8 rotinas prontas (horário 5h–22h, dia nas semanais); escrita só via /api/mika/routines (limite Free 3 quando BILLING_ENTITLEMENTS_ENABLED); execução no dispatcher, 1x/dia por rotina (registro antes da ação), sem IA; "Montar minha semana" cria lista em plans/tasks.
+- Deploy: dpl_6FWqJ5MR9ofA5Hp2BDJWViqqPuzM (commit 5180374) promovido e confirmado em www.myryra.com. Rollback: dpl_5MyR6ZmW51GWhtbYAxYXEX9CeMNn.
