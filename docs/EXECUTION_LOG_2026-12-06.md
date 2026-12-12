@@ -1005,3 +1005,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - PROD: migração `routines_custom` (template `personalizada`; colunas `title` e `message` com checagem; modelos continuam únicos por índice parcial; personalizada exige nome e mensagem). Testada antes em HML com usuário sintético em transação revertida.
 - Roteador de Pedidos e suporte: nova rota `routine` (nome, mensagem, horário, dia) com botão "Criar e ligar esta rotina"; Alexa → diz que a MYRYRA não controla aparelhos e cria a rotina no celular. /rotinas: "Suas rotinas" (criar, ligar/desligar, apagar; até 10). Dispatcher envia a mensagem no horário.
 - Autorização: "Publicar" (12/12 17:26). Deploy: dpl_3azGvZeTLxzbh94jhDdABJFhkLd8 (commit 37ed2c6) promovido e confirmado em www.myryra.com. Rollback: dpl_FsEKEpn7cFNyuR1qZYwF4Cfvqsog.
+
+## 108. Atalhos em carrossel e rotinas explicadas (#174) — 12/12/2026
+
+- Motivo (prints do dono): atalhos do Você quebravam em duas linhas no computador; a rotina "Alexa" criada pela MIKA não dizia o que faria nem como configurar.
+- Atalhos: uma linha em carrossel, com setas e borda esmaecida no computador.
+- Rotinas: pedido vago → a MIKA pergunta o que lembrar e quando; mensagem = texto que chega no celular (descrições do tipo "Aqui está uma rotina" são barradas); card com "O que vai acontecer", prévia da notificação, ligar avisos e "Testar agora" (POST /api/mika/routines/test: só rotinas do próprio dono, 1x/min, aparelhos do próprio dono). /rotinas mostra a mensagem e "Testar agora". Sem migração.
+- Autorização: "publicar" (12/12 17:57). Deploy: dpl_Hr3GGyEWaf6bzy1kjvZiNvupX5qU (commit 91ea656) promovido e confirmado em www.myryra.com. Rollback: dpl_3azGvZeTLxzbh94jhDdABJFhkLd8.
