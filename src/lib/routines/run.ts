@@ -19,7 +19,7 @@ const brl = (cents: number) => new Intl.NumberFormat("pt-BR", { style: "currency
 export async function runRoutines(admin: Admin, nowMs: number): Promise<{ notices: RoutineNotice[]; ran: number }> {
   const localNow = new Date(nowMs - SP);
   const today = spDate(nowMs);
-  const { data: due, error } = await admin.from("myryra_routines").select("id,owner_id,template,hour,weekday")
+  const { data: due, error } = await admin.from("myryra_routines").select("id,owner_id,template,hour,weekday,title,message")
     .eq("enabled", true).eq("hour", localNow.getUTCHours()).limit(5000);
   if (error || !due?.length) return { notices: [], ran: 0 };
   const routines = due.filter(r => isRoutineDue({ hour: r.hour as number, weekday: r.weekday as number | null }, localNow));
@@ -42,20 +42,22 @@ export async function runRoutines(admin: Admin, nowMs: number): Promise<{ notice
   let ran = 0;
   for (const r of routines) {
     const owner = r.owner_id as string, id = r.id as string;
-    const out = await plan(admin, r.template as RoutineTemplateId, owner, nowMs, today, pendingOf(owner), doneOf(owner));
+    const out = r.template === "personalizada"
+      ? { summary: `Lembrete "${String(r.title ?? "").slice(0, 60)}" enviado.`, notice: { title: `🤖 ${String(r.title ?? "Sua rotina").slice(0, 60)}`, body: String(r.message ?? "").slice(0, 200), url: "/rotinas" } } as Plan
+      : await plan(admin, r.template as Exclude<RoutineTemplateId, "personalizada">, owner, nowMs, today, pendingOf(owner), doneOf(owner));
     if (!out) continue;
     const { error: e } = await admin.from("myryra_routine_runs").insert({ routine_id: id, owner_id: owner, run_date: today, summary: out.summary.slice(0, 300) });
     if (e) continue; // already ran today
     if (out.act) { try { await out.act(); } catch { /* the run stays logged; the notice still helps */ } }
     ran++;
-    if (out.notice) notices.push({ owner, kind: "routine", ref: `${id}:${today}`.slice(0, 80), tag: "routine-" + r.template, url: "/hoje", ...out.notice });
+    if (out.notice) notices.push({ owner, kind: "routine", ref: `${id}:${today}`.slice(0, 80), tag: "routine-" + (r.template === "personalizada" ? id : r.template), url: "/hoje", ...out.notice });
   }
   return { notices, ran };
 }
 
 type Plan = { summary: string; notice?: { title: string; body: string; url?: string }; act?: () => Promise<void> } | null;
 
-async function plan(admin: Admin, template: RoutineTemplateId, owner: string, nowMs: number, today: string, pending: Mission[], done: string[]): Promise<Plan> {
+async function plan(admin: Admin, template: Exclude<RoutineTemplateId, "personalizada">, owner: string, nowMs: number, today: string, pending: Mission[], done: string[]): Promise<Plan> {
   const next = pending[0] ? clean(pending[0].title) : null;
   switch (template) {
     case "bom_dia": {

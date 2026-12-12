@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import UniverseNav from "@/components/universe-nav";
 import PlanetHeader, { PAGE_WIDTH } from "@/components/planet-header";
 import PushToggle from "@/components/push-toggle";
-import { ROUTINE_HOURS, ROUTINE_TEMPLATES, WEEKDAYS, scheduleLabel, type RoutineTemplate } from "@/lib/routines/templates";
+import { MAX_CUSTOM_ROUTINES, ROUTINE_HOURS, ROUTINE_TEMPLATES, WEEKDAYS, scheduleLabel, type RoutineTemplate } from "@/lib/routines/templates";
 
-type Routine = { id: string; template: string; enabled: boolean; hour: number; weekday: number | null };
+type Routine = { id: string; template: string; enabled: boolean; hour: number; weekday: number | null; title?: string | null; message?: string | null };
 type Run = { routine_id: string; run_date: string; summary: string; created_at: string };
 
 const HOURS = Array.from({ length: ROUTINE_HOURS.max - ROUTINE_HOURS.min + 1 }, (_, i) => ROUTINE_HOURS.min + i);
@@ -46,8 +46,34 @@ export default function RoutinesPage() {
     if (patch.enabled) setMessage({ text: `Pronto! ${t.emoji} ${t.title}: ${scheduleLabel(saved)}.` });
   }
 
+  const [form, setForm] = useState({ title: "", message: "", hour: 8, weekday: "" });
+  async function saveCustom(r: Partial<Routine> & { id?: string }, patch: Record<string, unknown>) {
+    const key = r.id ?? "new";
+    setBusy(key); setMessage(null);
+    const body = { template: "personalizada", id: r.id, title: r.title, message: r.message, hour: r.hour, weekday: r.weekday ?? null, enabled: r.enabled ?? true, ...patch };
+    const res = await fetch("/api/mika/routines", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    const j = res ? await res.json().catch(() => ({})) : {};
+    setBusy(null);
+    if (!res?.ok) { setMessage({ text: (j as { error?: string }).error ?? "Não foi possível salvar agora.", upgrade: (j as { code?: string }).code === "PLAN_LIMIT_ROUTINES" }); return false; }
+    const saved = (j as { routine: Routine }).routine;
+    setRoutines(list => [...(list ?? []).filter(x => x.id !== saved.id), saved]);
+    if (!r.id) setMessage({ text: `Pronto! 🤖 ${saved.title}: ${scheduleLabel(saved)}.` });
+    return true;
+  }
+  async function removeCustom(r: Routine) {
+    setBusy(r.id);
+    const res = await fetch("/api/mika/routines", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id }) }).catch(() => null);
+    setBusy(null);
+    if (res?.ok) setRoutines(list => (list ?? []).filter(x => x.id !== r.id)); else setMessage({ text: "Não foi possível apagar agora." });
+  }
+  async function createCustom() {
+    const ok = await saveCustom({}, { title: form.title, message: form.message, hour: form.hour, weekday: form.weekday === "" ? null : Number(form.weekday) });
+    if (ok) setForm({ title: "", message: "", hour: 8, weekday: "" });
+  }
+  const customs = (routines ?? []).filter(r => r.template === "personalizada");
+
   const on = (routines ?? []).filter(r => r.enabled).length;
-  const titleOf = (id: string) => { const r = routines?.find(x => x.id === id); const t = ROUTINE_TEMPLATES.find(x => x.id === r?.template); return t ? `${t.emoji} ${t.title}` : "Rotina"; };
+  const titleOf = (id: string) => { const r = routines?.find(x => x.id === id); if (r?.template === "personalizada") return `🤖 ${r.title}`; const t = ROUTINE_TEMPLATES.find(x => x.id === r?.template); return t ? `${t.emoji} ${t.title}` : "Rotina"; };
 
   return (
     <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
@@ -92,6 +118,30 @@ export default function RoutinesPage() {
                 );
               })}
             </ul>
+            <section aria-labelledby="custom-title" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <h2 id="custom-title" className="font-bold">🤖 Suas rotinas</h2>
+              <p className="mt-1 text-xs text-slate-300">Crie uma rotina com o seu nome e a sua mensagem. Você também pode pedir para a MIKA, em Pedidos e suporte: “toda segunda às 8h, me lembre da academia”.</p>
+              {customs.length > 0 && (
+                <ul className="mt-3 space-y-2">
+                  {customs.map(r => (
+                    <li key={r.id} className={`flex flex-wrap items-center gap-2 rounded-xl border p-3 text-sm ${r.enabled ? "border-violet-400/50 bg-violet-500/10" : "border-white/10"}`}>
+                      <div className="min-w-0 flex-1"><p className="font-semibold">{r.title}</p><p className="text-xs text-slate-300">{scheduleLabel(r)} · “{r.message}”</p></div>
+                      <button type="button" disabled={busy === r.id} aria-pressed={r.enabled} onClick={() => void saveCustom(r, { enabled: !r.enabled })} className="min-h-10 rounded-lg border border-white/20 px-3 text-xs disabled:opacity-50">{r.enabled ? "✓ Ligada · desligar" : "Ligar"}</button>
+                      <button type="button" disabled={busy === r.id} onClick={() => void removeCustom(r)} aria-label={`Apagar a rotina ${r.title}`} className="min-h-10 rounded-lg px-3 text-xs text-rose-200 hover:bg-rose-500/10 disabled:opacity-50">Apagar</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {customs.length < MAX_CUSTOM_ROUTINES && (
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <label className="text-xs text-slate-300">Nome<input value={form.title} maxLength={60} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Ex.: Academia" className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-white/[0.05] px-3 text-sm text-white" /></label>
+                  <label className="text-xs text-slate-300">Mensagem da MIKA<input value={form.message} maxLength={200} onChange={e => setForm(f => ({ ...f, message: e.target.value }))} placeholder="Ex.: Bora treinar? 30 minutos já contam." className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-white/[0.05] px-3 text-sm text-white" /></label>
+                  <label className="text-xs text-slate-300">Quando<select value={form.weekday} onChange={e => setForm(f => ({ ...f, weekday: e.target.value }))} className={`${select} mt-1 w-full`}><option value="">Todo dia</option>{WEEKDAYS.map((d, i) => <option key={d} value={i}>{i === 0 || i === 6 ? "Todo" : "Toda"} {d}</option>)}</select></label>
+                  <label className="text-xs text-slate-300">Horário<select value={form.hour} onChange={e => setForm(f => ({ ...f, hour: Number(e.target.value) }))} className={`${select} mt-1 w-full`}>{HOURS.map(h => <option key={h} value={h}>{h}h</option>)}</select></label>
+                  <button type="button" disabled={busy === "new"} onClick={() => void createCustom()} className="min-h-11 rounded-xl bg-violet-600 text-sm font-semibold hover:bg-violet-500 disabled:opacity-50 sm:col-span-2">{busy === "new" ? "Criando..." : "Criar e ligar rotina"}</button>
+                </div>
+              )}
+            </section>
             <section aria-labelledby="runs-title" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <h2 id="runs-title" className="font-bold">✦ O que a MIKA fez por você</h2>
               {runs.length === 0 ? <p className="mt-1 text-sm text-slate-400">Assim que uma rotina rodar, ela aparece aqui.</p> : (

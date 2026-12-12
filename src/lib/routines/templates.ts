@@ -1,6 +1,6 @@
 // Rotinas da MIKA: ready-made automations. Pure data + validation (shared by the page, the API and the dispatcher).
 
-export type RoutineTemplateId = "bom_dia" | "fechar_dia" | "resumo_semana" | "cofrinho" | "volta_suave" | "estudar" | "tarefas_semana" | "pausa";
+export type RoutineTemplateId = "personalizada" | "bom_dia" | "fechar_dia" | "resumo_semana" | "cofrinho" | "volta_suave" | "estudar" | "tarefas_semana" | "pausa";
 
 export type RoutineTemplate = {
   id: RoutineTemplateId; emoji: string; title: string; description: string;
@@ -20,6 +20,27 @@ export const ROUTINE_TEMPLATES: readonly RoutineTemplate[] = [
 
 export const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"] as const;
 export const ROUTINE_HOURS = { min: 5, max: 22 } as const;
+
+/** Routines the person (or the MIKA, on their request) writes: own name and message. */
+export const CUSTOM_TEMPLATE = "personalizada" as const;
+export const MAX_CUSTOM_ROUTINES = 10;
+
+const tidy = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
+
+/** Validates a custom routine: name, message, hour and an optional weekday (null = every day). */
+export function parseCustomRoutine(body: Record<string, unknown>): { title: string; message: string; hour: number; weekday: number | null; enabled: boolean } | { error: string } {
+  const title = tidy(body.title, 60), message = tidy(body.message, 200);
+  if (title.length < 2) return { error: "Dê um nome para a rotina." };
+  if (message.length < 2) return { error: "Escreva a mensagem que a MIKA vai mandar." };
+  const hour = Number(body.hour);
+  if (!Number.isInteger(hour) || hour < ROUTINE_HOURS.min || hour > ROUTINE_HOURS.max) return { error: "Escolha um horário entre 5h e 22h." };
+  let weekday: number | null = null;
+  if (body.weekday !== null && body.weekday !== undefined && body.weekday !== "") {
+    weekday = Number(body.weekday);
+    if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) return { error: "Escolha um dia da semana." };
+  }
+  return { title, message, hour, weekday, enabled: body.enabled !== false };
+}
 
 /** Active routines per plan (applied only when plan limits are enforced). */
 export const ROUTINE_LIMITS = { free: 3, pro: ROUTINE_TEMPLATES.length, premium: ROUTINE_TEMPLATES.length } as const;

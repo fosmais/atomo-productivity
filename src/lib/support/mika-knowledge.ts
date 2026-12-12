@@ -8,6 +8,7 @@ PLANO REALISTA: mostra se o prazo cabe no ritmo real; precisa de 7 dias e 2 conc
 CERTIFICADO: aparece depois de pelo menos 1 missão aprovada; gera link público que pode ser revogado.
 DUPLA DE META: convidar até 3 pessoas por link; elas veem só progresso verificado; qualquer lado encerra.
 PORTFÓLIO: página pública opcional /p/endereço com os certificados ativos; "Tornar privado" desliga.
+ROTINAS DA MIKA: /rotinas (atalho 🤖 Rotinas no Você). 8 rotinas prontas para ligar com dia e horário (bom dia com o plano, montar minha semana em tarefas, quanto guardei, se eu sumir me chame, hora de estudar, pausa de 2 minutos, fechar o dia, resumo da semana) e rotinas personalizadas, com nome e mensagem próprios, que a MIKA cria quando a pessoa pede um agente ou automação. Avisos por notificação do celular. A MYRYRA não controla Alexa, Google Home ou outros aparelhos.
 RETROSPECTIVA: /retrospectiva, resumo do ano com imagem para compartilhar.
 MODO CONCURSO: botão "📄 Modo Concurso" na Jornada; enviar PDF do edital (até 8 MB) ou colar o conteúdo programático; revisar matérias/pesos/data; criar jornada.
 CONTA: verificação em duas etapas (autenticador) recomendada; "Esqueci minha senha" no login; aceite dos Termos e da Política de Privacidade é obrigatório uma vez por versão.
