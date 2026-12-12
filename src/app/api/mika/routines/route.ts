@@ -3,7 +3,8 @@ import { noStore, readSmallJson, requireUser } from "@/lib/supabase/route-auth";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { getUserEntitlements } from "@/lib/billing/entitlements";
 import { planLimitsEnforced } from "@/lib/billing/plan-limits";
-import { CUSTOM_TEMPLATE, MAX_CUSTOM_ROUTINES, parseCustomRoutine, parseRoutineInput, ROUTINE_LIMITS } from "@/lib/routines/templates";
+import { CUSTOM_TEMPLATE, MAX_CUSTOM_ROUTINES, parseCustomRoutine, parseRoutineInput, ROUTINE_LIMITS, SMART_DEFAULT_LIMIT, SMART_LIMITS } from "@/lib/routines/templates";
+import { phraseRisk } from "@/lib/companion/safety";
 
 async function routineLimit(userId: string): Promise<number | null> {
   if (!planLimitsEnforced()) return null;
@@ -17,8 +18,8 @@ export async function GET() {
   if ("response" in auth) return auth.response;
   const { supabase, user } = auth;
   const [{ data: routines, error }, { data: runs }] = await Promise.all([
-    supabase.from("myryra_routines").select("id,template,enabled,hour,weekday,title,message").eq("owner_id", user.id).order("created_at").limit(30),
-    supabase.from("myryra_routine_runs").select("routine_id,run_date,summary,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(15),
+    supabase.from("myryra_routines").select("id,template,enabled,hour,weekday,title,message,mode").eq("owner_id", user.id).order("created_at").limit(30),
+    supabase.from("myryra_routine_runs").select("routine_id,run_date,summary,detail,created_at").eq("owner_id", user.id).order("created_at", { ascending: false }).limit(15),
   ]);
   if (error) return NextResponse.json({ error: "Indisponível." }, { status: 503, headers: noStore });
   let limit: number | null = null;
@@ -26,7 +27,7 @@ export async function GET() {
   return NextResponse.json({ routines: routines ?? [], runs: runs ?? [], limit }, { headers: noStore });
 }
 
-const ROW = "id,template,enabled,hour,weekday,title,message";
+const ROW = "id,template,enabled,hour,weekday,title,message,mode";
 const uuid = (v: unknown) => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null;
 
 /**
@@ -62,6 +63,20 @@ export async function POST(request: Request) {
     existing = (data?.id as string | undefined) ?? null;
   }
 
+  const smart = custom && (input as { mode: string }).mode === "inteligente";
+  if (smart && phraseRisk((input as { message: string }).message)) return NextResponse.json({ error: "Não consigo criar essa rotina. Se estiver passando por um momento difícil, fale com o CVV no 188, a qualquer hora." }, { status: 400, headers: noStore });
+  if (smart && input.enabled) {
+    // Smart routines cost one AI call per run: always capped, by plan when plan limits are on.
+    let cap = SMART_DEFAULT_LIMIT;
+    try { const ent = await getUserEntitlements(user.id); cap = planLimitsEnforced() || ent.planId === "premium" ? SMART_LIMITS[ent.planId] : SMART_DEFAULT_LIMIT; }
+    catch { return NextResponse.json({ error: "Não foi possível verificar seu plano agora." }, { status: 503, headers: noStore }); }
+    let q = admin.from("myryra_routines").select("id", { count: "exact", head: true }).eq("owner_id", user.id).eq("enabled", true).eq("mode", "inteligente");
+    if (existing) q = q.neq("id", existing);
+    const { count } = await q;
+    if ((count ?? 0) >= cap) return NextResponse.json({
+      error: `Seu plano permite ${cap} rotina${cap > 1 ? "s" : ""} inteligente${cap > 1 ? "s" : ""} ligada${cap > 1 ? "s" : ""}. Desligue uma ou conheça os planos.`, code: "PLAN_LIMIT_ROUTINES", upgradeUrl: "/planos",
+    }, { status: 403, headers: noStore });
+  }
   if (input.enabled) {
     let limit: number | null;
     try { limit = await routineLimit(user.id); } catch { return NextResponse.json({ error: "Não foi possível verificar seu plano agora." }, { status: 503, headers: noStore }); }
@@ -77,7 +92,7 @@ export async function POST(request: Request) {
   }
   const row = {
     owner_id: user.id, template, enabled: input.enabled, hour: input.hour, weekday: input.weekday, updated_at: new Date().toISOString(),
-    ...(custom ? { title: (input as { title: string }).title, message: (input as { message: string }).message } : {}),
+    ...(custom ? { title: (input as { title: string }).title, message: (input as { message: string }).message, mode: (input as { mode: string }).mode } : {}),
   };
   const { data, error } = existing
     ? await admin.from("myryra_routines").update(row).eq("id", existing).eq("owner_id", user.id).select(ROW).single()

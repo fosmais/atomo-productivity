@@ -28,10 +28,13 @@ export const MAX_CUSTOM_ROUTINES = 10;
 const tidy = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
 
 /** Validates a custom routine: name, message, hour and an optional weekday (null = every day). */
-export function parseCustomRoutine(body: Record<string, unknown>): { title: string; message: string; hour: number; weekday: number | null; enabled: boolean } | { error: string } {
-  const title = tidy(body.title, 60), message = tidy(body.message, 200);
+export type RoutineMode = "lembrete" | "inteligente";
+
+export function parseCustomRoutine(body: Record<string, unknown>): { title: string; message: string; mode: RoutineMode; hour: number; weekday: number | null; enabled: boolean } | { error: string } {
+  const mode: RoutineMode = body.mode === "inteligente" ? "inteligente" : "lembrete";
+  const title = tidy(body.title, 60), message = tidy(body.message, mode === "inteligente" ? 400 : 200);
   if (title.length < 2) return { error: "Dê um nome para a rotina." };
-  if (message.length < 2) return { error: "Escreva a mensagem que a MIKA vai mandar." };
+  if (message.length < (mode === "inteligente" ? 8 : 2)) return { error: mode === "inteligente" ? "Diga o que a MIKA deve fazer na hora marcada." : "Escreva a mensagem que a MIKA vai mandar." };
   const hour = Number(body.hour);
   if (!Number.isInteger(hour) || hour < ROUTINE_HOURS.min || hour > ROUTINE_HOURS.max) return { error: "Escolha um horário entre 5h e 22h." };
   let weekday: number | null = null;
@@ -39,8 +42,21 @@ export function parseCustomRoutine(body: Record<string, unknown>): { title: stri
     weekday = Number(body.weekday);
     if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) return { error: "Escolha um dia da semana." };
   }
-  return { title, message, hour, weekday, enabled: body.enabled !== false };
+  return { title, message, mode, hour, weekday, enabled: body.enabled !== false };
 }
+
+/** Smart routines (one AI call per run) switched on at the same time, per plan. Always applied: they cost per run. */
+export const SMART_LIMITS = { free: 1, pro: 5, premium: 10 } as const;
+/** Without plan limits switched on, everyone gets this many. */
+export const SMART_DEFAULT_LIMIT = 3;
+/** Smart routines run per dispatcher call (every 5 min), so one call never runs long. */
+export const SMART_PER_TICK = 12;
+
+export const SMART_EXAMPLES = [
+  { title: "Meu dia", hour: 7, weekday: null, message: "Resuma meu dia: o que tenho de missão hoje e qual o próximo passo do meu sonho." },
+  { title: "Cofrinho da semana", hour: 18, weekday: 5, message: "Veja quanto falta no meu cofrinho e sugira quanto guardar esta semana para chegar lá." },
+  { title: "Análise da semana", hour: 20, weekday: 0, message: "Analise minha semana: o que concluí, o que ficou para trás e uma dica prática para a próxima." },
+] as const;
 
 /** Active routines per plan (applied only when plan limits are enforced). */
 export const ROUTINE_LIMITS = { free: 3, pro: ROUTINE_TEMPLATES.length, premium: ROUTINE_TEMPLATES.length } as const;
