@@ -991,3 +991,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - HML: mesma migração; RLS testada com dois usuários sintéticos em transação revertida.
 - /rotinas com 8 rotinas prontas (horário 5h–22h, dia nas semanais); escrita só via /api/mika/routines (limite Free 3 quando BILLING_ENTITLEMENTS_ENABLED); execução no dispatcher, 1x/dia por rotina (registro antes da ação), sem IA; "Montar minha semana" cria lista em plans/tasks.
 - Deploy: dpl_6FWqJ5MR9ofA5Hp2BDJWViqqPuzM (commit 5180374) promovido e confirmado em www.myryra.com. Rollback: dpl_5MyR6ZmW51GWhtbYAxYXEX9CeMNn.
+
+## 106. MIKA conhece as Rotinas e as funções do app (#172) — 12/12/2026
+
+- Motivo: na conversa, o dono pediu para "automatizar a Alexa" e "fazer um agente"; a MIKA não conhecia as Rotinas e respondeu de forma genérica.
+- Regras da companheira: conhece Rotinas, os cinco planetas e o Cofrinho; pedido de agente/automação → Rotinas da MIKA; Alexa e outros aparelhos → diz que a MYRYRA não os controla e oferece Rotinas + agenda no celular.
+- Resposta pode trazer um botão de atalho, escolhido de uma lista fixa no servidor (validado de novo no cliente); nunca em resposta com risco. Sem migração.
+- Autorização: "Publicar" (12/12 12:21). Deploy: dpl_FsEKEpn7cFNyuR1qZYwF4Cfvqsog (commit 703aef6) promovido e confirmado em www.myryra.com. Rollback: dpl_6FWqJ5MR9ofA5Hp2BDJWViqqPuzM.
