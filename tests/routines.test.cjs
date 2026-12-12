@@ -66,3 +66,24 @@ test("rotinas personalizadas: validação e criação pela MIKA", () => {
   assert.match(read("src/components/mika-help-desk.tsx"), /Criar e ligar esta rotina/);
   assert.match(read("src/lib/routines/run.ts"), /r\.template === "personalizada"/);
 });
+
+test("rotina clara: pedido vago pergunta, mensagem é o texto recebido, dá para testar", () => {
+  const router = read("src/app/api/support/mika/route.ts");
+  assert.match(router, /use 'routine' SÓ quando estiver claro o que lembrar/);
+  assert.match(router, /aqui est\|esta rotina\|essa rotina\|rotina para\|uma rotina/);
+  const desk = read("src/components/mika-help-desk.tsx");
+  assert.match(desk, /O que vai acontecer/);
+  assert.match(desk, /<PushToggle compact \/>/);
+  const test = read("src/app/api/mika/routines/test/route.ts");
+  assert.match(test, /\.eq\("id", id\)\.eq\("owner_id", auth\.user\.id\)/);
+  assert.match(test, /kind: "test"/);
+  assert.match(read("src/app/rotinas/page.tsx"), /RoutineTestButton/);
+});
+
+test("atalhos do Você: uma linha em carrossel, com setas no computador", () => {
+  const shelf = read("src/components/shelf.tsx");
+  const row = shelf.slice(shelf.indexOf("export function ShortcutRow"));
+  assert.doesNotMatch(row, /lg:flex-wrap/);
+  assert.match(row, /Ver mais atalhos/);
+  assert.match(row, /scrollBy/);
+});

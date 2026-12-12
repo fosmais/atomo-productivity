@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import UniverseNav from "@/components/universe-nav";
 import PlanetHeader, { PAGE_WIDTH } from "@/components/planet-header";
 import PushToggle from "@/components/push-toggle";
+import RoutineTestButton from "@/components/routine-test-button";
 import { MAX_CUSTOM_ROUTINES, ROUTINE_HOURS, ROUTINE_TEMPLATES, WEEKDAYS, scheduleLabel, type RoutineTemplate } from "@/lib/routines/templates";
 
 type Routine = { id: string; template: string; enabled: boolean; hour: number; weekday: number | null; title?: string | null; message?: string | null };
@@ -110,6 +111,7 @@ export default function RoutinesPage() {
                         {HOURS.map(h => <option key={h} value={h}>{h}h</option>)}
                       </select>
                     </div>
+                    {enabled && r && <RoutineTestButton id={r.id} className="mt-2" />}
                     <button type="button" disabled={busy === t.id} aria-pressed={enabled} onClick={() => void save(t, { enabled: !enabled })}
                       className={`mt-3 min-h-11 rounded-xl text-sm font-semibold disabled:opacity-50 ${enabled ? "border border-white/20 text-slate-200 hover:bg-white/5" : "bg-violet-600 hover:bg-violet-500"}`}>
                       {busy === t.id ? "Salvando..." : enabled ? "✓ Ligada · desligar" : "Ligar"}
@@ -120,12 +122,15 @@ export default function RoutinesPage() {
             </ul>
             <section aria-labelledby="custom-title" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <h2 id="custom-title" className="font-bold">🤖 Suas rotinas</h2>
-              <p className="mt-1 text-xs text-slate-300">Crie uma rotina com o seu nome e a sua mensagem. Você também pode pedir para a MIKA, em Pedidos e suporte: “toda segunda às 8h, me lembre da academia”.</p>
+              <p className="mt-1 text-xs text-slate-300">No dia e horário que você escolher, a MIKA manda a sua mensagem como notificação no celular. Crie aqui ou peça para a MIKA, em Pedidos e suporte: “toda segunda às 8h, me lembre da academia”.</p>
               {customs.length > 0 && (
                 <ul className="mt-3 space-y-2">
                   {customs.map(r => (
                     <li key={r.id} className={`flex flex-wrap items-center gap-2 rounded-xl border p-3 text-sm ${r.enabled ? "border-violet-400/50 bg-violet-500/10" : "border-white/10"}`}>
-                      <div className="min-w-0 flex-1"><p className="font-semibold">{r.title}</p><p className="text-xs text-slate-300">{scheduleLabel(r)} · “{r.message}”</p></div>
+                      <div className="min-w-0 flex-1 basis-60"><p className="font-semibold">🤖 {r.title}</p>
+                        <p className="text-xs text-slate-300">{r.enabled ? <>📲 {scheduleLabel(r)} você recebe no celular:</> : <>Desligada. Quando ligada, {scheduleLabel(r).toLowerCase()} você recebe:</>}</p>
+                        <p className="mt-1 rounded-lg bg-slate-950/70 px-2 py-1 text-xs text-slate-100">{r.message}</p></div>
+                      {r.enabled && <RoutineTestButton id={r.id} />}
                       <button type="button" disabled={busy === r.id} aria-pressed={r.enabled} onClick={() => void saveCustom(r, { enabled: !r.enabled })} className="min-h-10 rounded-lg border border-white/20 px-3 text-xs disabled:opacity-50">{r.enabled ? "✓ Ligada · desligar" : "Ligar"}</button>
                       <button type="button" disabled={busy === r.id} onClick={() => void removeCustom(r)} aria-label={`Apagar a rotina ${r.title}`} className="min-h-10 rounded-lg px-3 text-xs text-rose-200 hover:bg-rose-500/10 disabled:opacity-50">Apagar</button>
                     </li>

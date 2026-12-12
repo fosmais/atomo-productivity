@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 /**
  * Keep a sideways row at its first item until the person swipes it.
@@ -70,17 +70,37 @@ export function ShelfCard({ children, href, tone = "violet", external = false }:
 
 export type Shortcut = { label: string; href: string; icon: string };
 
-/** Round shortcut tiles ("categorias" da Amazon): one row that slides on the phone, wraps on desktop. */
+/**
+ * Round shortcut tiles ("categorias" da Amazon): ONE row, a carousel everywhere. Swipe on the phone;
+ * on a computer it also gets ‹ › buttons and soft edges, so it never wraps into a second row.
+ */
 export function ShortcutRow({ items, label = "Atalhos" }: { items: Shortcut[]; label?: string }) {
   const row = useRef<HTMLElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
   useStartAtLeft(row);
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const update = () => setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+    const raf = requestAnimationFrame(update);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    el.addEventListener("scroll", update, { passive: true });
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); el.removeEventListener("scroll", update); };
+  }, []);
+  const slide = (dir: 1 | -1) => { const el = row.current; if (el) el.scrollBy({ left: dir * Math.max(240, el.clientWidth * 0.8), behavior: "smooth" }); };
+  const arrow = "absolute top-5 z-10 hidden h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-slate-950/90 text-lg text-white shadow-lg hover:bg-slate-800 lg:flex";
   return (
-    <nav ref={row} aria-label={label} className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0 [&::-webkit-scrollbar]:hidden">
-      {items.map(s => {
-        const inner = <><span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-xl">{s.icon}</span><span className="mt-1 block w-16 truncate text-center text-[11px] text-slate-300">{s.label}</span></>;
-        const cls = "flex shrink-0 flex-col items-center rounded-xl p-1 hover:bg-white/[0.05]";
-        return s.href.startsWith("#") ? <a key={s.href + s.label} href={s.href} className={cls}>{inner}</a> : <Link key={s.href + s.label} href={s.href} className={cls}>{inner}</Link>;
-      })}
-    </nav>
+    <div className="relative">
+      {edges.left && <button type="button" onClick={() => slide(-1)} aria-label="Ver atalhos anteriores" className={`${arrow} -left-3`}>‹</button>}
+      <nav ref={row} aria-label={label} className={`-mx-3 flex snap-x snap-proximity scroll-px-3 gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-1 [&::-webkit-scrollbar]:hidden ${edges.right ? "lg:[mask-image:linear-gradient(to_right,black_92%,transparent)]" : ""}`}>
+        {items.map(s => {
+          const inner = <><span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-xl">{s.icon}</span><span className="mt-1 block w-16 truncate text-center text-[11px] text-slate-300">{s.label}</span></>;
+          const cls = "flex shrink-0 snap-start flex-col items-center rounded-xl p-1 hover:bg-white/[0.05]";
+          return s.href.startsWith("#") ? <a key={s.href + s.label} href={s.href} className={cls}>{inner}</a> : <Link key={s.href + s.label} href={s.href} className={cls}>{inner}</Link>;
+        })}
+      </nav>
+      {edges.right && <button type="button" onClick={() => slide(1)} aria-label="Ver mais atalhos" className={`${arrow} -right-3`}>›</button>}
+    </div>
   );
 }
