@@ -1,0 +1,50 @@
+/** Pure parts of MIKA on WhatsApp: intents that need no AI, and safe links back into the app. */
+const SITE = "https://www.myryra.com";
+const enc = encodeURIComponent;
+
+export const LINK_CODE = /^(?:mika\s*)?(\d{6})$/i;
+
+export function linkFor(kind: "concierge" | "lesson" | "journey", text: string) {
+  const t = text.slice(0, 300);
+  if (kind === "concierge") return `${SITE}/resolve?ask=${enc(t)}`;
+  if (kind === "lesson") return `${SITE}/mika-professora?topic=${enc(t)}`;
+  return `${SITE}/journey?goal=${enc(t)}#journey-create`;
+}
+
+export type QuickIntent = { kind: "help" } | { kind: "today" } | { kind: "task"; title: string } | { kind: "unlink" };
+
+/** Commands people type a lot; everything else goes to the AI. */
+export function quickIntent(text: string): QuickIntent | null {
+  const t = text.trim();
+  if (/^(ajuda|menu|oi|olá|ola|bom dia|boa tarde|boa noite)\W*$/i.test(t)) return { kind: "help" };
+  if (/^(hoje|meu dia|agenda|o que tenho hoje)\W*$/i.test(t)) return { kind: "today" };
+  if (/^(desconectar|sair|parar)\W*$/i.test(t)) return { kind: "unlink" };
+  const m = t.match(/^(?:anotar|anota|lembrar|lembre|tarefa)\s*[:\-]?\s+(.{2,200})$/i);
+  if (m) return { kind: "task", title: m[1].trim() };
+  return null;
+}
+
+export const HELP = [
+  "Oi! Eu sou a MIKA ✦ Aqui no WhatsApp você pode:",
+  "• *hoje*: ver suas missões, aulas e compromissos",
+  "• *anotar pagar o IPVA amanhã*: criar uma tarefa",
+  "• pedir um jantar, uma viagem ou uma aula: eu preparo e te mando o link",
+  "• *desconectar*: desligar o WhatsApp da sua conta",
+].join("\n");
+
+/** Due date words → YYYY-MM-DD in São Paulo. */
+export function dueFromText(text: string, nowMs: number): string | null {
+  const day = (offset: number) => new Date(nowMs - 3 * 3_600_000 + offset * 86_400_000).toISOString().slice(0, 10);
+  if (/(?<![\p{L}])hoje(?![\p{L}])/iu.test(text)) return day(0);
+  if (/(?<![\p{L}])amanh[ãa](?![\p{L}])/iu.test(text)) return day(1);
+  const m = text.match(/\b(\d{1,2})\/(\d{1,2})\b/);
+  if (m) {
+    const today = day(0);
+    let year = Number(today.slice(0, 4));
+    const mm = String(Number(m[2])).padStart(2, "0"), dd = String(Number(m[1])).padStart(2, "0");
+    if (Number(mm) < 1 || Number(mm) > 12 || Number(dd) < 1 || Number(dd) > 31) return null;
+    if (`${year}-${mm}-${dd}` < today) year++;
+    return `${year}-${mm}-${dd}`;
+  }
+  return null;
+}
