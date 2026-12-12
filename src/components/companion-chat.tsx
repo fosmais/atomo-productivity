@@ -4,7 +4,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { baseAudioType, speakNeural, stopSpeaking } from "@/lib/voice/speak";
 import { createClient } from "@/lib/supabase/client";
 
-type Msg = { role: "user" | "assistant"; content: string; safety?: boolean };
+// Only same-site paths from the server's allowlist become a button.
+function safeShortcut(v: unknown): { label: string; href: string } | null {
+  if (!v || typeof v !== "object") return null;
+  const { label, href } = v as { label?: unknown; href?: unknown };
+  return typeof label === "string" && typeof href === "string" && /^\/[a-z-]+(#[a-z-]+)?$/.test(href) ? { label: label.slice(0, 40), href } : null;
+}
+
+type Msg = { role: "user" | "assistant"; content: string; safety?: boolean; open?: { label: string; href: string } | null };
 type Status = { available: boolean; consented?: boolean; memory?: string[]; proactive?: boolean; messages?: Msg[] };
 
 const HELP_LINKS = [
@@ -59,7 +66,7 @@ export default function CompanionChat() {
     const out = res ? await res.json().catch(() => null) : null;
     if (out?.reply) {
       let index = 0;
-      setMessages(m => { index = m.length; return [...m, { role: "assistant", content: out.reply, safety: Boolean(out.safety) }]; });
+      setMessages(m => { index = m.length; return [...m, { role: "assistant", content: out.reply, safety: Boolean(out.safety), open: safeShortcut(out.open) }]; });
       if (viaVoice) { setSpeaking(index); void speakNeural(out.reply, () => setSpeaking(null)); }
     } else setError(out?.error ?? "Não consegui responder agora. Tenta de novo?");
     setBusy(false);
@@ -182,6 +189,7 @@ export default function CompanionChat() {
           : <div key={i} className={`mr-6 rounded-2xl rounded-bl-sm px-3 py-2 ${m.safety ? "border border-amber-300/40 bg-amber-400/10" : "bg-white/[0.06]"}`}>
               <p className="whitespace-pre-line">{m.content}</p>
               <button type="button" onClick={() => toggleSpeak(i, m.content)} className="mt-1 text-[11px] text-violet-200 hover:underline">{speaking === i ? "⏹ Parar" : "🔊 Ouvir"}</button>
+              {m.open && <a href={m.open.href} className="mt-2 inline-flex min-h-10 items-center rounded-lg bg-violet-600 px-3 text-xs font-semibold text-white hover:bg-violet-500">{m.open.label} →</a>}
               {m.safety && <div className="mt-2 flex flex-wrap gap-2">{HELP_LINKS.map(l => <a key={l.href} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="rounded-lg bg-amber-300 px-2.5 py-1.5 text-xs font-semibold text-amber-950">{l.label}</a>)}</div>}
             </div>)}
         {transcribing && <p className="ml-8 rounded-2xl bg-violet-600/30 px-3 py-2 text-xs text-violet-100">🎙️ Entendendo seu áudio...</p>}

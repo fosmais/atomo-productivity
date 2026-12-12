@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { noStore, requireUser } from "@/lib/supabase/route-auth";
 import { crisisReply, moderationRisk, phraseRisk, type RiskKind } from "@/lib/companion/safety";
-import { COMPANION_RULES, companionAllowed, sanitizeMemory } from "@/lib/companion/persona";
+import { COMPANION_RULES, companionAllowed, sanitizeMemory, COMPANION_SHORTCUTS, shortcutFor } from "@/lib/companion/persona";
 
 type Auth = Exclude<Awaited<ReturnType<typeof requireUser>>, { response: NextResponse }>;
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: noStore });
@@ -110,9 +110,9 @@ export async function POST(request: Request) {
       model: "gpt-4.1-mini", max_output_tokens: 350,
       instructions: `${COMPANION_RULES}\n\nContexto da pessoa (não repita literalmente):\n${context}`,
       input: [...(history ?? []).reverse().filter(h => h.content).map(h => ({ role: h.role as "user" | "assistant", content: String(h.content).slice(0, 1500) })), { role: "user" as const, content: text }],
-      text: { format: { type: "json_schema", name: "mika_companion", strict: true, schema: { type: "object", additionalProperties: false, required: ["reply", "remember"], properties: { reply: { type: "string" }, remember: { anyOf: [{ type: "string" }, { type: "null" }] } } } } },
+      text: { format: { type: "json_schema", name: "mika_companion", strict: true, schema: { type: "object", additionalProperties: false, required: ["reply", "remember", "open"], properties: { reply: { type: "string" }, remember: { anyOf: [{ type: "string" }, { type: "null" }] }, open: { anyOf: [{ type: "string", enum: Object.keys(COMPANION_SHORTCUTS) }, { type: "null" }] } } } } },
     });
-    const out = JSON.parse(res.output_text) as { reply: string; remember: string | null };
+    const out = JSON.parse(res.output_text) as { reply: string; remember: string | null; open: string | null };
     const reply = String(out.reply ?? "").trim().slice(0, 1500) || "Estou aqui com você. Me conta mais?";
     // The model's reply is checked too: never show a reply that itself trips the safety check.
     const replyRisk = phraseRisk(reply);
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
       const next = sanitizeMemory([...memory, out.remember]);
       if (next.length !== memory.length || next.at(-1) !== memory.at(-1)) await supabase.from("myryra_companion_profile").update({ memory: next, updated_at: new Date().toISOString() }).eq("owner_id", user.id);
     }
-    return json({ reply: finalReply });
+    return json({ reply: finalReply, open: replyRisk ? null : shortcutFor(out.open) });
   } catch {
     return json({ error: "Tive um probleminha agora. Tenta de novo?" }, 503);
   }
