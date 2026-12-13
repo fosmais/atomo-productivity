@@ -1051,3 +1051,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - #180: ícones do app e do site trocados do "M" para a MIKA (192/512, maskable, apple-icon, favicon, myryra-logo); icon.svg removido. Primeiro build falhou no favicon (ICO com PNG); refeito como BMP.
 - Deploy: dpl_Bq4bLGMz5fdNRLw4exKzhdFTGDVM (commit 341d194) promovido e confirmado; manifest.webmanifest em produção com os novos ícones. Rollback: dpl_FAxPs9HqpPk3A5jJ4qTzMzgBj352.
 - Play Store: ficha (textos) e imagem de destaque 1024×500 entregues ao dono; aguardando D-U-N-S para a conta de organização.
+
+## 114. Ícones redondos da MIKA (#181) — 13/12/2026
+
+- Autorização: "pode subir" (13/12 15:45).
+- Ícones 'any' 192/512, favicon e myryra-logo redondos com fundo transparente; maskable 512 continua quadrado cheio (o Android recorta); novo public/play-store-icon-512.png (quadrado cheio) para a ficha da Play; docs/ANDROID_PLAY_LAUNCH.md atualizado. Sem migração.
+- Deploy: dpl_36RH4kHFo7MJRhXBY7j7WDvfhpSE (commit ecd1a93) promovido e confirmado. Rollback: dpl_Bq4bLGMz5fdNRLw4exKzhdFTGDVM.
