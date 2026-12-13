@@ -32,7 +32,7 @@ Caminho mais simples, sem instalar nada: **PWABuilder** (ferramenta gratuita da 
 (Alternativa técnica: `npx @bubblewrap/cli build` dentro de `apps/android-twa`.)
 
 ## 3. Ficha na Play Console (você; posso escrever os textos)
-- Nome: MYRYRA · Descrição curta e completa · Ícone 512×512 (`public/app-icon-512.png`)
+- Nome: MYRYRA · Descrição curta e completa · Ícone 512×512 (`public/play-store-icon-512.png`, quadrado cheio)
   · Imagem de destaque 1024×500 · 2 a 8 capturas de tela do celular.
 - Política de privacidade: `https://www.myryra.com/privacidade`
 - Exclusão de conta: `https://www.myryra.com/excluir-conta`
