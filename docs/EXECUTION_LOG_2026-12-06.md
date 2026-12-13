@@ -1029,3 +1029,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - 9) GitHub: 35 PRs de rascunho antigos fechados com comentário (branches mantidos). Mantidos abertos: #145 (WhatsApp), #94, #91, #90, #83 (app Android e base de HML). Issues fechadas com comentário: #19, #22, #26, #56, #61, #89. #64 fechada por engano e reaberta com correção (captura de ideias ainda não existe).
 - 3 e 10) PR #177 (não publicado): replanejar mantém cadência mensal; prévia com IA tolerante a semana incompleta; "indique um amigo" passa a qualificar na assinatura paga (não teste); textos da MIKA corrigidos (diziam que os planos pagos ainda não podiam ser contratados). Migração referral_on_subscription aplicada em HML.
 - 4) PR #178 (não publicado): teste grátis de 7 dias com cartão via Asaas Checkout, desligado por padrão (BILLING_TRIAL_ENABLED). Migração billing_trial aplicada em HML e testada. No Vercel, só no preview do branch: BILLING_TRIAL_ENABLED=true, BILLING_CHECKOUT_ENABLED=true, ASAAS_ENVIRONMENT=sandbox (variáveis sem segredo).
+
+## 111. Publicação do #177 — 13/12/2026
+
+- Autorização: "PUBLICAR E FEITO" (13/12 12:29).
+- PROD: migração `referral_on_subscription` (indicação qualifica com assinatura Pro/Premium paga, status active).
+- Deploy: dpl_H9v6mcKHdS8SeCnbjKHcNLTpTqkJ (commit 88b9387) promovido e confirmado em www.myryra.com. Rollback: dpl_4JB1BCctpZYbWh9pPKwLbUxKCxkB.
+- Preview do #178 (teste grátis, sandbox) refeito com as variáveis do branch: dpl_CoghQ7EtnEExWJzTSeRzdLtiGcBy.
