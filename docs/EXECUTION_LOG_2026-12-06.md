@@ -1042,3 +1042,12 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Google Search Console: propriedade de domínio myryra.com verificada por TXT na HostGator (feito pelo dono); sitemap https://www.myryra.com/sitemap.xml processado (13 páginas). Conferido: sitemap responde 200; sem firewall customizado.
 - Suporte por e-mail: e-mail do domínio fica no Titan (HostGator); MX não alterado. Resend Inbox com endereço de recebimento; Titan encaminha support@myryra.com para ele (cópia mantida). Importação do Gmail pessoal na caixa do suporte desligada pelo dono, para a MIKA não responder e-mails pessoais. Webhook do Resend (email.received) → /api/support/email-inbound; RESEND_INBOUND_WEBHOOK_SECRET cadastrada pelo dono em Production (valor não visto).
 - Redeploy para valer a variável: dpl_FAxPs9HqpPk3A5jJ4qTzMzgBj352 (commit 88b9387) promovido e confirmado. Rollback: dpl_H9v6mcKHdS8SeCnbjKHcNLTpTqkJ.
+
+## 113. Backlog (#179) e ícone da MIKA (#180) — 13/12/2026
+
+- Autorização: "publicar" (13/12 15:31).
+- PROD: migrações `ideas` (myryra_ideas, RLS dono-only, 4 políticas, sem acesso anon) e `journeys_no_physical_delete` (drop da policy journeys_delete_owner; revoke DELETE de anon/authenticated). Verificado após aplicar: authenticated sem DELETE em journeys; ideias com RLS e sem anon. Ambas testadas antes em HML com usuários sintéticos (DELETE bloqueado; arquivar e restaurar ok; B não vê ideias de A).
+- #179: Lixeira de jornadas com Restaurar; /ideias; link para adicionar ao Google Agenda sem conectar; seção Google com Agenda e Google Tasks; dica Outlook/iPhone via ICS. Issues fechadas: #58, #64, #86, #87 (não planejada), #88; #12 atualizada (Todoist e Outlook OAuth dependem de credenciais do dono).
+- #180: ícones do app e do site trocados do "M" para a MIKA (192/512, maskable, apple-icon, favicon, myryra-logo); icon.svg removido. Primeiro build falhou no favicon (ICO com PNG); refeito como BMP.
+- Deploy: dpl_Bq4bLGMz5fdNRLw4exKzhdFTGDVM (commit 341d194) promovido e confirmado; manifest.webmanifest em produção com os novos ícones. Rollback: dpl_FAxPs9HqpPk3A5jJ4qTzMzgBj352.
+- Play Store: ficha (textos) e imagem de destaque 1024×500 entregues ao dono; aguardando D-U-N-S para a conta de organização.
