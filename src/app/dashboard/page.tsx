@@ -1,4 +1,5 @@
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
+import GoogleTasksImport from "./google-tasks-import";
 import SettingsCards from "./settings-cards";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -211,7 +212,7 @@ async function DashboardContent() {
         <SettingsCards
           appearance={null}
           security={<FeatureAccordion id="mfa" title="Segurança da conta" description="Senha e autenticação em dois fatores" userId={user.id}><div className="space-y-4"><MfaSettings /><ChangePassword /><Link href="/excluir-conta" className="inline-block text-sm text-rose-200 underline">Excluir minha conta</Link></div></FeatureAccordion>}
-          integrations={<FeatureAccordion id="external-integrations" title="Google Calendar" description="Conecte sua conta Google para consultar compromissos e autorizar o envio de eventos." userId={user.id}><div className="min-w-0 space-y-4"><GoogleCalendarSettings /></div></FeatureAccordion>}
+          integrations={<FeatureAccordion id="external-integrations" title="Google Agenda e Google Tasks" description="Conecte sua conta Google para ver seus compromissos aqui, enviar tarefas para a agenda e trazer suas listas do Google Tasks." userId={user.id}><div className="min-w-0 space-y-4"><GoogleCalendarSettings /><GoogleTasksImport /><p className="text-xs text-slate-400">Usa Outlook ou iPhone? Assine a sua agenda MYRYRA no calendário do celular em <a href="/dashboard#calendar-feed-title" className="underline">Agenda › No celular</a>. Ela atualiza sozinha.</p></div></FeatureAccordion>}
           data={<div className="space-y-3">
             <FeatureAccordion id="trash" title="Lixeira" description="Recupere tarefas e compromissos excluídos" userId={user.id}><MyryraTrash /></FeatureAccordion>
             <FeatureAccordion id="feedback" title="Feedback" description="Sugestões e relatos sobre a plataforma" userId={user.id}><BetaFeedback /></FeatureAccordion>
