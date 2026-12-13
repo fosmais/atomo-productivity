@@ -185,7 +185,7 @@ test("four-stage journey progression changes actions without changing reviewed m
 test("replan preview preserves the active deadline and flags expired deadlines", () => {
   const route = fs.readFileSync(path.join(__dirname, "../src/app/api/journeys/[journeyId]/replan-preview/route.ts"), "utf8");
   assert.match(route, /journey\.target_date && journey\.target_date >= todayUtc/);
-  assert.match(route, /createJourneyDraft\(\{ title: journey\.title, targetDate \}, today\)/);
+  assert.match(route, /createJourneyDraft\(\{ title: journey\.title, targetDate, cadence \}, today\)/);
   assert.match(route, /deadlineNeedsReview: Boolean\(journey\.target_date && !targetDate\)/);
   assert.match(route, /remainingMissions: \(missions \?\? \[\]\)\.filter\(m => m\.status !== "completed"\)\.length/);
   assert.match(route, /previewOnly: true/);

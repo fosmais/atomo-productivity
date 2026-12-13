@@ -31,7 +31,9 @@ export async function POST(_request: Request, context: Context) {
   const todayUtc = today.toISOString().slice(0, 10);
   const targetDate = journey.target_date && journey.target_date >= todayUtc
     ? journey.target_date : undefined;
-  const draft = createJourneyDraft({ title: journey.title, targetDate }, today);
+  // A journey made with "1x por mês" keeps that rhythm when replanned (its missions start with "Mês N:").
+  const cadence = (missions ?? []).some(m => /^Mês \d+:/.test(m.title)) ? "monthly" as const : "weekly" as const;
+  const draft = createJourneyDraft({ title: journey.title, targetDate, cadence }, today);
   // Do not ask the user to redo an already completed mission.
   // Compare normalized titles while keeping the original achievements untouched.
   const normalizedTitle = (value: string) => value.normalize("NFD")

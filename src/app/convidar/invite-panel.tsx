@@ -35,7 +35,7 @@ export default function InvitePanel() {
         </div>
       </div>
       <div className="grid grid-cols-3 gap-2 text-center">
-        {[["Convidados", data.invited], ["Fizeram a 1ª missão", data.qualified], ["Meses Pro ganhos", data.rewarded]].map(([label, n]) => (
+        {[["Convidados", data.invited], ["Assinaram", data.qualified], ["Meses Pro ganhos", data.rewarded]].map(([label, n]) => (
           <div key={String(label)} className="rounded-xl bg-white/[0.05] p-3"><strong className="block text-2xl">{n}</strong><span className="text-xs text-slate-300">{label}</span></div>
         ))}
       </div>

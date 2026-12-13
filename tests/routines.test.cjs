@@ -119,3 +119,13 @@ test("rotinas inteligentes: validação, custo limitado e segurança", () => {
   assert.match(api, /phraseRisk\(/);
   assert.match(read("src/app/api/support/mika/route.ts"), /routine_mode='inteligente'/);
 });
+
+test("ajustes 13/12: cadência mensal no replanejar, prévia tolerante, indicação por assinatura", () => {
+  for (const f of ["src/app/api/journeys/[journeyId]/replan-preview/route.ts", "src/app/api/journeys/[journeyId]/replan-apply/route.ts"])
+    assert.match(read(f), /\/\^Mês \\d\+:\/\.test\(m\.title\)\) \? "monthly"/);
+  const sql = read("supabase/migrations/20261213100000_referral_on_subscription.sql");
+  assert.match(sql, /b\.user_id = f\.referred_id and b\.provider = 'asaas' and b\.plan_id in \('pro', 'premium'\)/);
+  assert.doesNotMatch(sql, /m\.status = 'completed'/);
+  assert.match(read("src/app/convidar/page.tsx"), /assinar o Pro ou o Premium/);
+  assert.doesNotMatch(read("src/lib/support/mika-knowledge.ts"), /AINDA NÃO podem ser contratados/);
+});
