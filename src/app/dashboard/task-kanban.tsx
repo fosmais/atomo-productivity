@@ -100,6 +100,12 @@ export default function TaskKanban() {
   const [googleNoticeTaskId, setGoogleNoticeTaskId] = useState<string | null>(null);
   const [googleEventUrl, setGoogleEventUrl] = useState("");
   const [googleConsentRequired, setGoogleConsentRequired] = useState(false);
+  // Without connecting: Google's own "add event" page, prefilled (all-day on the due date).
+  function googleTemplateUrl(title: string, due: string) {
+    const next = new Date(due + "T00:00:00Z"); next.setUTCDate(next.getUTCDate() + 1);
+    const d = (x: string) => x.replace(/-/g, "");
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title.slice(0, 200))}&dates=${d(due)}/${d(next.toISOString().slice(0, 10))}&details=${encodeURIComponent("Tarefa MYRYRA")}`;
+  }
   async function sendTaskToGoogle(task: KanbanTask) {
     if (googleSavingId || !task.due_date || task.status === "done") return;
     if (!window.confirm(`Enviar a tarefa "${task.title}" ao Google Calendar como lembrete de dia inteiro em ${task.due_date}?`)) return;
@@ -691,7 +697,7 @@ export default function TaskKanban() {
                           {googleSavingId === task.id ? "Enviando..." : "Enviar ao Google Calendar"}
                         </button>
                       )}
-                      {googleNoticeTaskId === task.id && googleNotice && <div role="status" className="mt-2 rounded-lg border border-violet-400/40 p-2 text-sm text-violet-100">{googleNotice}{googleEventUrl && <a href={googleEventUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block underline">Abrir evento no Google Calendar</a>}{googleConsentRequired && <a href="/api/google/connect?allow_event_creation=1" className="mt-2 block underline">Autorizar ou reconectar Google Calendar</a>}</div>}
+                      {googleNoticeTaskId === task.id && googleNotice && <div role="status" className="mt-2 rounded-lg border border-violet-400/40 p-2 text-sm text-violet-100">{googleNotice}{googleEventUrl && <a href={googleEventUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block underline">Abrir evento no Google Calendar</a>}{googleConsentRequired && <a href="/api/google/connect?allow_event_creation=1" className="mt-2 block underline">Autorizar ou reconectar Google Calendar</a>}{googleConsentRequired && task.due_date && <a href={googleTemplateUrl(task.title, task.due_date)} target="_blank" rel="noopener noreferrer" className="mt-1 block underline">Ou adicionar só esta tarefa no Google Agenda, sem conectar</a>}</div>}
                       {task.status !== "done" && task.due_date && task.due_date < localDateKey(new Date()) && (
                         <div className="mt-2 flex flex-wrap gap-2">
                           <button type="button" disabled={savingId !== null} onClick={() => void rescheduleTask(task.id, localDateKey(new Date()))} className="rounded-md border border-violet-400/40 px-2 py-1 text-xs text-violet-200 hover:bg-violet-500/15 disabled:opacity-50">Reagendar para hoje</button>

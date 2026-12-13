@@ -38,6 +38,7 @@ async function changeJourney(request: Request, context: Context, archive: boolea
   if (assurance.error || (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2"))
     return NextResponse.json({ error: "Verificação adicional necessária." }, { status: 403 });
   const updates: { title?: string; target_date?: string | null; status?: string; updated_at: string } = { updated_at: new Date().toISOString() };
+  let restoring = false;
   if (archive) {
     updates.status = "archived";
   } else {
@@ -45,7 +46,11 @@ async function changeJourney(request: Request, context: Context, archive: boolea
     try { body = await request.json(); } catch { return NextResponse.json({ error: "Dados inválidos." }, { status: 400 }); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Dados inválidos." }, { status: 400 });
     const data = body as Record<string, unknown>;
-    if (data.status !== undefined) {
+    if (data.restore === true) {
+      // Lixeira: an archived journey comes back paused; the person resumes it when they want (plan limit applies then).
+      updates.status = "paused";
+      restoring = true;
+    } else if (data.status !== undefined) {
       if (data.status !== "active" && data.status !== "paused")
         return NextResponse.json({ error: "Status inválido." }, { status: 400 });
       if (data.title !== undefined || data.targetDate !== undefined)
@@ -62,7 +67,7 @@ async function changeJourney(request: Request, context: Context, archive: boolea
         return NextResponse.json({ error: "Informe um nome entre 1 e 120 caracteres." }, { status: 400 });
       updates.title = data.title.trim().replace(/\s+/g, " ");
     }
-    if (data.targetDate !== undefined) {
+    if (data.restore !== true && data.targetDate !== undefined) {
       if (data.targetDate !== null && (typeof data.targetDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data.targetDate) ||
         Number.isNaN(Date.parse(data.targetDate + "T12:00:00Z")) ||
         new Date(data.targetDate + "T12:00:00Z").toISOString().slice(0, 10) !== data.targetDate))
@@ -82,12 +87,13 @@ async function changeJourney(request: Request, context: Context, archive: boolea
   }
   const { data, error } = await supabase.from("myryra_journeys").update(updates)
     .eq("id", journeyId).eq("owner_id", user.id)
-    .in("status", updates.status === "paused" ? ["active"] : updates.status === "active" ? ["paused"] : archive ? ["active", "paused", "completed"] : ["active", "paused", "completed"])
+    .in("status", restoring ? ["archived"] : updates.status === "paused" ? ["active"] : updates.status === "active" ? ["paused"] : ["active", "paused", "completed"])
     .select("id,title,status,target_date").maybeSingle();
   if (error) return NextResponse.json({ error: "Não foi possível atualizar a meta." }, { status: 500 });
   if (!data) return NextResponse.json({ error: "Meta não encontrada ou já excluída." }, { status: 404 });
-  return NextResponse.json({ journey: data, archived: archive, message: archive
-    ? "Meta removida da lista. Histórico e MYRAs preservados."
+  return NextResponse.json({ journey: data, archived: archive, restored: restoring, message: archive
+    ? "Meta movida para a lixeira. Histórico e MYRAs preservados; você pode restaurar quando quiser."
+    : restoring ? "Meta restaurada como pausada. Retome quando quiser."
     : "Meta atualizada. Missões e MYRAs preservados." }, { headers: { "Cache-Control": "private, no-store" } });
 }
 export async function PATCH(request: Request, context: Context) { return changeJourney(request, context, false); }
