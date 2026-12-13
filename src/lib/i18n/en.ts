@@ -1387,4 +1387,12 @@ export const EN: Record<string, string> = {
   "Simulador de Futuros: veja quando cada sonho chega em cada ritmo": "Futures Simulator: see when each dream arrives at each pace",
   "Painel da vida (progresso, Life Cost e Life Balance)": "Life panel (progress, Life Cost and Life Balance)",
   "Simulador de Futuros": "Futures Simulator",
+  "Testar 7 dias grátis": "Try 7 days free",
+  "Assinar {plan} agora": "Subscribe to {plan} now",
+  "Teste grátis de 7 dias": "7-day free trial",
+  "Entendo que uso o {plan} grátis por 7 dias e que, se eu não cancelar antes, a primeira cobrança de {value} será feita no cartão em {date}, renovando a cada ano até eu cancelar.": "I understand I use {plan} free for 7 days and that, unless I cancel before, the first charge of {value} will be made on my card on {date}, renewing every year until I cancel.",
+  "Entendo que uso o {plan} grátis por 7 dias e que, se eu não cancelar antes, a primeira cobrança de {value} será feita no cartão em {date}, renovando a cada mês até eu cancelar.": "I understand I use {plan} free for 7 days and that, unless I cancel before, the first charge of {value} will be made on my card on {date}, renewing every month until I cancel.",
+  "8 dias": "8 days",
+  "🔒 Você cadastra o cartão de crédito na página segura do Asaas, e nada é cobrado hoje. Dois dias antes da primeira cobrança a MIKA te avisa. Para cancelar sem custo, é só ir em Planos antes da data.": "🔒 You add your credit card on Asaas's secure page, and nothing is charged today. Two days before the first charge MIKA lets you know. To cancel at no cost, just go to Plans before that date.",
+  "Cadastrar cartão e começar o teste": "Add card and start the trial",
 };

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { planPriceCents } from "@/lib/billing/plans";
 import { timingSafeEqual } from "node:crypto";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { isPhysicalPlace, leaveBy, prepChecklist } from "@/lib/concierge/day";
@@ -68,7 +69,7 @@ export async function POST(request: Request) {
   ]);
   const tasteBy = new Map((tastes ?? []).map(t => [t.owner_id as string, (t.tastes ?? {}) as { transport?: string; travelMinutes?: number }]));
 
-  type Kind = "leave" | "prep" | "review" | "buddy_nudge" | "lesson" | "companion" | "price_check" | "routine" | "agenda" | "event_reminder" | "event_soon" | "tasks_idle";
+  type Kind = "leave" | "prep" | "review" | "buddy_nudge" | "lesson" | "companion" | "price_check" | "routine" | "agenda" | "event_reminder" | "event_soon" | "tasks_idle" | "trial";
   const notices: { owner: string; kind: Kind; ref: string; title: string; body: string; tag: string; url?: string; long?: string; reminderId?: string }[] = [...routineNotices];
 
   // Lembretes que a pessoa configurou no compromisso (5 min … 1 dia antes). Older than 1 h stay in the app's list only.
@@ -231,6 +232,19 @@ export async function POST(request: Request) {
       const target = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(Number(w.target_cents) / 100);
       notices.push({ owner: w.owner_id as string, kind: "price_check", ref: `${w.id}:${week}`.slice(0, 80), title: `✈️ ${String(w.origin).slice(0, 20)} → ${String(w.destination).slice(0, 20)}`,
         body: `Dia de conferir a passagem. Sua meta é ${target}: anote o preço de hoje e veja se baixou.`, tag: "price-" + w.id, url: "/resolve#preco-title" });
+    }
+  }
+
+  // Teste grátis: 2 dias antes da primeira cobrança, às 10h (São Paulo), um aviso claro com valor e data.
+  if (localNow.getUTCHours() === 10) {
+    const lastFreeDay = new Date(localNow.getTime() + 86_400_000).toISOString().slice(0, 10); // charge is the day after this
+    const { data: trials } = await admin.from("myryra_billing_trials").select("user_id,plan_id,cycle,asaas_subscription_id").eq("trial_ends_on", lastFreeDay).is("reminded_at", null).not("asaas_subscription_id", "is", null).in("user_id", owners).limit(2000);
+    for (const t of trials ?? []) {
+      const { data: link } = await admin.from("asaas_subscription_links").select("canceled_at").eq("asaas_subscription_id", t.asaas_subscription_id).maybeSingle();
+      if (!link || link.canceled_at) continue;
+      const value = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(planPriceCents(t.plan_id as "pro" | "premium", t.cycle as "MONTHLY" | "YEARLY") / 100);
+      notices.push({ owner: t.user_id as string, kind: "trial", ref: `trial:${lastFreeDay}`, title: "Seu teste grátis termina em 2 dias", body: `Depois de amanhã acontece a primeira cobrança de ${value} no cartão. Para não ser cobrado, cancele em Planos até amanhã.`, tag: "trial-ending", url: "/planos#minha-assinatura" });
+      await admin.from("myryra_billing_trials").update({ reminded_at: new Date().toISOString() }).eq("user_id", t.user_id);
     }
   }
 
