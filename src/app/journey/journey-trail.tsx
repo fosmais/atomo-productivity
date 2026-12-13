@@ -110,6 +110,13 @@ export default function JourneyTrail() {
     }
     return data as Record<string, unknown>;
   }
+  // Reload when a journey comes back from (or goes to) the Lixeira.
+  const [listVersion, setListVersion] = useState(0);
+  useEffect(() => {
+    const bump = () => setListVersion(v => v + 1);
+    window.addEventListener("myryra:journeys-changed", bump);
+    return () => window.removeEventListener("myryra:journeys-changed", bump);
+  }, []);
   useEffect(() => {
     let alive = true;
     fetch("/api/journeys", { cache: "no-store" }).then(async r => {
@@ -121,12 +128,12 @@ export default function JourneyTrail() {
       if (items.length) {
         const requestedId = new URLSearchParams(window.location.search).get("journey");
         const matching = items.find((item) => item.id === requestedId);
-        setSelected(matching?.id ?? items[0].id);
+        setSelected(current => items.some(item => item.id === current) ? current : (matching?.id ?? items[0].id));
       }
     }).catch(e => { if (alive) setError(e instanceof Error ? e.message : "Falha ao carregar."); })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, []);
+  }, [listVersion]);
   useEffect(() => {
     const onCreated = (event: Event) => {
       const journeyId = (event as CustomEvent<{ journeyId?: string }>).detail?.journeyId;
@@ -188,7 +195,7 @@ export default function JourneyTrail() {
   }, []);
   async function changeGoal(archive: boolean) {
     if (!selected || busy) return;
-    if (archive && !window.confirm("Excluir esta meta da sua lista? O histórico de conquistas e as MYRAs serão preservados.")) return;
+    if (archive && !window.confirm("Mover esta meta para a lixeira? O histórico, as provas e as MYRAs ficam guardados, e você pode restaurar quando quiser.")) return;
     setBusy("goal"); setError("");
     try {
       const response = await fetch("/api/journeys/" + encodeURIComponent(selected), {
@@ -200,6 +207,7 @@ export default function JourneyTrail() {
       if (archive) {
         const remaining = journeys.filter(j => j.id !== selected);
         setJourneys(remaining); setSelected(remaining[0]?.id ?? ""); setMissions([]);
+        window.dispatchEvent(new Event("myryra:journeys-changed"));
       } else {
         setJourneys(old => old.map(j => j.id === selected ? { ...j, ...(payload.journey as Partial<Journey>) } : j));
       }

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import MikaJourneyPlanner from "../dashboard/mika-journey-planner";
 import JourneyTrail from "./journey-trail";
+import JourneyTrash from "./journey-trash";
 import MikaHelpDesk from "@/components/mika-help-desk";
 import GoalChips from "./goal-chips";
 import UniverseNav from "@/components/universe-nav";
@@ -95,6 +96,7 @@ async function JourneyContent() {
             <a href={returning ? "#journey-create-details" : "#journey-create"} className="text-sm font-semibold text-violet-300 hover:text-violet-100">＋ Nova jornada</a>
           </div>
           <JourneyTrail />
+          <JourneyTrash />
         </section>
           </TabPanel>
           <TabPanel id="nova" className="space-y-5">
