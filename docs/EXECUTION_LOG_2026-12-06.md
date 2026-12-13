@@ -1036,3 +1036,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - PROD: migração `referral_on_subscription` (indicação qualifica com assinatura Pro/Premium paga, status active).
 - Deploy: dpl_H9v6mcKHdS8SeCnbjKHcNLTpTqkJ (commit 88b9387) promovido e confirmado em www.myryra.com. Rollback: dpl_4JB1BCctpZYbWh9pPKwLbUxKCxkB.
 - Preview do #178 (teste grátis, sandbox) refeito com as variáveis do branch: dpl_CoghQ7EtnEExWJzTSeRzdLtiGcBy.
+
+## 112. Search Console e e-mails do suporte (Resend) — 13/12/2026
+
+- Google Search Console: propriedade de domínio myryra.com verificada por TXT na HostGator (feito pelo dono); sitemap https://www.myryra.com/sitemap.xml processado (13 páginas). Conferido: sitemap responde 200; sem firewall customizado.
+- Suporte por e-mail: e-mail do domínio fica no Titan (HostGator); MX não alterado. Resend Inbox com endereço de recebimento; Titan encaminha support@myryra.com para ele (cópia mantida). Importação do Gmail pessoal na caixa do suporte desligada pelo dono, para a MIKA não responder e-mails pessoais. Webhook do Resend (email.received) → /api/support/email-inbound; RESEND_INBOUND_WEBHOOK_SECRET cadastrada pelo dono em Production (valor não visto).
+- Redeploy para valer a variável: dpl_FAxPs9HqpPk3A5jJ4qTzMzgBj352 (commit 88b9387) promovido e confirmado. Rollback: dpl_H9v6mcKHdS8SeCnbjKHcNLTpTqkJ.
