@@ -16,7 +16,7 @@ async function InviteContent() {
     <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="voce" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
-        <PlanetHeader planet="voce" title="🎁 Convide um amigo" subtitle={<>Quando seu amigo criar a conta pelo seu link e concluir a primeira missão, você ganha <strong>1 mês do plano Pro</strong>. Até 12 meses por ano.</>} />
+        <PlanetHeader planet="voce" title="🎁 Convide um amigo" subtitle={<>Quando seu amigo criar a conta pelo seu link e assinar o Pro ou o Premium, você ganha <strong>1 mês do plano Pro</strong>. Até 12 meses por ano.</>} />
         <div className="max-w-3xl space-y-5">
         <InvitePanel />
         <p className="text-xs text-slate-400">Vale para contas novas (até 7 dias após o cadastro). Se você já paga um plano, o mês fica guardado para quando precisar. A MYRYRA não mostra quem você convidou: só os totais.</p>

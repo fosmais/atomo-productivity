@@ -93,7 +93,7 @@ export default function GrowthLayer() {
     return (
       <aside role="status" className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-fuchsia-300/40 bg-[#1d0f2e] p-4 shadow-2xl shadow-black/60 lg:bottom-6">
         <p className="font-semibold">{invite === "trip" ? "Viagem organizada! ✈️" : "Missão cumprida! 🎯"} Quem mais merece isso?</p>
-        <p className="mt-1 text-sm text-slate-300">Convide um amigo: quando ele fizer a primeira missão, você ganha 1 mês do Pro.</p>
+        <p className="mt-1 text-sm text-slate-300">Convide um amigo: quando ele assinar, você ganha 1 mês do Pro.</p>
         <div className="mt-3 flex gap-2">
           <Link href="/convidar" onClick={() => setInvite(null)} className="inline-flex min-h-11 items-center rounded-xl bg-fuchsia-500 px-4 text-sm font-semibold text-white hover:bg-fuchsia-400">🎁 Convidar</Link>
           <button type="button" onClick={() => setInvite(null)} className="min-h-11 rounded-xl border border-white/15 px-4 text-sm">Depois</button>

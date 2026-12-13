@@ -47,7 +47,9 @@ export async function POST(request: Request, context: Context) {
   const today = now.toISOString().slice(0, 10);
   if (journey.target_date && journey.target_date < today)
     return NextResponse.json({ error: "Atualize a data-alvo vencida antes de confirmar." }, { status: 409 });
-  const draft = createJourneyDraft({ title: journey.title, targetDate: journey.target_date ?? undefined }, now);
+  // Keeps the "1x por mês" rhythm of a monthly journey (its missions start with "Mês N:").
+  const cadence = (missions ?? []).some(m => /^Mês \d+:/.test(m.title)) ? "monthly" as const : "weekly" as const;
+  const draft = createJourneyDraft({ title: journey.title, targetDate: journey.target_date ?? undefined, cadence }, now);
   const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .trim().replace(/\s+/g, " ").toLowerCase();
   const completed = new Set((missions ?? []).filter(m => m.status === "completed").map(m => normalize(m.title)));
