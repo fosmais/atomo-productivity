@@ -64,7 +64,7 @@ export default function IdeasPage() {
     if (!window.confirm("Criar uma tarefa com esta ideia (lista \"Ideias\", sem prazo)?")) return;
     setBusy(i.id);
     try {
-      await saveCloudPlan("Ideias", [{ title: i.body.slice(0, 200), priority: "Normal", dueDate: null }]);
+      await saveCloudPlan("Ideias", [{ title: i.body.slice(0, 200), priority: "Normal", dueDate: null, completed: false }]);
       await update(i.id, { status: "planejada" });
       setMessage("Tarefa criada na lista \"Ideias\" (Organiza › Tarefas).");
     } catch { setMessage("Não foi possível criar a tarefa agora."); setBusy(""); }
