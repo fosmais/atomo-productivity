@@ -1020,3 +1020,12 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - PROD: migração `routines_smart` (coluna mode, mensagem até 400, inteligente só em personalizada, runs.detail até 1500). Aplicada antes em HML.
 - #176 conflitou após o merge de #175; refeito sobre a base atualizada, CI verde, merge.
 - Autorização: "autoriazado" (12/12 18:32). Deploy: dpl_4JB1BCctpZYbWh9pPKwLbUxKCxkB (commit ac75af5) promovido e confirmado em www.myryra.com. Rollback: dpl_Hr3GGyEWaf6bzy1kjvZiNvupX5qU.
+
+## 110. Fechamento do app: funil do dono, limpeza do GitHub, ajustes e teste grátis — 13/12/2026
+
+- Autorização: "Autorizado seguir com" itens 1, 2, 3, 4, 9 e 10 (13/12 12:01).
+- 1) PROD: função `myryra_owner_funnel` aplicada (#161). Verificado: anon e authenticated não executam; service_role executa; retorno no formato esperado.
+- 2) Limites de plano: já estavam ligados em produção (BILLING_ENTITLEMENTS_ENABLED=true); nada alterado.
+- 9) GitHub: 35 PRs de rascunho antigos fechados com comentário (branches mantidos). Mantidos abertos: #145 (WhatsApp), #94, #91, #90, #83 (app Android e base de HML). Issues fechadas com comentário: #19, #22, #26, #56, #61, #89. #64 fechada por engano e reaberta com correção (captura de ideias ainda não existe).
+- 3 e 10) PR #177 (não publicado): replanejar mantém cadência mensal; prévia com IA tolerante a semana incompleta; "indique um amigo" passa a qualificar na assinatura paga (não teste); textos da MIKA corrigidos (diziam que os planos pagos ainda não podiam ser contratados). Migração referral_on_subscription aplicada em HML.
+- 4) PR #178 (não publicado): teste grátis de 7 dias com cartão via Asaas Checkout, desligado por padrão (BILLING_TRIAL_ENABLED). Migração billing_trial aplicada em HML e testada. No Vercel, só no preview do branch: BILLING_TRIAL_ENABLED=true, BILLING_CHECKOUT_ENABLED=true, ASAAS_ENVIRONMENT=sandbox (variáveis sem segredo).
