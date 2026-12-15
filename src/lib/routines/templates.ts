@@ -86,6 +86,12 @@ export function isRoutineDue(r: { hour: number; weekday: number | null }, localN
 /** "Se eu sumir": first nudge after 3 idle days, then every 3 days, and never after 30. */
 export const shouldNudgeIdle = (idle: number | null) => idle !== null && idle >= 3 && idle <= 30 && (idle - 3) % 3 === 0;
 
-export function scheduleLabel(r: { hour: number; weekday: number | null }) {
+const WEEKDAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
+
+export function scheduleLabel(r: { hour: number; weekday: number | null }, locale: "pt-BR" | "en" = "pt-BR") {
+  if (locale === "en") {
+    const h = r.hour % 12 === 0 ? 12 : r.hour % 12;
+    return `${r.weekday === null ? "Every day" : `Every ${WEEKDAYS_EN[r.weekday]}`} at ${h}${r.hour < 12 ? "am" : "pm"}`;
+  }
   return `${r.weekday === null ? "Todo dia" : `Toda ${WEEKDAYS[r.weekday]}`} às ${r.hour}h`.replace("Toda domingo", "Todo domingo").replace("Toda sábado", "Todo sábado");
 }

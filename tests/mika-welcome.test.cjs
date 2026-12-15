@@ -5,6 +5,7 @@ const path = require("node:path");
 const desk = fs.readFileSync(path.join(__dirname, "..", "src/components/mika-help-desk.tsx"), "utf8");
 
 test("boas-vindas da MIKA: curta, calorosa e com o primeiro nome", () => {
-  assert.match(desk, /`Oi\$\{firstName \? `, \$\{firstName\}` : ""\}! 💜 No que posso te ajudar hoje\?`/);
+  assert.ok(desk.includes('t("Oi, {name}! 💜 No que posso te ajudar hoje?", { name: firstName })'));
+  assert.ok(desk.includes('t("Oi! 💜 No que posso te ajudar hoje?")'));
   assert.doesNotMatch(desk, /Peça o que precisar: um jantar/);
 });

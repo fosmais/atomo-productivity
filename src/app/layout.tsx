@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { LangSync } from "@/components/i18n";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import UpdateBanner from "@/components/update-banner";
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="pt-BR"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}<UpdateBanner /><AndroidAppDetector /><ServiceWorkerRegister /></body>
+      <body className="min-h-full flex flex-col"><LangSync />{children}<UpdateBanner /><AndroidAppDetector /><ServiceWorkerRegister /></body>
     </html>
   );
 }

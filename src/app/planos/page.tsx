@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import Link from "next/link";
 import SubscriptionPanel from "./subscription-panel";
 import PricingCards from "./pricing-cards";
@@ -48,7 +49,7 @@ const faq: Array<[string, string]> = [
 const cell = (v: string | boolean) =>
   v === true ? <span aria-label="Incluído" className="text-emerald-300">✓</span>
   : v === false ? <span aria-label="Não incluído" className="text-slate-600">—</span>
-  : <span className="text-slate-200">{v}</span>;
+  : <span className="text-slate-200"><T>{v}</T></span>;
 
 export default function PlanosPage() {
   const checkoutOpen = process.env.BILLING_CHECKOUT_ENABLED === "true";
@@ -56,45 +57,45 @@ export default function PlanosPage() {
     <main className="min-h-dvh bg-[#08061a] text-white">
       <div className="mx-auto w-full max-w-6xl px-5 py-10">
         <nav className="flex items-center justify-between text-sm">
-          <Link href="/journey" className="text-violet-300 hover:text-white">← Voltar</Link>
-          <Link href="/" className="font-extrabold tracking-[.3em]">MYRYRA</Link>
+          <Link href="/journey" className="text-violet-300 hover:text-white"><T>{"← Voltar"}</T></Link>
+          <Link href="/" className="font-extrabold tracking-[.3em]"><T>{"MYRYRA"}</T></Link>
         </nav>
 
         <header className="mt-12 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[.25em] text-violet-300">Planos</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Escolha como quer evoluir.</h1>
-          <p className="mx-auto mt-4 max-w-xl text-zinc-300">Comece grátis. Faça upgrade quando suas metas pedirem mais.</p>
-          {!checkoutOpen && <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-4 py-1.5 text-xs text-amber-100">⏳ Pro e Premium em breve: ainda não há contratação nem cobrança.</p>}
+          <p className="text-xs font-semibold uppercase tracking-[.25em] text-violet-300"><T>{"Planos"}</T></p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl"><T>{"Escolha como quer evoluir."}</T></h1>
+          <p className="mx-auto mt-4 max-w-xl text-zinc-300"><T>{"Comece grátis. Faça upgrade quando suas metas pedirem mais."}</T></p>
+          {!checkoutOpen && <p className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-4 py-1.5 text-xs text-amber-100"><T>{"⏳ Pro e Premium em breve: ainda não há contratação nem cobrança."}</T></p>}
         </header>
 
         <PricingCards plans={Object.values(BILLING_PLANS).map(p => ({ id: p.id, name: p.name, monthlyPriceCents: p.monthlyPriceCents, yearlyPriceCents: p.yearlyPriceCents, aiMessagesPerDay: p.aiMessagesPerDay }))} details={details} checkoutOpen={checkoutOpen} />
 
         <section aria-labelledby="comparar" className="mt-16">
-          <h2 id="comparar" className="text-center text-2xl font-bold">Compare os planos</h2>
+          <h2 id="comparar" className="text-center text-2xl font-bold"><T>{"Compare os planos"}</T></h2>
           <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
             <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="bg-white/[0.04] text-zinc-300"><tr><th className="px-4 py-3 font-medium">Recurso</th><th className="px-4 py-3 text-center font-medium">Free</th><th className="px-4 py-3 text-center font-medium text-violet-200">Pro</th><th className="px-4 py-3 text-center font-medium">Premium</th></tr></thead>
-              <tbody>{compare.map(([label, f, p, pr]) => <tr key={label} className="border-t border-white/5"><td className="px-4 py-3 text-zinc-200">{label}</td><td className="px-4 py-3 text-center">{cell(f)}</td><td className="px-4 py-3 text-center">{cell(p)}</td><td className="px-4 py-3 text-center">{cell(pr)}</td></tr>)}</tbody>
+              <thead className="bg-white/[0.04] text-zinc-300"><tr><th className="px-4 py-3 font-medium"><T>{"Recurso"}</T></th><th className="px-4 py-3 text-center font-medium"><T>{"Free"}</T></th><th className="px-4 py-3 text-center font-medium text-violet-200"><T>{"Pro"}</T></th><th className="px-4 py-3 text-center font-medium"><T>{"Premium"}</T></th></tr></thead>
+              <tbody>{compare.map(([label, f, p, pr]) => <tr key={label} className="border-t border-white/5"><td className="px-4 py-3 text-zinc-200"><T>{label}</T></td><td className="px-4 py-3 text-center">{cell(f)}</td><td className="px-4 py-3 text-center">{cell(p)}</td><td className="px-4 py-3 text-center">{cell(pr)}</td></tr>)}</tbody>
             </table>
           </div>
         </section>
 
         <section aria-labelledby="faq" className="mx-auto mt-16 max-w-3xl">
-          <h2 id="faq" className="text-center text-2xl font-bold">Perguntas frequentes</h2>
+          <h2 id="faq" className="text-center text-2xl font-bold"><T>{"Perguntas frequentes"}</T></h2>
           <div className="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10">
             {faq.map(([q, a]) => (
               <details key={q} className="group p-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">{q}<span aria-hidden="true" className="text-violet-300 transition group-open:rotate-45">＋</span></summary>
-                <p className="mt-3 text-sm leading-6 text-zinc-300">{a}</p>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium"><T>{q}</T><span aria-hidden="true" className="text-violet-300 transition group-open:rotate-45">＋</span></summary>
+                <p className="mt-3 text-sm leading-6 text-zinc-300"><T>{a}</T></p>
               </details>
             ))}
           </div>
-          <p className="mt-4 text-center text-sm text-zinc-400">Ficou alguma dúvida? Fale com a MIKA pelo botão “Ajuda MIKA”. Se ela não resolver, ela abre um chamado com o nosso time.</p>
+          <p className="mt-4 text-center text-sm text-zinc-400"><T>{"Ficou alguma dúvida? Fale com a MIKA pelo botão “Ajuda MIKA”. Se ela não resolver, ela abre um chamado com o nosso time."}</T></p>
         </section>
 
         <SubscriptionPanel />
         <FinancialCarePanel />
-        <p className="mt-10 text-center text-xs text-zinc-500">Valores em reais, por mês. Consulte os <Link href="/termos" className="underline">Termos de Uso</Link> e a <Link href="/privacidade" className="underline">Política de Privacidade</Link>.</p>
+        <p className="mt-10 text-center text-xs text-zinc-500"><T>{"Valores em reais, por mês. Consulte os"}</T> <Link href="/termos" className="underline"><T>{"Termos de Uso"}</T></Link> e a <Link href="/privacidade" className="underline"><T>{"Política de Privacidade"}</T></Link>.</p>
       </div>
       <MikaHelpDesk page="Planos" />
     </main>

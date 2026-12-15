@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { LanguageSwitch } from "@/components/i18n";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +25,7 @@ async function HomeContent() {
       <UniverseNav active="voce" />
       <ReferralClaimer />
       <div className={PAGE_WIDTH}>
+        <div className="flex justify-end lg:hidden"><LanguageSwitch /></div>
         <HomeShelves firstName={firstName} hasJourneys={(count ?? 0) > 0} />
       </div>
       <MikaHelpDesk page="Você (início)" />

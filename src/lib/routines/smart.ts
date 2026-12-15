@@ -4,6 +4,7 @@ import type { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { memoryContext } from "@/lib/companion/memory-context";
 import { phraseRisk } from "@/lib/companion/safety";
 import { spDate } from "@/lib/engagement/momentum";
+import { aiLanguageRule, normalizeLocale } from "@/lib/i18n/locale";
 
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 export type SmartResult = { notification: string; detail: string };
@@ -53,10 +54,12 @@ export async function runSmartRoutine(admin: Admin, owner: string, instruction: 
   if (!process.env.OPENAI_API_KEY || phraseRisk(instruction)) return null;
   const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 12000, maxRetries: 0 });
   const context = await personContext(admin, owner, nowMs);
+  const { data: who } = await admin.auth.admin.getUserById(owner);
+  const languageRule = aiLanguageRule(normalizeLocale(who?.user?.user_metadata?.locale));
   try {
     const res = await ai.responses.create({
       model: "gpt-4.1-mini", max_output_tokens: 450,
-      instructions: `${SMART_RULES}\n\nCONTEXTO:\n${context}`,
+      instructions: `${SMART_RULES}${languageRule ? "\n" + languageRule : ""}\n\nCONTEXTO:\n${context}`,
       input: [{ role: "user", content: `PEDIDO: ${instruction.slice(0, 400)}` }],
       text: { format: { type: "json_schema", name: "mika_smart_routine", strict: true, schema: { type: "object", additionalProperties: false, required: ["notification", "detail"], properties: { notification: { type: "string" }, detail: { type: "string" } } } } },
     });

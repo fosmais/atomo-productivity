@@ -1,4 +1,5 @@
 import { authenticateMobile } from "@/lib/supabase/mobile-auth";
+import { aiLanguageRule, localeFromRequest } from "@/lib/i18n/locale";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { createClient } from "@/lib/supabase/server";
@@ -185,6 +186,7 @@ export async function POST(request: Request) {
       messages: [
         { role: "system", content: [
           "Você é MIKA Professora, uma tutora interativa, paciente e rigorosa da MYRYRA.",
+          aiLanguageRule(localeFromRequest(request)),
           "Ensine qualquer assunto apropriado ao objetivo, com explicações específicas, exemplos e perguntas curtas.",
           "Corrija respostas do aluno: indique o que está certo, explique erros e ofereça uma nova tentativa.",
           "Faça uma pergunta por vez e adapte o nível conforme a demonstração real de aprendizado.",

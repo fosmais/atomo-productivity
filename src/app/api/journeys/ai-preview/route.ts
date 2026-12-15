@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { aiLanguageRule, localeFromRequest } from "@/lib/i18n/locale";
 import { createClient } from "@/lib/supabase/server";
 import { memoryContext } from "@/lib/companion/memory-context";
 import { createJourneyDraft } from "@/lib/journey/create-journey-draft";
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
     try {
       // Opt-in: what the person told the MIKA (Companheira) helps fit the plan to their life.
       const remembered = await memoryContext(supabase, user).catch(() => "");
-      draft = await generateSuggestedJourney(base, [typeof data.context === "string" ? data.context : "", remembered].filter(Boolean).join("\n"));
+      draft = await generateSuggestedJourney(base, [typeof data.context === "string" ? data.context : "", remembered].filter(Boolean).join("\n"), aiLanguageRule(localeFromRequest(request)));
     } catch (cause) {
       console.error("[journey-ai-preview] generation_failed", { category: cause instanceof Error ? cause.name : "unknown" });
       return NextResponse.json({ error: "Não foi possível preparar a sugestão da MIKA. Tente novamente." }, { status: 503 });

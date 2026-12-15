@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { aiLanguageRule, localeFromRequest } from "@/lib/i18n/locale";
 import OpenAI from "openai";
 import { noStore, readSmallJson, requireUser } from "@/lib/supabase/route-auth";
 import { checkConciergeRateLimit } from "@/lib/rate-limit";
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     const response = await client.responses.create({
       model: process.env.MYRYRA_MIKA_DECIDE_MODEL || "gpt-4.1-mini", store: false,
       text: { format: { type: "json_schema", name: "mika_decision", strict: true, schema: DECISION_SCHEMA as unknown as Record<string, unknown> } },
-      instructions: DECISION_INSTRUCTIONS,
+      instructions: [DECISION_INSTRUCTIONS, aiLanguageRule(localeFromRequest(request))].filter(Boolean).join("\n\n"),
       input: JSON.stringify({ decision: question, options }),
       max_output_tokens: 1400,
     });

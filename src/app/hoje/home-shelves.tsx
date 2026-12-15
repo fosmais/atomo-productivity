@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Shelf, ShelfCard, ShortcutRow, type Shortcut } from "@/components/shelf";
@@ -23,7 +24,7 @@ const tz = "America/Sao_Paulo";
 const hhmm = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const dayLabel = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: tz, weekday: "short", day: "2-digit", month: "2-digit" }).format(new Date(iso));
 const enc = encodeURIComponent;
-const get = <T,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<T> : null).catch(() => null);
+const get = <R,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<R> : null).catch(() => null);
 
 const SHORTCUTS: Shortcut[] = [
   { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
@@ -36,6 +37,7 @@ const SHORTCUTS: Shortcut[] = [
 
 /** Você, "formato Amazon": compact top, shortcut tiles, and sideways shelves instead of one long column. */
 export default function HomeShelves({ firstName, hasJourneys }: { firstName: string; hasJourneys: boolean }) {
+  const t = useT();
   const [today, setToday] = useState<Today | null>(null);
   const [day, setDay] = useState<Day | null>(null);
   const [week, setWeek] = useState<Week | null>(null);
@@ -69,8 +71,8 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
         <div className="flex items-center gap-3">
           <img src="/myka-transparente.png" alt="" className="h-11 w-11 shrink-0 rounded-full bg-violet-500/15 object-contain" />
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-bold leading-tight">{hello}{firstName ? `, ${firstName}` : ""}!</h1>
-            <p className="line-clamp-2 text-xs text-slate-300">{day?.weather?.advice[0] ?? "A MIKA organiza, ensina, planeja e resolve. Você no centro."}</p>
+            <h1 className="text-lg font-bold leading-tight">{t(hello)}{firstName ? `, ${firstName}` : ""}!</h1>
+            <p className="line-clamp-2 text-xs text-slate-300"><T>{day?.weather?.advice[0] ?? "A MIKA organiza, ensina, planeja e resolve. Você no centro."}</T></p>
           </div>
           <GoodMorning script={morningScript({
           hello, firstName, weather: day?.weather?.advice[0],
@@ -83,22 +85,22 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
         })} />
         </div>
         <button type="button" onClick={openMika} className="mt-3 flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-3 text-left text-sm text-slate-400 hover:border-violet-400/50">
-          <span aria-hidden="true" className="text-violet-300">✦</span> Peça à MIKA: jantar, aula, tarefa, viagem...
+          <span aria-hidden="true" className="text-violet-300">✦</span> <T>{"Peça à MIKA: jantar, aula, tarefa, viagem..."}</T>
         </button>
         <CompanionEntry />
       </header>
 
       {!hasJourneys && (
         <section aria-labelledby="first-minute" className="rounded-2xl border border-orange-300/40 bg-gradient-to-br from-orange-400/[0.12] to-fuchsia-500/[0.08] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-orange-200">Seu primeiro minuto</p>
-          <h2 id="first-minute" className="mt-1 text-lg font-bold">Qual é o seu sonho?</h2>
+          <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-orange-200"><T>{"Seu primeiro minuto"}</T></p>
+          <h2 id="first-minute" className="mt-1 text-lg font-bold"><T>{"Qual é o seu sonho?"}</T></h2>
           <p className="mt-1 text-sm text-orange-50/90">Toque em um: a MIKA monta o plano, a primeira missão cabe no seu dia de hoje{" "}e, se for um sonho de dinheiro, já cria o cofrinho.</p>
           <ul className="mt-3 grid grid-cols-2 gap-2">
             {DREAMS.map(d => (
               <li key={d.slug}><Link href={`/journey?dream=${d.slug}`} className="flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-sm font-semibold hover:border-orange-300/60 hover:bg-orange-400/10"><span aria-hidden="true" className="text-lg">{d.emoji}</span><span className="min-w-0 leading-tight">{d.label}</span></Link></li>
             ))}
           </ul>
-          <Link href="/journey#journey-create" className="mt-3 inline-block text-xs text-orange-100 underline">Outro sonho? Escreva do seu jeito</Link>
+          <Link href="/journey#journey-create" className="mt-3 inline-block text-xs text-orange-100 underline"><T>{"Outro sonho? Escreva do seu jeito"}</T></Link>
         </section>
       )}
 
@@ -113,7 +115,7 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
         const doneCount = items.filter(i => i.done).length;
         return (
           <section aria-labelledby="start-title" className="rounded-2xl border border-orange-300/40 bg-orange-400/[0.08] p-4">
-            <div className="flex items-baseline justify-between gap-2"><h2 id="start-title" className="font-bold">Seus primeiros passos</h2><span className="text-xs text-orange-100">{doneCount} de 3</span></div>
+            <div className="flex items-baseline justify-between gap-2"><h2 id="start-title" className="font-bold"><T>{"Seus primeiros passos"}</T></h2><span className="text-xs text-orange-100">{doneCount} de 3</span></div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-orange-400 to-fuchsia-400" style={{ width: `${Math.max(6, doneCount * 33.4)}%` }} /></div>
             <ol className="mt-3 space-y-2">
               {items.map((i, n) => (
@@ -124,7 +126,7 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
                 </li>
               ))}
             </ol>
-            <button type="button" onClick={() => { try { localStorage.setItem("myryra_onboarding_done", "1"); } catch { /* ignore */ } setSteps({ ...steps, dismissed: true }); }} className="mt-3 text-xs text-slate-400 underline">Esconder</button>
+            <button type="button" onClick={() => { try { localStorage.setItem("myryra_onboarding_done", "1"); } catch { /* ignore */ } setSteps({ ...steps, dismissed: true }); }} className="mt-3 text-xs text-slate-400 underline"><T>{"Esconder"}</T></button>
           </section>
         );
       })()}
@@ -144,28 +146,28 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
               <p className="text-xs text-slate-400">{d.travel} min de trajeto + {d.margin} de folga</p>
               {d.checklist.length > 0 && <p className="mt-1 line-clamp-2 text-xs text-slate-300">Leve: {d.checklist.join(" · ")}</p>}
               <QuickTripActions title={d.title} location={d.location} />
-              <a href={`https://wa.me/?text=${enc(`Oi! Estou a caminho de "${d.title}", mas vou atrasar uns 15 minutos. Desculpe!`)}`} target="_blank" rel="noopener noreferrer" className="mt-2 text-xs text-amber-200 underline">⏰ Vou atrasar</a>
+              <a href={`https://wa.me/?text=${enc(`Oi! Estou a caminho de "${d.title}", mas vou atrasar uns 15 minutos. Desculpe!`)}`} target="_blank" rel="noopener noreferrer" className="mt-2 text-xs text-amber-200 underline"><T>{"⏰ Vou atrasar"}</T></a>
             </ShelfCard>
           ))}
           {today?.lessonsToday.map(l => (
             <ShelfCard key={l.id} href="/mika-professora" tone="emerald">
               <p className="text-[11px] uppercase tracking-wider text-emerald-200">Aula · {hhmm(l.scheduledAt)}</p>
               <h3 className="mt-1 line-clamp-2 font-semibold">{l.topic}</h3>
-              <span className="mt-auto pt-3 text-xs text-emerald-200">Começar →</span>
+              <span className="mt-auto pt-3 text-xs text-emerald-200"><T>{"Começar →"}</T></span>
             </ShelfCard>
           ))}
           {today && today.reviewsDue > 0 && (
             <ShelfCard href="/mika-professora" tone="emerald">
-              <p className="text-[11px] uppercase tracking-wider text-emerald-200">Revisão</p>
-              <h3 className="mt-1 font-semibold">{today.reviewsDue === 1 ? "1 revisão para hoje" : `${today.reviewsDue} revisões para hoje`}</h3>
-              <span className="mt-auto pt-3 text-xs text-emerald-200">Revisar →</span>
+              <p className="text-[11px] uppercase tracking-wider text-emerald-200"><T>{"Revisão"}</T></p>
+              <h3 className="mt-1 font-semibold">{today.reviewsDue === 1 ? t("1 revisão para hoje") : t("{n} revisões para hoje", { n: today.reviewsDue })}</h3>
+              <span className="mt-auto pt-3 text-xs text-emerald-200"><T>{"Revisar →"}</T></span>
             </ShelfCard>
           )}
           {today?.nextMissions.map(m => (
             <ShelfCard key={m.journeyId} href="/journey#journey-trail">
               <p className="truncate text-[11px] uppercase tracking-wider text-violet-200">🎯 {m.journeyTitle}</p>
               <h3 className="mt-1 line-clamp-3 font-semibold">{m.title}</h3>
-              <span className="mt-auto pt-3 text-xs text-violet-200">Fazer a missão →</span>
+              <span className="mt-auto pt-3 text-xs text-violet-200"><T>{"Fazer a missão →"}</T></span>
             </ShelfCard>
           ))}
         </Shelf>
@@ -178,7 +180,7 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
               <p className="text-[11px] uppercase tracking-wider text-violet-200">Amanhã · {hhmm(p.startsAt)}</p>
               <h3 className="mt-1 line-clamp-2 font-semibold">{p.title}</h3>
               <ul className="mt-2 space-y-0.5 text-xs text-slate-300">{p.checklist.slice(0, 4).map(i => <li key={i}>☐ {i}</li>)}</ul>
-              <a href={`https://wa.me/?text=${enc(`Olá! Confirmo minha presença em "${p.title}" amanhã às ${hhmm(p.startsAt)}.`)}`} target="_blank" rel="noopener noreferrer" className="mt-auto pt-3 text-xs font-semibold text-emerald-200">💬 Confirmar presença</a>
+              <a href={`https://wa.me/?text=${enc(`Olá! Confirmo minha presença em "${p.title}" amanhã às ${hhmm(p.startsAt)}.`)}`} target="_blank" rel="noopener noreferrer" className="mt-auto pt-3 text-xs font-semibold text-emerald-200"><T>{"💬 Confirmar presença"}</T></a>
             </ShelfCard>
           ))}
         </Shelf>
@@ -199,20 +201,20 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
       <DreamPiggy />
 
       {week && week.activeJourneys > 0 && (
-        <section aria-label="Sua semana" className="min-w-0">
-          <div className="mb-2 flex items-baseline justify-between"><h2 className="text-base font-bold">Sua semana</h2><Link href="/retrospectiva" className="text-xs font-semibold text-violet-200">Retrospectiva</Link></div>
+        <section aria-label={t("Sua semana")} className="min-w-0">
+          <div className="mb-2 flex items-baseline justify-between"><h2 className="text-base font-bold"><T>{"Sua semana"}</T></h2><Link href="/retrospectiva" className="text-xs font-semibold text-violet-200"><T>{"Retrospectiva"}</T></Link></div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[["Missões provadas", `${week.proved}`], ["Faltam", `${week.pending} missões`], ["Aulas", `${week.lessons}`], ["Revisões", `${week.reviews}`]].map(([k, v]) => (
-              <div key={k} className="rounded-xl border border-white/10 bg-white/[0.04] p-3"><p className="text-xs text-slate-400">{k}</p><p className="text-lg font-bold">{v}</p></div>
+            {[["Missões provadas", `${week.proved}`], ["Faltam", t("{n} missões", { n: week.pending })], ["Aulas", `${week.lessons}`], ["Revisões", `${week.reviews}`]].map(([k, v]) => (
+              <div key={k} className="rounded-xl border border-white/10 bg-white/[0.04] p-3"><p className="text-xs text-slate-400">{t(k)}</p><p className="text-lg font-bold">{v}</p></div>
             ))}
           </div>
-          {week.pending > 0 && <Link href="/journey#journey-tools" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">Montar minha próxima semana</Link>}
+          {week.pending > 0 && <Link href="/journey#journey-tools" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"Montar minha próxima semana"}</T></Link>}
         </section>
       )}
 
       <section id="avisos" aria-label="Avisos" className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <PushToggle compact />
-        {day && (!day.hasCity || !day.hasTravel) && <p className="mt-2 text-xs text-slate-400">{!day.hasCity ? "Diga sua cidade para ver o tempo do dia. " : ""}{!day.hasTravel ? "Informe quanto tempo costuma levar para a hora de sair ficar mais precisa. " : ""}<Link href="/meus-gostos" className="text-sky-200 underline">Ajustar em Meus gostos</Link></p>}
+        {day && (!day.hasCity || !day.hasTravel) && <p className="mt-2 text-xs text-slate-400">{!day.hasCity ? t("Diga sua cidade para ver o tempo do dia.") + " " : ""}{!day.hasTravel ? t("Informe quanto tempo costuma levar para a hora de sair ficar mais precisa.") + " " : ""}<Link href="/meus-gostos" className="text-sky-200 underline"><T>{"Ajustar em Meus gostos"}</T></Link></p>}
       </section>
     </div>
   );
