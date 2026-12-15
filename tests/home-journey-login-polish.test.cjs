@@ -43,7 +43,7 @@ test("captcha shows a loading state instead of an empty box", () => {
 
 test("mission errors appear as a dismissible toast", () => {
   const trail = read("src/app/journey/journey-trail.tsx");
-  assert.match(trail, /aria-label="Fechar aviso"/);
+  assert.match(trail, /aria-label=\{tx\("Fechar aviso"\)\}/);
   assert.match(trail, /friendlyJourneyError\(context, detail, response\.status\)/);
 });
 

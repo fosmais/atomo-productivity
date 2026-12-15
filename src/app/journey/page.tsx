@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -47,11 +48,11 @@ async function JourneyContent() {
             <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-fuchsia-500/20 blur-3xl" />
             <img src="/myka-transparente.png" alt="" className="relative h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
             <div className="relative min-w-0 flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-200">✦ Hoje na sua jornada</p>
-              <h1 className="mt-1 text-xl font-bold leading-tight sm:text-2xl">{firstName ? `Bora, ${firstName}!` : "Bora dar o próximo passo!"} <span className="text-violet-300">Um passo real por vez.</span></h1>
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-200"><T>{"✦ Hoje na sua jornada"}</T></p>
+              <h1 className="mt-1 text-xl font-bold leading-tight sm:text-2xl">{firstName ? `Bora, ${firstName}!` : "Bora dar o próximo passo!"} <span className="text-violet-300"><T>{"Um passo real por vez."}</T></span></h1>
               <div className="mt-3 flex flex-wrap gap-2">
-                <a href="#journey-trail" className="inline-flex min-h-10 items-center rounded-xl bg-violet-500 px-4 text-sm font-semibold text-white hover:bg-violet-400">Ver minha próxima missão ↓</a>
-                <a href="#journey-create-details" className="inline-flex min-h-10 items-center rounded-xl border border-violet-300/30 bg-white/5 px-4 text-sm font-semibold text-violet-100 hover:bg-white/10">＋ Nova jornada</a>
+                <a href="#journey-trail" className="inline-flex min-h-10 items-center rounded-xl bg-violet-500 px-4 text-sm font-semibold text-white hover:bg-violet-400"><T>{"Ver minha próxima missão ↓"}</T></a>
+                <a href="#journey-create-details" className="inline-flex min-h-10 items-center rounded-xl border border-violet-300/30 bg-white/5 px-4 text-sm font-semibold text-violet-100 hover:bg-white/10"><T>{"＋ Nova jornada"}</T></a>
               </div>
             </div>
           </header>
@@ -61,12 +62,12 @@ async function JourneyContent() {
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-12 h-48 w-48 rounded-full bg-indigo-500/20 blur-3xl" />
             <div className="relative grid items-center gap-5 md:grid-cols-[minmax(0,1fr)_200px]">
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-[.22em] text-violet-200">✦ Seu universo em evolução</p>
-                <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Grandes sonhos. <span className="text-violet-300">Pequenos passos reais.</span></h1>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">Crie uma jornada, acompanhe suas missões e avance no seu ritmo. A MIKA ajuda você a transformar objetivos em conquistas.</p>
+                <p className="text-[11px] font-bold uppercase tracking-[.22em] text-violet-200"><T>{"✦ Seu universo em evolução"}</T></p>
+                <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl"><T>{"Grandes sonhos."}</T> <span className="text-violet-300"><T>{"Pequenos passos reais."}</T></span></h1>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300"><T>{"Crie uma jornada, acompanhe suas missões e avance no seu ritmo. A MIKA ajuda você a transformar objetivos em conquistas."}</T></p>
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <a href="#journey-create" className="inline-flex min-h-11 items-center rounded-xl bg-violet-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 hover:bg-violet-400">＋ Criar jornada</a>
-                  <a href="#journey-trail" className="inline-flex min-h-11 items-center rounded-xl border border-violet-300/30 bg-white/5 px-5 text-sm font-semibold text-violet-100 hover:bg-white/10">Explorar minhas jornadas ↓</a>
+                  <a href="#journey-create" className="inline-flex min-h-11 items-center rounded-xl bg-violet-500 px-5 text-sm font-semibold text-white shadow-lg shadow-violet-950/40 hover:bg-violet-400"><T>{"＋ Criar jornada"}</T></a>
+                  <a href="#journey-trail" className="inline-flex min-h-11 items-center rounded-xl border border-violet-300/30 bg-white/5 px-5 text-sm font-semibold text-violet-100 hover:bg-white/10"><T>{"Explorar minhas jornadas ↓"}</T></a>
                 </div>
               </div>
               <div className="mx-auto flex h-40 w-40 items-center justify-center rounded-full border border-violet-400/40 bg-violet-950/40 shadow-[0_0_45px_rgba(139,92,246,.25)] sm:h-48 sm:w-48">
@@ -74,9 +75,9 @@ async function JourneyContent() {
               </div>
             </div>
             <div className="relative mt-6 grid grid-cols-3 gap-2 border-t border-violet-300/15 pt-5">
-              <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">✦</p><p className="mt-1 text-xs font-semibold text-white">Defina seu sonho</p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block">Escolha a direção</p></div>
-              <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">◇</p><p className="mt-1 text-xs font-semibold text-white">Cumpra missões</p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block">Um passo de cada vez</p></div>
-              <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">◎</p><p className="mt-1 text-xs font-semibold text-white">Veja sua evolução</p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block">Celebre conquistas</p></div>
+              <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">✦</p><p className="mt-1 text-xs font-semibold text-white"><T>{"Defina seu sonho"}</T></p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block"><T>{"Escolha a direção"}</T></p></div>
+              <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">◇</p><p className="mt-1 text-xs font-semibold text-white"><T>{"Cumpra missões"}</T></p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block"><T>{"Um passo de cada vez"}</T></p></div>
+              <div className="rounded-xl bg-white/5 p-3"><p className="text-lg text-violet-200">◎</p><p className="mt-1 text-xs font-semibold text-white"><T>{"Veja sua evolução"}</T></p><p className="mt-1 hidden text-[11px] text-slate-400 sm:block"><T>{"Celebre conquistas"}</T></p></div>
             </div>
           </header>
         )}
@@ -86,14 +87,14 @@ async function JourneyContent() {
         {(() => { const m = new Date().getUTCMonth(); return m === 11 || m === 0; })() && (
           <Link href="/retrospectiva" className="flex items-center gap-3 rounded-2xl border border-orange-300/40 bg-gradient-to-r from-fuchsia-700/40 to-orange-500/20 p-4 transition hover:from-fuchsia-700/60">
             <span aria-hidden="true" className="text-2xl">🎉</span>
-            <span className="min-w-0 flex-1"><strong className="block text-sm">Sua Retrospectiva está pronta</strong><span className="block text-xs text-violet-100">Veja seu ano provado e compartilhe.</span></span>
+            <span className="min-w-0 flex-1"><strong className="block text-sm"><T>{"Sua Retrospectiva está pronta"}</T></strong><span className="block text-xs text-violet-100"><T>{"Veja seu ano provado e compartilhe."}</T></span></span>
             <span aria-hidden="true">→</span>
           </Link>
         )}
         <section id="journey-trail" className="scroll-mt-6 space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300">Meu mapa de evolução</p><h2 className="mt-1 text-xl font-bold sm:text-2xl">Minhas jornadas</h2></div>
-            <a href={returning ? "#journey-create-details" : "#journey-create"} className="text-sm font-semibold text-violet-300 hover:text-violet-100">＋ Nova jornada</a>
+            <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300"><T>{"Meu mapa de evolução"}</T></p><h2 className="mt-1 text-xl font-bold sm:text-2xl"><T>{"Minhas jornadas"}</T></h2></div>
+            <a href={returning ? "#journey-create-details" : "#journey-create"} className="text-sm font-semibold text-violet-300 hover:text-violet-100"><T>{"＋ Nova jornada"}</T></a>
           </div>
           <JourneyTrail />
           <JourneyTrash />
@@ -103,18 +104,18 @@ async function JourneyContent() {
         {!returning && (
           <section id="journey-create" aria-labelledby="first-win-title" className="scroll-mt-6 space-y-4 rounded-[24px] border border-violet-400/30 bg-[#120f2a] p-4 sm:p-6">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-orange-300">Comece em 5 minutos</p>
-              <h2 id="first-win-title" className="mt-1 text-xl font-bold sm:text-2xl">Qual é o seu sonho?</h2>
-              <p className="mt-1 text-sm text-slate-300">Toque em um exemplo ou escreva o seu. A MIKA monta o plano e a primeira missão cabe no seu dia de hoje.</p>
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-orange-300"><T>{"Comece em 5 minutos"}</T></p>
+              <h2 id="first-win-title" className="mt-1 text-xl font-bold sm:text-2xl"><T>{"Qual é o seu sonho?"}</T></h2>
+              <p className="mt-1 text-sm text-slate-300"><T>{"Toque em um exemplo ou escreva o seu. A MIKA monta o plano e a primeira missão cabe no seu dia de hoje."}</T></p>
             </div>
             <GoalChips />
-            <Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link>
+            <Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block"><T>{"Vai prestar concurso?"}</T></strong><span className="block text-xs text-orange-100/80"><T>{"Envie o PDF do edital e a MIKA monta o plano até a data da prova."}</T></span></span><span aria-hidden="true">→</span></Link>
             <MikaJourneyPlanner />
           </section>
         )}
         {returning && <section id="journey-create-details" className="scroll-mt-24 rounded-2xl border border-violet-400/25 bg-[#15132c] p-4 sm:p-5">
-          <h2 className="text-base font-semibold text-violet-100">＋ Criar ou planejar uma nova jornada</h2>
-          <div className="mt-4 space-y-3"><Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block">Vai prestar concurso?</strong><span className="block text-xs text-orange-100/80">Envie o PDF do edital e a MIKA monta o plano até a data da prova.</span></span><span aria-hidden="true">→</span></Link><details className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><summary className="cursor-pointer text-sm font-semibold text-violet-100">✨ Sonhos do Brasil: jornadas prontas</summary><div className="mt-3"><GoalChips /></div></details><MikaJourneyPlanner /></div>
+          <h2 className="text-base font-semibold text-violet-100"><T>{"＋ Criar ou planejar uma nova jornada"}</T></h2>
+          <div className="mt-4 space-y-3"><Link href="/concurso" className="flex items-center gap-3 rounded-xl border border-orange-300/30 bg-orange-400/5 p-3 text-sm text-orange-100 hover:bg-orange-400/10"><span aria-hidden="true" className="text-xl">📄</span><span className="min-w-0 flex-1"><strong className="block"><T>{"Vai prestar concurso?"}</T></strong><span className="block text-xs text-orange-100/80"><T>{"Envie o PDF do edital e a MIKA monta o plano até a data da prova."}</T></span></span><span aria-hidden="true">→</span></Link><details className="rounded-xl border border-white/10 bg-white/[0.03] p-3"><summary className="cursor-pointer text-sm font-semibold text-violet-100"><T>{"✨ Sonhos do Brasil: jornadas prontas"}</T></summary><div className="mt-3"><GoalChips /></div></details><MikaJourneyPlanner /></div>
         </section>}
           </TabPanel>
         </PlanetTabs>
@@ -125,5 +126,5 @@ async function JourneyContent() {
 }
 
 export default function JourneyPage() {
-  return <Suspense fallback={<main className="min-h-screen bg-slate-950 p-6 text-slate-300">Carregando MYRYRA Journey...</main>}><JourneyContent /></Suspense>;
+  return <Suspense fallback={<main className="min-h-screen bg-slate-950 p-6 text-slate-300"><T>{"Carregando MYRYRA Journey..."}</T></main>}><JourneyContent /></Suspense>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import DecideCard from "./decide-card";
 import PriceWatchCard from "./price-watch";
 import Link from "next/link";
@@ -21,6 +22,7 @@ const enc = encodeURIComponent;
 
 /** Resolve: the MIKA prepares, you confirm. Nothing is booked or paid automatically. */
 export default function ResolveHub() {
+  const tx = useT();
   const [place, setPlace] = useState("");
   const [goingTo, setGoingTo] = useState("");
   const [city, setCity] = useState("");
@@ -56,7 +58,7 @@ export default function ResolveHub() {
 
       {tastes?.favorites && tastes.favorites.length > 0 && (
         <section aria-labelledby="fav-title">
-          <h2 id="fav-title" className="mb-2 px-1 text-sm font-semibold text-slate-200">💜 Seus lugares favoritos</h2>
+          <h2 id="fav-title" className="mb-2 px-1 text-sm font-semibold text-slate-200"><T>{"💜 Seus lugares favoritos"}</T></h2>
           <div className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-2">
             {tastes.favorites.slice(0, 8).map(f => (
               <div key={f.name} className="w-64 shrink-0 snap-start rounded-2xl border border-fuchsia-400/25 bg-fuchsia-950/20 p-3">
@@ -70,50 +72,50 @@ export default function ResolveHub() {
 
       <details className="group rounded-2xl border border-white/10 bg-white/[0.03]">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold text-slate-200">
-          <span>🧰 Prefere fazer você mesmo? <span className="font-normal text-slate-400">Ir a um lugar · Hotel · Onde comer</span></span>
+          <span><T>{"🧰 Prefere fazer você mesmo?"}</T> <span className="font-normal text-slate-400"><T>{"Ir a um lugar · Hotel · Onde comer"}</T></span></span>
           <span aria-hidden="true" className="transition group-open:rotate-180">⌄</span>
         </summary>
         <div className="space-y-4 p-3 pt-0">
         <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-          <h2 className="font-semibold">🚗 Ir a algum lugar</h2>
+          <h2 className="font-semibold"><T>{"🚗 Ir a algum lugar"}</T></h2>
           <form onSubmit={e => { e.preventDefault(); setGoingTo(place.trim()); }} className="mt-3 flex gap-2">
-            <input value={place} onChange={e => setPlace(e.target.value)} maxLength={160} placeholder="Endereço ou nome do lugar" aria-label="Para onde você vai?" className={input} />
-            <button type="submit" disabled={!place.trim()} className="shrink-0 rounded-xl bg-violet-600 px-4 text-sm font-semibold disabled:opacity-40">Ir</button>
+            <input value={place} onChange={e => setPlace(e.target.value)} maxLength={160} placeholder={tx("Endereço ou nome do lugar")} aria-label={tx("Para onde você vai?")} className={input} />
+            <button type="submit" disabled={!place.trim()} className="shrink-0 rounded-xl bg-violet-600 px-4 text-sm font-semibold disabled:opacity-40"><T>{"Ir"}</T></button>
           </form>
           {goingTo && <QuickTripActions title={goingTo} location={goingTo} />}
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-          <h2 className="font-semibold">🏨 Hospedagem</h2>
+          <h2 className="font-semibold"><T>{"🏨 Hospedagem"}</T></h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <input value={city} onChange={e => setCity(e.target.value)} maxLength={80} placeholder="Cidade" aria-label="Cidade da hospedagem" className={input + " sm:col-span-2"} />
-            <label className="text-xs text-slate-300">Entrada<input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} className={input + " mt-1"} /></label>
-            <label className="text-xs text-slate-300">Saída<input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)} className={input + " mt-1"} /></label>
-            <label className="text-xs text-slate-300">Pessoas<select value={guests} onChange={e => setGuests(Number(e.target.value))} className={input + " mt-1"}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+            <input value={city} onChange={e => setCity(e.target.value)} maxLength={80} placeholder="Cidade" aria-label={tx("Cidade da hospedagem")} className={input + " sm:col-span-2"} />
+            <label className="text-xs text-slate-300"><T>{"Entrada"}</T><input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)} className={input + " mt-1"} /></label>
+            <label className="text-xs text-slate-300"><T>{"Saída"}</T><input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)} className={input + " mt-1"} /></label>
+            <label className="text-xs text-slate-300"><T>{"Pessoas"}</T><select value={guests} onChange={e => setGuests(Number(e.target.value))} className={input + " mt-1"}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
           </div>
-          {!datesOk && <p role="alert" className="mt-2 text-xs text-rose-200">A saída precisa ser depois da entrada.</p>}
-          <a href={city.trim() && datesOk ? booking : undefined} aria-disabled={!city.trim() || !datesOk} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${city.trim() && datesOk ? "bg-sky-500 text-sky-950" : "pointer-events-none bg-white/10 text-slate-400"}`}>Ver hotéis disponíveis ↗</a>
+          {!datesOk && <p role="alert" className="mt-2 text-xs text-rose-200"><T>{"A saída precisa ser depois da entrada."}</T></p>}
+          <a href={city.trim() && datesOk ? booking : undefined} aria-disabled={!city.trim() || !datesOk} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${city.trim() && datesOk ? "bg-sky-500 text-sky-950" : "pointer-events-none bg-white/10 text-slate-400"}`}><T>{"Ver hotéis disponíveis ↗"}</T></a>
         </section>
 
         <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
-          <h2 className="font-semibold">🍽️ Onde comer</h2>
+          <h2 className="font-semibold"><T>{"🍽️ Onde comer"}</T></h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <input value={food} onChange={e => setFood(e.target.value)} maxLength={40} placeholder="Tipo de comida (ex.: japonesa)" aria-label="Tipo de comida" className={input} />
-            <input value={foodCity} onChange={e => setFoodCity(e.target.value)} maxLength={80} placeholder="Bairro ou cidade" aria-label="Bairro ou cidade" className={input} />
+            <input value={food} onChange={e => setFood(e.target.value)} maxLength={40} placeholder={tx("Tipo de comida (ex.: japonesa)")} aria-label={tx("Tipo de comida")} className={input} />
+            <input value={foodCity} onChange={e => setFoodCity(e.target.value)} maxLength={80} placeholder={tx("Bairro ou cidade")} aria-label={tx("Bairro ou cidade")} className={input} />
           </div>
           {tastes?.likes && tastes.likes.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{tastes.likes.slice(0, 6).map(l => <button key={l} type="button" onClick={() => setFood(l)} className={`rounded-full border px-3 py-1 text-xs ${food === l ? "border-amber-300 bg-amber-300/20 text-amber-100" : "border-white/15 text-slate-200 hover:bg-white/10"}`}>{l}</button>)}</div>}
-          <a href={foodCity.trim() ? restaurants : undefined} aria-disabled={!foodCity.trim()} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${foodCity.trim() ? "bg-amber-400 text-amber-950" : "pointer-events-none bg-white/10 text-slate-400"}`}>Ver restaurantes ↗</a>
+          <a href={foodCity.trim() ? restaurants : undefined} aria-disabled={!foodCity.trim()} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${foodCity.trim() ? "bg-amber-400 text-amber-950" : "pointer-events-none bg-white/10 text-slate-400"}`}><T>{"Ver restaurantes ↗"}</T></a>
         </section>
         </div>
       </details>
 
       <Link href="/meus-gostos" className="flex items-center gap-3 rounded-2xl border border-fuchsia-400/30 bg-fuchsia-950/20 p-4 hover:bg-fuchsia-900/30">
         <span aria-hidden="true" className="text-2xl">💜</span>
-        <span className="min-w-0 flex-1"><strong className="block text-sm">Meus gostos</strong><span className="block text-xs text-slate-300">Transporte, comida, orçamento e favoritos que a MIKA usa para resolver do seu jeito.</span></span>
+        <span className="min-w-0 flex-1"><strong className="block text-sm"><T>{"Meus gostos"}</T></strong><span className="block text-xs text-slate-300"><T>{"Transporte, comida, orçamento e favoritos que a MIKA usa para resolver do seu jeito."}</T></span></span>
         <span aria-hidden="true">→</span>
       </Link>
 
-      <p className="px-2 text-center text-xs text-slate-500">A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente. Em breve: MIKA no WhatsApp e reservas com parceiros.</p>
+      <p className="px-2 text-center text-xs text-slate-500"><T>{"A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente. Em breve: MIKA no WhatsApp e reservas com parceiros."}</T></p>
       </aside></TabPanel>
     </div>
     </PlanetTabs>

@@ -9,9 +9,9 @@ test("professora asks one question and folds settings and history", () => {
   assert.doesNotMatch(page, /Como você deseja aprender\?/);
   assert.match(page, /Ajustar nível, duração ou agendar/);
   // History is an Amazon-style shelf: one primary action, the rest folded.
-  assert.match(page, /<Shelf title=\{`Minhas aulas/);
+  assert.match(page, /<Shelf title=\{`\$\{tx\("Minhas aulas"\)\}/);
   assert.match(page, /Continuar aula →/);
-  assert.match(page, /<summary className="cursor-pointer text-slate-400">Agendar ou excluir<\/summary>/);
+  assert.match(page, /<summary className="cursor-pointer text-slate-400"><T>\{"Agendar ou excluir"\}<\/T><\/summary>/);
 });
 
 test("spaced repetition: scheduled on lesson creation, owner-only, via RPC", () => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { T } from "@/components/i18n";
+
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useVyraNavigation } from "./vyra-module-context";
 
@@ -92,7 +94,7 @@ export default function TaskPlanningCards({ tasks, today, intelligence, focus }:
             title={section.description}
             className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 ${active === section.id ? "border-violet-400 bg-violet-500/20 text-white" : "border-white/10 text-slate-300 hover:border-violet-400/40 hover:text-white"}`}
           >
-            <span aria-hidden="true" className="mr-1 text-violet-300">{section.icon}</span>{section.title}
+            <span aria-hidden="true" className="mr-1 text-violet-300">{section.icon}</span><T>{section.title}</T>
           </button>
         ))}
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { saveCloudEvent } from "@/lib/event-cloud";
@@ -29,6 +30,7 @@ const when = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "Amer
 
 /** "Peça à MIKA": natural-language request → plan with ready-to-tap actions. The person confirms everything. */
 export default function AskMika({ initial = "", compact = false, autoAsk = false }: { initial?: string; compact?: boolean; autoAsk?: boolean }) {
+  const tx = useT();
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -83,20 +85,20 @@ export default function AskMika({ initial = "", compact = false, autoAsk = false
   return (
     <section aria-labelledby="ask-mika-title" className={compact ? "rounded-2xl border border-violet-400/30 bg-[#0b1124] p-3" : "rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-950/60 to-[#0b1124] p-5"}>
       {compact ? <p id="ask-mika-title" className="text-xs font-semibold uppercase tracking-wider text-violet-200">⚡ Resolve · {busy ? "preparando..." : "seu plano"}</p> : <>
-      <h2 id="ask-mika-title" className="text-lg font-bold">✦ Peça à MIKA</h2>
-      <p className="mt-1 text-sm text-slate-300">Diga o que precisa resolver. A MIKA monta o plano com seus gostos e deixa tudo a um toque: restaurantes, hotel, Uber, mensagem e agenda.</p>
+      <h2 id="ask-mika-title" className="text-lg font-bold"><T>{"✦ Peça à MIKA"}</T></h2>
+      <p className="mt-1 text-sm text-slate-300"><T>{"Diga o que precisa resolver. A MIKA monta o plano com seus gostos e deixa tudo a um toque: restaurantes, hotel, Uber, mensagem e agenda."}</T></p>
       <form onSubmit={e => { e.preventDefault(); void ask(text); }} className="mt-3 space-y-2">
-        <textarea value={text} onChange={e => setText(e.target.value)} maxLength={500} rows={2} aria-label="O que você precisa resolver?" placeholder="Ex.: jantar sexta às 20h com minha esposa, algo italiano perto de casa"
+        <textarea value={text} onChange={e => setText(e.target.value)} maxLength={500} rows={2} aria-label={tx("O que você precisa resolver?")} placeholder={tx("Ex.: jantar sexta às 20h com minha esposa, algo italiano perto de casa")}
           className="w-full rounded-xl border border-white/15 bg-slate-950 p-3 text-sm text-white placeholder:text-slate-500" />
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={busy || text.trim().length < 4} className="min-h-11 rounded-xl bg-violet-600 px-5 text-sm font-semibold hover:bg-violet-500 disabled:opacity-40">{busy ? "Preparando..." : "Resolver"}</button>
+          <button type="submit" disabled={busy || text.trim().length < 4} className="min-h-11 rounded-xl bg-violet-600 px-5 text-sm font-semibold hover:bg-violet-500 disabled:opacity-40"><T>{busy ? "Preparando..." : "Resolver"}</T></button>
           <button type="button" onClick={toggleLocation} aria-pressed={locationOn} className={`min-h-11 rounded-xl border px-3 text-xs font-semibold ${locationOn ? "border-emerald-400/60 bg-emerald-500/10 text-emerald-100" : "border-white/15 text-slate-200 hover:bg-white/10"}`}>📍 {locationOn ? "Usando sua localização" : "Usar minha localização"}</button>
           {!plan && !busy && EXAMPLES.slice(0, 3).map(x => <button key={x} type="button" onClick={() => { setText(x); void ask(x); }} className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-slate-200 hover:bg-white/10">{x}</button>)}
         </div>
       </form>
       </>}
-      {locationNote && <p role="status" className="mt-2 text-xs text-amber-200">{locationNote} <Link href="/meus-gostos" className="underline">Meus gostos</Link></p>}
-      {error && <p role="alert" className="mt-3 text-sm text-rose-200">{error}{/limite|interações/i.test(error) && <> <Link href="/planos" className="underline">Ver planos</Link></>}</p>}
+      {locationNote && <p role="status" className="mt-2 text-xs text-amber-200">{locationNote} <Link href="/meus-gostos" className="underline"><T>{"Meus gostos"}</T></Link></p>}
+      {error && <p role="alert" className="mt-3 text-sm text-rose-200">{error}{/limite|interações/i.test(error) && <> <Link href="/planos" className="underline"><T>{"Ver planos"}</T></Link></>}</p>}
       {plan && (() => {
         const quick = plan.actions.map((a, i) => ({ a, i })).filter((x): x is { a: LinkAction; i: number } => x.a.kind !== "calendar" && !("places" in x.a && x.a.places?.length));
         const groups = plan.actions.map((a, i) => ({ a, i })).filter((x): x is { a: LinkAction; i: number } => x.a.kind !== "calendar" && "places" in x.a && Boolean(x.a.places?.length));
@@ -126,7 +128,7 @@ export default function AskMika({ initial = "", compact = false, autoAsk = false
               <section key={i} aria-label={a.label}>
                 <div className="mb-2 flex items-baseline justify-between gap-2">
                   <h3 className="text-sm font-semibold">{ICON[a.kind]} {a.label}</h3>
-                  <a href={a.href} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs text-violet-200 underline">Ver todos no mapa</a>
+                  <a href={a.href} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs text-violet-200 underline"><T>{"Ver todos no mapa"}</T></a>
                 </div>
                 <div className={`${compact ? "-mx-3 px-3" : "-mx-5 px-5"} flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2`}>
                   {a.places!.map((p, idx) => {
@@ -139,10 +141,10 @@ export default function AskMika({ initial = "", compact = false, autoAsk = false
                           {p.price && <> · {"$".repeat(p.price)}</>}
                           {p.distanceKm != null && <> · {p.distanceKm < 1 ? `${Math.round(p.distanceKm * 1000)} m` : `${p.distanceKm.toFixed(1).replace(".", ",")} km`}</>}
                         </p>
-                        {p.openNow !== null && <p className={`mt-0.5 text-xs ${p.openNow ? "text-emerald-300" : "text-rose-300"}`}>{p.openNow ? "Aberto agora" : "Fechado agora"}</p>}
+                        {p.openNow !== null && <p className={`mt-0.5 text-xs ${p.openNow ? "text-emerald-300" : "text-rose-300"}`}><T>{p.openNow ? "Aberto agora" : "Fechado agora"}</T></p>}
                         {p.address && <p className="mt-1 truncate text-[11px] text-slate-500">{p.address}</p>}
                         <div className="mt-auto flex items-center gap-2 pt-3">
-                          <button type="button" onClick={() => setChosen(on ? null : { a: i, p: idx })} aria-pressed={on} className={`min-h-10 flex-1 rounded-xl text-xs font-semibold ${on ? "bg-emerald-500 text-emerald-950" : "bg-violet-600 text-white hover:bg-violet-500"}`}>{on ? "✓ Escolhido" : "Escolher"}</button>
+                          <button type="button" onClick={() => setChosen(on ? null : { a: i, p: idx })} aria-pressed={on} className={`min-h-10 flex-1 rounded-xl text-xs font-semibold ${on ? "bg-emerald-500 text-emerald-950" : "bg-violet-600 text-white hover:bg-violet-500"}`}><T>{on ? "✓ Escolhido" : "Escolher"}</T></button>
                           <a href={p.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${p.name} no mapa`} className="grid min-h-10 min-w-10 place-items-center rounded-xl border border-white/15 hover:bg-white/10">🗺️</a>
                           {p.phone && <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} aria-label={`Ligar para ${p.name}`} className="grid min-h-10 min-w-10 place-items-center rounded-xl border border-white/15 hover:bg-white/10">📞</a>}
                         </div>
@@ -150,25 +152,25 @@ export default function AskMika({ initial = "", compact = false, autoAsk = false
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-slate-500">Lugares e avaliações: Google Maps</p>
+                <p className="text-[11px] text-slate-500"><T>{"Lugares e avaliações: Google Maps"}</T></p>
               </section>
             ))}
 
             {pick && (
-              <section aria-label="Sua escolha" className="rounded-2xl border border-emerald-400/50 bg-emerald-500/[0.08] p-4">
-                <p className="text-xs uppercase tracking-[.15em] text-emerald-200">Sua escolha</p>
+              <section aria-label={tx("Sua escolha")} className="rounded-2xl border border-emerald-400/50 bg-emerald-500/[0.08] p-4">
+                <p className="text-xs uppercase tracking-[.15em] text-emerald-200"><T>{"Sua escolha"}</T></p>
                 <h3 className="mt-0.5 font-semibold">{pick.name}</h3>
                 {calendar && <p className="text-xs text-slate-300">{when(calendar.event.startsAt)}</p>}
                 <div className="mt-3 grid grid-cols-2 gap-2 text-sm font-semibold">
                   {calendar && (saved.pick === "done"
-                    ? <p className="col-span-2 rounded-xl bg-emerald-500/20 p-3 text-center text-xs text-emerald-100">Na agenda ✓ Ele aparece em Organiza → Agenda, e no dia a MIKA avisa a hora de sair. <Link href="/dashboard#vyra-calendar" className="underline">Ver na agenda</Link></p>
-                    : <button type="button" disabled={saved.pick === "saving"} onClick={() => void addToAgenda("pick", { ...calendar.event, title: `${calendar.event.title} — ${pick.name}`.slice(0, 120), location: pick.address ?? pick.name })} className="col-span-2 min-h-12 rounded-xl bg-emerald-500 text-emerald-950 disabled:opacity-50">{saved.pick === "saving" ? "Agendando..." : "📅 Agendar aqui"}</button>)}
-                  <a href={pick.uberUrl} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10">🚗 Uber</a>
-                  {pick.phone ? <a href={`tel:${pick.phone.replace(/[^\d+]/g, "")}`} className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10">📞 Reservar</a>
-                    : <a href={pick.mapsUrl} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10">🗺️ Mapa</a>}
-                  <a href={inviteHref(pick)} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10">💬 Convidar</a>
-                  {pick.website ? <a href={pick.website} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10">🌐 Site</a>
-                    : <a href={pick.mapsUrl} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10">🗺️ Mapa</a>}
+                    ? <p className="col-span-2 rounded-xl bg-emerald-500/20 p-3 text-center text-xs text-emerald-100"><T>{"Na agenda ✓ Ele aparece em Organiza → Agenda, e no dia a MIKA avisa a hora de sair."}</T> <Link href="/dashboard#vyra-calendar" className="underline"><T>{"Ver na agenda"}</T></Link></p>
+                    : <button type="button" disabled={saved.pick === "saving"} onClick={() => void addToAgenda("pick", { ...calendar.event, title: `${calendar.event.title} — ${pick.name}`.slice(0, 120), location: pick.address ?? pick.name })} className="col-span-2 min-h-12 rounded-xl bg-emerald-500 text-emerald-950 disabled:opacity-50"><T>{saved.pick === "saving" ? "Agendando..." : "📅 Agendar aqui"}</T></button>)}
+                  <a href={pick.uberUrl} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10"><T>{"🚗 Uber"}</T></a>
+                  {pick.phone ? <a href={`tel:${pick.phone.replace(/[^\d+]/g, "")}`} className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10"><T>{"📞 Reservar"}</T></a>
+                    : <a href={pick.mapsUrl} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10"><T>{"🗺️ Mapa"}</T></a>}
+                  <a href={inviteHref(pick)} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10"><T>{"💬 Convidar"}</T></a>
+                  {pick.website ? <a href={pick.website} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10"><T>{"🌐 Site"}</T></a>
+                    : <a href={pick.mapsUrl} target="_blank" rel="noopener noreferrer" className="grid min-h-12 place-items-center rounded-xl border border-white/15 hover:bg-white/10"><T>{"🗺️ Mapa"}</T></a>}
                 </div>
                 {saved.pick && saved.pick !== "done" && saved.pick !== "saving" && <p role="alert" className="mt-2 text-xs text-rose-200">{saved.pick}</p>}
                 {saved.pick === "done" && calendar && <AddToPhone events={[{ ...calendar.event, title: `${calendar.event.title} — ${pick.name}`.slice(0, 120), location: pick.address ?? pick.name }]} />}
@@ -178,14 +180,14 @@ export default function AskMika({ initial = "", compact = false, autoAsk = false
             {calendar && !groups.length && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-400/40 bg-emerald-500/[0.07] p-3">
                 <div><p className="text-sm font-semibold">📅 {calendar.event.title}</p><p className="text-xs text-slate-300">{when(calendar.event.startsAt)}{calendar.event.location ? ` · ${calendar.event.location}` : ""}</p></div>
-                {saved.cal === "done" ? <p className="text-xs text-emerald-200">Na agenda ✓ <Link href="/dashboard#vyra-calendar" className="underline">Ver na agenda</Link></p>
-                  : <button type="button" disabled={saved.cal === "saving"} onClick={() => void addToAgenda("cal", calendar.event)} className="min-h-10 rounded-xl bg-emerald-500 px-4 text-xs font-semibold text-emerald-950 disabled:opacity-50">{saved.cal === "saving" ? "Adicionando..." : "Adicionar à agenda"}</button>}
+                {saved.cal === "done" ? <p className="text-xs text-emerald-200"><T>{"Na agenda ✓"}</T> <Link href="/dashboard#vyra-calendar" className="underline"><T>{"Ver na agenda"}</T></Link></p>
+                  : <button type="button" disabled={saved.cal === "saving"} onClick={() => void addToAgenda("cal", calendar.event)} className="min-h-10 rounded-xl bg-emerald-500 px-4 text-xs font-semibold text-emerald-950 disabled:opacity-50"><T>{saved.cal === "saving" ? "Adicionando..." : "Adicionar à agenda"}</T></button>}
                 {saved.cal === "done" && <div className="w-full"><AddToPhone events={[calendar.event]} /></div>}
               </div>
             )}
             {calendar && groups.length > 0 && !pick && <p className="text-xs text-slate-400">Escolha um lugar para agendar {when(calendar.event.startsAt)} com o endereço certo.</p>}
 
-            <p className="text-[11px] text-slate-500">A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente.</p>
+            <p className="text-[11px] text-slate-500"><T>{"A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente."}</T></p>
           </div>
         );
       })()}

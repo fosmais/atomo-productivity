@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import GoogleTasksImport from "./google-tasks-import";
 import SettingsCards from "./settings-cards";
@@ -83,7 +84,7 @@ async function DashboardContent() {
       <VyraWorkspace>
       <VyraModule id="legacy-home">
         <details className="mt-2 rounded-2xl border border-white/10 bg-slate-900/50 p-3">
-          <summary className="cursor-pointer text-sm font-medium text-violet-200">Planejamento avançado com a MIKA</summary>
+          <summary className="cursor-pointer text-sm font-medium text-violet-200"><T>{"Planejamento avançado com a MIKA"}</T></summary>
           <div className="mt-3"><MikaResolveMyDay /></div>
         </details>
       </VyraModule>
@@ -105,11 +106,11 @@ async function DashboardContent() {
               <div className="flex flex-wrap items-center gap-3">
                 <img src="/myka-transparente.png" alt="MIKA" className="h-12 w-12 shrink-0 object-contain" />
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300">MIKA · Assistente pessoal</p>
-                  <h3 className="mt-1 text-xl font-semibold tracking-tight text-white">Sua próxima ideia começa aqui.</h3>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-violet-300"><T>{"MIKA · Assistente pessoal"}</T></p>
+                  <h3 className="mt-1 text-xl font-semibold tracking-tight text-white"><T>{"Sua próxima ideia começa aqui."}</T></h3>
                 </div>
               </div>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300">Converse naturalmente sobre prioridades, compromissos e objetivos. A MIKA ajuda você a organizar o que importa.</p>
+              <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300"><T>{"Converse naturalmente sobre prioridades, compromissos e objetivos. A MIKA ajuda você a organizar o que importa."}</T></p>
             </div>
             <section className="min-w-0 rounded-2xl border border-white/15 bg-slate-900/75 p-3 sm:p-5" aria-label="Conversa com a MIKA">
               <CopilotChat />
@@ -211,8 +212,8 @@ async function DashboardContent() {
       >
         <SettingsCards
           appearance={null}
-          security={<FeatureAccordion id="mfa" title="Segurança da conta" description="Senha e autenticação em dois fatores" userId={user.id}><div className="space-y-4"><MfaSettings /><ChangePassword /><Link href="/excluir-conta" className="inline-block text-sm text-rose-200 underline">Excluir minha conta</Link></div></FeatureAccordion>}
-          integrations={<FeatureAccordion id="external-integrations" title="Google Agenda e Google Tasks" description="Conecte sua conta Google para ver seus compromissos aqui, enviar tarefas para a agenda e trazer suas listas do Google Tasks." userId={user.id}><div className="min-w-0 space-y-4"><GoogleCalendarSettings /><GoogleTasksImport /><p className="text-xs text-slate-400">Usa Outlook ou iPhone? Assine a sua agenda MYRYRA no calendário do celular em <a href="/dashboard#calendar-feed-title" className="underline">Agenda › No celular</a>. Ela atualiza sozinha.</p></div></FeatureAccordion>}
+          security={<FeatureAccordion id="mfa" title="Segurança da conta" description="Senha e autenticação em dois fatores" userId={user.id}><div className="space-y-4"><MfaSettings /><ChangePassword /><Link href="/excluir-conta" className="inline-block text-sm text-rose-200 underline"><T>{"Excluir minha conta"}</T></Link></div></FeatureAccordion>}
+          integrations={<FeatureAccordion id="external-integrations" title="Google Agenda e Google Tasks" description="Conecte sua conta Google para ver seus compromissos aqui, enviar tarefas para a agenda e trazer suas listas do Google Tasks." userId={user.id}><div className="min-w-0 space-y-4"><GoogleCalendarSettings /><GoogleTasksImport /><p className="text-xs text-slate-400"><T>{"Usa Outlook ou iPhone? Assine a sua agenda MYRYRA no calendário do celular em"}</T> <a href="/dashboard#calendar-feed-title" className="underline"><T>{"Agenda › No celular"}</T></a><T>{". Ela atualiza sozinha."}</T></p></div></FeatureAccordion>}
           data={<div className="space-y-3">
             <FeatureAccordion id="trash" title="Lixeira" description="Recupere tarefas e compromissos excluídos" userId={user.id}><MyryraTrash /></FeatureAccordion>
             <FeatureAccordion id="feedback" title="Feedback" description="Sugestões e relatos sobre a plataforma" userId={user.id}><BetaFeedback /></FeatureAccordion>
@@ -241,7 +242,7 @@ export default function DashboardPage() {
       <Suspense
         fallback={
           <div className="mx-auto max-w-4xl text-slate-300">
-            Carregando seu painel...
+            <T>{"Carregando seu painel..."}</T>
           </div>
         }
       >
