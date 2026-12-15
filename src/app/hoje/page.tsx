@@ -9,6 +9,7 @@ import MikaHelpDesk from "@/components/mika-help-desk";
 import ReferralClaimer from "@/components/referral-claimer";
 import { PAGE_WIDTH } from "@/components/planet-header";
 import HomeShelves from "./home-shelves";
+import CaptureBar from "@/components/capture-bar";
 
 async function HomeContent() {
   await connection();
@@ -26,6 +27,7 @@ async function HomeContent() {
       <ReferralClaimer />
       <div className={PAGE_WIDTH}>
         <div className="flex justify-end lg:hidden"><LanguageSwitch /></div>
+        <div className="mt-2 lg:mt-4"><CaptureBar /></div>
         <HomeShelves firstName={firstName} hasJourneys={(count ?? 0) > 0} />
       </div>
       <MikaHelpDesk page="Você (início)" />

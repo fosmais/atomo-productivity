@@ -21,6 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/app-icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
+      { name: "Anotar", url: "/hoje?anotar=1", description: "Anote e pronto: tarefa, compromisso ou ideia" },
       { name: "Hoje", url: "/hoje", description: "Seu dia com a MIKA" },
       { name: "Planeja", url: "/journey", description: "Seus sonhos e missões" },
       { name: "Ensina", url: "/mika-professora", description: "Aprender com a MIKA" },
