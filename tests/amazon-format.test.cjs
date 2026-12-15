@@ -13,7 +13,10 @@ test("Planeja, Ensina and Resolve show one section at a time, like Organiza", ()
   assert.ok(read("src/components/planet-tabs.tsx").includes("anchors"));
   assert.ok(read("src/app/journey/page.tsx").includes('<PlanetTabs label="Seções do Planeja"'));
   assert.ok(read("src/app/mika-professora/page.tsx").includes('<PlanetTabs label="Seções do Ensina" tabs={tabs} mobileOnly>'));
-  assert.ok(read("src/app/resolve/resolve-hub.tsx").includes('<PlanetTabs label="Seções do Resolve"'));
+  // Resolve went further: a single "Peça à MIKA" and everything else folded under "Mais ferramentas".
+  const hub = read("src/app/resolve/resolve-hub.tsx");
+  assert.ok(hub.indexOf("<AskMika") < hub.indexOf("🧰 Mais ferramentas"));
+  assert.ok(!hub.includes("PlanetTabs"));
 });
 
 test("shelves always open at the first card; Organiza opens on Início with shortcuts", () => {
