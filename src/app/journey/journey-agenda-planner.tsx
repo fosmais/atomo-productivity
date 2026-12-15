@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import { useState } from "react";
 
 type ProposalItem = { missionId: string; title: string; startsAt: string; endsAt: string };
@@ -23,6 +24,7 @@ function formatSlot(item: ProposalItem, timeZone?: string) {
 
 // "Meta → Agenda em 1 toque": the MIKA proposes, the user approves, then we book.
 export default function JourneyAgendaPlanner({ journeyId }: { journeyId: string }) {
+  const tx = useT();
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<"propose" | "book" | null>(null);
@@ -70,11 +72,11 @@ export default function JourneyAgendaPlanner({ journeyId }: { journeyId: string 
   const resultFor = (id: string) => results?.find(r => r.missionId === id);
 
   return (
-    <section aria-label="Colocar missões na agenda" className="mt-5 rounded-2xl border border-violet-400/30 bg-violet-950/40 p-4">
+    <section aria-label={tx("Colocar missões na agenda")} className="mt-5 rounded-2xl border border-violet-400/30 bg-violet-950/40 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-white">Meta → Agenda em 1 toque</p>
-          <p className="text-xs text-violet-200">A MIKA encontra um horário livre por dia para cada missão. Nada é marcado sem a sua confirmação.</p>
+          <p className="text-sm font-semibold text-white"><T>{"Meta → Agenda em 1 toque"}</T></p>
+          <p className="text-xs text-violet-200"><T>{"A MIKA encontra um horário livre por dia para cada missão. Nada é marcado sem a sua confirmação."}</T></p>
         </div>
         <button type="button" disabled={!!busy} onClick={() => void propose()} className="rounded-lg bg-violet-600 px-4 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
           {busy === "propose" ? "Procurando horários..." : proposal ? "Gerar nova proposta" : "Colocar na minha agenda"}
@@ -114,7 +116,7 @@ export default function JourneyAgendaPlanner({ journeyId }: { journeyId: string 
             : `Sem horário livre para ${proposal.unscheduled.length} ${proposal.unscheduled.length === 1 ? "missão" : "missões"} nos próximos ${proposal.horizonDays} dias. Gere uma nova proposta depois de agendar estas.`}
         </p>
       )}
-      {message && <p role="status" className="mt-3 text-xs text-violet-100">{message}</p>}
+      {message && <p role="status" className="mt-3 text-xs text-violet-100"><T>{message}</T></p>}
     </section>
   );
 }

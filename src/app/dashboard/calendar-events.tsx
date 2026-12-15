@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import { useEffect, useState } from "react";
 import QuickTripActions from "@/components/quick-trip-actions";
 import { createClient } from "@/lib/supabase/client";
@@ -30,6 +31,7 @@ type GoogleCalendarEvent = {
   htmlLink: string | null;
 };
 export default function CalendarEvents() {
+  const tx = useT();
   const { navigateTo } = useVyraNavigation();
   const [agentActionByEvent, setAgentActionByEvent] = useState<Record<string, { id: string; status: string }>>({});
   const [agentBusyEvent, setAgentBusyEvent] = useState<string | null>(null);
@@ -615,31 +617,31 @@ export default function CalendarEvents() {
   return (
     <section className="min-w-0 space-y-4 text-white">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-400">Eventos e tarefas MYRYRA + Google, em uma única visão.</p>
+        <p className="text-sm text-slate-400"><T>{"Eventos e tarefas MYRYRA + Google, em uma única visão."}</T></p>
 
       </div>
 
       {tasksError && <p role="status" className="mt-3 text-xs text-amber-300">{tasksError}</p>}
-      <div className="rounded-2xl border border-white/15 bg-slate-900/75 p-3 sm:p-5" aria-label="Smart Calendar">
+      <div className="rounded-2xl border border-white/15 bg-slate-900/75 p-3 sm:p-5" aria-label={tx("Smart Calendar")}>
         <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wider text-violet-300 sm:text-xs">Smart Calendar · Beta</p><h3 className="mt-1 text-sm font-semibold capitalize sm:text-lg">{calendarPeriod}</h3></div>
-          <button type="button" onClick={() => setShowForm(true)} aria-haspopup="dialog" className="min-h-10 shrink-0 rounded-xl bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-500 sm:text-sm">+ Novo compromisso</button>
+          <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wider text-violet-300 sm:text-xs"><T>{"Smart Calendar · Beta"}</T></p><h3 className="mt-1 text-sm font-semibold capitalize sm:text-lg">{calendarPeriod}</h3></div>
+          <button type="button" onClick={() => setShowForm(true)} aria-haspopup="dialog" className="min-h-10 shrink-0 rounded-xl bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-500 sm:text-sm"><T>{"+ Novo compromisso"}</T></button>
           </div>
           <div className="flex w-full gap-1.5 sm:w-auto sm:gap-2">
-            {(["day", "week", "month"] as const).map((view) => <button key={view} type="button" aria-pressed={calendarView === view} onClick={() => { setCalendarView(view); setCalendarOffset(0); setSelectedDay(null); }} className={`min-h-9 flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:flex-none sm:px-3 sm:py-2 ${calendarView === view ? "bg-violet-500 text-white" : "border border-white/10 text-slate-300 hover:bg-white/10"}`}>{view === "day" ? "Dia" : view === "week" ? "Semana" : "Mês"}</button>)}
+            {(["day", "week", "month"] as const).map((view) => <button key={view} type="button" aria-pressed={calendarView === view} onClick={() => { setCalendarView(view); setCalendarOffset(0); setSelectedDay(null); }} className={`min-h-9 flex-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition sm:flex-none sm:px-3 sm:py-2 ${calendarView === view ? "bg-violet-500 text-white" : "border border-white/10 text-slate-300 hover:bg-white/10"}`}><T>{view === "day" ? "Dia" : view === "week" ? "Semana" : "Mês"}</T></button>)}
           </div>
         </div>
-        <label className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-300 sm:mt-3"><span className="sr-only sm:not-sr-only">Categorias</span><span aria-hidden="true" className="sm:hidden">Categoria</span><select aria-label="Filtrar eventos MYRYRA no calendário por categoria" value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value as EventCategory | "all"); setShowAllLocal(false); }} className="rounded-lg border border-white/15 bg-slate-800 px-2 py-1.5 text-white"><option value="all">Todos</option>{Object.entries(EVENT_CATEGORIES).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}</select><span className="hidden text-slate-500 sm:inline">Tarefas e Google Calendar não são filtrados</span></label>
-        <button type="button" onClick={() => setShowCategoryLegend((value) => !value)} aria-expanded={showCategoryLegend} className="mt-2 text-xs font-medium text-violet-300 underline underline-offset-4">{showCategoryLegend ? "Ocultar legenda" : "Mostrar legenda de categorias"}</button>
+        <label className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-300 sm:mt-3"><span className="sr-only sm:not-sr-only"><T>{"Categorias"}</T></span><span aria-hidden="true" className="sm:hidden"><T>{"Categoria"}</T></span><select aria-label={tx("Filtrar eventos MYRYRA no calendário por categoria")} value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value as EventCategory | "all"); setShowAllLocal(false); }} className="rounded-lg border border-white/15 bg-slate-800 px-2 py-1.5 text-white"><option value="all"><T>{"Todos"}</T></option>{Object.entries(EVENT_CATEGORIES).map(([id, item]) => <option key={id} value={id}><T>{item.label}</T></option>)}</select><span className="hidden text-slate-500 sm:inline"><T>{"Tarefas e Google Calendar não são filtrados"}</T></span></label>
+        <button type="button" onClick={() => setShowCategoryLegend((value) => !value)} aria-expanded={showCategoryLegend} className="mt-2 text-xs font-medium text-violet-300 underline underline-offset-4"><T>{showCategoryLegend ? "Ocultar legenda" : "Mostrar legenda de categorias"}</T></button>
         {showCategoryLegend && <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
           {Object.entries(EVENT_CATEGORIES).map(([id, item]) => <button key={id} type="button" aria-pressed={categoryFilter === id} onClick={() => setCategoryFilter(id as EventCategory)} className={`flex items-center gap-2 rounded-lg border p-2 text-left text-xs ${categoryFilter === id ? "border-violet-400 bg-violet-500/15" : "border-white/10"}`}><span className="h-7 w-1 rounded-full" style={{backgroundColor:item.color}}/><span className="min-w-0"><span className="block font-semibold">{({work:"💼",family:"👨‍👩‍👧",leisure:"🌴",health:"❤️",personal:"✨",study:"📚"} as Record<string,string>)[id]} {item.label}</span><span className="block text-[11px] text-slate-400">{({work:"Reuniões e projetos",family:"Compromissos familiares",leisure:"Passeios e diversão",health:"Consultas e exercícios",personal:"Assuntos particulares",study:"Cursos e aprendizado"} as Record<string,string>)[id]}</span></span></button>)}
         </div>}
         <div className="mt-2 flex items-center gap-1.5 sm:mt-3 sm:gap-2">
-          <button type="button" onClick={() => setCalendarOffset((n) => n - 1)} aria-label="Período anterior" className="rounded-lg border border-white/10 px-3 py-1.5 hover:bg-white/10">‹</button>
-          <button type="button" onClick={() => { setCalendarOffset(0); setSelectedDay(null); }} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs hover:bg-white/10">Hoje</button>
-          <button type="button" onClick={() => setCalendarOffset((n) => n + 1)} aria-label="Próximo período" className="rounded-lg border border-white/10 px-3 py-1.5 hover:bg-white/10">›</button>
-          <span className="ml-auto hidden text-xs text-slate-400 sm:inline">Eventos + tarefas MYRYRA + Google</span>
+          <button type="button" onClick={() => setCalendarOffset((n) => n - 1)} aria-label={tx("Período anterior")} className="rounded-lg border border-white/10 px-3 py-1.5 hover:bg-white/10">‹</button>
+          <button type="button" onClick={() => { setCalendarOffset(0); setSelectedDay(null); }} className="rounded-lg border border-white/10 px-3 py-1.5 text-xs hover:bg-white/10"><T>{"Hoje"}</T></button>
+          <button type="button" onClick={() => setCalendarOffset((n) => n + 1)} aria-label={tx("Próximo período")} className="rounded-lg border border-white/10 px-3 py-1.5 hover:bg-white/10">›</button>
+          <span className="ml-auto hidden text-xs text-slate-400 sm:inline"><T>{"Eventos + tarefas MYRYRA + Google"}</T></span>
         </div>
         <div className={`mt-3 grid gap-1.5 sm:mt-4 sm:gap-2 ${calendarView === "day" ? "grid-cols-1" : calendarView === "week" ? "grid-cols-2 md:grid-cols-7" : "grid-cols-3 sm:grid-cols-5 lg:grid-cols-7"}`}>
           {calendarDays.map(({ key, date, items }) => <button key={key} type="button" onClick={() => { setSelectedDay(key); setPeriodFilter("all"); }} aria-label={`Ver eventos de ${date.toLocaleDateString("pt-BR")}`} aria-pressed={selectedDay === key} className={`min-h-20 min-w-0 rounded-xl border p-1.5 text-left transition hover:border-violet-400/60 sm:min-h-24 sm:p-2 ${selectedDay === key ? "border-violet-400 bg-violet-500/15" : key === todayKey ? "border-violet-500/40 bg-violet-500/10" : "border-white/10 bg-slate-900/70"}`}>
@@ -649,30 +651,30 @@ export default function CalendarEvents() {
           </button>)}
         </div>
         {selectedDay && <div className="mt-4 rounded-xl border border-violet-400/20 bg-violet-500/5 p-3">
-          <p className="text-sm font-semibold text-violet-100">Horários potencialmente livres · 1 hora</p>
-          <p className="mt-1 text-xs text-slate-400">Sugestões locais com base nos compromissos carregados. Não garantem disponibilidade e ainda não utilizam IA.</p>
+          <p className="text-sm font-semibold text-violet-100"><T>{"Horários potencialmente livres · 1 hora"}</T></p>
+          <p className="mt-1 text-xs text-slate-400"><T>{"Sugestões locais com base nos compromissos carregados. Não garantem disponibilidade e ainda não utilizam IA."}</T></p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {suggestFreeHours(selectedDay).length ? suggestFreeHours(selectedDay).map((hour) => <button key={hour} type="button" onClick={() => startEventAtHour(selectedDay, hour)} className="rounded-lg border border-violet-400/30 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-100 hover:bg-violet-500/25">{String(hour).padStart(2, "0")}:00</button>) : <span className="text-xs text-slate-400">Nenhum horário sugerido neste período.</span>}
+            {suggestFreeHours(selectedDay).length ? suggestFreeHours(selectedDay).map((hour) => <button key={hour} type="button" onClick={() => startEventAtHour(selectedDay, hour)} className="rounded-lg border border-violet-400/30 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-100 hover:bg-violet-500/25">{String(hour).padStart(2, "0")}:00</button>) : <span className="text-xs text-slate-400"><T>{"Nenhum horário sugerido neste período."}</T></span>}
           </div>
         </div>}
         {selectedDay && <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={() => startEventOnDay(selectedDay)} className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500">+ Criar evento neste dia</button>
-          <button type="button" onClick={() => setSelectedDay(null)} className="text-xs font-medium text-violet-300 underline">Limpar filtro do dia selecionado</button>
+          <button type="button" onClick={() => startEventOnDay(selectedDay)} className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"><T>{"+ Criar evento neste dia"}</T></button>
+          <button type="button" onClick={() => setSelectedDay(null)} className="text-xs font-medium text-violet-300 underline"><T>{"Limpar filtro do dia selecionado"}</T></button>
         </div>}
       </div>
 
 
       {showForm && <div role="presentation" className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm sm:p-6">
-      <div id="myryra-calendar-event-form" role="dialog" aria-modal="true" aria-label="Novo compromisso" className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border border-violet-400/40 bg-slate-950 p-4 shadow-2xl shadow-violet-950/70 sm:p-6">
-      <div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-lg font-semibold text-white">Novo compromisso</h3><button type="button" onClick={() => setShowForm(false)} disabled={saving} aria-label="Fechar formulário" className="min-h-10 min-w-10 rounded-lg border border-white/20 px-3 py-1 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50">✕</button></div>
+      <div id="myryra-calendar-event-form" role="dialog" aria-modal="true" aria-label={tx("Novo compromisso")} className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border border-violet-400/40 bg-slate-950 p-4 shadow-2xl shadow-violet-950/70 sm:p-6">
+      <div className="mb-4 flex items-center justify-between gap-3"><h3 className="text-lg font-semibold text-white"><T>{"Novo compromisso"}</T></h3><button type="button" onClick={() => setShowForm(false)} disabled={saving} aria-label={tx("Fechar formulário")} className="min-h-10 min-w-10 rounded-lg border border-white/20 px-3 py-1 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50">✕</button></div>
       <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
         <input
           type="text"
           value={title}
           onChange={(event) => { setTitle(event.target.value); if (!categoryChosen) setCategory(suggestEventCategory(event.target.value)); }}
           maxLength={200}
-          placeholder="Nome do compromisso"
-          aria-label="Nome do compromisso"
+          placeholder={tx("Nome do compromisso")}
+          aria-label={tx("Nome do compromisso")}
           className="min-w-0 w-full rounded-xl border border-white/10 bg-slate-800/80 p-3 text-white outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/20"
         />
 
@@ -680,13 +682,13 @@ export default function CalendarEvents() {
           type="text"
           value={location}
           onChange={(event) => setLocation(event.target.value)}
-          placeholder="Local ou endereço"
-          aria-label="Local ou endereço"
+          placeholder={tx("Local ou endereço")}
+          aria-label={tx("Local ou endereço")}
           className="min-w-0 w-full rounded-xl border border-white/10 bg-slate-800/80 p-3 text-white outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/20"
         />
 
         <label className="min-w-0 space-y-1 text-sm">
-          <span>Início</span>
+          <span><T>{"Início"}</T></span>
           <input
             type="datetime-local"
             value={startsAt}
@@ -696,7 +698,7 @@ export default function CalendarEvents() {
         </label>
 
         <label className="min-w-0 space-y-1 text-sm">
-          <span>Término</span>
+          <span><T>{"Término"}</T></span>
           <input
             type="datetime-local"
             value={endsAt}
@@ -707,15 +709,15 @@ export default function CalendarEvents() {
       </div>
 
       <label className="mt-4 block space-y-2 text-sm">
-        <span className="block">Categoria do compromisso</span>
+        <span className="block"><T>{"Categoria do compromisso"}</T></span>
         <select value={category} onChange={(event) => { setCategory(event.target.value as EventCategory); setCategoryChosen(true); }} className="w-full rounded-xl border border-white/10 bg-slate-800 p-3 text-white">
-          {Object.entries(EVENT_CATEGORIES).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}
+          {Object.entries(EVENT_CATEGORIES).map(([id, item]) => <option key={id} value={id}><T>{item.label}</T></option>)}
         </select>
         <span className="block text-xs text-slate-400">A categoria é sugerida pelo título; você pode alterá-la.</span>
       </label>
       <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="min-w-0 space-y-2 text-sm">
-          <span className="block">Tipo de evento</span>
+          <span className="block"><T>{"Tipo de evento"}</T></span>
 
           <select
             value={eventType}
@@ -726,8 +728,8 @@ export default function CalendarEvents() {
             }}
             className="min-w-0 w-full rounded-xl border border-white/10 bg-slate-800/80 p-3 text-white outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/20"
           >
-            <option value="appointment">Compromisso</option>
-            <option value="unavailable">Indisponibilidade</option>
+            <option value="appointment"><T>{"Compromisso"}</T></option>
+            <option value="unavailable"><T>{"Indisponibilidade"}</T></option>
           </select>
         </label>
 
@@ -739,22 +741,22 @@ export default function CalendarEvents() {
             className="h-4 w-4 accent-violet-600"
           />
 
-          Bloquear este horário na agenda
+          <T>{"Bloquear este horário na agenda"}</T>
         </label>
       </div>
 
       {eventType === "appointment" && <div className="mt-4 rounded-2xl border border-violet-500/30 bg-slate-900/70 p-4">
         <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold">
           <input type="checkbox" checked={conciergeEnabled} onChange={e => setConciergeEnabled(e.target.checked)} className="h-4 w-4 accent-violet-500" />
-          Ativar MIKA Concierge
+          <T>{"Ativar MIKA Concierge"}</T>
         </label>
-        <p className="mt-1 text-xs text-slate-400">Configure os serviços aqui. Ao solicitar o planejamento, a MIKA abrirá o chat com os dados deste compromisso.</p>
+        <p className="mt-1 text-xs text-slate-400"><T>{"Configure os serviços aqui. Ao solicitar o planejamento, a MIKA abrirá o chat com os dados deste compromisso."}</T></p>
         {conciergeEnabled && <div className="mt-4 space-y-3">
-          <label className="block space-y-1 text-sm"><span>Endereço de partida (opcional)</span>
-            <input value={departureAddress} onChange={e => setDepartureAddress(e.target.value)} maxLength={300} placeholder="Casa, trabalho ou outro endereço" className="w-full rounded-xl border border-white/10 bg-slate-800 p-3 text-white" />
+          <label className="block space-y-1 text-sm"><span><T>{"Endereço de partida (opcional)"}</T></span>
+            <input value={departureAddress} onChange={e => setDepartureAddress(e.target.value)} maxLength={300} placeholder={tx("Casa, trabalho ou outro endereço")} className="w-full rounded-xl border border-white/10 bg-slate-800 p-3 text-white" />
           </label>
-          <p className="text-xs text-slate-400">O destino será o endereço do campo Local do compromisso.</p>
-          <fieldset><legend className="mb-2 text-sm">Quais serviços você precisa?</legend>
+          <p className="text-xs text-slate-400"><T>{"O destino será o endereço do campo Local do compromisso."}</T></p>
+          <fieldset><legend className="mb-2 text-sm"><T>{"Quais serviços você precisa?"}</T></legend>
             <div className="grid grid-cols-2 gap-2">
               {([["transport", "Transporte"], ["parking", "Estacionamento"], ["restaurant", "Restaurante"], ["hotel", "Hospedagem"]] as const).map(([id, label]) => (
                 <label key={id} className="flex items-center gap-2 rounded-xl border border-white/10 bg-slate-800/70 p-3 text-xs sm:text-sm">
@@ -764,21 +766,21 @@ export default function CalendarEvents() {
               ))}
             </div>
           </fieldset>
-          <p className="text-xs text-violet-200">A MIKA poderá sugerir opções e horários. Nenhuma reserva ou pagamento será realizado automaticamente.</p>
+          <p className="text-xs text-violet-200"><T>{"A MIKA poderá sugerir opções e horários. Nenhuma reserva ou pagamento será realizado automaticamente."}</T></p>
         </div>}
       </div>}
-      {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
-      <label className="mt-4 flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" checked={syncToGoogle} onChange={(event) => setSyncToGoogle(event.target.checked)} className="accent-violet-500" />Adicionar também ao Google Calendar (requer autorização de escrita)</label>
+      {error && <p role="alert" className="mt-3 text-sm text-red-300"><T>{error}</T></p>}
+      <label className="mt-4 flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" checked={syncToGoogle} onChange={(event) => setSyncToGoogle(event.target.checked)} className="accent-violet-500" /><T>{"Adicionar também ao Google Calendar (requer autorização de escrita)"}</T></label>
       <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 bg-slate-950/95 py-3 backdrop-blur-sm sm:gap-3">
       <button type="button" onClick={() => setShowForm(false)} disabled={saving}
-        className="min-h-11 flex-1 rounded-xl border border-slate-600 px-3 py-2.5 text-sm text-slate-200 hover:bg-slate-800 disabled:opacity-50 sm:flex-none sm:px-4 sm:py-3">Cancelar</button>
+        className="min-h-11 flex-1 rounded-xl border border-slate-600 px-3 py-2.5 text-sm text-slate-200 hover:bg-slate-800 disabled:opacity-50 sm:flex-none sm:px-4 sm:py-3"><T>{"Cancelar"}</T></button>
       <button
         type="button"
         onClick={handleSave}
         disabled={saving || !title.trim() || !startsAt || !endsAt}
         className="min-h-11 flex-[2] rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/30 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:px-5 sm:py-3 sm:text-base"
       >
-        {saving ? "Salvando..." : "Adicionar compromisso"}
+        <T>{saving ? "Salvando..." : "Adicionar compromisso"}</T>
       </button>
       </div>
 
@@ -795,9 +797,9 @@ export default function CalendarEvents() {
       <div className="mt-6 min-w-0 max-w-full overflow-hidden rounded-xl border border-violet-500/30 bg-slate-900/50 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-semibold">Google Calendar</h3>
+            <h3 className="font-semibold"><T>{"Google Calendar"}</T></h3>
             <p className="text-xs text-slate-400">
-              Compromissos sincronizados dos próximos 30 dias
+              <T>{"Compromissos sincronizados dos próximos 30 dias"}</T>
             </p>
           </div>
 
@@ -807,14 +809,14 @@ export default function CalendarEvents() {
             disabled={googleLoading}
             className="rounded-lg bg-violet-700 px-3 py-2 text-sm font-medium disabled:opacity-50"
           >
-            {googleLoading ? "Atualizando..." : "Atualizar"}
+            <T>{googleLoading ? "Atualizando..." : "Atualizar"}</T>
           </button>
         </div>
 
         {googleError && (
           <div role="alert" className="mt-3 space-y-2">
             <p className="text-sm text-amber-300">{googleError}</p>
-            {googleReconnectRequired && <a href="/api/google/connect" className="inline-block rounded-lg border border-violet-500 px-3 py-2 text-sm text-violet-200">Reconectar Google Calendar</a>}
+            {googleReconnectRequired && <a href="/api/google/connect" className="inline-block rounded-lg border border-violet-500 px-3 py-2 text-sm text-violet-200"><T>{"Reconectar Google Calendar"}</T></a>}
           </div>
         )}
 
@@ -823,7 +825,7 @@ export default function CalendarEvents() {
             href="/api/google/connect"
             className="mt-3 inline-block text-sm text-violet-300 underline"
           >
-            Conectar Google Calendar
+            <T>{"Conectar Google Calendar"}</T>
           </a>
         )}
 
@@ -831,7 +833,7 @@ export default function CalendarEvents() {
           <div className="mt-4 space-y-3">
             {filteredGoogle.length === 0 ? (
               <p className="text-sm text-slate-400">
-                Nenhum compromisso neste período.
+                <T>{"Nenhum compromisso neste período."}</T>
               </p>
             ) : (
               visibleGoogle.map((event, index) => (
@@ -844,7 +846,7 @@ export default function CalendarEvents() {
                     <summary className="cursor-pointer list-none rounded-md py-1 pr-9 focus-visible:outline-2 focus-visible:outline-violet-400">
                       <span className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                         <span className="min-w-0 break-words font-medium"><span className="mr-2 text-xs font-semibold tabular-nums text-violet-300">{timeLabel(event.start)}</span>{event.title}</span>
-                        <span className="shrink-0 text-xs text-violet-300 group-open:hidden">Detalhes +</span><span className="hidden shrink-0 text-xs text-violet-300 group-open:inline">Recolher −</span>
+                        <span className="shrink-0 text-xs text-violet-300 group-open:hidden"><T>{"Detalhes +"}</T></span><span className="hidden shrink-0 text-xs text-violet-300 group-open:inline"><T>{"Recolher −"}</T></span>
                       </span>
                     </summary>
                     <div className="mt-3 flex min-w-0 flex-wrap items-start justify-between gap-3 border-t border-slate-800 pt-3">
@@ -899,7 +901,7 @@ export default function CalendarEvents() {
                         rel="noopener noreferrer"
                         className="shrink-0 whitespace-nowrap text-xs text-violet-300 underline"
                       >
-                        Abrir no Google
+                        <T>{"Abrir no Google"}</T>
                       </a>
                     )}
                   </div>
@@ -913,13 +915,13 @@ export default function CalendarEvents() {
         )}
       </div>
       <div className="mt-6 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-semibold">Eventos cadastrados</h3><label className="inline-flex items-center gap-2 text-xs text-slate-300">Tema <select aria-label="Filtrar eventos por categoria" value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value as EventCategory | "all"); setShowAllLocal(false); }} className="rounded-lg border border-white/15 bg-slate-800 px-2 py-1.5 text-white"><option value="all">Todos</option>{Object.entries(EVENT_CATEGORIES).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}</select></label><label className="inline-flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={favoritesOnly} onChange={(event) => setFavoritesOnly(event.target.checked)} className="accent-violet-500" />★ Somente favoritos</label></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-semibold"><T>{"Eventos cadastrados"}</T></h3><label className="inline-flex items-center gap-2 text-xs text-slate-300"><T>{"Tema"}</T> <select aria-label={tx("Filtrar eventos por categoria")} value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value as EventCategory | "all"); setShowAllLocal(false); }} className="rounded-lg border border-white/15 bg-slate-800 px-2 py-1.5 text-white"><option value="all"><T>{"Todos"}</T></option>{Object.entries(EVENT_CATEGORIES).map(([id, item]) => <option key={id} value={id}><T>{item.label}</T></option>)}</select></label><label className="inline-flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={favoritesOnly} onChange={(event) => setFavoritesOnly(event.target.checked)} className="accent-violet-500" /><T>{"★ Somente favoritos"}</T></label></div>
 
         {loading ? (
-          <p className="text-sm text-slate-400">Carregando eventos...</p>
+          <p className="text-sm text-slate-400"><T>{"Carregando eventos..."}</T></p>
         ) : filteredLocal.length === 0 ? (
           <p className="text-sm text-slate-400">
-            Nenhum compromisso neste período.
+            <T>{"Nenhum compromisso neste período."}</T>
           </p>
         ) : (
           visibleLocal.map((event, index) => (
@@ -939,7 +941,7 @@ export default function CalendarEvents() {
                 <summary className="cursor-pointer list-none rounded-md py-1 pr-12 focus-visible:outline-2 focus-visible:outline-violet-400">
                   <span className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <span className="min-w-0 break-words font-semibold"><span className="mr-2 text-xs font-semibold tabular-nums text-violet-300">{timeLabel(event.startsAt)}</span>{event.title}</span>
-                    <span className="shrink-0 text-xs text-slate-400 group-open:hidden">Detalhes +</span><span className="hidden shrink-0 text-xs text-slate-400 group-open:inline">Recolher −</span>
+                    <span className="shrink-0 text-xs text-slate-400 group-open:hidden"><T>{"Detalhes +"}</T></span><span className="hidden shrink-0 text-xs text-slate-400 group-open:inline"><T>{"Recolher −"}</T></span>
                   </span>
                 </summary>
                 <div className="mt-3 grid min-w-0 grid-cols-1 gap-3 border-t border-slate-800 pt-3 sm:grid-cols-2">
@@ -947,22 +949,22 @@ export default function CalendarEvents() {
 
                   <p className="mt-1 text-xs font-semibold" style={{ color: EVENT_CATEGORIES[event.category].color }}>{EVENT_CATEGORIES[event.category].label}</p>
                   <label className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-300">
-                    Categoria
+                    <T>{"Categoria"}</T>
                     <select aria-label={`Categoria de ${event.title}`} value={event.category}
                       disabled={categoryBusyId !== null}
                       onChange={(e) => void handleCategoryChange(event.id, e.target.value as EventCategory)}
                       className="rounded-lg border border-white/15 bg-slate-800 px-2 py-1.5 text-white disabled:opacity-50">
-                      {Object.entries(EVENT_CATEGORIES).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}
+                      {Object.entries(EVENT_CATEGORIES).map(([id, item]) => <option key={id} value={id}><T>{item.label}</T></option>)}
                     </select>
                   </label>
                   <p className="mt-1 text-xs text-violet-300">
-                    {event.eventType === "unavailable"
+                    <T>{event.eventType === "unavailable"
                       ? "Indisponibilidade"
-                      : "Compromisso"}
+                      : "Compromisso"}</T>
                     {" · "}
-                    {event.blocksTime
+                    <T>{event.blocksTime
                       ? "Horário bloqueado"
-                      : "Sem bloqueio automático"}
+                      : "Sem bloqueio automático"}</T>
                   </p>
 
                   <p className="mt-1 text-sm text-slate-400">
@@ -972,7 +974,7 @@ export default function CalendarEvents() {
                     disabled={syncingEventId !== null}
                     onClick={() => void retryGoogleSync(event)}
                     className="mt-2 rounded-lg border border-violet-500/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/15 disabled:opacity-50">
-                    {syncingEventId === event.id ? "Sincronizando..." : "Enviar / reenviar ao Google Calendar"}
+                    <T>{syncingEventId === event.id ? "Sincronizando..." : "Enviar / reenviar ao Google Calendar"}</T>
                   </button>}
 
                   {event.location && (
@@ -984,51 +986,51 @@ export default function CalendarEvents() {
                     </>
                   )}
                   {event.concierge && <div className="mt-3 rounded-xl border border-violet-500/30 bg-violet-500/10 p-3 text-sm">
-                    <p className="font-semibold text-violet-200">MIKA Concierge · Planejamento ativo</p>
+                    <p className="font-semibold text-violet-200"><T>{"MIKA Concierge · Planejamento ativo"}</T></p>
                     <p className="mt-1 text-xs text-slate-300">Partida: {event.concierge.departureAddress || "A definir com a MIKA"}</p>
                     <p className="mt-1 text-xs text-slate-300">Serviços: {event.concierge.services.map(service => (({ transport: "Transporte", parking: "Estacionamento", restaurant: "Restaurante", hotel: "Hospedagem" } as Record<string, string>)[service] || service)).join(", ") || "Nenhum selecionado"}</p>
-                    <p className="mt-2 text-xs text-slate-400">As opções ainda precisam ser planejadas. Reservas e pagamentos exigem confirmação.</p>
-                    <button type="button" onClick={() => planWithMyka(event)} className="mt-3 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-500">Planejar com a MIKA</button>
+                    <p className="mt-2 text-xs text-slate-400"><T>{"As opções ainda precisam ser planejadas. Reservas e pagamentos exigem confirmação."}</T></p>
+                    <button type="button" onClick={() => planWithMyka(event)} className="mt-3 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-500"><T>{"Planejar com a MIKA"}</T></button>
                     <div className="mt-3 rounded-lg border border-violet-400/20 p-3">
-                      <p className="text-xs font-semibold text-violet-200">MIKA Agente · Autorização do planejamento</p>
-                      <p className="mt-1 text-xs text-slate-300">Registre uma proposta para os serviços selecionados. A autorização não faz reservas nem pagamentos.</p>
-                      {(!agentActionByEvent[event.id] || ["cancelled", "expired", "failed"].includes(agentActionByEvent[event.id].status)) && <button type="button" disabled={agentBusyEvent !== null || agentHistoryLoading || Boolean(agentHistoryError)} onClick={() => proposeConciergeAction(event)} className="mt-2 rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 disabled:opacity-50">Preparar proposta</button>}
+                      <p className="text-xs font-semibold text-violet-200"><T>{"MIKA Agente · Autorização do planejamento"}</T></p>
+                      <p className="mt-1 text-xs text-slate-300"><T>{"Registre uma proposta para os serviços selecionados. A autorização não faz reservas nem pagamentos."}</T></p>
+                      {(!agentActionByEvent[event.id] || ["cancelled", "expired", "failed"].includes(agentActionByEvent[event.id].status)) && <button type="button" disabled={agentBusyEvent !== null || agentHistoryLoading || Boolean(agentHistoryError)} onClick={() => proposeConciergeAction(event)} className="mt-2 rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 disabled:opacity-50"><T>{"Preparar proposta"}</T></button>}
                       {agentActionByEvent[event.id]?.status === "awaiting_authorization" && <div className="mt-2 flex flex-wrap gap-2">
-                        <button type="button" disabled={agentBusyEvent !== null} onClick={() => decideConciergeAction(event.id, "authorize")} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Autorizar planejamento</button>
-                        <button type="button" disabled={agentBusyEvent !== null} onClick={() => decideConciergeAction(event.id, "cancel")} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">Cancelar proposta</button>
+                        <button type="button" disabled={agentBusyEvent !== null} onClick={() => decideConciergeAction(event.id, "authorize")} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"><T>{"Autorizar planejamento"}</T></button>
+                        <button type="button" disabled={agentBusyEvent !== null} onClick={() => decideConciergeAction(event.id, "cancel")} className="rounded-lg border border-white/20 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"><T>{"Cancelar proposta"}</T></button>
                       </div>}
-                      {agentActionByEvent[event.id]?.status === "authorized" && <p className="mt-2 text-xs text-emerald-300">Planejamento autorizado e registrado. Nenhuma reserva ou pagamento foi executado.</p>}
-                      {agentActionByEvent[event.id]?.status === "cancelled" && <p className="mt-2 text-xs text-slate-300">Última proposta cancelada.</p>}
+                      {agentActionByEvent[event.id]?.status === "authorized" && <p className="mt-2 text-xs text-emerald-300"><T>{"Planejamento autorizado e registrado. Nenhuma reserva ou pagamento foi executado."}</T></p>}
+                      {agentActionByEvent[event.id]?.status === "cancelled" && <p className="mt-2 text-xs text-slate-300"><T>{"Última proposta cancelada."}</T></p>}
                       {agentHistoryError && <p role="alert" className="mt-2 text-xs text-amber-300">{agentHistoryError}</p>}
                       {agentFeedbackByEvent[event.id] && <p role="status" className="mt-2 text-xs text-slate-300">{agentFeedbackByEvent[event.id]}</p>}
                     </div>
                     <div className="mt-3 rounded-lg border border-violet-400/20 p-3">
-                      <p className="text-xs font-semibold text-violet-200">Planejar horário de saída</p>
-                      <p className="mt-1 text-xs text-slate-400">Informe a duração aproximada do trajeto ou consulte a estimativa de rota. O alerta só ficará disponível após definir um tempo de deslocamento.</p>
+                      <p className="text-xs font-semibold text-violet-200"><T>{"Planejar horário de saída"}</T></p>
+                      <p className="mt-1 text-xs text-slate-400"><T>{"Informe a duração aproximada do trajeto ou consulte a estimativa de rota. O alerta só ficará disponível após definir um tempo de deslocamento."}</T></p>
                       <div className="mt-2 flex flex-wrap items-center gap-3">
-                        <label className="text-xs text-slate-300">Trajeto (min)
+                        <label className="text-xs text-slate-300"><T>{"Trajeto (min)"}</T>
                           <input type="number" min={1} max={480} step={5} value={travelByEvent[event.id]?.minutes ?? ""} placeholder="Min" onChange={(e) => { const raw = e.target.value; if (raw === "") { setTravelByEvent(current => { const next = { ...current }; delete next[event.id]; return next; }); return; } const minutes = Math.min(480, Math.max(1, Number(raw) || 1)); setTravelByEvent(current => ({ ...current, [event.id]: { minutes, source: "manual" } })); }} className="ml-2 w-16 rounded-lg border border-white/15 bg-slate-800 px-2 py-1.5 text-white" />
                         </label>
-                        <label className="text-xs text-slate-300">Margem (min)
+                        <label className="text-xs text-slate-300"><T>{"Margem (min)"}</T>
                           <select value={conciergeBufferMinutes} onChange={(e) => setConciergeBufferMinutes(Number(e.target.value))} className="ml-2 rounded-lg border border-white/15 bg-slate-800 px-2 py-1.5 text-white">
                             <option value={0}>0</option><option value={10}>10</option><option value={15}>15</option><option value={30}>30</option><option value={45}>45</option>
                           </select>
                         </label>
                       </div>
                       <p className="mt-2 text-xs text-violet-200">{travelByEvent[event.id] ? <>Saída sugerida: {new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(new Date(event.startsAt).getTime() - (travelByEvent[event.id].minutes + conciergeBufferMinutes) * 60000))}</> : "Defina o tempo de trajeto para calcular o horário de saída."}</p>
-                      <button type="button" onClick={() => { const travel = travelByEvent[event.id]; if (travel) downloadConciergeReminder(event, travel.minutes, conciergeBufferMinutes, travel.source); }} disabled={!travelByEvent[event.id]} className="mt-2 rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10 disabled:cursor-not-allowed disabled:opacity-50">Adicionar alerta de saída ao calendário</button>
-                      <p className="mt-1 text-xs text-slate-400">Importe o arquivo no calendário para receber o alerta. O horário depende da duração informada por você.</p>
+                      <button type="button" onClick={() => { const travel = travelByEvent[event.id]; if (travel) downloadConciergeReminder(event, travel.minutes, conciergeBufferMinutes, travel.source); }} disabled={!travelByEvent[event.id]} className="mt-2 rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10 disabled:cursor-not-allowed disabled:opacity-50"><T>{"Adicionar alerta de saída ao calendário"}</T></button>
+                      <p className="mt-1 text-xs text-slate-400"><T>{"Importe o arquivo no calendário para receber o alerta. O horário depende da duração informada por você."}</T></p>
                     </div>
                     <ConciergeRouteEstimate event={event} onEstimate={(minutes) => setTravelByEvent(current => ({ ...current, [event.id]: { minutes, source: "google" } }))} />
-                    <details className="mt-3 rounded-lg border border-violet-400/20 p-3"><summary className="cursor-pointer text-xs font-semibold text-violet-200">Serviços do compromisso · Ver opções</summary>
+                    <details className="mt-3 rounded-lg border border-violet-400/20 p-3"><summary className="cursor-pointer text-xs font-semibold text-violet-200"><T>{"Serviços do compromisso · Ver opções"}</T></summary>
                     {event.location && <div className="mt-2 flex flex-wrap gap-2">
-                      <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.location)}&travelmode=driving${event.concierge.departureAddress ? `&origin=${encodeURIComponent(event.concierge.departureAddress)}` : ""}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10">Ver trajeto de carro ↗</a>
-                      <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.location)}&travelmode=transit${event.concierge.departureAddress ? `&origin=${encodeURIComponent(event.concierge.departureAddress)}` : ""}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10">Transporte público ↗</a>
-                      {event.concierge.services.includes("parking") && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("estacionamento próximo de " + event.location)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10">Buscar estacionamento ↗</a>}
-                      {event.concierge.services.includes("restaurant") && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("restaurantes próximos de " + event.location)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10">Buscar restaurantes ↗</a>}
-                      {event.concierge.services.includes("hotel") && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("hotéis próximos de " + event.location)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10">Buscar hotéis ↗</a>}
+                      <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.location)}&travelmode=driving${event.concierge.departureAddress ? `&origin=${encodeURIComponent(event.concierge.departureAddress)}` : ""}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10"><T>{"Ver trajeto de carro ↗"}</T></a>
+                      <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.location)}&travelmode=transit${event.concierge.departureAddress ? `&origin=${encodeURIComponent(event.concierge.departureAddress)}` : ""}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10"><T>{"Transporte público ↗"}</T></a>
+                      {event.concierge.services.includes("parking") && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("estacionamento próximo de " + event.location)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10"><T>{"Buscar estacionamento ↗"}</T></a>}
+                      {event.concierge.services.includes("restaurant") && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("restaurantes próximos de " + event.location)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10"><T>{"Buscar restaurantes ↗"}</T></a>}
+                      {event.concierge.services.includes("hotel") && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("hotéis próximos de " + event.location)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/10"><T>{"Buscar hotéis ↗"}</T></a>}
                     </div>}
-                    <p className="mt-2 text-xs text-slate-400">As opções abrem o Google Maps. Não há reserva ou pagamento automático.</p>
+                    <p className="mt-2 text-xs text-slate-400"><T>{"As opções abrem o Google Maps. Não há reserva ou pagamento automático."}</T></p>
                     </details>
                   </div>}
                 </div>
@@ -1037,17 +1039,17 @@ export default function CalendarEvents() {
                 <div className="flex min-w-0 flex-col gap-2">
                   {editingId === event.id ? (
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <input aria-label="Novo título do compromisso" value={editingTitle} maxLength={200}
+                      <input aria-label={tx("Novo título do compromisso")} value={editingTitle} maxLength={200}
                         onChange={(e) => setEditingTitle(e.target.value)}
                         className="min-h-11 min-w-0 basis-full rounded-lg border border-violet-400/50 bg-slate-800 px-3 py-2 text-base text-white sm:basis-auto sm:flex-1" />
                       <button type="button" onClick={() => void handleRename()} disabled={renaming || !editingTitle.trim()}
-                        className="min-h-11 flex-1 rounded-lg bg-violet-600 px-3 py-2 text-sm disabled:opacity-50 sm:flex-none">{renaming ? "Salvando..." : "Salvar"}</button>
+                        className="min-h-11 flex-1 rounded-lg bg-violet-600 px-3 py-2 text-sm disabled:opacity-50 sm:flex-none"><T>{renaming ? "Salvando..." : "Salvar"}</T></button>
                       <button type="button" onClick={() => setEditingId(null)} disabled={renaming}
-                        className="min-h-11 flex-1 rounded-lg border border-white/20 px-3 py-2 text-sm sm:flex-none">Cancelar</button>
+                        className="min-h-11 flex-1 rounded-lg border border-white/20 px-3 py-2 text-sm sm:flex-none"><T>{"Cancelar"}</T></button>
                     </div>
                   ) : (
                     <button type="button" onClick={() => { setEditingId(event.id); setEditingTitle(event.title); }}
-                      className="min-h-11 self-start rounded-lg border border-violet-400/40 px-3 py-2 text-sm text-violet-200">Editar título</button>
+                      className="min-h-11 self-start rounded-lg border border-violet-400/40 px-3 py-2 text-sm text-violet-200"><T>{"Editar título"}</T></button>
                   )}
                 </div>
                 <button
@@ -1056,7 +1058,7 @@ export default function CalendarEvents() {
                   disabled={deletingId !== null}
                   className="min-h-11 w-full rounded-lg bg-red-900 px-3 py-2 text-sm disabled:opacity-50 sm:w-auto sm:justify-self-start"
                 >
-                  {deletingId === event.id ? "Excluindo..." : "Excluir"}
+                  <T>{deletingId === event.id ? "Excluindo..." : "Excluir"}</T>
                 </button>
               </div>
               </details>
@@ -1106,10 +1108,10 @@ function ConciergeRouteEstimate({ event, onEstimate }: { event: CalendarEvent; o
   }
 
   return <div className="mt-3 rounded-lg border border-violet-400/20 p-3">
-    <p className="text-xs font-semibold text-violet-200">Estimativa de deslocamento · Carro</p>
-    {!origin ? <p className="mt-1 text-xs text-slate-400">Informe o endereço de partida para calcular a rota.</p> :
-      <button type="button" onClick={estimate} disabled={loading || !destination} className="mt-2 rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 disabled:opacity-50">{loading ? "Consultando..." : "Consultar duração e distância"}</button>}
-    {message && <p role="status" className="mt-2 text-xs text-slate-400">{message}</p>}
+    <p className="text-xs font-semibold text-violet-200"><T>{"Estimativa de deslocamento · Carro"}</T></p>
+    {!origin ? <p className="mt-1 text-xs text-slate-400"><T>{"Informe o endereço de partida para calcular a rota."}</T></p> :
+      <button type="button" onClick={estimate} disabled={loading || !destination} className="mt-2 rounded-lg border border-violet-400/40 px-3 py-2 text-xs font-semibold text-violet-200 disabled:opacity-50"><T>{loading ? "Consultando..." : "Consultar duração e distância"}</T></button>}
+    {message && <p role="status" className="mt-2 text-xs text-slate-400"><T>{message}</T></p>}
     {result && <div role="status" className="mt-2 text-xs text-slate-200">
       <p>Tempo estimado: {Math.ceil(result.durationSeconds / 60)} min{result.distanceMeters !== null ? ` · ${(result.distanceMeters / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km` : ""}</p>
       <p className="mt-1 text-slate-400">Consulta realizada às {new Date(result.calculatedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Estimativa sujeita a mudanças no trânsito. A duração foi aplicada ao planejamento de saída acima; confira a margem de segurança.</p>

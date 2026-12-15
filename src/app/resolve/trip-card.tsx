@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import Link from "next/link";
 import { useState } from "react";
 import { saveCloudEvent } from "@/lib/event-cloud";
@@ -14,6 +15,7 @@ const minusDay = (d: string) => new Date(Date.parse(`${d}T12:00:00-03:00`) - 86_
 
 /** Complete trip from the Concierge: links, day-by-day itinerary, one-tap agenda and packing checklist. Nothing is booked. */
 export default function TripCard({ trip, compact = false }: { trip: Trip; compact?: boolean }) {
+  const tx = useT();
   const [open, setOpen] = useState(0);
   const [agenda, setAgenda] = useState<"idle" | "saving" | "done" | string>("idle");
   const [agendaCount, setAgendaCount] = useState(0);
@@ -44,7 +46,7 @@ export default function TripCard({ trip, compact = false }: { trip: Trip; compac
 
   return (
     <section aria-label={`Viagem para ${trip.destination}`} className="rounded-2xl border border-sky-300/40 bg-sky-400/[0.06] p-4">
-      <p className="text-xs uppercase tracking-[.15em] text-sky-200">Sua viagem</p>
+      <p className="text-xs uppercase tracking-[.15em] text-sky-200"><T>{"Sua viagem"}</T></p>
       <h3 className="mt-0.5 text-lg font-bold">{trip.destination}</h3>
       <p className="text-xs text-slate-300">
         {day(trip.startDate)}{trip.endDate !== trip.startDate ? ` → ${day(trip.endDate)}` : ""}
@@ -59,13 +61,13 @@ export default function TripCard({ trip, compact = false }: { trip: Trip; compac
 
       {trip.days.length > 0 && (
         <div className="mt-3">
-          <div role="tablist" aria-label="Roteiro por dia" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          <div role="tablist" aria-label={tx("Roteiro por dia")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {trip.days.map((d, i) => <button key={d.date} role="tab" aria-selected={open === i} type="button" onClick={() => setOpen(i)} className={`min-h-9 shrink-0 rounded-lg px-3 text-xs font-semibold ${open === i ? "bg-sky-500 text-sky-950" : "border border-white/15 text-slate-200 hover:bg-white/10"}`}>Dia {i + 1} · {day(d.date)}</button>)}
           </div>
           {trip.days[open] && (
             <div role="tabpanel" className={`mt-2 rounded-xl border border-white/10 bg-[#0b1124] ${compact ? "p-2.5" : "p-3"}`}>
               <p className="text-sm font-semibold">{trip.days[open].title}</p>
-              {trip.days[open].items.length === 0 ? <p className="mt-1 text-xs text-slate-400">Dia livre para descansar e se deslocar.</p> : (
+              {trip.days[open].items.length === 0 ? <p className="mt-1 text-xs text-slate-400"><T>{"Dia livre para descansar e se deslocar."}</T></p> : (
                 <ol className="mt-2 space-y-2">
                   {trip.days[open].items.map((it, k) => (
                     <li key={k} className="flex items-start gap-2 text-sm">
@@ -90,16 +92,16 @@ export default function TripCard({ trip, compact = false }: { trip: Trip; compac
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {agenda === "done"
-          ? <p className="rounded-xl bg-emerald-500/20 p-3 text-center text-xs text-emerald-100">{agendaCount} item{agendaCount > 1 ? "s" : ""} na agenda ✓ <Link href="/dashboard#vyra-calendar" className="underline">Ver na agenda</Link></p>
-          : <button type="button" disabled={agenda === "saving"} onClick={() => void addAgenda()} className="min-h-12 rounded-xl bg-emerald-500 text-sm font-semibold text-emerald-950 disabled:opacity-50">{agenda === "saving" ? "Agendando..." : "📅 Colocar viagem na agenda"}</button>}
+          ? <p className="rounded-xl bg-emerald-500/20 p-3 text-center text-xs text-emerald-100">{agendaCount} item{agendaCount > 1 ? "s" : ""} na agenda ✓ <Link href="/dashboard#vyra-calendar" className="underline"><T>{"Ver na agenda"}</T></Link></p>
+          : <button type="button" disabled={agenda === "saving"} onClick={() => void addAgenda()} className="min-h-12 rounded-xl bg-emerald-500 text-sm font-semibold text-emerald-950 disabled:opacity-50"><T>{agenda === "saving" ? "Agendando..." : "📅 Colocar viagem na agenda"}</T></button>}
         {trip.packing.length > 0 && (packing === "done"
-          ? <p className="rounded-xl bg-emerald-500/20 p-3 text-center text-xs text-emerald-100">Mala em Organiza → Tarefas ✓ <Link href="/dashboard" className="underline">Abrir</Link></p>
-          : <button type="button" disabled={packing === "saving"} onClick={() => void addPacking()} className="min-h-12 rounded-xl border border-white/15 text-sm font-semibold hover:bg-white/10 disabled:opacity-50">{packing === "saving" ? "Criando..." : "🧳 Criar checklist da mala"}</button>)}
+          ? <p className="rounded-xl bg-emerald-500/20 p-3 text-center text-xs text-emerald-100"><T>{"Mala em Organiza → Tarefas ✓"}</T> <Link href="/dashboard" className="underline"><T>{"Abrir"}</T></Link></p>
+          : <button type="button" disabled={packing === "saving"} onClick={() => void addPacking()} className="min-h-12 rounded-xl border border-white/15 text-sm font-semibold hover:bg-white/10 disabled:opacity-50"><T>{packing === "saving" ? "Criando..." : "🧳 Criar checklist da mala"}</T></button>)}
       </div>
       {agenda === "done" && <AddToPhone events={savedEvents} />}
       {agenda !== "idle" && agenda !== "saving" && agenda !== "done" && <p role="alert" className="mt-2 text-xs text-rose-200">{agenda}</p>}
       {packing !== "idle" && packing !== "saving" && packing !== "done" && <p role="alert" className="mt-2 text-xs text-rose-200">{packing}</p>}
-      <p className="mt-2 text-[11px] text-slate-500">Roteiro sugerido pela MIKA. Confira horários e funcionamento antes de ir.</p>
+      <p className="mt-2 text-[11px] text-slate-500"><T>{"Roteiro sugerido pela MIKA. Confira horários e funcionamento antes de ir."}</T></p>
     </section>
   );
 }

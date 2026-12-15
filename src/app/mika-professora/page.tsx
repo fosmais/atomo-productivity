@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import UniverseNav from "@/components/universe-nav";
@@ -20,6 +21,7 @@ type Subject = { topic: string; mastery: number; lessons: number; reviewsDone: n
 type Lesson = { title: string; objective: string; durationMinutes: number; activities: string[]; assessment: string };
 
 export default function MikaProfessorPage() {
+  const tx = useT();
   const [journeys, setJourneys] = useState<Journey[]>([]);
   const [journeyId, setJourneyId] = useState("");
   const [learningMode, setLearningMode] = useState<"independent" | "existing">("independent");
@@ -277,79 +279,79 @@ export default function MikaProfessorPage() {
     <main className="min-h-screen bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="ensina" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
-        <PlanetHeader planet="ensina" mascot title={<>MIKA Professora <span className="text-violet-300">no seu ritmo.</span></>} subtitle="Aprenda qualquer assunto, com ou sem uma jornada. Agende a aula só quando quiser." />
+        <PlanetHeader planet="ensina" mascot title={<><T>{"MIKA Professora"}</T> <span className="text-violet-300"><T>{"no seu ritmo."}</T></span></>} subtitle={tx("Aprenda qualquer assunto, com ou sem uma jornada. Agende a aula só quando quiser.")} />
         <PlanetTabs label="Seções do Ensina" tabs={tabs} mobileOnly>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
         {reviews.length > 0 && <TabPanel id="revisoes" className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-1">
         <section aria-labelledby="reviews-title" className="space-y-3 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-5">
           <div>
             <h2 id="reviews-title" className="font-semibold text-emerald-100">🔁 Revisões de hoje ({reviews.length})</h2>
-            <p className="mt-1 text-xs text-emerald-50/80">Lembrar alguns dias depois é o que fixa o aprendizado. Leva uns 5 minutos.</p>
+            <p className="mt-1 text-xs text-emerald-50/80"><T>{"Lembrar alguns dias depois é o que fixa o aprendizado. Leva uns 5 minutos."}</T></p>
           </div>
           <ul className="space-y-2">
             {reviews.map((review) => <li key={review.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.05] p-3">
               <span className="min-w-0"><span className="block truncate text-sm font-medium">{review.topic}</span><span className="text-xs text-slate-400">Revisão {review.stage} de 3 · {REVIEW_DAYS[review.stage]} dia(s) depois da aula</span></span>
-              <button type="button" disabled={busy || chatBusy || historyBusy} onClick={() => void startReview(review)} className="min-h-10 shrink-0 rounded-lg bg-emerald-500 px-3 text-sm font-semibold text-emerald-950 disabled:opacity-50">Revisar</button>
+              <button type="button" disabled={busy || chatBusy || historyBusy} onClick={() => void startReview(review)} className="min-h-10 shrink-0 rounded-lg bg-emerald-500 px-3 text-sm font-semibold text-emerald-950 disabled:opacity-50"><T>{"Revisar"}</T></button>
             </li>)}
           </ul>
         </section>
         </TabPanel>}
         <TabPanel id="aula" className="min-w-0 space-y-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <section className="space-y-4 rounded-2xl border border-violet-400/25 bg-[#120f2a] p-5">
-          <label htmlFor="lesson-topic" className="block text-lg font-semibold">O que você quer aprender hoje?</label>
-          <input id="lesson-topic" disabled={chatBusy || busy || historyBusy} value={topic} onChange={(e) => { setTopic(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} maxLength={120} placeholder="Ex.: cumprimentos em italiano" className="mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-white placeholder:text-slate-500" />
+          <label htmlFor="lesson-topic" className="block text-lg font-semibold"><T>{"O que você quer aprender hoje?"}</T></label>
+          <input id="lesson-topic" disabled={chatBusy || busy || historyBusy} value={topic} onChange={(e) => { setTopic(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} maxLength={120} placeholder={tx("Ex.: cumprimentos em italiano")} className="mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-white placeholder:text-slate-500" />
           {journeys.length > 0 && <div className="space-y-2">
-            <p className="text-xs text-slate-400">Ou aprenda algo para uma das suas jornadas:</p>
+            <p className="text-xs text-slate-400"><T>{"Ou aprenda algo para uma das suas jornadas:"}</T></p>
             <div className="flex flex-wrap gap-2">
               {journeys.map((j) => <button key={j.id} type="button" disabled={busy || chatBusy || historyBusy} aria-pressed={journeyId === j.id} onClick={() => { const on = journeyId !== j.id; setJourneyId(on ? j.id : ""); setLearningMode(on ? "existing" : "independent"); setLesson(null); setMessages([]); setSessionId(""); }} className={`min-h-10 max-w-full truncate rounded-full border px-3 text-sm ${journeyId === j.id ? "border-violet-400 bg-violet-500/25 text-white" : "border-white/15 bg-white/[0.05] text-slate-200 hover:border-violet-400/50"}`}>{journeyId === j.id ? "✓ " : "◇ "}{j.title}</button>)}
             </div>
-            {journeyId && <p className="text-xs text-violet-200">A aula será ligada a esta jornada. Se deixar o assunto em branco, a MIKA escolhe o próximo tema do seu plano.</p>}
+            {journeyId && <p className="text-xs text-violet-200"><T>{"A aula será ligada a esta jornada. Se deixar o assunto em branco, a MIKA escolhe o próximo tema do seu plano."}</T></p>}
           </div>}
           <details className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-            <summary className="cursor-pointer text-sm text-slate-200">Ajustar nível, duração ou agendar <span className="text-slate-400">· {level}, {durationMinutes} min{scheduledAt ? ", agendada" : ""}</span></summary>
+            <summary className="cursor-pointer text-sm text-slate-200"><T>{"Ajustar nível, duração ou agendar"}</T> <span className="text-slate-400">· {level}, {durationMinutes} min{scheduledAt ? ", agendada" : ""}</span></summary>
             <div className="mt-3 space-y-4">
-          <label className="block text-sm">Nível
+          <label className="block text-sm"><T>{"Nível"}</T>
             <select disabled={chatBusy || busy || historyBusy} value={level} onChange={(e) => { setLevel(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} className="mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-white placeholder:text-slate-500">
-              <option value="iniciante">Iniciante</option><option value="intermediário">Intermediário</option><option value="avançado">Avançado</option>
+              <option value="iniciante"><T>{"Iniciante"}</T></option><option value="intermediário"><T>{"Intermediário"}</T></option><option value="avançado"><T>{"Avançado"}</T></option>
             </select>
           </label>
-          <label className="block text-sm">Duração
+          <label className="block text-sm"><T>{"Duração"}</T>
             <select disabled={chatBusy || busy || historyBusy} value={durationMinutes} onChange={(e) => { setDurationMinutes(Number(e.target.value)); setLesson(null); setMessages([]); setSessionId(""); }} className="mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-white placeholder:text-slate-500">
-              <option value={15}>15 minutos</option><option value={20}>20 minutos</option><option value={30}>30 minutos</option><option value={45}>45 minutos</option><option value={60}>60 minutos</option>
+              <option value={15}><T>{"15 minutos"}</T></option><option value={20}><T>{"20 minutos"}</T></option><option value={30}><T>{"30 minutos"}</T></option><option value={45}><T>{"45 minutos"}</T></option><option value={60}><T>{"60 minutos"}</T></option>
             </select>
           </label>
-          <label className="block text-sm">Agendar para (opcional)
+          <label className="block text-sm"><T>{"Agendar para (opcional)"}</T>
             <input type="datetime-local" disabled={chatBusy || busy || historyBusy} value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} className="mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-white placeholder:text-slate-500" />
-            <span className="mt-1 block text-xs text-slate-400">Ao salvar uma data, a aula será incluída na Agenda MYRYRA. Você pode reagendar ou remover o horário sem perder a aula. Lembretes automáticos ainda não estão disponíveis.</span>
+            <span className="mt-1 block text-xs text-slate-400"><T>{"Ao salvar uma data, a aula será incluída na Agenda MYRYRA. Você pode reagendar ou remover o horário sem perder a aula. Lembretes automáticos ainda não estão disponíveis."}</T></span>
           </label>
             </div>
           </details>
           <button type="button" onClick={propose} disabled={(learningMode === "existing" && !journeyId) || (!journeyId && !topic.trim()) || busy || chatBusy || historyBusy || !historyReady || historyLoading} className="w-full rounded-xl bg-violet-600 p-3 font-semibold disabled:opacity-50">
-            {busy ? "Preparando..." : "Preparar minha aula"}
+            <T>{busy ? "Preparando..." : "Preparar minha aula"}</T>
           </button>
-          <button type="button" disabled={!topic.trim() && !journeyId} onClick={() => { setSeriesDone(""); setSeries({ from: levelFrom(level) ?? undefined }); }} className="w-full rounded-xl border border-fuchsia-300/40 p-2.5 text-sm font-semibold text-fuchsia-100 hover:bg-fuchsia-500/10 disabled:opacity-40">🗓️ Criar trilha de aulas (várias datas)</button>
-          <p className="text-center text-xs text-slate-400">Quer um objetivo maior? <Link href="/journey#journey-create" className="text-violet-300 underline">Crie uma jornada</Link>.</p>
+          <button type="button" disabled={!topic.trim() && !journeyId} onClick={() => { setSeriesDone(""); setSeries({ from: levelFrom(level) ?? undefined }); }} className="w-full rounded-xl border border-fuchsia-300/40 p-2.5 text-sm font-semibold text-fuchsia-100 hover:bg-fuchsia-500/10 disabled:opacity-40"><T>{"🗓️ Criar trilha de aulas (várias datas)"}</T></button>
+          <p className="text-center text-xs text-slate-400"><T>{"Quer um objetivo maior?"}</T> <Link href="/journey#journey-create" className="text-violet-300 underline"><T>{"Crie uma jornada"}</T></Link>.</p>
         </section>
         {!lesson && seriesCard}
         {seriesDone && <p role="status" className="rounded-xl border border-emerald-300/40 bg-emerald-500/10 p-3 text-sm text-emerald-100">{seriesDone}</p>}
-        {error && <p role="alert" className="rounded-lg border border-rose-400/50 p-3 text-sm text-rose-300">{error}</p>}
+        {error && <p role="alert" className="rounded-lg border border-rose-400/50 p-3 text-sm text-rose-300"><T>{error}</T></p>}
         {lesson && <section className="space-y-3 rounded-2xl border border-violet-400/30 p-5" aria-live="polite">
           <h2 className="text-lg font-semibold">{lesson.title}</h2>
           <p className="text-sm text-slate-300">{lesson.objective} · {lesson.durationMinutes} minutos</p>
           <ol className="list-inside list-decimal space-y-2 text-sm">{lesson.activities.map((a, i) => <li key={i}>{a}</li>)}</ol>
           <SpeakPractice text={[lesson.objective, ...lesson.activities].join("\n")} lang={detectLanguage(topic)} />
           <p className="text-sm text-violet-200">{lesson.assessment}</p>
-          <p className="text-xs text-slate-400">A conversa é interativa. Quer aulas em vários dias? Peça à MIKA uma trilha de aulas.</p>
+          <p className="text-xs text-slate-400"><T>{"A conversa é interativa. Quer aulas em vários dias? Peça à MIKA uma trilha de aulas."}</T></p>
         </section>}
         {lesson && <section id="mika-lesson-chat" className="scroll-mt-6 space-y-3 rounded-2xl border border-violet-400/25 bg-[#120f2a] p-5">
-          <h2 className="font-semibold">{activeReview ? "Revisão com a MIKA" : "Conversar com a MIKA Professora"}</h2>
+          <h2 className="font-semibold"><T>{activeReview ? "Revisão com a MIKA" : "Conversar com a MIKA Professora"}</T></h2>
           {activeReview && messages.length > 2 && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-300/40 bg-emerald-500/10 p-3">
-            <span className="flex-1 text-sm text-emerald-50">Terminou as perguntas?</span>
-            <button type="button" onClick={() => void finishReview(false)} className="min-h-10 rounded-lg bg-emerald-500 px-3 text-sm font-semibold text-emerald-950">✓ Concluí a revisão</button>
-            <button type="button" onClick={() => void finishReview(true)} className="min-h-10 rounded-lg border border-emerald-200/40 px-3 text-sm text-emerald-50">↻ Revisar de novo amanhã</button>
+            <span className="flex-1 text-sm text-emerald-50"><T>{"Terminou as perguntas?"}</T></span>
+            <button type="button" onClick={() => void finishReview(false)} className="min-h-10 rounded-lg bg-emerald-500 px-3 text-sm font-semibold text-emerald-950"><T>{"✓ Concluí a revisão"}</T></button>
+            <button type="button" onClick={() => void finishReview(true)} className="min-h-10 rounded-lg border border-emerald-200/40 px-3 text-sm text-emerald-50"><T>{"↻ Revisar de novo amanhã"}</T></button>
           </div>}
           {!activeReview && copyFeedback && !saveWarning && <p role="status" className="text-sm text-emerald-200">{copyFeedback}</p>}
-          <p className="text-xs text-slate-400">{sessionId ? "Histórico associado à sua conta. A gravação de cada resposta será confirmada pelo servidor." : "Conversa indisponível até que seja possível salvar o histórico da aula."}</p>
+          <p className="text-xs text-slate-400"><T>{sessionId ? "Histórico associado à sua conta. A gravação de cada resposta será confirmada pelo servidor." : "Conversa indisponível até que seja possível salvar o histórico da aula."}</T></p>
           {saveWarning && <div className="space-y-2 rounded-lg border border-amber-500/50 p-3 text-sm text-amber-200" role="alert">
             <p>{saveWarning} Novas mensagens ficam bloqueadas até você reabrir a aula pelo histórico.</p>
             <button type="button" className="rounded-lg border border-amber-400/60 px-3 py-2 font-semibold" onClick={async () => {
@@ -357,12 +359,12 @@ export default function MikaProfessorPage() {
               if (!lastReply) return;
               try { await navigator.clipboard.writeText(lastReply); setCopyFeedback("Resposta copiada."); }
               catch { setCopyFeedback("Não foi possível copiar automaticamente. Selecione o texto da resposta para copiar."); }
-            }}>Copiar resposta da MIKA</button>
+            }}><T>{"Copiar resposta da MIKA"}</T></button>
             {copyFeedback && <p role="status">{copyFeedback}</p>}
           </div>}
           <div className="max-h-80 space-y-2 overflow-y-auto" aria-live="polite">
             {messages.map((m, i) => <div key={i} className={m.role === "user" ? "rounded-xl bg-violet-800/50 p-3 text-sm" : "rounded-xl border border-white/10 bg-white/[0.06] p-3 text-sm whitespace-pre-wrap"}>
-              <strong>{m.role === "user" ? "Você" : "MIKA"}</strong><p className="mt-1">{m.content}</p>
+              <strong><T>{m.role === "user" ? "Você" : "MIKA"}</T></strong><p className="mt-1">{m.content}</p>
               {m.role === "assistant" && <SpeakPractice text={m.content} lang={detectLanguage(topic)} />}
             </div>)}
           </div>
@@ -372,10 +374,10 @@ export default function MikaProfessorPage() {
   <div className="space-y-4">
     <div className="rounded-2xl border border-violet-400/20 bg-violet-500/10 p-4">
       <p className="font-semibold text-violet-200">
-        Olá! Sou a MIKA, sua professora particular.
+        <T>{"Olá! Sou a MIKA, sua professora particular."}</T>
       </p>
       <p className="mt-2 text-sm text-slate-300">
-        Vamos aprender no seu ritmo? Escolha como deseja estudar hoje.
+        <T>{"Vamos aprender no seu ritmo? Escolha como deseja estudar hoje."}</T>
       </p>
     </div>
 
@@ -436,10 +438,10 @@ export default function MikaProfessorPage() {
     <span className="h-5 w-5 animate-spin rounded-full border-2 border-violet-400 border-t-transparent" />
     <div>
       <p className="font-semibold text-violet-200">
-        MIKA está preparando sua resposta...
+        <T>{"MIKA está preparando sua resposta..."}</T>
       </p>
       <p className="text-xs text-slate-400">
-        Aguarde um momento.
+        <T>{"Aguarde um momento."}</T>
       </p>
     </div>
   </div>
@@ -450,15 +452,15 @@ export default function MikaProfessorPage() {
   </p>
 )}
 {messages.length > 0 && !chatBusy && (<form onSubmit={(e) => { e.preventDefault(); void sendMessage(); }} className="space-y-2">
-            <label htmlFor="mika-lesson-answer" className="block text-sm">Sua resposta ou pergunta</label>
-            <textarea id="mika-lesson-answer" value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={2000} rows={3} className="w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-white placeholder:text-slate-500" placeholder="Peça uma explicação ou responda ao exercício..." />
-            <button type="submit" disabled={!answer.trim() || chatBusy || !sessionId || historyOutOfSync} className="w-full rounded-xl bg-violet-600 p-3 font-semibold disabled:opacity-50">{chatBusy ? "MIKA está respondendo..." : "Enviar para a MIKA"}</button>
+            <label htmlFor="mika-lesson-answer" className="block text-sm"><T>{"Sua resposta ou pergunta"}</T></label>
+            <textarea id="mika-lesson-answer" value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={2000} rows={3} className="w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-white placeholder:text-slate-500" placeholder={tx("Peça uma explicação ou responda ao exercício...")} />
+            <button type="submit" disabled={!answer.trim() || chatBusy || !sessionId || historyOutOfSync} className="w-full rounded-xl bg-violet-600 p-3 font-semibold disabled:opacity-50"><T>{chatBusy ? "MIKA está respondendo..." : "Enviar para a MIKA"}</T></button>
           </form>)}
         </section>}
         </TabPanel>
         <TabPanel id="historico" className={`min-w-0 space-y-5 lg:col-start-2 ${reviews.length > 0 ? "lg:row-start-2" : "lg:row-start-1"}`}>
         {subjects.length > 0 && <section aria-labelledby="progress-title" className="rounded-2xl border border-violet-400/25 bg-[#120f2a] p-5">
-          <h2 id="progress-title" className="font-semibold">📈 Seu progresso</h2>
+          <h2 id="progress-title" className="font-semibold"><T>{"📈 Seu progresso"}</T></h2>
           <p className="mt-1 text-xs text-slate-400">Aulas + revisões em 1, 3 e 7 dias = domínio do assunto.</p>
           <ul className="mt-3 space-y-3">
             {subjects.map(sub => <li key={sub.topic}>
@@ -471,9 +473,9 @@ export default function MikaProfessorPage() {
           </ul>
         </section>}
         {historyError && <p className="text-sm text-amber-300">{historyError}</p>}
-        {historyLoading && <p className="text-sm text-slate-400">Carregando aulas...</p>}
-        {!historyLoading && !historyError && sessions.length === 0 && <p className="rounded-2xl border border-violet-400/25 bg-[#120f2a] p-5 text-sm text-slate-300">Nenhuma aula salva ainda. Comece em <button type="button" onClick={goLesson} className="text-violet-300 underline">Nova aula</button>.</p>}
-        {sessions.length > 0 && <Shelf title={`Minhas aulas (${sessions.length})`} lgCols={1}>
+        {historyLoading && <p className="text-sm text-slate-400"><T>{"Carregando aulas..."}</T></p>}
+        {!historyLoading && !historyError && sessions.length === 0 && <p className="rounded-2xl border border-violet-400/25 bg-[#120f2a] p-5 text-sm text-slate-300"><T>{"Nenhuma aula salva ainda. Comece em"}</T> <button type="button" onClick={goLesson} className="text-violet-300 underline"><T>{"Nova aula"}</T></button>.</p>}
+        {sessions.length > 0 && <Shelf title={`${tx("Minhas aulas")} (${sessions.length})`} lgCols={1}>
           {sessions.map((session) => {
             const active = session.status === "active";
             const status = ({ active: "Ativa", completed: "Concluída", cancelled: "Cancelada" } as Record<string, string>)[session.status] ?? session.status;
@@ -482,16 +484,16 @@ export default function MikaProfessorPage() {
                 <p className="text-[11px] uppercase tracking-wider text-violet-200">✎ {status}</p>
                 <h3 className="mt-1 line-clamp-2 font-semibold">{session.topic}</h3>
                 <p className="mt-1 text-xs text-slate-400">{new Date(session.created_at).toLocaleDateString("pt-BR")}{session.scheduled_at ? " · 🗓️ " + new Date(session.scheduled_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</p>
-                {active && <button type="button" disabled={historyBusy || busy || chatBusy} onClick={() => void resumeSession(session)} className="mt-3 h-10 w-full rounded-xl bg-violet-600 text-sm font-semibold hover:bg-violet-500 disabled:opacity-40">Continuar aula →</button>}
+                {active && <button type="button" disabled={historyBusy || busy || chatBusy} onClick={() => void resumeSession(session)} className="mt-3 h-10 w-full rounded-xl bg-violet-600 text-sm font-semibold hover:bg-violet-500 disabled:opacity-40"><T>{"Continuar aula →"}</T></button>}
                 <details className="mt-2 text-xs">
-                  <summary className="cursor-pointer text-slate-400">Agendar ou excluir</summary>
+                  <summary className="cursor-pointer text-slate-400"><T>{"Agendar ou excluir"}</T></summary>
                   <div className="mt-2 space-y-2">
                     {active && <>
                       <input type="datetime-local" aria-label={"Nova data de " + session.topic} value={rescheduleInputs[session.id] ?? ""} onChange={(e) => setRescheduleInputs((current) => ({ ...current, [session.id]: e.target.value }))} disabled={historyBusy || busy || chatBusy} className="w-full rounded-lg border border-white/15 bg-white/[0.05] p-2 text-xs text-white" />
-                      <button type="button" disabled={historyBusy || busy || chatBusy || !rescheduleInputs[session.id]} onClick={() => void updateSchedule(session)} className="w-full rounded-lg border border-violet-400/60 px-3 py-2 disabled:opacity-40">Salvar horário</button>
-                      {session.scheduled_at && <button type="button" disabled={historyBusy || busy || chatBusy} onClick={() => void updateSchedule(session, true)} className="w-full rounded-lg border border-white/15 px-3 py-2 disabled:opacity-40">Remover horário (manter aula)</button>}
+                      <button type="button" disabled={historyBusy || busy || chatBusy || !rescheduleInputs[session.id]} onClick={() => void updateSchedule(session)} className="w-full rounded-lg border border-violet-400/60 px-3 py-2 disabled:opacity-40"><T>{"Salvar horário"}</T></button>
+                      {session.scheduled_at && <button type="button" disabled={historyBusy || busy || chatBusy} onClick={() => void updateSchedule(session, true)} className="w-full rounded-lg border border-white/15 px-3 py-2 disabled:opacity-40"><T>{"Remover horário (manter aula)"}</T></button>}
                     </>}
-                    <button type="button" disabled={historyBusy || busy || chatBusy} onClick={() => void deleteSession(session)} className="w-full rounded-lg border border-rose-400/40 px-3 py-2 text-rose-200 disabled:opacity-40">Excluir aula</button>
+                    <button type="button" disabled={historyBusy || busy || chatBusy} onClick={() => void deleteSession(session)} className="w-full rounded-lg border border-rose-400/40 px-3 py-2 text-rose-200 disabled:opacity-40"><T>{"Excluir aula"}</T></button>
                   </div>
                 </details>
               </ShelfCard>

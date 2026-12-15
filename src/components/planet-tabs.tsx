@@ -1,5 +1,7 @@
 "use client";
 
+import { T } from "@/components/i18n";
+
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type PlanetTab = { id: string; label: string; icon?: string; anchors?: string[] };
@@ -38,7 +40,7 @@ export default function PlanetTabs({ tabs, children, mobileOnly = false, label }
         {tabs.map(t => (
           <button key={t.id} type="button" onClick={() => choose(t.id)} aria-current={active === t.id ? "page" : undefined}
             className={`min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition ${active === t.id ? "border-violet-400 bg-violet-500/20 text-white" : "border-white/10 text-slate-300 hover:border-violet-400/40 hover:text-white"}`}>
-            {t.icon && <span aria-hidden="true" className="mr-1">{t.icon}</span>}{t.label}
+            {t.icon && <span aria-hidden="true" className="mr-1">{t.icon}</span>}<T>{t.label}</T>
           </button>
         ))}
       </nav>

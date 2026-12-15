@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import { useEffect, useState } from "react";
 
 type Analysis = {
@@ -30,6 +31,7 @@ export default function JourneyPacePanel({ journeyId, title, onTargetDateChanged
   title: string;
   onTargetDateChanged: (targetDate: string) => void;
 }) {
+  const tx = useT();
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -67,9 +69,9 @@ export default function JourneyPacePanel({ journeyId, title, onTargetDateChanged
   const canSuggest = !!analysis.suggestedTargetDate && ["tight", "unrealistic", "overdue", "no_deadline"].includes(analysis.status);
 
   return (
-    <section aria-label="Plano realista" className="mt-5 rounded-2xl border border-sky-400/30 bg-sky-950/20 p-4">
+    <section aria-label={tx("Plano realista")} className="mt-5 rounded-2xl border border-sky-400/30 bg-sky-950/20 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-semibold text-white">Plano realista da MIKA</p>
+        <p className="text-sm font-semibold text-white"><T>{"Plano realista da MIKA"}</T></p>
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${b.tone}`}>{b.label}</span>
       </div>
       <p className="mt-2 text-xs leading-5 text-slate-200">{analysis.explanation}</p>
@@ -86,7 +88,7 @@ export default function JourneyPacePanel({ journeyId, title, onTargetDateChanged
           {busy ? "Ajustando..." : `Usar prazo sugerido (${brDate(analysis.suggestedTargetDate!)})`}
         </button>
       )}
-      {message && <p role="status" className="mt-2 text-xs text-sky-100">{message}</p>}
+      {message && <p role="status" className="mt-2 text-xs text-sky-100"><T>{message}</T></p>}
     </section>
   );
 }

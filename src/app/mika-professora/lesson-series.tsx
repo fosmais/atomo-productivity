@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import { useMemo, useState } from "react";
 import { LEVELS, buildSeries, type Frequency, type Level } from "@/lib/learning/series";
 
@@ -29,6 +30,7 @@ export default function LessonSeries({ topic: initialTopic, from: initialFrom, t
   topic: string; from?: Level; to?: Level; frequency?: Frequency; durationMinutes: number; journeyId: string;
   onCreated: (sessions: Created[]) => void; onClose: () => void;
 }) {
+  const tx = useT();
   const [topic, setTopic] = useState(initialTopic);
   const [from, setFrom] = useState<Level>(initialFrom ?? "iniciante");
   const [to, setTo] = useState<Level>(initialTo ?? initialFrom ?? "intermediário");
@@ -71,29 +73,29 @@ export default function LessonSeries({ topic: initialTopic, from: initialFrom, t
     <section aria-labelledby="series-title" className="space-y-3 rounded-2xl border border-fuchsia-300/30 bg-fuchsia-500/[0.06] p-4">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 id="series-title" className="font-semibold">🗓️ Trilha de aulas</h3>
-          <p className="text-xs text-slate-300">A MIKA marca as aulas nos dias certos e o nível sobe ao longo da trilha.</p>
+          <h3 id="series-title" className="font-semibold"><T>{"🗓️ Trilha de aulas"}</T></h3>
+          <p className="text-xs text-slate-300"><T>{"A MIKA marca as aulas nos dias certos e o nível sobe ao longo da trilha."}</T></p>
         </div>
-        <button type="button" onClick={onClose} aria-label="Fechar trilha" className="rounded-lg px-2 text-slate-300 hover:bg-white/10">✕</button>
+        <button type="button" onClick={onClose} aria-label={tx("Fechar trilha")} className="rounded-lg px-2 text-slate-300 hover:bg-white/10">✕</button>
       </div>
-      <label className="block text-xs text-slate-300">Assunto
+      <label className="block text-xs text-slate-300"><T>{"Assunto"}</T>
         <input value={topic} onChange={e => setTopic(e.target.value)} maxLength={100} className={select} />
       </label>
       <div className="grid grid-cols-2 gap-2">
-        <label className="text-xs text-slate-300">Do nível
+        <label className="text-xs text-slate-300"><T>{"Do nível"}</T>
           <select value={from} onChange={e => setFrom(e.target.value as Level)} className={select}>{LEVELS.map(l => <option key={l} value={l}>{l}</option>)}</select>
         </label>
-        <label className="text-xs text-slate-300">Até
+        <label className="text-xs text-slate-300"><T>{"Até"}</T>
           <select value={to} onChange={e => setTo(e.target.value as Level)} className={select}>{LEVELS.map(l => <option key={l} value={l}>{l}</option>)}</select>
         </label>
-        <label className="text-xs text-slate-300">Quantas aulas
+        <label className="text-xs text-slate-300"><T>{"Quantas aulas"}</T>
           <select value={count} onChange={e => setCount(Number(e.target.value))} className={select}>{[4, 6, 8, 10, 12].map(n => <option key={n} value={n}>{n} aulas</option>)}</select>
         </label>
-        <label className="text-xs text-slate-300">Frequência
+        <label className="text-xs text-slate-300"><T>{"Frequência"}</T>
           <select value={frequency} onChange={e => setFrequency(e.target.value as Frequency)} className={select}>{FREQ.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}</select>
         </label>
       </div>
-      <label className="block text-xs text-slate-300">Primeira aula
+      <label className="block text-xs text-slate-300"><T>{"Primeira aula"}</T>
         <input type="datetime-local" value={start} onChange={e => setStart(e.target.value)} className={select} />
       </label>
       {preview.items.length > 0 && (

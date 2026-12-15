@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n";
 import type { ReactNode } from "react";
 import FeatureHint from "./feature-hint";
 
@@ -27,12 +28,12 @@ export default function VyraSection({
         )}
 
         <h2 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
-          {title}
+          <T>{title}</T>
         </h2>
 
         {description && (
           <p className="max-w-2xl text-sm leading-6 text-slate-400">
-            {description}
+            <T>{description}</T>
           </p>
         )}
       </div>
