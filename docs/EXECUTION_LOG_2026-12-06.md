@@ -1057,3 +1057,11 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Autorização: "pode subir" (13/12 15:45).
 - Ícones 'any' 192/512, favicon e myryra-logo redondos com fundo transparente; maskable 512 continua quadrado cheio (o Android recorta); novo public/play-store-icon-512.png (quadrado cheio) para a ficha da Play; docs/ANDROID_PLAY_LAUNCH.md atualizado. Sem migração.
 - Deploy: dpl_36RH4kHFo7MJRhXBY7j7WDvfhpSE (commit ecd1a93) promovido e confirmado. Rollback: dpl_Bq4bLGMz5fdNRLw4exKzhdFTGDVM.
+
+## 115. MYRYRA em inglês — fase 1 (PR #182) — 15/12/2026
+- Autorizado pelo dono ("Vamos seguir"). PR #182 mergeado (squash 7c18863), CI verde (quality, e2e, myka-regression).
+- Produção: dpl_3acfEuRH4GEAie84epPEM97bxbWe promovido em www.myryra.com. Rollback: dpl_36RH4kHFo7MJRhXBY7j7WDvfhpSE.
+- Seletor Português/English (cookie myryra_lang + metadado da conta). Telas: menu de planetas, Você, login, Planos, Minha assinatura, Rotinas, caixa da MIKA.
+- MIKA responde em inglês (suporte, companheira, professora, decidir, prévia de jornada, rotinas inteligentes). Sem migração de banco.
+- Verificação: /login 200 com seletor; nenhum erro de runtime nos 15 min seguintes.
+- Pendente (fases 2–3): Planeja, Ensina, Organiza, Resolve por dentro; áudio de bom dia; e-mails; Termos/Privacidade; preços em dólar (Paddle em avaliação).
