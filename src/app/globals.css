@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./themes.generated.css";
 
 :root {
   --background: #070716;

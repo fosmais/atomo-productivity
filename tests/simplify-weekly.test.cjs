@@ -10,7 +10,8 @@ test("Organiza keeps only Início, Tarefas, Agenda and Conta; hidden modules kee
   assert.match(ws, /const validModules = \["home", "vyra-ai", "vyra-planner", "vyra-tasks", "vyra-calendar", "vyra-settings"\];/);
   assert.match(ws, /useState\("home"\)/);
   assert.doesNotMatch(read("src/app/dashboard/page.tsx"), /<DailyCopilot \/>/);
-  assert.match(read("src/app/dashboard/theme-preferences.tsx"), /return "violet";\n\}/);
+  // 15/12: the owner asked to let each person pick the colors (was a single fixed theme since 06/12).
+  assert.match(read("src/app/dashboard/theme-preferences.tsx"), /<ThemePicker \/>/);
 });
 
 test("weekly review is read-only and shown Saturday to Monday", () => {

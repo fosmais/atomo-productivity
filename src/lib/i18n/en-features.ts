@@ -22,4 +22,11 @@ export const EN_FEATURES: Record<string, string> = {
   "{n} anotação(ões) esperando a internet para salvar.": "{n} note(s) waiting for internet to save.",
   "Não foi possível salvar a ideia.": "Couldn't save the idea.",
   "Não foi possível salvar.": "Couldn't save.",
+  // Theme picker
+  "Cores do app": "App colors",
+  "Escolha as cores que você prefere. Fica salvo neste aparelho.": "Choose the colors you like. It's saved on this device.",
+  "MYRYRA (roxo)": "MYRYRA (purple)",
+  "Areia e coral (claro)": "Sand and coral (light)",
+  "Grafite e laranja": "Graphite and orange",
+  "Verde-água": "Aqua green",
 };
