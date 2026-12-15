@@ -33,6 +33,6 @@ test("ritmo semanal continua igual e é determinístico para a confirmação", (
 test("APIs aceitam só weekly/monthly e o planejador envia o ritmo na confirmação", () => {
   for (const f of ["draft", "ai-preview", "confirm"]) assert.match(read(`src/app/api/journeys/${f}/route.ts`), /cadence !== "weekly" && \w+\.cadence !== "monthly"/);
   const planner = read("src/app/dashboard/mika-journey-planner.tsx");
-  assert.match(planner, /<option value="m">1x por mês/);
+  assert.match(planner, /label: "1x por mês \(guardar dinheiro\)", days: 1, monthly: true/);
   assert.match(planner, /weeklyAvailabilityDays: days, \.\.\.\(monthly \? \{ cadence: "monthly" \} : \{\}\),/);
 });

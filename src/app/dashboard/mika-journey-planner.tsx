@@ -2,10 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/i18n";
 type SavedJourneySummary = { id: string; title: string; status: string; target_date: string | null };
 import { createJourneyDraft, type JourneyDraft } from "@/lib/journey/create-journey-draft";
 import { dreamBySlug, MONEY_DREAMS } from "@/lib/dreams/catalog";
 import QuickPiggy from "@/components/quick-piggy";
+
+const WHEN_CHIPS = [
+  { label: "1 mês", months: 1 }, { label: "3 meses", months: 3 }, { label: "6 meses", months: 6 }, { label: "1 ano", months: 12 }, { label: "Sem data", months: 0 },
+];
+const PACE_CHIPS: { label: string; days: number; monthly?: boolean }[] = [
+  { label: "1 dia", days: 1 }, { label: "3 dias", days: 3 }, { label: "5 dias", days: 5 }, { label: "Todo dia", days: 7 }, { label: "1x por mês (guardar dinheiro)", days: 1, monthly: true },
+];
+function monthsFromNow(months: number): string {
+  const d = new Date(); d.setMonth(d.getMonth() + months);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
 export default function MikaJourneyPlanner() {
   const [title, setTitle] = useState("");
@@ -16,7 +28,10 @@ export default function MikaJourneyPlanner() {
   // "1x por mês" (e.g. guardar dinheiro para uma viagem): one block of missions per month.
   const [monthly, setMonthly] = useState(false);
   const [draft, setDraft] = useState<JourneyDraft | null>(null);
-  const [useAI, setUseAI] = useState(false);
+  const [useAI, setUseAI] = useState(true);
+  const [step, setStep] = useState(0);
+  const [customDate, setCustomDate] = useState(false);
+  const tx = useT();
   const [snapshotId, setSnapshotId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const submittingRef = useRef(false);
@@ -189,6 +204,7 @@ export default function MikaJourneyPlanner() {
       const goal = detail?.goal;
       if (typeof goal !== "string" || !goal.trim()) return;
       setTitle(goal.trim().slice(0, 120));
+      setStep(1);
       // A "Sonho do Brasil" brings what the MIKA should cover; the AI plan uses it.
       if (typeof detail?.context === "string" && detail.context.trim()) { setContext(detail.context.trim().slice(0, 800)); setUseAI(true); }
       confirmationKeyRef.current = null;
@@ -341,47 +357,68 @@ export default function MikaJourneyPlanner() {
   const moneyDream = MONEY_DREAMS.find(d => d.label.toLowerCase() === title.trim().toLowerCase()) ?? null;
   return (
     <section className="rounded-2xl border border-violet-400/25 bg-slate-900/75 p-4 text-white" aria-label="Minha jornada com a MIKA">
-      <h3 className="text-lg font-semibold">Sua trilha inteligente</h3>
-      <p className="mt-1 text-sm text-slate-300">Escolha um sonho. A MIKA prepara um primeiro plano para você revisar.</p>
-      <form className="mt-4 space-y-3" onSubmit={(event) => { event.preventDefault(); if (!busy && !draft) void submit(false); }}>
-        <label className="block text-sm">Meu objetivo
-          <input id="journey-goal-input" required maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); resetDraft(); }}
-            placeholder="Ex.: aprender italiano para conversar em viagens" className="mt-1 w-full rounded-lg border border-white/20 bg-slate-950 p-3 text-white" />
-          <span className="mt-1 block text-xs text-slate-300">Conte o que quer alcançar e para quê. Ex.: correr 10 km sem parar, começando do zero.</span>
-        </label>
-        <label className="block text-sm">Meu contexto (opcional)
-          <textarea rows={3} maxLength={800} value={context} onChange={(e) => { setContext(e.target.value); resetDraft(); }}
-            placeholder="Ex.: sou iniciante, tenho 30 minutos por dia e quero aprender para uma viagem."
-            className="mt-1 w-full resize-y rounded-lg border border-white/20 bg-slate-950 p-3 text-white" />
-          <span className="mt-1 block text-xs text-slate-300">A MIKA usa estas informações ao personalizar a jornada com IA. Na prévia básica, as etapas seguem um modelo geral.</span>
-        </label>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="block text-sm">Data-alvo (opcional)
-            <input type="date" value={targetDate} onChange={(e) => { setTargetDate(e.target.value); resetDraft(); }}
-              className="mt-1 w-full rounded-lg border border-white/20 bg-slate-950 p-3 text-white" />
-            {targetDate && (
-              <button type="button" onClick={() => { setTargetDate(""); resetDraft(); }}
-                className="mt-2 rounded-lg border border-white/30 px-3 py-2 text-xs text-white">
-                Limpar data-alvo
-              </button>
-            )}
-          </label>
-          <label className="block text-sm">Ritmo (dias disponíveis)
-            <select value={monthly ? "m" : String(days)} onChange={(e) => { const v = e.target.value; if (v === "m") { setMonthly(true); setDays(1); } else { setMonthly(false); setDays(Number(v)); } resetDraft(); }}
-              className="mt-1 w-full rounded-lg border border-white/20 bg-slate-950 p-3 text-white">
-              {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n} dia{n > 1 ? "s" : ""} por semana</option>)}
-              <option value="m">1x por mês (ex.: guardar dinheiro)</option>
-            </select>
-          </label>
-        </div>
-        <label className="flex items-center gap-2 text-sm text-slate-200">
-          <input type="checkbox" checked={useAI} onChange={(e) => { setUseAI(e.target.checked); resetDraft(); }} disabled={busy} />
-          Personalizar com a MIKA (IA em planos de até 12 semanas; acima disso, plano automático completo)
-        </label>
-        {!draft && <button type="submit" disabled={busy} className="rounded-lg bg-violet-600 px-4 py-2 font-semibold disabled:opacity-50">
-          {busy ? "Preparando..." : "Criar prévia"}
-        </button>}
-      </form>
+      <h3 className="text-lg font-semibold">{tx("Sua trilha inteligente")}</h3>
+      <p className="mt-1 text-sm text-slate-300">{tx("3 perguntas rápidas. A MIKA monta o plano e você revisa.")}</p>
+      {!draft && (
+        <form className="mt-4" onSubmit={(event) => { event.preventDefault(); if (busy) return; if (step < 2) setStep(step + 1); else void submit(false); }}>
+          {/* One question per screen, with taps instead of typing (user feedback: the old form was too heavy). */}
+          <div className="flex items-center gap-2" aria-label={tx("Passo {n} de 3", { n: step + 1 })}>
+            {[0, 1, 2].map(i => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-violet-400" : "bg-white/10"}`} />)}
+            <span className="shrink-0 text-xs text-slate-400">{tx("Passo {n} de 3", { n: step + 1 })}</span>
+          </div>
+          {step === 0 && (
+            <div className="mt-4">
+              <label htmlFor="journey-goal-input" className="block text-base font-semibold">{tx("Qual é o seu sonho?")}</label>
+              <input id="journey-goal-input" required maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); resetDraft(); }} autoComplete="off"
+                placeholder={tx("Ex.: correr 10 km, falar inglês, juntar R$ 5 mil")} className="mt-2 h-12 w-full rounded-xl border border-white/20 bg-slate-950 px-4 text-base text-white" />
+            </div>
+          )}
+          {step === 1 && (
+            <fieldset className="mt-4">
+              <legend className="text-base font-semibold">{tx("Pra quando?")}</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {WHEN_CHIPS.map(c => {
+                  const value = c.months ? monthsFromNow(c.months) : "";
+                  const on = targetDate === value && (c.months > 0 || !customDate);
+                  return <button key={c.label} type="button" aria-pressed={on} onClick={() => { setTargetDate(value); setCustomDate(false); resetDraft(); }}
+                    className={`min-h-11 rounded-full border px-4 text-sm ${on ? "border-violet-300 bg-violet-600 text-white" : "border-white/20 text-slate-200 hover:bg-white/10"}`}>{tx(c.label)}</button>;
+                })}
+                <button type="button" aria-pressed={customDate} onClick={() => setCustomDate(true)} className={`min-h-11 rounded-full border px-4 text-sm ${customDate ? "border-violet-300 bg-violet-600 text-white" : "border-white/20 text-slate-200 hover:bg-white/10"}`}>📅 {tx("Escolher data")}</button>
+              </div>
+              {customDate && <input type="date" aria-label={tx("Data-alvo")} value={targetDate} onChange={(e) => { setTargetDate(e.target.value); resetDraft(); }} className="mt-3 h-12 w-full rounded-xl border border-white/20 bg-slate-950 px-3 text-white" />}
+            </fieldset>
+          )}
+          {step === 2 && (
+            <fieldset className="mt-4">
+              <legend className="text-base font-semibold">{tx("Quantos dias por semana você consegue?")}</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {PACE_CHIPS.map(c => {
+                  const on = c.monthly ? monthly : !monthly && days === c.days;
+                  return <button key={c.label} type="button" aria-pressed={on} onClick={() => { setMonthly(!!c.monthly); setDays(c.days); resetDraft(); }}
+                    className={`min-h-11 rounded-full border px-4 text-sm ${on ? "border-violet-300 bg-violet-600 text-white" : "border-white/20 text-slate-200 hover:bg-white/10"}`}>{tx(c.label)}</button>;
+                })}
+              </div>
+              <details className="mt-4 text-sm">
+                <summary className="cursor-pointer text-slate-300">{tx("Quer contar mais? (opcional)")}</summary>
+                <textarea rows={3} maxLength={800} value={context} onChange={(e) => { setContext(e.target.value); setUseAI(true); resetDraft(); }}
+                  placeholder={tx("Ex.: sou iniciante, tenho 30 minutos por dia e quero aprender para uma viagem.")} aria-label={tx("Meu contexto (opcional)")}
+                  className="mt-2 w-full resize-y rounded-xl border border-white/20 bg-slate-950 p-3 text-white" />
+                <label className="mt-2 flex items-center gap-2 text-slate-200">
+                  <input type="checkbox" checked={useAI} onChange={(e) => { setUseAI(e.target.checked); resetDraft(); }} disabled={busy} />
+                  {tx("Personalizar com a MIKA (IA)")}
+                </label>
+              </details>
+              <p className="mt-3 text-xs text-amber-200">🪙 {tx("Cada missão concluída vale +10 MYRAs. A primeira cabe no seu dia de hoje.")}</p>
+            </fieldset>
+          )}
+          <div className="mt-5 flex items-center gap-2">
+            {step > 0 && <button type="button" onClick={() => setStep(step - 1)} disabled={busy} className="min-h-12 rounded-xl border border-white/20 px-4 text-sm">← {tx("Voltar")}</button>}
+            <button type="submit" disabled={busy || (step === 0 && !title.trim())} className="min-h-12 flex-1 rounded-xl bg-violet-600 px-4 font-semibold disabled:opacity-50">
+              {busy ? tx("Preparando...") : step < 2 ? `${tx("Próximo")} →` : `✨ ${tx("Montar meu plano")}`}
+            </button>
+          </div>
+        </form>
+      )}
       {draft && !saved && <div className="mt-4 space-y-3 rounded-xl border border-white/15 p-3">
         <p className="font-semibold">{draft.title} · {draft.weeks} semana(s)</p>
         <p className="text-xs text-slate-300">{snapshotId ? "Proposta personalizada pela MIKA. Prévia válida por 15 minutos; revise antes de confirmar." : "Proposta inicial automática, ainda não personalizada por IA. Revise antes de confirmar."}</p>
@@ -393,8 +430,8 @@ export default function MikaJourneyPlanner() {
             className="rounded-lg bg-violet-600 px-4 py-2 font-semibold disabled:opacity-50">
             {busy ? "Salvando..." : "Confirmar e salvar"}
           </button>
-          <button type="button" disabled={busy} onClick={resetDraft}
-            className="rounded-lg border border-white/30 px-4 py-2">Editar objetivo</button>
+          <button type="button" disabled={busy} onClick={() => { resetDraft(); setStep(0); }}
+            className="rounded-lg border border-white/30 px-4 py-2">{tx("Editar objetivo")}</button>
         </div>
       </div>}
       {justCreated && saved && (
