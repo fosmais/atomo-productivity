@@ -7,7 +7,7 @@ import { validateGeneratedJourneyMissions } from "./validate-generated-journey";
  * This helper is intentionally not wired to the draft endpoint: AI missions
  * require an owner-bound, expiring server-side snapshot before confirmation.
  */
-export async function generateSuggestedJourney(base: JourneyDraft, context = ""): Promise<JourneyDraft> {
+export async function generateSuggestedJourney(base: JourneyDraft, context = "", languageRule = ""): Promise<JourneyDraft> {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error("IA não configurada.");
   // A bounded first release keeps response sizes, latency and cost predictable.
@@ -30,6 +30,7 @@ export async function generateSuggestedJourney(base: JourneyDraft, context = "")
       "Não invente garantias de resultados, prazos oficiais, rendimentos ou orientações médicas.",
       "Não inclua dados pessoais, recompensas, MYRAs, pagamentos ou ações externas.",
       "Não diga que missões foram executadas. Todas dependem da aprovação do usuário.",
+      languageRule,
     ].join(" ") }, { role: "user", content: JSON.stringify({
       goal: base.title,
       userContext: context.slice(0, 1600), // dream context (≤800) + opt-in memory

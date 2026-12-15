@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useLocale, useT } from "@/components/i18n";
 import { useEffect, useState } from "react";
 
 type Subscription = {
@@ -28,12 +29,14 @@ export function FreePlanAction() {
       .catch(() => { if (!controller.signal.aborted) setState("unknown"); });
     return () => controller.abort();
   }, []);
-  if (state === "authenticated") return <div className="mt-8 rounded-xl border border-violet-500/50 bg-violet-500/10 px-4 py-3 text-center text-sm font-semibold text-violet-200">Consulte seu plano em Minha assinatura abaixo</div>;
-  if (state === "loading" || state === "unknown") return <div className="mt-8 rounded-xl border border-white/15 px-4 py-3 text-center text-sm text-zinc-300">{state === "loading" ? "Verificando seu plano…" : "Consulte seu plano após entrar na conta"}</div>;
-  return <a href="/login?mode=signup" className="mt-8 block rounded-xl bg-violet-600 px-4 py-3 text-center text-sm font-semibold text-white">Criar minha conta grátis</a>;
+  if (state === "authenticated") return <div className="mt-8 rounded-xl border border-violet-500/50 bg-violet-500/10 px-4 py-3 text-center text-sm font-semibold text-violet-200"><T>{"Consulte seu plano em Minha assinatura abaixo"}</T></div>;
+  if (state === "loading" || state === "unknown") return <div className="mt-8 rounded-xl border border-white/15 px-4 py-3 text-center text-sm text-zinc-300"><T>{state === "loading" ? "Verificando seu plano…" : "Consulte seu plano após entrar na conta"}</T></div>;
+  return <a href="/login?mode=signup" className="mt-8 block rounded-xl bg-violet-600 px-4 py-3 text-center text-sm font-semibold text-white"><T>{"Criar minha conta grátis"}</T></a>;
 }
 
 export default function SubscriptionPanel() {
+  const t = useT();
+  const locale = useLocale();
   const [status, setStatus] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
   const [data, setData] = useState<ResponseData | null>(null);
   const [canceling, setCanceling] = useState(false);
@@ -70,56 +73,56 @@ export default function SubscriptionPanel() {
   }, []);
 
   return (
-    <section id="minha-assinatura" aria-label="Minha assinatura" className="mt-10 rounded-3xl border border-white/15 bg-slate-900/90 p-6">
-      <h2 className="text-xl font-semibold">Minha assinatura</h2>
-      {status === "loading" && <p className="mt-3 text-sm text-zinc-300">Consultando assinatura…</p>}
-      {status === "unauthorized" && <p className="mt-3 text-sm text-zinc-300">Entre na sua conta e conclua a verificação de segurança para consultar sua assinatura.</p>}
-      {status === "error" && <p role="status" className="mt-3 text-sm text-zinc-300">Não foi possível consultar sua assinatura agora.</p>}
-      {status === "ready" && !data?.subscription && <p className="mt-3 text-sm text-zinc-300">Plano atual: Free. Você está utilizando o plano gratuito da MYRYRA.</p>}
+    <section id="minha-assinatura" aria-label={t("Minha assinatura")} className="mt-10 rounded-3xl border border-white/15 bg-slate-900/90 p-6">
+      <h2 className="text-xl font-semibold"><T>{"Minha assinatura"}</T></h2>
+      {status === "loading" && <p className="mt-3 text-sm text-zinc-300"><T>{"Consultando assinatura…"}</T></p>}
+      {status === "unauthorized" && <p className="mt-3 text-sm text-zinc-300"><T>{"Entre na sua conta e conclua a verificação de segurança para consultar sua assinatura."}</T></p>}
+      {status === "error" && <p role="status" className="mt-3 text-sm text-zinc-300"><T>{"Não foi possível consultar sua assinatura agora."}</T></p>}
+      {status === "ready" && !data?.subscription && <p className="mt-3 text-sm text-zinc-300"><T>{"Plano atual: Free. Você está utilizando o plano gratuito da MYRYRA."}</T></p>}
       {status === "ready" && data?.subscription && (
         <div className="mt-4 space-y-2 text-sm text-zinc-200">
-          <p>Plano registrado: <strong className="text-white">{data.subscription.planId === "premium" ? "Premium" : data.subscription.planId === "pro" ? "Pro" : "Free"}</strong></p>
-          <p>Situação: <strong className="text-white">{labels[data.subscription.status] ?? "Em verificação"}</strong></p>
+          <p><T>{"Plano registrado:"}</T> <strong className="text-white"><T>{data.subscription.planId === "premium" ? "Premium" : data.subscription.planId === "pro" ? "Pro" : "Free"}</T></strong></p>
+          <p><T>{"Situação:"}</T> <strong className="text-white"><T>{labels[data.subscription.status] ?? "Em verificação"}</T></strong></p>
           {data.subscription.currentPeriodEnd && !Number.isNaN(Date.parse(data.subscription.currentPeriodEnd)) && (
             <p>Fim do período registrado: {new Date(data.subscription.currentPeriodEnd).toLocaleDateString("pt-BR")}</p>
           )}
-          {data.subscription.cancelAtPeriodEnd && <p>Cancelamento programado para o fim do período.</p>}
-          <p className="text-xs text-zinc-400">O acesso efetivo depende da confirmação de pagamento e das regras de assinatura.</p>
+          {data.subscription.cancelAtPeriodEnd && <p><T>{"Cancelamento programado para o fim do período."}</T></p>}
+          <p className="text-xs text-zinc-400"><T>{"O acesso efetivo depende da confirmação de pagamento e das regras de assinatura."}</T></p>
           {data.checkoutEnabled && data.subscription.status === "active" && !data.subscription.cancelAtPeriodEnd && (
-            <button type="button" disabled={canceling} onClick={() => setRetain(true)} className="mt-2 rounded-lg border border-red-400/40 px-3 py-2 text-xs text-red-200 disabled:opacity-50">{canceling ? "Cancelando..." : "Cancelar renovação"}</button>
+            <button type="button" disabled={canceling} onClick={() => setRetain(true)} className="mt-2 rounded-lg border border-red-400/40 px-3 py-2 text-xs text-red-200 disabled:opacity-50"><T>{canceling ? "Cancelando..." : "Cancelar renovação"}</T></button>
           )}
           {retain && (
             <div role="dialog" aria-labelledby="retain-title" className="mt-3 space-y-3 rounded-2xl border border-violet-400/30 bg-[#160f33] p-4 text-sm">
-              <h3 id="retain-title" className="font-semibold text-white">Antes de cancelar, você sabia?</h3>
+              <h3 id="retain-title" className="font-semibold text-white"><T>{"Antes de cancelar, você sabia?"}</T></h3>
               <ul className="space-y-1 text-xs text-slate-300">
-                <li>• Você continua com tudo até {data.subscription.currentPeriodEnd ? new Date(data.subscription.currentPeriodEnd).toLocaleDateString("pt-BR") : "o fim do período pago"}.</li>
-                <li>• Depois, volta ao plano grátis: 10 conversas com a MIKA por dia e 1 jornada ativa. Suas jornadas e aulas ficam guardadas.</li>
-                {data.subscription.planId === "premium" && <li>• Se o preço pesa, o <strong className="text-white">Pro</strong> custa R$ 29,90/mês e mantém 100 conversas por dia e 5 jornadas.</li>}
+                <li>• {t("Você continua com tudo até {date}.", { date: data.subscription.currentPeriodEnd ? new Date(data.subscription.currentPeriodEnd).toLocaleDateString(locale === "en" ? "en-US" : "pt-BR") : t("o fim do período pago") })}</li>
+                <li><T>{"• Depois, volta ao plano grátis: 10 conversas com a MIKA por dia e 1 jornada ativa. Suas jornadas e aulas ficam guardadas."}</T></li>
+                {data.subscription.planId === "premium" && <li><T>{"• Se o preço pesa, o"}</T> <strong className="text-white"><T>{"Pro"}</T></strong> <T>{"custa R$ 29,90/mês e mantém 100 conversas por dia e 5 jornadas."}</T></li>}
               </ul>
-              <label className="block text-xs text-slate-300">O que mais pesou? (opcional)
+              <label className="block text-xs text-slate-300"><T>{"O que mais pesou? (opcional)"}</T>
                 <select value={reason} onChange={e => setReason(e.target.value)} className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-slate-900 px-2 text-sm text-white">
-                  <option value="">Prefiro não dizer</option>
-                  <option value="price">Preço</option>
-                  <option value="not_using">Não estou usando</option>
-                  <option value="missing_feature">Falta algo que eu preciso</option>
-                  <option value="problem">Tive um problema</option>
-                  <option value="other">Outro motivo</option>
+                  <option value=""><T>{"Prefiro não dizer"}</T></option>
+                  <option value="price"><T>{"Preço"}</T></option>
+                  <option value="not_using"><T>{"Não estou usando"}</T></option>
+                  <option value="missing_feature"><T>{"Falta algo que eu preciso"}</T></option>
+                  <option value="problem"><T>{"Tive um problema"}</T></option>
+                  <option value="other"><T>{"Outro motivo"}</T></option>
                 </select>
               </label>
-              {reason === "problem" && <p className="text-xs text-amber-200">Sentimos muito. Toque em ✦ MIKA (canto da tela) e conte o que aconteceu: a gente resolve rápido.</p>}
+              {reason === "problem" && <p className="text-xs text-amber-200"><T>{"Sentimos muito. Toque em ✦ MIKA (canto da tela) e conte o que aconteceu: a gente resolve rápido."}</T></p>}
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setRetain(false)} className="min-h-10 rounded-lg bg-violet-500 px-3 text-xs font-semibold text-white">Manter meu plano</button>
-                {data.subscription.planId === "premium" && <a href="#atendimento-financeiro" onClick={() => setRetain(false)} className="inline-flex min-h-10 items-center rounded-lg border border-white/20 px-3 text-xs font-semibold text-white">Mudar para o Pro</a>}
-                <button type="button" disabled={canceling} onClick={() => void cancel()} className="min-h-10 rounded-lg border border-red-400/40 px-3 text-xs text-red-200 disabled:opacity-50">Cancelar a renovação mesmo assim</button>
+                <button type="button" onClick={() => setRetain(false)} className="min-h-10 rounded-lg bg-violet-500 px-3 text-xs font-semibold text-white"><T>{"Manter meu plano"}</T></button>
+                {data.subscription.planId === "premium" && <a href="#atendimento-financeiro" onClick={() => setRetain(false)} className="inline-flex min-h-10 items-center rounded-lg border border-white/20 px-3 text-xs font-semibold text-white"><T>{"Mudar para o Pro"}</T></a>}
+                <button type="button" disabled={canceling} onClick={() => void cancel()} className="min-h-10 rounded-lg border border-red-400/40 px-3 text-xs text-red-200 disabled:opacity-50"><T>{"Cancelar a renovação mesmo assim"}</T></button>
               </div>
             </div>
           )}
-          {cancelNote && <p role="status" className="text-xs text-violet-100">{cancelNote}</p>}
-          <p className="text-xs text-zinc-400">Desistência em até 7 dias com reembolso integral: peça à MIKA em “Ajuda MIKA” ou escreva para support@myryra.com.</p>
+          {cancelNote && <p role="status" className="text-xs text-violet-100">{t(cancelNote)}</p>}
+          <p className="text-xs text-zinc-400"><T>{"Desistência em até 7 dias com reembolso integral: peça à MIKA em “Ajuda MIKA” ou escreva para support@myryra.com."}</T></p>
         </div>
       )}
-      {status === "ready" && !data?.subscription && <a href="#planos" className="mt-3 inline-block text-sm text-violet-300 underline underline-offset-4">Conhecer os planos Pro e Premium</a>}
-      {data && !data.checkoutEnabled && <p className="mt-4 text-xs text-violet-200">Os planos Pro e Premium ainda não estão disponíveis para contratação. Nenhuma cobrança será realizada nesta página.</p>}
+      {status === "ready" && !data?.subscription && <a href="#planos" className="mt-3 inline-block text-sm text-violet-300 underline underline-offset-4"><T>{"Conhecer os planos Pro e Premium"}</T></a>}
+      {data && !data.checkoutEnabled && <p className="mt-4 text-xs text-violet-200"><T>{"Os planos Pro e Premium ainda não estão disponíveis para contratação. Nenhuma cobrança será realizada nesta página."}</T></p>}
     </section>
   );
 }

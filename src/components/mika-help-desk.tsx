@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useLocale, useT } from "@/components/i18n";
 import PushToggle from "@/components/push-toggle";
 import RoutineTestButton from "@/components/routine-test-button";
 import { scheduleLabel } from "@/lib/routines/templates";
@@ -30,6 +31,8 @@ const SUGGESTIONS_USER = ["Jantar sexta às 20h, italiano", "Me ensina juros com
 
 /** MIKA help desk: answers first, and opens a support ticket (with the user's confirmation) when needed. */
 export default function MikaHelpDesk({ page, onStartFree }: { page: string; onStartFree?: () => void }) {
+  const t = useT();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"help" | "talk">("help");
   const [talk, setTalk] = useState(false);
@@ -185,113 +188,113 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   }
 
   const suggestions = authed ? SUGGESTIONS_USER : SUGGESTIONS_GUEST;
-  const welcome: Msg = { role: "assistant", text: authed ? `Oi${firstName ? `, ${firstName}` : ""}! 💜 No que posso te ajudar hoje?` : "Oi! Sou a MIKA 💜 Posso tirar dúvidas sobre a MYRYRA, os planos e como começar." };
+  const welcome: Msg = { role: "assistant", text: authed ? (firstName ? t("Oi, {name}! 💜 No que posso te ajudar hoje?", { name: firstName }) : t("Oi! 💜 No que posso te ajudar hoje?")) : t("Oi! Sou a MIKA 💜 Posso tirar dúvidas sobre a MYRYRA, os planos e como começar.") };
   const shown = authed === null ? messages : [welcome, ...messages];
   return (
     <div className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-4 z-50 lg:bottom-6 lg:right-6">
       {open && (
-        <section id="mika-help-desk" role="dialog" aria-label="Ajuda e suporte da MIKA" className="mb-3 flex h-[min(600px,calc(100dvh-9rem))] w-[min(94vw,420px)] flex-col overflow-hidden rounded-2xl border border-violet-400/35 bg-[#100d22] text-sm text-slate-100 shadow-2xl shadow-violet-950/60">
+        <section id="mika-help-desk" role="dialog" aria-label={t("Ajuda e suporte da MIKA")} className="mb-3 flex h-[min(600px,calc(100dvh-9rem))] w-[min(94vw,420px)] flex-col overflow-hidden rounded-2xl border border-violet-400/35 bg-[#100d22] text-sm text-slate-100 shadow-2xl shadow-violet-950/60">
           <header className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
             <img src="/myka-transparente.png" alt="" className="h-9 w-9 rounded-full bg-violet-500/15 object-contain" />
-            <div className="min-w-0 flex-1"><p className="font-semibold">MIKA</p><p className="text-xs text-emerald-300">● {authed ? "Peça qualquer coisa: resolver, aprender, anotar, planejar ou suporte" : "Tira dúvidas sobre a MYRYRA"}</p></div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Fechar ajuda" className="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10">✕</button>
+            <div className="min-w-0 flex-1"><p className="font-semibold"><T>{"MIKA"}</T></p><p className="text-xs text-emerald-300">● {authed ? t("Peça qualquer coisa: resolver, aprender, anotar, planejar ou suporte") : t("Tira dúvidas sobre a MYRYRA")}</p></div>
+            <button type="button" onClick={() => setOpen(false)} aria-label={t("Fechar ajuda")} className="rounded-lg px-2 py-1 text-slate-300 hover:bg-white/10">✕</button>
           </header>
           {talk && (
-            <div role="tablist" aria-label="Modo da MIKA" className="flex gap-1 border-b border-white/10 px-3 py-2 text-xs">
-              <button type="button" role="tab" aria-selected={mode === "help"} onClick={() => setMode("help")} className={`min-h-9 flex-1 rounded-lg ${mode === "help" ? "bg-violet-500/25 text-white" : "text-slate-300 hover:bg-white/5"}`}>✦ Pedidos e suporte</button>
-              <button type="button" role="tab" aria-selected={mode === "talk"} onClick={() => setMode("talk")} className={`min-h-9 flex-1 rounded-lg ${mode === "talk" ? "bg-violet-500/25 text-white" : "text-slate-300 hover:bg-white/5"}`}>💬 Conversar</button>
+            <div role="tablist" aria-label={t("Modo da MIKA")} className="flex gap-1 border-b border-white/10 px-3 py-2 text-xs">
+              <button type="button" role="tab" aria-selected={mode === "help"} onClick={() => setMode("help")} className={`min-h-9 flex-1 rounded-lg ${mode === "help" ? "bg-violet-500/25 text-white" : "text-slate-300 hover:bg-white/5"}`}><T>{"✦ Pedidos e suporte"}</T></button>
+              <button type="button" role="tab" aria-selected={mode === "talk"} onClick={() => setMode("talk")} className={`min-h-9 flex-1 rounded-lg ${mode === "talk" ? "bg-violet-500/25 text-white" : "text-slate-300 hover:bg-white/5"}`}><T>{"💬 Conversar"}</T></button>
             </div>
           )}
           {talk && mode === "talk" ? <CompanionChat /> : <>
           <div role="log" aria-live="polite" className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
             {shown.map((m, i) => <p key={i} className={m.role === "user" ? "ml-8 rounded-2xl rounded-br-sm bg-violet-600/60 px-3 py-2 text-white" : "mr-6 rounded-2xl rounded-bl-sm bg-white/[0.06] px-3 py-2"}>{m.text}</p>)}
-            {loading && <p className="mr-6 w-16 rounded-2xl bg-white/[0.06] px-3 py-2 text-slate-400" aria-label="MIKA digitando">•••</p>}
+            {loading && <p className="mr-6 w-16 rounded-2xl bg-white/[0.06] px-3 py-2 text-slate-400" aria-label={t("MIKA digitando")}>•••</p>}
             {handoff && authed && (
               handoff.route === "concierge" ? <AskMika key={handoff.request} initial={handoff.request} compact autoAsk />
               : <div className="rounded-2xl border border-violet-400/40 bg-violet-500/[0.08] p-3 text-sm">
-                  {handoff.route === "lesson" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">✎ Ensina</p><p className="mt-1 font-semibold">Aula: {handoff.topic}</p>
-                    <Link href={`/mika-professora?topic=${encodeURIComponent(handoff.topic)}`} className="mt-2 flex h-10 items-center justify-center rounded-lg bg-violet-600 font-semibold">Começar a aula</Link></>}
-                  {handoff.route === "journey" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">◈ Planeja</p><p className="mt-1 font-semibold">Novo sonho: {handoff.goal}</p>
-                    <p className="text-xs text-slate-300">A MIKA monta a jornada com missões semanais e a primeira cabe no seu dia de hoje.</p>
-                    <Link href={`/journey?goal=${encodeURIComponent(handoff.goal)}#journey-create`} className="mt-2 flex h-10 items-center justify-center rounded-lg bg-violet-600 font-semibold">Montar meu plano</Link></>}
-                  {handoff.route === "routine" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">{handoff.mode === "inteligente" ? "✨ Rotina inteligente" : "🤖 Lembrete da MIKA"}</p><p className="mt-1 font-semibold">{handoff.title}</p>
+                  {handoff.route === "lesson" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200"><T>{"✎ Ensina"}</T></p><p className="mt-1 font-semibold">Aula: {handoff.topic}</p>
+                    <Link href={`/mika-professora?topic=${encodeURIComponent(handoff.topic)}`} className="mt-2 flex h-10 items-center justify-center rounded-lg bg-violet-600 font-semibold"><T>{"Começar a aula"}</T></Link></>}
+                  {handoff.route === "journey" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200"><T>{"◈ Planeja"}</T></p><p className="mt-1 font-semibold">{t("Novo sonho: {goal}", { goal: handoff.goal })}</p>
+                    <p className="text-xs text-slate-300"><T>{"A MIKA monta a jornada com missões semanais e a primeira cabe no seu dia de hoje."}</T></p>
+                    <Link href={`/journey?goal=${encodeURIComponent(handoff.goal)}#journey-create`} className="mt-2 flex h-10 items-center justify-center rounded-lg bg-violet-600 font-semibold"><T>{"Montar meu plano"}</T></Link></>}
+                  {handoff.route === "routine" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200"><T>{handoff.mode === "inteligente" ? "✨ Rotina inteligente" : "🤖 Lembrete da MIKA"}</T></p><p className="mt-1 font-semibold">{handoff.title}</p>
                     {handoff.mode === "inteligente"
-                      ? <><p className="mt-1 text-xs text-slate-300">O que vai acontecer: <strong className="text-white">{scheduleLabel(handoff).toLowerCase()}</strong>, a MIKA olha os seus dados no MYRYRA, faz isto e te manda o resultado no celular:</p>
+                      ? <><p className="mt-1 text-xs text-slate-300"><T>{"O que vai acontecer:"}</T> <strong className="text-white">{scheduleLabel(handoff, locale).toLowerCase()}</strong><T>{", a MIKA olha os seus dados no MYRYRA, faz isto e te manda o resultado no celular:"}</T></p>
                         <div className="mt-1 rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2"><p className="text-[11px] font-semibold text-violet-200">✨ {handoff.title}</p><p className="text-xs text-slate-100">{handoff.message}</p></div></>
-                      : <><p className="mt-1 text-xs text-slate-300">O que vai acontecer: <strong className="text-white">{scheduleLabel(handoff).toLowerCase()}</strong>, a MIKA manda esta notificação no seu celular:</p>
+                      : <><p className="mt-1 text-xs text-slate-300"><T>{"O que vai acontecer:"}</T> <strong className="text-white">{scheduleLabel(handoff, locale).toLowerCase()}</strong><T>{", a MIKA manda esta notificação no seu celular:"}</T></p>
                         <div className="mt-1 rounded-xl border border-white/10 bg-slate-950/70 px-3 py-2"><p className="text-[11px] font-semibold text-violet-200">🤖 {handoff.title}</p><p className="text-xs text-slate-100">{handoff.message}</p></div></>}
-                    {handoffState === "done" ? <div className="mt-2 space-y-2"><p className="text-emerald-200">Rotina criada e ligada ✓</p>
-                        <p className="text-xs text-slate-300">Para chegar, os avisos precisam estar ligados neste aparelho:</p>
+                    {handoffState === "done" ? <div className="mt-2 space-y-2"><p className="text-emerald-200"><T>{"Rotina criada e ligada ✓"}</T></p>
+                        <p className="text-xs text-slate-300"><T>{"Para chegar, os avisos precisam estar ligados neste aparelho:"}</T></p>
                         <div className="flex flex-wrap items-start gap-2"><PushToggle compact />{routineId && <RoutineTestButton id={routineId} smart={handoff.mode === "inteligente"} />}</div>
-                        <Link href="/rotinas" className="block text-xs underline">Mudar horário, desligar ou apagar em Rotinas</Link></div>
-                      : <button type="button" disabled={handoffState === "working"} onClick={() => void createRoutine(handoff)} className="mt-2 h-10 w-full rounded-lg bg-violet-600 font-semibold disabled:opacity-50">{handoffState === "working" ? "Criando..." : "Criar e ligar esta rotina"}</button>}
-                    {handoffState && handoffState !== "done" && handoffState !== "working" && <p role="alert" className="mt-1 text-xs text-rose-200">{handoffState}{handoffState.includes("plano") && <> <Link href="/planos" className="underline">Ver planos</Link></>}</p>}</>}
-                  {handoff.route === "task" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200">▦ Organiza</p><p className="mt-1 font-semibold">✅ {handoff.title}</p>
-                    <p className="text-xs text-slate-300">{handoff.dueDate ? `Para ${dateBR(handoff.dueDate)}` : "Sem data"} · prioridade {handoff.priority}</p>
-                    {handoffState === "done" ? <p className="mt-2 text-emerald-200">Tarefa criada ✓ <Link href="/dashboard#vyra-tasks" className="underline">Ver no Organiza</Link></p>
-                      : <button type="button" disabled={handoffState === "working"} onClick={() => void createTask(handoff)} className="mt-2 h-10 w-full rounded-lg bg-violet-600 font-semibold disabled:opacity-50">{handoffState === "working" ? "Criando..." : "Criar tarefa"}</button>}
+                        <Link href="/rotinas" className="block text-xs underline"><T>{"Mudar horário, desligar ou apagar em Rotinas"}</T></Link></div>
+                      : <button type="button" disabled={handoffState === "working"} onClick={() => void createRoutine(handoff)} className="mt-2 h-10 w-full rounded-lg bg-violet-600 font-semibold disabled:opacity-50"><T>{handoffState === "working" ? "Criando..." : "Criar e ligar esta rotina"}</T></button>}
+                    {handoffState && handoffState !== "done" && handoffState !== "working" && <p role="alert" className="mt-1 text-xs text-rose-200">{t(handoffState)}{handoffState.includes("plano") && <> <Link href="/planos" className="underline"><T>{"Ver planos"}</T></Link></>}</p>}</>}
+                  {handoff.route === "task" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200"><T>{"▦ Organiza"}</T></p><p className="mt-1 font-semibold">✅ {handoff.title}</p>
+                    <p className="text-xs text-slate-300">{handoff.dueDate ? t("Para {date}", { date: dateBR(handoff.dueDate) }) : t("Sem data")} · {t("prioridade {p}", { p: t(handoff.priority) })}</p>
+                    {handoffState === "done" ? <p className="mt-2 text-emerald-200"><T>{"Tarefa criada ✓"}</T> <Link href="/dashboard#vyra-tasks" className="underline"><T>{"Ver no Organiza"}</T></Link></p>
+                      : <button type="button" disabled={handoffState === "working"} onClick={() => void createTask(handoff)} className="mt-2 h-10 w-full rounded-lg bg-violet-600 font-semibold disabled:opacity-50"><T>{handoffState === "working" ? "Criando..." : "Criar tarefa"}</T></button>}
                     {handoffState && handoffState !== "done" && handoffState !== "working" && <p role="alert" className="mt-1 text-xs text-rose-200">{handoffState}</p>}</>}
                 </div>
             )}
             {service && authed && (
               <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/[0.07] p-3 text-sm">
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">Sua conta</p>
-                <p className="mt-1"><strong>Plano {service.plan.planName}</strong>{service.plan.paid && service.plan.until ? <> · até {dateBR(service.plan.until)}</> : null}{service.plan.paid && <span className="text-slate-300"> · {service.plan.renews ? "renova automaticamente" : "não renova"}</span>}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200"><T>{"Sua conta"}</T></p>
+                <p className="mt-1"><strong>{t("Plano {plan}", { plan: service.plan.planName })}</strong>{service.plan.paid && service.plan.until ? <> · {t("até {date}", { date: dateBR(service.plan.until) })}</> : null}{service.plan.paid && <span className="text-slate-300"> · {service.plan.renews ? t("renova automaticamente") : t("não renova")}</span>}</p>
                 {service.kind === "pay" && (service.charge ? (
                   <div className="mt-3 space-y-2">
-                    <p>{service.charge.overdue ? <span className="font-semibold text-rose-300">Vencida</span> : "Em aberto"}: <strong>{brl(service.charge.value)}</strong> · vencimento {dateBR(service.charge.dueDate)}</p>
-                    {service.charge.pix?.image && <img src={`data:image/png;base64,${service.charge.pix.image}`} alt="QR code Pix para pagamento" className="h-40 w-40 rounded-lg bg-white p-1" />}
-                    {service.charge.pix && <button type="button" onClick={() => void copyPix(service.charge!.pix!.payload)} className="h-9 w-full rounded-lg bg-emerald-500 text-sm font-semibold text-emerald-950">{serviceState === "copied" ? "Código Pix copiado ✓" : "Copiar Pix copia e cola"}</button>}
-                    {service.charge.invoiceUrl && <a href={service.charge.invoiceUrl} target="_blank" rel="noopener noreferrer" className="block text-center text-xs text-violet-200 underline">Pagar com cartão ou boleto (página segura do Asaas)</a>}
-                    <p className="text-[11px] text-slate-400">Assim que o pagamento for confirmado, seu plano é liberado automaticamente.</p>
+                    <p>{service.charge.overdue ? <span className="font-semibold text-rose-300"><T>{"Vencida"}</T></span> : t("Em aberto")}: <strong>{brl(service.charge.value)}</strong> · {t("vencimento {date}", { date: dateBR(service.charge.dueDate) })}</p>
+                    {service.charge.pix?.image && <img src={`data:image/png;base64,${service.charge.pix.image}`} alt={t("QR code Pix para pagamento")} className="h-40 w-40 rounded-lg bg-white p-1" />}
+                    {service.charge.pix && <button type="button" onClick={() => void copyPix(service.charge!.pix!.payload)} className="h-9 w-full rounded-lg bg-emerald-500 text-sm font-semibold text-emerald-950"><T>{serviceState === "copied" ? "Código Pix copiado ✓" : "Copiar Pix copia e cola"}</T></button>}
+                    {service.charge.invoiceUrl && <a href={service.charge.invoiceUrl} target="_blank" rel="noopener noreferrer" className="block text-center text-xs text-violet-200 underline"><T>{"Pagar com cartão ou boleto (página segura do Asaas)"}</T></a>}
+                    <p className="text-[11px] text-slate-400"><T>{"Assim que o pagamento for confirmado, seu plano é liberado automaticamente."}</T></p>
                   </div>
-                ) : <p className="mt-2 text-slate-300">{service.plan.paid ? "Não há cobrança em aberto. Está tudo em dia! 🎉" : "Você está no plano Free, sem cobranças."} {!service.plan.paid && <Link href="/planos" className="text-violet-200 underline">Ver planos</Link>}</p>)}
-                {service.kind === "plan_status" && !service.plan.paid && <p className="mt-2 text-slate-300">Para mais jornadas e conversas com a MIKA, <Link href="/planos" className="text-violet-200 underline">veja os planos</Link>.</p>}
-                {service.kind === "cancel_renewal" && (!service.plan.paid ? <p className="mt-2 text-slate-300">Você está no plano Free: não há renovação para cancelar.</p>
-                  : !service.plan.renews ? <p className="mt-2 text-slate-300">A renovação já está cancelada. Você usa o plano até {dateBR(service.plan.until)}.</p>
-                  : serviceState === "done" ? <p className="mt-2 text-emerald-200">Renovação cancelada ✓</p>
-                  : <div className="mt-2 space-y-2"><p className="text-slate-300">Se cancelar, você continua com o {service.plan.planName} até {dateBR(service.plan.until)} e não haverá novas cobranças. Nada é apagado.</p>
-                      <button type="button" disabled={serviceState === "working"} onClick={() => void cancelRenewal()} className="h-9 w-full rounded-lg border border-rose-300/60 text-sm font-semibold text-rose-100 disabled:opacity-50">{serviceState === "working" ? "Cancelando..." : "Confirmar cancelamento da renovação"}</button></div>)}
-                {service.kind === "refund" && (service.plan.refundEligible ? (serviceState === "done" ? <p className="mt-2 text-emerald-200">Pedido de reembolso registrado ✓</p>
-                  : <div className="mt-2 space-y-2"><p className="text-slate-300">Você está dentro dos 7 dias do primeiro pagamento ({dateBR(service.plan.firstPaidAt)}): o reembolso é integral, pelo direito de desistência.</p>
-                      <button type="button" disabled={serviceState === "working"} onClick={() => void requestRefund(service.plan)} className="h-9 w-full rounded-lg bg-amber-400 text-sm font-semibold text-slate-900 disabled:opacity-50">{serviceState === "working" ? "Registrando..." : "Pedir reembolso"}</button></div>)
-                  : <p className="mt-2 text-slate-300">{service.plan.paid ? `O prazo de 7 dias para desistência terminou (primeiro pagamento em ${dateBR(service.plan.firstPaidAt)}). Você pode cancelar a renovação; se quiser, abro um chamado para o time avaliar.` : "Não encontrei pagamentos na sua conta."}{service.plan.paid && <> <button type="button" onClick={() => setTicket({ subject: "Pedido de reembolso fora do prazo", summary: "Pedido de reembolso após 7 dias. Avaliar caso.", category: "billing" })} className="text-violet-200 underline">Abrir chamado</button></>}</p>)}
+                ) : <p className="mt-2 text-slate-300">{service.plan.paid ? t("Não há cobrança em aberto. Está tudo em dia! 🎉") : t("Você está no plano Free, sem cobranças.")} {!service.plan.paid && <Link href="/planos" className="text-violet-200 underline"><T>{"Ver planos"}</T></Link>}</p>)}
+                {service.kind === "plan_status" && !service.plan.paid && <p className="mt-2 text-slate-300"><T>{"Para mais jornadas e conversas com a MIKA,"}</T> <Link href="/planos" className="text-violet-200 underline"><T>{"veja os planos"}</T></Link>.</p>}
+                {service.kind === "cancel_renewal" && (!service.plan.paid ? <p className="mt-2 text-slate-300"><T>{"Você está no plano Free: não há renovação para cancelar."}</T></p>
+                  : !service.plan.renews ? <p className="mt-2 text-slate-300">{t("A renovação já está cancelada. Você usa o plano até {date}.", { date: dateBR(service.plan.until) })}</p>
+                  : serviceState === "done" ? <p className="mt-2 text-emerald-200"><T>{"Renovação cancelada ✓"}</T></p>
+                  : <div className="mt-2 space-y-2"><p className="text-slate-300">{t("Se cancelar, você continua com o {plan} até {date} e não haverá novas cobranças. Nada é apagado.", { plan: service.plan.planName, date: dateBR(service.plan.until) })}</p>
+                      <button type="button" disabled={serviceState === "working"} onClick={() => void cancelRenewal()} className="h-9 w-full rounded-lg border border-rose-300/60 text-sm font-semibold text-rose-100 disabled:opacity-50"><T>{serviceState === "working" ? "Cancelando..." : "Confirmar cancelamento da renovação"}</T></button></div>)}
+                {service.kind === "refund" && (service.plan.refundEligible ? (serviceState === "done" ? <p className="mt-2 text-emerald-200"><T>{"Pedido de reembolso registrado ✓"}</T></p>
+                  : <div className="mt-2 space-y-2"><p className="text-slate-300">{t("Você está dentro dos 7 dias do primeiro pagamento ({date}): o reembolso é integral, pelo direito de desistência.", { date: dateBR(service.plan.firstPaidAt) })}</p>
+                      <button type="button" disabled={serviceState === "working"} onClick={() => void requestRefund(service.plan)} className="h-9 w-full rounded-lg bg-amber-400 text-sm font-semibold text-slate-900 disabled:opacity-50"><T>{serviceState === "working" ? "Registrando..." : "Pedir reembolso"}</T></button></div>)
+                  : <p className="mt-2 text-slate-300">{service.plan.paid ? t("O prazo de 7 dias para desistência terminou (primeiro pagamento em {date}). Você pode cancelar a renovação; se quiser, abro um chamado para o time avaliar.", { date: dateBR(service.plan.firstPaidAt) }) : t("Não encontrei pagamentos na sua conta.")}{service.plan.paid && <> <button type="button" onClick={() => setTicket({ subject: "Pedido de reembolso fora do prazo", summary: "Pedido de reembolso após 7 dias. Avaliar caso.", category: "billing" })} className="text-violet-200 underline"><T>{"Abrir chamado"}</T></button></>}</p>)}
               </div>
             )}
             {ticket && authed && (
               <div className="rounded-2xl border border-amber-300/40 bg-amber-300/10 p-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-amber-200">Abrir chamado com o time</p>
-                <label className="mt-2 block text-xs text-slate-300">Assunto<input value={ticket.subject} maxLength={160} onChange={e => setTicket({ ...ticket, subject: e.target.value })} className="mt-1 h-9 w-full rounded-lg border border-white/15 bg-black/30 px-2 text-sm text-white" /></label>
-                <label className="mt-2 block text-xs text-slate-300">Resumo<textarea value={ticket.summary} maxLength={1200} rows={4} onChange={e => setTicket({ ...ticket, summary: e.target.value })} className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 p-2 text-sm text-white" /></label>
-                <p className="mt-1 text-[11px] text-slate-400">A conversa acima vai junto. Não inclua senhas ou dados de cartão.</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-amber-200"><T>{"Abrir chamado com o time"}</T></p>
+                <label className="mt-2 block text-xs text-slate-300"><T>{"Assunto"}</T><input value={ticket.subject} maxLength={160} onChange={e => setTicket({ ...ticket, subject: e.target.value })} className="mt-1 h-9 w-full rounded-lg border border-white/15 bg-black/30 px-2 text-sm text-white" /></label>
+                <label className="mt-2 block text-xs text-slate-300"><T>{"Resumo"}</T><textarea value={ticket.summary} maxLength={1200} rows={4} onChange={e => setTicket({ ...ticket, summary: e.target.value })} className="mt-1 w-full rounded-lg border border-white/15 bg-black/30 p-2 text-sm text-white" /></label>
+                <p className="mt-1 text-[11px] text-slate-400"><T>{"A conversa acima vai junto. Não inclua senhas ou dados de cartão."}</T></p>
                 <div className="mt-2 flex gap-2">
-                  <button type="button" disabled={sending || ticket.subject.trim().length < 3 || ticket.summary.trim().length < 10} onClick={() => void openTicket()} className="h-9 flex-1 rounded-lg bg-amber-400 font-semibold text-slate-900 disabled:opacity-50">{sending ? "Abrindo..." : "Abrir chamado"}</button>
-                  <button type="button" onClick={() => setTicket(null)} className="h-9 rounded-lg border border-white/15 px-3 text-slate-300">Agora não</button>
+                  <button type="button" disabled={sending || ticket.subject.trim().length < 3 || ticket.summary.trim().length < 10} onClick={() => void openTicket()} className="h-9 flex-1 rounded-lg bg-amber-400 font-semibold text-slate-900 disabled:opacity-50"><T>{sending ? "Abrindo..." : "Abrir chamado"}</T></button>
+                  <button type="button" onClick={() => setTicket(null)} className="h-9 rounded-lg border border-white/15 px-3 text-slate-300"><T>{"Agora não"}</T></button>
                 </div>
               </div>
             )}
             {!authed && authed !== null && messages.length > 1 && (
-              <p className="rounded-xl bg-white/[0.04] p-3 text-xs text-slate-300">Para abrir um chamado, <Link href="/login" className="font-semibold text-violet-300 underline">entre na sua conta</Link> ou escreva para <a href="mailto:support@myryra.com" className="text-violet-300 underline">support@myryra.com</a>.</p>
+              <p className="rounded-xl bg-white/[0.04] p-3 text-xs text-slate-300"><T>{"Para abrir um chamado,"}</T> <Link href="/login" className="font-semibold text-violet-300 underline"><T>{"entre na sua conta"}</T></Link> <T>{"ou escreva para"}</T> <a href="mailto:support@myryra.com" className="text-violet-300 underline"><T>{"support@myryra.com"}</T></a>.</p>
             )}
             {!loading && quick.length > 0 && <div className="flex flex-wrap gap-2">{quick.map(q => <button key={q} type="button" onClick={() => void ask(q)} className="rounded-full border border-violet-400/40 bg-violet-500/10 px-3 py-1.5 text-left text-xs text-violet-100 hover:bg-violet-600/25">{q}</button>)}</div>}
             {protocol && <p className="text-center text-xs text-emerald-300">✓ Protocolo {protocol}</p>}
-            {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+            {error && <p role="alert" className="text-xs text-rose-300">{t(error)}</p>}
             <div ref={endRef} />
           </div>
           <div className="border-t border-white/10 p-3">
-            {messages.length === 0 && <div className="mb-2 flex flex-wrap gap-2">{suggestions.map(s => <button key={s} type="button" onClick={() => void ask(s)} className="rounded-full border border-violet-400/30 px-3 py-1 text-xs text-violet-200 hover:bg-violet-600/20">{s}</button>)}</div>}
-            {!authed && onStartFree && <button type="button" onClick={() => { setOpen(false); onStartFree(); }} className="mb-2 h-9 w-full rounded-lg bg-white/[0.06] text-xs font-semibold text-violet-100 hover:bg-white/10">Criar minha conta grátis</button>}
+            {messages.length === 0 && <div className="mb-2 flex flex-wrap gap-2">{suggestions.map(s => <button key={s} type="button" onClick={() => void ask(t(s))} className="rounded-full border border-violet-400/30 px-3 py-1 text-xs text-violet-200 hover:bg-violet-600/20">{t(s)}</button>)}</div>}
+            {!authed && onStartFree && <button type="button" onClick={() => { setOpen(false); onStartFree(); }} className="mb-2 h-9 w-full rounded-lg bg-white/[0.06] text-xs font-semibold text-violet-100 hover:bg-white/10"><T>{"Criar minha conta grátis"}</T></button>}
             <form onSubmit={submit} className="flex gap-2">
-              <input aria-label="Escreva para a MIKA" value={draft} maxLength={500} onChange={e => setDraft(e.target.value)} placeholder={authed ? "Descreva sua dúvida ou problema..." : "Pergunte à MIKA..."} className="h-10 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-base text-white outline-none focus:border-violet-400" />
-              <button type="submit" disabled={!draft.trim() || loading} className="h-10 rounded-xl bg-violet-600 px-4 font-semibold disabled:opacity-50">Enviar</button>
+              <input aria-label={t("Escreva para a MIKA")} value={draft} maxLength={500} onChange={e => setDraft(e.target.value)} placeholder={authed ? t("Descreva sua dúvida ou problema...") : t("Pergunte à MIKA...")} className="h-10 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.04] px-3 text-base text-white outline-none focus:border-violet-400" />
+              <button type="submit" disabled={!draft.trim() || loading} className="h-10 rounded-xl bg-violet-600 px-4 font-semibold disabled:opacity-50"><T>{"Enviar"}</T></button>
             </form>
-            <p className="mt-2 text-[11px] text-slate-500">Nunca informe senhas, códigos de verificação ou dados de cartão.{authed && <> · <Link href="/dashboard#vyra-ai" className="text-violet-300 underline">Conversa completa com a MIKA</Link></>}</p>
+            <p className="mt-2 text-[11px] text-slate-500">Nunca informe senhas, códigos de verificação ou dados de cartão.{authed && <> · <Link href="/dashboard#vyra-ai" className="text-violet-300 underline"><T>{"Conversa completa com a MIKA"}</T></Link></>}</p>
           </div>
           </>}
         </section>
       )}
       <div className="flex justify-end">
-        <button type="button" aria-expanded={open} aria-controls="mika-help-desk" onClick={() => setOpen(v => !v)} className="rounded-full border border-violet-300/40 bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-900/50 transition hover:scale-[1.03]">{open ? "✕ Fechar" : "✦ MIKA"}</button>
+        <button type="button" aria-expanded={open} aria-controls="mika-help-desk" onClick={() => setOpen(v => !v)} className="rounded-full border border-violet-300/40 bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-900/50 transition hover:scale-[1.03]"><T>{open ? "✕ Fechar" : "✦ MIKA"}</T></button>
       </div>
     </div>
   );

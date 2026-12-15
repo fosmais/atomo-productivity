@@ -1,5 +1,6 @@
 "use client";
 
+import { T, useT } from "@/components/i18n";
 import { useEffect, useState } from "react";
 import { isAndroidAppClient } from "@/lib/android-app";
 import { FreePlanAction } from "./subscription-panel";
@@ -11,6 +12,7 @@ const money = (cents: number) => new Intl.NumberFormat("pt-BR", { style: "curren
 const field = "h-11 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3 text-base text-white outline-none focus:border-violet-400";
 
 export default function PricingCards({ plans, details, checkoutOpen: checkoutEnabled }: { plans: Plan[]; details: Details; checkoutOpen: boolean }) {
+  const t = useT();
   // Inside the Android app, purchases follow Google Play rules: no checkout until Play billing is integrated.
   const [inAndroidApp, setInAndroidApp] = useState(false);
   useEffect(() => { let alive = true; queueMicrotask(() => { if (alive) setInAndroidApp(isAndroidAppClient()); }); return () => { alive = false; }; }, []);
@@ -52,10 +54,10 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
   return (
     <>
       <div className="mt-10 flex justify-center">
-        <div role="radiogroup" aria-label="Período de cobrança" className="inline-flex rounded-xl bg-white/[0.05] p-1 text-sm font-semibold">
+        <div role="radiogroup" aria-label={t("Período de cobrança")} className="inline-flex rounded-xl bg-white/[0.05] p-1 text-sm font-semibold">
           {(["MONTHLY", "YEARLY"] as const).map(c => (
             <button key={c} type="button" role="radio" aria-checked={cycle === c} onClick={() => setCycle(c)} className={`h-10 rounded-lg px-5 transition ${cycle === c ? "bg-violet-600 text-white" : "text-slate-300 hover:text-white"}`}>
-              {c === "MONTHLY" ? "Mensal" : <>Anual <span className="ml-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] text-emerald-200">2 meses grátis</span></>}
+              {c === "MONTHLY" ? t("Mensal") : <><T>{"Anual"}</T> <span className="ml-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] text-emerald-200"><T>{"2 meses grátis"}</T></span></>}
             </button>
           ))}
         </div>
@@ -68,25 +70,25 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
           const price = yearly ? plan.yearlyPriceCents : plan.monthlyPriceCents;
           return (
             <section key={plan.id} className={`relative flex flex-col rounded-3xl border p-7 ${featured ? "border-violet-400 bg-gradient-to-b from-violet-900/50 to-[#120a2e] shadow-2xl shadow-violet-900/40 md:-mt-3 md:pb-10" : "border-white/10 bg-white/[0.03]"}`}>
-              {featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-violet-500 px-3 py-1 text-xs font-semibold">Mais escolhido</span>}
+              {featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-violet-500 px-3 py-1 text-xs font-semibold"><T>{"Mais escolhido"}</T></span>}
               <h2 className="text-xl font-semibold">{plan.name}</h2>
-              <p className="mt-1 min-h-10 text-sm text-zinc-400">{details[plan.id].tagline}</p>
-              <p className="mt-6"><span className="text-4xl font-bold">{money(price)}</span><span className="text-sm text-zinc-400"> {yearly ? "/ano" : "/mês"}</span></p>
+              <p className="mt-1 min-h-10 text-sm text-zinc-400">{t(details[plan.id].tagline)}</p>
+              <p className="mt-6"><span className="text-4xl font-bold">{money(price)}</span><span className="text-sm text-zinc-400"> <T>{yearly ? "/ano" : "/mês"}</T></span></p>
               <p className="mt-1 min-h-4 text-xs text-emerald-200">{yearly ? `equivale a ${money(Math.round(price / 12))}/mês` : ""}</p>
               <p className="mt-1 text-xs text-violet-200">{plan.aiMessagesPerDay} interações com a MIKA por dia</p>
               <ul className="mt-6 flex-1 space-y-3 text-sm">
-                {details[plan.id].highlights.map(item => <li key={item} className="flex gap-2"><span aria-hidden="true" className="text-emerald-300">✓</span><span className="text-zinc-200">{item}</span></li>)}
+                {details[plan.id].highlights.map(item => <li key={item} className="flex gap-2"><span aria-hidden="true" className="text-emerald-300">✓</span><span className="text-zinc-200">{t(item)}</span></li>)}
               </ul>
               {currentPlan === plan.id ? (
-                <a href="#minha-assinatura" className="mt-8 block rounded-xl border border-emerald-400/60 bg-emerald-500/10 px-4 py-3 text-center text-sm font-semibold text-emerald-100">✓ Seu plano atual</a>
+                <a href="#minha-assinatura" className="mt-8 block rounded-xl border border-emerald-400/60 bg-emerald-500/10 px-4 py-3 text-center text-sm font-semibold text-emerald-100"><T>{"✓ Seu plano atual"}</T></a>
               ) : currentPlan && plan.id === "free" ? (
-                <div className="mt-8 rounded-xl border border-white/10 px-4 py-3 text-center text-sm text-zinc-400">Incluído no seu plano</div>
+                <div className="mt-8 rounded-xl border border-white/10 px-4 py-3 text-center text-sm text-zinc-400"><T>{"Incluído no seu plano"}</T></div>
               ) : currentPlan === "premium" && plan.id === "pro" ? (
-                <div className="mt-8 rounded-xl border border-white/10 px-4 py-3 text-center text-sm text-zinc-400">Você já tem o Premium</div>
+                <div className="mt-8 rounded-xl border border-white/10 px-4 py-3 text-center text-sm text-zinc-400"><T>{"Você já tem o Premium"}</T></div>
               ) : plan.id === "free" ? <FreePlanAction /> : checkoutOpen ? (
-                <button type="button" onClick={() => { setSelected(plan); setError(null); }} className={`mt-8 h-12 w-full rounded-xl text-sm font-semibold ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>Assinar {plan.name}</button>
+                <button type="button" onClick={() => { setSelected(plan); setError(null); }} className={`mt-8 h-12 w-full rounded-xl text-sm font-semibold ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>{t("Assinar {plan}", { plan: plan.name })}</button>
               ) : (
-                <button type="button" disabled aria-label={`Assinatura ${plan.name} em breve`} className={`mt-8 h-12 w-full cursor-not-allowed rounded-xl text-sm font-semibold ${featured ? "bg-violet-500/40 text-white/80" : "border border-white/15 text-zinc-300"}`}>Em breve</button>
+                <button type="button" disabled aria-label={t("Assinatura {plan} em breve", { plan: plan.name })} className={`mt-8 h-12 w-full cursor-not-allowed rounded-xl text-sm font-semibold ${featured ? "bg-violet-500/40 text-white/80" : "border border-white/15 text-zinc-300"}`}><T>{"Em breve"}</T></button>
               )}
             </section>
           );
@@ -98,20 +100,20 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
           <div className="w-full max-w-md rounded-3xl border border-violet-400/40 bg-[#120d26] p-6 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-wider text-violet-300">Assinatura</p>
+                <p className="text-xs uppercase tracking-wider text-violet-300"><T>{"Assinatura"}</T></p>
                 <h3 className="text-xl font-semibold">{selected.name} {cycle === "YEARLY" ? "anual" : "mensal"}</h3>
-                <p className="text-sm text-zinc-300">{money(cycle === "YEARLY" ? selected.yearlyPriceCents : selected.monthlyPriceCents)} {cycle === "YEARLY" ? "por ano" : "por mês"}</p>
+                <p className="text-sm text-zinc-300">{money(cycle === "YEARLY" ? selected.yearlyPriceCents : selected.monthlyPriceCents)} {cycle === "YEARLY" ? t("por ano") : t("por mês")}</p>
               </div>
               <button type="button" onClick={() => setSelected(null)} aria-label="Fechar" className="rounded-lg px-2 py-1 text-zinc-300 hover:bg-white/10">✕</button>
             </div>
-            <label className="mt-5 block text-sm">Nome completo<input className={field + " mt-1"} value={name} maxLength={120} autoComplete="name" onChange={e => setName(e.target.value)} /></label>
-            <label className="mt-3 block text-sm">CPF ou CNPJ<input className={field + " mt-1"} value={doc} inputMode="numeric" maxLength={18} placeholder="Somente números" onChange={e => setDoc(e.target.value)} /></label>
-            <p className="mt-1 text-xs text-zinc-400">Exigido para emitir a cobrança. Usado só para pagamento e nota fiscal.</p>
+            <label className="mt-5 block text-sm"><T>{"Nome completo"}</T><input className={field + " mt-1"} value={name} maxLength={120} autoComplete="name" onChange={e => setName(e.target.value)} /></label>
+            <label className="mt-3 block text-sm"><T>{"CPF ou CNPJ"}</T><input className={field + " mt-1"} value={doc} inputMode="numeric" maxLength={18} placeholder={t("Somente números")} onChange={e => setDoc(e.target.value)} /></label>
+            <p className="mt-1 text-xs text-zinc-400"><T>{"Exigido para emitir a cobrança. Usado só para pagamento e nota fiscal."}</T></p>
             <label className="mt-4 flex items-start gap-2 text-sm text-zinc-200"><input type="checkbox" checked={renewal} onChange={e => setRenewal(e.target.checked)} className="mt-1" />
-              <span>Entendo que a assinatura renova automaticamente {cycle === "YEARLY" ? "a cada ano" : "a cada mês"} até eu cancelar, e que posso desistir em até 7 dias com reembolso integral.</span></label>
-            <p className="mt-4 rounded-xl bg-white/[0.05] p-3 text-xs text-zinc-300">🔒 O pagamento é feito na página segura do Asaas, com <strong>Pix, cartão ou boleto</strong>. A MYRYRA não recebe os dados do seu cartão. O plano é ativado assim que o pagamento é confirmado.</p>
-            {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
-            <button type="button" disabled={busy || name.trim().length < 3 || doc.replace(/\D/g, "").length < 11 || !renewal} onClick={() => void pay()} className="mt-5 h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold disabled:opacity-50">{busy ? "Abrindo pagamento..." : "Ir para o pagamento"}</button>
+              <span>{cycle === "YEARLY" ? t("Entendo que a assinatura renova automaticamente a cada ano até eu cancelar, e que posso desistir em até 7 dias com reembolso integral.") : t("Entendo que a assinatura renova automaticamente a cada mês até eu cancelar, e que posso desistir em até 7 dias com reembolso integral.")}</span></label>
+            <p className="mt-4 rounded-xl bg-white/[0.05] p-3 text-xs text-zinc-300"><T>{"🔒 O pagamento é feito na página segura do Asaas, com"}</T> <strong><T>{"Pix, cartão ou boleto"}</T></strong><T>{". A MYRYRA não recebe os dados do seu cartão. O plano é ativado assim que o pagamento é confirmado."}</T></p>
+            {error && <p role="alert" className="mt-3 text-sm text-rose-300">{t(error)}</p>}
+            <button type="button" disabled={busy || name.trim().length < 3 || doc.replace(/\D/g, "").length < 11 || !renewal} onClick={() => void pay()} className="mt-5 h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold disabled:opacity-50"><T>{busy ? "Abrindo pagamento..." : "Ir para o pagamento"}</T></button>
           </div>
         </div>
       )}

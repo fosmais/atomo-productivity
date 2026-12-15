@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { aiLanguageRule, localeFromRequest } from "@/lib/i18n/locale";
 import OpenAI from "openai";
 import { noStore, requireUser } from "@/lib/supabase/route-auth";
 import { crisisReply, moderationRisk, phraseRisk, type RiskKind } from "@/lib/companion/safety";
@@ -58,6 +59,7 @@ export async function DELETE() {
 
 /** One message. Safety check first; crisis replies never count against the quota and never show limits. */
 export async function POST(request: Request) {
+  const langRule = aiLanguageRule(localeFromRequest(request));
   const g = await gate();
   if ("response" in g) return g.response;
   const { supabase, user } = g.auth as Auth;
@@ -108,7 +110,7 @@ export async function POST(request: Request) {
   try {
     const res = await ai.responses.create({
       model: "gpt-4.1-mini", max_output_tokens: 350,
-      instructions: `${COMPANION_RULES}\n\nContexto da pessoa (não repita literalmente):\n${context}`,
+      instructions: `${COMPANION_RULES}${langRule ? "\n\n" + langRule : ""}\n\nContexto da pessoa (não repita literalmente):\n${context}`,
       input: [...(history ?? []).reverse().filter(h => h.content).map(h => ({ role: h.role as "user" | "assistant", content: String(h.content).slice(0, 1500) })), { role: "user" as const, content: text }],
       text: { format: { type: "json_schema", name: "mika_companion", strict: true, schema: { type: "object", additionalProperties: false, required: ["reply", "remember", "open"], properties: { reply: { type: "string" }, remember: { anyOf: [{ type: "string" }, { type: "null" }] }, open: { anyOf: [{ type: "string", enum: Object.keys(COMPANION_SHORTCUTS) }, { type: "null" }] } } } } },
     });

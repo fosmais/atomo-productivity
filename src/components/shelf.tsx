@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useT } from "@/components/i18n";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 /**
@@ -43,14 +44,15 @@ function useStartAtLeft(ref: RefObject<HTMLElement | null>) {
 /** "Amazon" shelf: a titled row that slides sideways on the phone and becomes a grid on desktop. */
 export function Shelf({ title, href, hrefLabel = "Ver tudo", children, id, lgCols = 3 }: { title: string; href?: string; hrefLabel?: string; children: ReactNode; id?: string; lgCols?: 1 | 2 | 3 }) {
   const row = useRef<HTMLDivElement>(null);
+  const t = useT();
   useStartAtLeft(row);
   return (
-    <section id={id} aria-label={title} className="min-w-0 scroll-mt-24">
+    <section id={id} aria-label={t(title)} className="min-w-0 scroll-mt-24">
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <h2 className="text-base font-bold">{title}</h2>
+        <h2 className="text-base font-bold">{t(title)}</h2>
         {href && (href.startsWith("#")
-          ? <a href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{hrefLabel}</a>
-          : <Link href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{hrefLabel}</Link>)}
+          ? <a href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{t(hrefLabel)}</a>
+          : <Link href={href} className="shrink-0 text-xs font-semibold text-violet-200 underline-offset-2 hover:underline">{t(hrefLabel)}</Link>)}
       </div>
       <div ref={row} data-shelf-row="" className={`-mx-3 flex snap-x snap-proximity overscroll-x-contain scroll-px-3 gap-3 overflow-x-auto px-3 pb-2 sm:scroll-px-6 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid ${{ 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3" }[lgCols]} lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden`}>
         {children}
@@ -76,6 +78,7 @@ export type Shortcut = { label: string; href: string; icon: string };
  */
 export function ShortcutRow({ items, label = "Atalhos" }: { items: Shortcut[]; label?: string }) {
   const row = useRef<HTMLElement>(null);
+  const t = useT();
   const [edges, setEdges] = useState({ left: false, right: false });
   useStartAtLeft(row);
   useEffect(() => {
@@ -92,15 +95,15 @@ export function ShortcutRow({ items, label = "Atalhos" }: { items: Shortcut[]; l
   const arrow = "absolute top-5 z-10 hidden h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-slate-950/90 text-lg text-white shadow-lg hover:bg-slate-800 lg:flex";
   return (
     <div className="relative">
-      {edges.left && <button type="button" onClick={() => slide(-1)} aria-label="Ver atalhos anteriores" className={`${arrow} -left-3`}>‹</button>}
-      <nav ref={row} aria-label={label} className={`-mx-3 flex snap-x snap-proximity scroll-px-3 gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-1 [&::-webkit-scrollbar]:hidden ${edges.right ? "lg:[mask-image:linear-gradient(to_right,black_92%,transparent)]" : ""}`}>
+      {edges.left && <button type="button" onClick={() => slide(-1)} aria-label={t("Ver atalhos anteriores")} className={`${arrow} -left-3`}>‹</button>}
+      <nav ref={row} aria-label={t(label)} className={`-mx-3 flex snap-x snap-proximity scroll-px-3 gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-1 [&::-webkit-scrollbar]:hidden ${edges.right ? "lg:[mask-image:linear-gradient(to_right,black_92%,transparent)]" : ""}`}>
         {items.map(s => {
-          const inner = <><span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-xl">{s.icon}</span><span className="mt-1 block w-16 truncate text-center text-[11px] text-slate-300">{s.label}</span></>;
+          const inner = <><span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-xl">{s.icon}</span><span className="mt-1 block w-16 truncate text-center text-[11px] text-slate-300">{t(s.label)}</span></>;
           const cls = "flex shrink-0 snap-start flex-col items-center rounded-xl p-1 hover:bg-white/[0.05]";
           return s.href.startsWith("#") ? <a key={s.href + s.label} href={s.href} className={cls}>{inner}</a> : <Link key={s.href + s.label} href={s.href} className={cls}>{inner}</Link>;
         })}
       </nav>
-      {edges.right && <button type="button" onClick={() => slide(1)} aria-label="Ver mais atalhos" className={`${arrow} -right-3`}>›</button>}
+      {edges.right && <button type="button" onClick={() => slide(1)} aria-label={t("Ver mais atalhos")} className={`${arrow} -right-3`}>›</button>}
     </div>
   );
 }

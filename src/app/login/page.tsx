@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageSwitch, T, useT } from "@/components/i18n";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
@@ -13,6 +14,7 @@ import TurnstileCaptcha from "./turnstile-captcha";
 import HcaptchaCaptcha from "./hcaptcha-captcha";
 
 export default function LoginPage() {
+  const t = useT();
   const router = useRouter();
   const [returnTo, setReturnTo] = useState(HOME_PATH);
   const hcaptchaEnabled = Boolean(process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY);
@@ -246,6 +248,7 @@ export default function LoginPage() {
 
   return (
     <main className="relative isolate min-h-dvh overflow-x-hidden bg-[#08061a] text-white">
+      <div className="absolute right-3 top-3 z-20"><LanguageSwitch /></div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(60rem 40rem at 15% -10%, rgba(124,58,237,.35), transparent 60%), radial-gradient(50rem 35rem at 110% 110%, rgba(217,70,239,.18), transparent 60%), #08061a" }} />
       <div className="mx-auto grid min-h-dvh w-full max-w-6xl lg:grid-cols-2 lg:gap-12 lg:px-8">
         {/* Desktop: value proposition */}
@@ -254,16 +257,16 @@ export default function LoginPage() {
         {/* Auth column */}
         <section className="flex flex-col px-5 pb-28 pt-5 sm:px-8 lg:justify-center lg:px-0 lg:pb-10">
           <header className="mx-auto flex w-full max-w-[440px] items-center justify-between">
-            <Link href="/" aria-label="Voltar para a página inicial da MYRYRA" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white">
-              <span aria-hidden="true">←</span>Voltar ao início
+            <Link href="/" aria-label={t("Voltar para a página inicial da MYRYRA")} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white">
+              <span aria-hidden="true">←</span><T>{"Voltar ao início"}</T>
             </Link>
-            <Link href="/#como-funciona" className="rounded-full border border-violet-400/40 px-3 py-1.5 text-sm font-medium text-violet-200 hover:bg-violet-500/10 hover:text-white lg:hidden">Como funciona</Link>
+            <Link href="/#como-funciona" className="rounded-full border border-violet-400/40 px-3 py-1.5 text-sm font-medium text-violet-200 hover:bg-violet-500/10 hover:text-white lg:hidden"><T>{"Como funciona"}</T></Link>
           </header>
 
           <div className="mx-auto mt-6 w-full max-w-[440px] lg:mt-8 lg:rounded-3xl lg:border lg:border-white/10 lg:bg-white/[0.03] lg:p-8 lg:shadow-2xl lg:shadow-black/40 lg:backdrop-blur">
             {/* Greeting from MIKA (mobile only — desktop shows her in the side panel) */}
             <div className="flex items-center gap-3 lg:hidden">
-              <img src="/myka-transparente.png" alt="MIKA, assistente da MYRYRA" className="h-14 w-14 shrink-0 rounded-full bg-violet-500/15 object-contain p-1 ring-1 ring-violet-400/40" />
+              <img src="/myka-transparente.png" alt={t("MIKA, assistente da MYRYRA")} className="h-14 w-14 shrink-0 rounded-full bg-violet-500/15 object-contain p-1 ring-1 ring-violet-400/40" />
               <p className="rounded-2xl rounded-tl-sm bg-white/[0.06] px-3 py-2 text-sm text-violet-100">
                 {mfaFactorId ? "Falta só confirmar que é você." : isSignup ? "Bora criar sua conta? Leva 1 minuto." : "Que bom te ver de novo!"}
               </p>
@@ -276,11 +279,11 @@ export default function LoginPage() {
             </p>
 
             {!mfaFactorId && (
-              <div role="tablist" aria-label="Entrar ou criar conta" className="mt-6 grid grid-cols-2 rounded-xl bg-white/[0.05] p-1 text-sm font-semibold">
+              <div role="tablist" aria-label={t("Entrar ou criar conta")} className="mt-6 grid grid-cols-2 rounded-xl bg-white/[0.05] p-1 text-sm font-semibold">
                 {(["login", "signup"] as const).map(tab => (
                   <button key={tab} type="button" role="tab" aria-selected={mode === tab} disabled={loading} onClick={() => switchMode(tab)}
                     className={`h-10 rounded-lg transition ${mode === tab ? "bg-violet-600 text-white shadow" : "text-slate-300 hover:text-white"}`}>
-                    {tab === "login" ? "Entrar" : "Criar conta"}
+                    <T>{tab === "login" ? "Entrar" : "Criar conta"}</T>
                   </button>
                 ))}
               </div>
@@ -288,41 +291,41 @@ export default function LoginPage() {
 
             {!mfaFactorId && googleEnabled && (
               <div className="mt-5">
-                {inApp && <p role="note" className="rounded-xl border border-amber-300/40 bg-amber-400/10 p-3 text-xs text-amber-100">Você abriu pelo WhatsApp, Instagram ou outro app. O Google pode bloquear o login aqui: toque em <strong>⋯</strong> e escolha <strong>Abrir no navegador</strong> (Safari ou Chrome), ou entre com e-mail e senha.</p>}
+                {inApp && <p role="note" className="rounded-xl border border-amber-300/40 bg-amber-400/10 p-3 text-xs text-amber-100"><T>{"Você abriu pelo WhatsApp, Instagram ou outro app. O Google pode bloquear o login aqui: toque em"}</T> <strong>⋯</strong> <T>{"e escolha"}</T> <strong><T>{"Abrir no navegador"}</T></strong> <T>{"(Safari ou Chrome), ou entre com e-mail e senha."}</T></p>}
                 <button type="button" disabled={loading} onClick={() => void signInWithGoogle()} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-white text-[15px] font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 disabled:opacity-50">
                   <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
-                  {isSignup ? "Criar conta com Google" : "Continuar com Google"}
+                  <T>{isSignup ? "Criar conta com Google" : "Continuar com Google"}</T>
                 </button>
-                <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wider text-slate-500"><span className="h-px flex-1 bg-white/10" />ou com e-mail<span className="h-px flex-1 bg-white/10" /></div>
+                <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wider text-slate-500"><span className="h-px flex-1 bg-white/10" /><T>{"ou com e-mail"}</T><span className="h-px flex-1 bg-white/10" /></div>
               </div>
             )}
 
             {mfaFactorId ? (
               <form onSubmit={verifyMfa} className="mt-6 space-y-4">
-                {mfaFactors.length > 1 && <label className="block text-sm font-medium text-slate-200">Autenticador<select value={mfaFactorId} disabled={loading} onChange={e => { setMfaFactorId(e.target.value); setMfaCode(""); }} className={inputClass + " mt-2"}>{mfaFactors.map((factor, index) => <option key={factor.id} value={factor.id}>{factor.name} ({index + 1})</option>)}</select></label>}
+                {mfaFactors.length > 1 && <label className="block text-sm font-medium text-slate-200"><T>{"Autenticador"}</T><select value={mfaFactorId} disabled={loading} onChange={e => { setMfaFactorId(e.target.value); setMfaCode(""); }} className={inputClass + " mt-2"}>{mfaFactors.map((factor, index) => <option key={factor.id} value={factor.id}>{factor.name} ({index + 1})</option>)}</select></label>}
                 <div>
-                  <label htmlFor="mfa-code" className="mb-2 block text-sm font-medium text-slate-200">Código de verificação</label>
+                  <label htmlFor="mfa-code" className="mb-2 block text-sm font-medium text-slate-200"><T>{"Código de verificação"}</T></label>
                   <input id="mfa-code" type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required autoFocus placeholder="000000" value={mfaCode} onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, "").slice(0, 6))} className={inputClass + " text-center text-2xl tracking-[.5em]"} />
                 </div>
-                <button type="submit" disabled={loading || mfaCode.length !== 6} className="h-12 w-full rounded-xl bg-violet-600 text-[15px] font-semibold shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 disabled:opacity-50">{loading ? "Verificando..." : "Verificar e entrar"}</button>
-                <button type="button" aria-label="Voltar para login" onClick={async () => { await createClient().auth.signOut(); setMfaFactorId(""); setMfaFactors([]); setMfaCode(""); setMessage(""); }} className="w-full text-center text-sm text-violet-300 hover:text-white">← Voltar para login</button>
+                <button type="submit" disabled={loading || mfaCode.length !== 6} className="h-12 w-full rounded-xl bg-violet-600 text-[15px] font-semibold shadow-lg shadow-violet-900/40 transition hover:bg-violet-500 disabled:opacity-50"><T>{loading ? "Verificando..." : "Verificar e entrar"}</T></button>
+                <button type="button" aria-label={t("Voltar para login")} onClick={async () => { await createClient().auth.signOut(); setMfaFactorId(""); setMfaFactors([]); setMfaCode(""); setMessage(""); }} className="w-full text-center text-sm text-violet-300 hover:text-white"><T>{"← Voltar para login"}</T></button>
               </form>
             ) : (
               <form onSubmit={handleSubmit} className={`${googleEnabled ? "" : "mt-6 "}space-y-4`}>
                 <div>
-                  <label htmlFor="email" className="mb-2 block text-sm font-medium text-slate-200">E-mail</label>
+                  <label htmlFor="email" className="mb-2 block text-sm font-medium text-slate-200"><T>{"E-mail"}</T></label>
                   <input id="email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="voce@email.com" value={email} onChange={(event) => setEmail(event.target.value)} disabled={loading} className={inputClass} />
                 </div>
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <label htmlFor="password" className="text-sm font-medium text-slate-200">Senha</label>
-                    {!isSignup && <button type="button" disabled={loading} onClick={() => void requestPasswordReset()} className="text-sm font-medium text-violet-300 hover:text-white disabled:opacity-50">Esqueci minha senha</button>}
+                    <label htmlFor="password" className="text-sm font-medium text-slate-200"><T>{"Senha"}</T></label>
+                    {!isSignup && <button type="button" disabled={loading} onClick={() => void requestPasswordReset()} className="text-sm font-medium text-violet-300 hover:text-white disabled:opacity-50"><T>{"Esqueci minha senha"}</T></button>}
                   </div>
                   <div className="relative">
-                    <input id="password" type={showPassword ? "text" : "password"} required minLength={isSignup ? passwordMin : undefined} autoComplete={isSignup ? "new-password" : "current-password"} placeholder={isSignup ? `Mínimo de ${passwordMin} caracteres` : "Sua senha"} value={password} onChange={(event) => setPassword(event.target.value)} disabled={loading} className={inputClass + " pr-20"} />
-                    <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"} aria-pressed={showPassword} className="absolute inset-y-0 right-2 my-auto h-9 rounded-lg px-3 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white">{showPassword ? "Ocultar" : "Mostrar"}</button>
+                    <input id="password" type={showPassword ? "text" : "password"} required minLength={isSignup ? passwordMin : undefined} autoComplete={isSignup ? "new-password" : "current-password"} placeholder={isSignup ? t("Mínimo de {n} caracteres", { n: passwordMin }) : t("Sua senha")} value={password} onChange={(event) => setPassword(event.target.value)} disabled={loading} className={inputClass + " pr-20"} />
+                    <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? t("Ocultar senha") : t("Mostrar senha")} aria-pressed={showPassword} className="absolute inset-y-0 right-2 my-auto h-9 rounded-lg px-3 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"><T>{showPassword ? "Ocultar" : "Mostrar"}</T></button>
                   </div>
-                  {isSignup && <p className="mt-2 text-xs text-slate-400">Enviaremos um e-mail de confirmação. Confira também o spam.</p>}
+                  {isSignup && <p className="mt-2 text-xs text-slate-400"><T>{"Enviaremos um e-mail de confirmação. Confira também o spam."}</T></p>}
                 </div>
 
                 {captchaEnabled && (
@@ -341,15 +344,15 @@ export default function LoginPage() {
             )}
 
             {message && (
-              <p role={isError ? "alert" : "status"} className={`mt-4 rounded-xl px-4 py-3 text-sm ${isError ? "border border-rose-400/30 bg-rose-500/10 text-rose-200" : "border border-amber-400/30 bg-amber-500/10 text-amber-100"}`}>{message}</p>
+              <p role={isError ? "alert" : "status"} className={`mt-4 rounded-xl px-4 py-3 text-sm ${isError ? "border border-rose-400/30 bg-rose-500/10 text-rose-200" : "border border-amber-400/30 bg-amber-500/10 text-amber-100"}`}>{t(message)}</p>
             )}
 
 
             <p className="mt-6 border-t border-white/10 pt-5 text-center text-xs leading-5 text-slate-500">
-              Ao continuar, você concorda com os <Link href="/termos" className="underline hover:text-slate-300">Termos de Uso</Link> e declara ter lido a <Link href="/privacidade" className="underline hover:text-slate-300">Política de Privacidade</Link>, que explica como tratamos seus dados conforme a LGPD.
+              <T>{"Ao continuar, você concorda com os"}</T> <Link href="/termos" className="underline hover:text-slate-300"><T>{"Termos de Uso"}</T></Link> <T>{"e declara ter lido a"}</T> <Link href="/privacidade" className="underline hover:text-slate-300"><T>{"Política de Privacidade"}</T></Link><T>{", que explica como tratamos seus dados conforme a LGPD."}</T>
             </p>
-            <ul className="mt-4 flex items-center justify-center gap-4 text-[11px] text-slate-500" aria-label="Segurança da conta">
-              <li>🔒 Conexão criptografada</li><li>🛡️ Verificação em 2 etapas</li>
+            <ul className="mt-4 flex items-center justify-center gap-4 text-[11px] text-slate-500" aria-label={t("Segurança da conta")}>
+              <li><T>{"🔒 Conexão criptografada"}</T></li><li><T>{"🛡️ Verificação em 2 etapas"}</T></li>
             </ul>
           </div>
         </section>
