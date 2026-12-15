@@ -1065,3 +1065,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - MIKA responde em inglês (suporte, companheira, professora, decidir, prévia de jornada, rotinas inteligentes). Sem migração de banco.
 - Verificação: /login 200 com seletor; nenhum erro de runtime nos 15 min seguintes.
 - Pendente (fases 2–3): Planeja, Ensina, Organiza, Resolve por dentro; áudio de bom dia; e-mails; Termos/Privacidade; preços em dólar (Paddle em avaliação).
+
+## 116. Inglês fase 2 + melhorias do feedback de usuário (PRs #183–#187) — 15/12/2026
+- Autorizado pelo dono ("Publicar a 183, 184, 185, 186 e 187"). Merge na ordem #183 → #184 → #185 → #186 → #187 (squash). #185–#187 foram refeitos sobre a base nova; conflitos só no dicionário en.ts (união das chaves, sem duplicatas). CI verde em cada PR antes do rebase; testes locais verdes após.
+- Produção: dpl_KYFi4pQqbwLobhagy4WqgfYGPaej (commit 55c40f6) em www.myryra.com. Rollback: dpl_3acfEuRH4GEAie84epPEM97bxbWe.
+- #183 inglês dentro dos planetas; #184 anotar em 1 campo no Você (tipo detectado localmente, sem IA; fila offline + página offline com anotação; atalho "Anotar" no PWA); #185 Resolve só com Peça à MIKA; #186 criar sonho em 3 passos com toques; #187 Ensina abre em "Aprender para a sua jornada".
+- Verificação: manifest com atalho Anotar; nenhum erro de runtime nos 10 min seguintes. Sem migração de banco.
+- Pendente: escolha de paleta de cor (A areia/coral, B grafite/laranja, C verde-água); significado do 1618 na medalha; integração Paddle (aguarda chaves e preços em USD).
