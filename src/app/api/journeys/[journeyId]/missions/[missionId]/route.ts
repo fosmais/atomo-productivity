@@ -1,4 +1,5 @@
 import { authenticateMobile } from "@/lib/supabase/mobile-auth";
+import { EDUCATIONAL_MISSION } from "@/lib/journey/mission-assessment";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
@@ -70,7 +71,7 @@ export async function PATCH(request: Request, context: Context) {
 
   // Learning missions must have a persisted MIKA review before they can be completed.
   // This is a submission gate, NOT an assessment pass/fail decision.
-  const educationalMission = /IA, machine learning e IA generativa|diferença entre IA, ML e modelos generativos|treino, validação, teste|vazamento|vieses|classificação, regressão|métricas de avaliação|métricas adequadas|prompts estruturados|respostas de IA|embeddings|RAG|busca semântica|fontes verificáveis|LGPD|uso responsável|privacidade, segurança|riscos e controles|pequeno projeto aplicado|problema, dados, indicadores|protótipo viável|apresentar o projeto|demonstração curta/i;
+  const educationalMission = EDUCATIONAL_MISSION;
   if (status === "completed") {
     const { data: missionDetails, error: detailsError } = await supabase.from("myryra_journey_missions")
       .select("title").eq("id", missionId).eq("journey_id", journeyId).maybeSingle();
