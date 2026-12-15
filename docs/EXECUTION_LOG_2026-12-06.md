@@ -1072,3 +1072,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - #183 inglês dentro dos planetas; #184 anotar em 1 campo no Você (tipo detectado localmente, sem IA; fila offline + página offline com anotação; atalho "Anotar" no PWA); #185 Resolve só com Peça à MIKA; #186 criar sonho em 3 passos com toques; #187 Ensina abre em "Aprender para a sua jornada".
 - Verificação: manifest com atalho Anotar; nenhum erro de runtime nos 10 min seguintes. Sem migração de banco.
 - Pendente: escolha de paleta de cor (A areia/coral, B grafite/laranja, C verde-água); significado do 1618 na medalha; integração Paddle (aguarda chaves e preços em USD).
+
+## 117. Cores do app escolhidas pelo usuário (PR #188) — 15/12/2026
+- Autorizado pelo dono ("Publicar"). PR #188 mergeado (squash 65b8ccc), CI verde.
+- Produção: dpl_BDhXMwqX28E7njhoCNmtLdy1Hkcq em www.myryra.com. Rollback: dpl_KYFi4pQqbwLobhagy4WqgfYGPaej.
+- 4 opções: MYRYRA (padrão), Areia e coral (claro), Grafite e laranja, Verde-água. Seletor em Você e no Organiza → Conta; salvo no aparelho (localStorage myryra:theme), aplicado antes da pintura por script no layout. CSS gerado por scripts/gen-themes.py.
+- Verificação: /login 200 com o script de tema; nenhum erro de runtime em 10 min. Sem migração de banco.
