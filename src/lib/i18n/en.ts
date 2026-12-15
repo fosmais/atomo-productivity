@@ -1240,4 +1240,9 @@ export const EN: Record<string, string> = {
   "Sua trilha inteligente": "Your smart path",
   "3 perguntas rápidas. A MIKA monta o plano e você revisa.": "3 quick questions. MIKA builds the plan and you review it.",
   "Editar objetivo": "Edit goal",
+  "Aprender para a sua jornada": "Learn for your journey",
+  "A MIKA escolhe a próxima aula do seu plano, marca revisões nos dias certos e mede seu progresso.": "MIKA picks the next lesson in your plan, schedules reviews on the right days and measures your progress.",
+  "Ou outro assunto (opcional)": "Or another subject (optional)",
+  "Dica: com uma jornada, a MIKA monta as aulas no seu plano e lembra de revisar.": "Tip: with a journey, MIKA builds the lessons into your plan and reminds you to review.",
+  "Criar jornada": "Create journey",
 };
