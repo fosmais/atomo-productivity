@@ -17,3 +17,11 @@ test("each person picks the app colors; applied app-wide before paint", () => {
   assert.match(read("src/app/hoje/page.tsx"), /<ThemePicker compact \/>/);
   assert.match(read("src/app/dashboard/theme-preferences.tsx"), /<ThemePicker \/>/);
 });
+
+test("every hard-coded dark background follows the palette (light theme gets a pale tint)", () => {
+  const css = read("src/app/themes.generated.css");
+  for (const hex of ["#0b1d1a", "#0b1630", "#1d160b", "#081321"]) {
+    assert.ok(css.includes(`html[data-theme="areia"] [class*="bg-[${hex}]"]`), hex);
+  }
+  assert.match(css, /html\[data-theme="areia"\]\{[^}]*--color-blue-950:#eff6ff/);
+});
