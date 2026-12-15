@@ -1,0 +1,25 @@
+// English for newer features, kept apart from en.ts so feature branches don't collide.
+export const EN_FEATURES: Record<string, string> = {
+  // Quick capture
+  "Anotar rápido": "Quick note",
+  "O que você quer lembrar ou fazer?": "What do you want to remember or do?",
+  "Anotar": "Save note",
+  "Tarefa": "Task",
+  "Compromisso": "Event",
+  "Ideia": "Idea",
+  "Sonho": "Dream",
+  "Aprender": "Learn",
+  "Resolver": "Get it done",
+  "Rotina": "Routine",
+  "Tarefa salva": "Task saved",
+  "Compromisso na agenda": "Event on your calendar",
+  "Ideia guardada": "Idea saved",
+  "Ver": "See",
+  "Enter salva. Toque para mudar o tipo.": "Enter saves. Tap to change the type.",
+  "Enter abre o lugar certo para isso.": "Enter opens the right place for this.",
+  "Sem internet: guardei no aparelho e salvo sozinha quando a conexão voltar.": "No internet: I kept it on this device and will save it when you're back online.",
+  "Sincronizei {n} anotação(ões) feitas sem internet ✓": "Synced {n} note(s) taken offline ✓",
+  "{n} anotação(ões) esperando a internet para salvar.": "{n} note(s) waiting for internet to save.",
+  "Não foi possível salvar a ideia.": "Couldn't save the idea.",
+  "Não foi possível salvar.": "Couldn't save.",
+};
