@@ -72,7 +72,13 @@ export default function MikaProfessorPage() {
       .then(async (r) => {
         const json = await r.json();
         if (!r.ok) throw new Error(json.error || "Não foi possível carregar suas jornadas.");
-        setJourneys((json.journeys ?? []).filter((j: Journey) => j.status === "active"));
+        const active = (json.journeys ?? []).filter((j: Journey) => j.status === "active");
+        setJourneys(active);
+        // Journey first: preselect the first active journey unless the person came to learn a specific topic.
+        if (active.length > 0 && !new URLSearchParams(window.location.search).get("topic")) {
+          setJourneyId(cur => cur || active[0].id);
+          setLearningMode("existing");
+        }
       })
       .catch((e) => { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Falha ao carregar jornadas."); });
     fetch("/api/mika/lessons/reviews", { cache: "no-store", signal: controller.signal })
@@ -298,15 +304,18 @@ export default function MikaProfessorPage() {
         </TabPanel>}
         <TabPanel id="aula" className="min-w-0 space-y-5 lg:col-start-1 lg:row-span-2 lg:row-start-1">
         <section className="space-y-4 rounded-2xl border border-violet-400/25 bg-[#120f2a] p-5">
-          <label htmlFor="lesson-topic" className="block text-lg font-semibold"><T>{"O que você quer aprender hoje?"}</T></label>
-          <input id="lesson-topic" disabled={chatBusy || busy || historyBusy} value={topic} onChange={(e) => { setTopic(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} maxLength={120} placeholder={tx("Ex.: cumprimentos em italiano")} className="mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-white placeholder:text-slate-500" />
+          {/* With a journey, learning follows the plan (that's what a free AI chat can't do): it comes first. */}
           {journeys.length > 0 && <div className="space-y-2">
-            <p className="text-xs text-slate-400"><T>{"Ou aprenda algo para uma das suas jornadas:"}</T></p>
-            <div className="flex flex-wrap gap-2">
-              {journeys.map((j) => <button key={j.id} type="button" disabled={busy || chatBusy || historyBusy} aria-pressed={journeyId === j.id} onClick={() => { const on = journeyId !== j.id; setJourneyId(on ? j.id : ""); setLearningMode(on ? "existing" : "independent"); setLesson(null); setMessages([]); setSessionId(""); }} className={`min-h-10 max-w-full truncate rounded-full border px-3 text-sm ${journeyId === j.id ? "border-violet-400 bg-violet-500/25 text-white" : "border-white/15 bg-white/[0.05] text-slate-200 hover:border-violet-400/50"}`}>{journeyId === j.id ? "✓ " : "◇ "}{j.title}</button>)}
+            <p className="text-lg font-semibold"><T>{"Aprender para a sua jornada"}</T></p>
+            <p className="text-xs text-slate-400"><T>{"A MIKA escolhe a próxima aula do seu plano, marca revisões nos dias certos e mede seu progresso."}</T></p>
+            <div className="grid gap-2">
+              {journeys.map((j) => <button key={j.id} type="button" disabled={busy || chatBusy || historyBusy} aria-pressed={journeyId === j.id} onClick={() => { const on = journeyId !== j.id; setJourneyId(on ? j.id : ""); setLearningMode(on ? "existing" : "independent"); setLesson(null); setMessages([]); setSessionId(""); }} className={`min-h-14 w-full truncate rounded-2xl border px-4 text-left text-sm ${journeyId === j.id ? "border-violet-400 bg-violet-500/25 text-white" : "border-white/15 bg-white/[0.05] text-slate-200 hover:border-violet-400/50"}`}>{journeyId === j.id ? "✓ " : "◇ "}{j.title}</button>)}
             </div>
             {journeyId && <p className="text-xs text-violet-200"><T>{"A aula será ligada a esta jornada. Se deixar o assunto em branco, a MIKA escolhe o próximo tema do seu plano."}</T></p>}
           </div>}
+          <label htmlFor="lesson-topic" className={journeys.length > 0 ? "block pt-2 text-sm font-semibold text-slate-300" : "block text-lg font-semibold"}><T>{journeys.length > 0 ? "Ou outro assunto (opcional)" : "O que você quer aprender hoje?"}</T></label>
+          <input id="lesson-topic" disabled={chatBusy || busy || historyBusy} value={topic} onChange={(e) => { setTopic(e.target.value); setLesson(null); setMessages([]); setSessionId(""); }} maxLength={120} placeholder={tx("Ex.: cumprimentos em italiano")} className="mt-1 w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-white placeholder:text-slate-500" />
+          {journeys.length === 0 && <p className="text-xs text-slate-400"><T>{"Dica: com uma jornada, a MIKA monta as aulas no seu plano e lembra de revisar."}</T> <Link href="/journey#journey-create" className="text-violet-300 underline"><T>{"Criar jornada"}</T></Link></p>}
           <details className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
             <summary className="cursor-pointer text-sm text-slate-200"><T>{"Ajustar nível, duração ou agendar"}</T> <span className="text-slate-400">· {level}, {durationMinutes} min{scheduledAt ? ", agendada" : ""}</span></summary>
             <div className="mt-3 space-y-4">
