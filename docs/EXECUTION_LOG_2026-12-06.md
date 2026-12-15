@@ -1078,3 +1078,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Produção: dpl_BDhXMwqX28E7njhoCNmtLdy1Hkcq em www.myryra.com. Rollback: dpl_KYFi4pQqbwLobhagy4WqgfYGPaej.
 - 4 opções: MYRYRA (padrão), Areia e coral (claro), Grafite e laranja, Verde-água. Seletor em Você e no Organiza → Conta; salvo no aparelho (localStorage myryra:theme), aplicado antes da pintura por script no layout. CSS gerado por scripts/gen-themes.py.
 - Verificação: /login 200 com o script de tema; nenhum erro de runtime em 10 min. Sem migração de banco.
+
+## 118. Paleta Areia: quadros escuros legíveis (PR #189) — 15/12/2026
+- Autorizado pelo dono ("Publicar"), após print mostrando quadros ilegíveis na Areia. PR #189 mergeado (squash 6b29bb5), CI verde.
+- Produção: dpl_EYpChEyVE7tFjBUgp6LVWXUF8Spq em www.myryra.com. Rollback: dpl_BDhXMwqX28E7njhoCNmtLdy1Hkcq.
+- Causa: fundos com cor fixa (bg-[#hex], inclusive com /opacidade) não eram remapeados. O gerador (scripts/gen-themes.py) agora varre todas as cores fixas escuras do código; na Areia viram pastel da mesma cor (ou creme/areia), nas escuras viram fundo/cartão da paleta.
+- Verificação: nenhum erro de runtime em 10 min. Sem migração de banco.
+- Em paralelo: branch feat/whatsapp-20261215 com a MIKA no WhatsApp refeita sobre a base atual (não publicada; aguarda Meta).
