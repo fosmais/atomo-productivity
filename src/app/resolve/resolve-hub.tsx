@@ -4,15 +4,9 @@ import { T, useT } from "@/components/i18n";
 import DecideCard from "./decide-card";
 import PriceWatchCard from "./price-watch";
 import Link from "next/link";
-import PlanetTabs, { TabPanel, type PlanetTab } from "@/components/planet-tabs";
 import { useEffect, useState } from "react";
 import QuickTripActions from "@/components/quick-trip-actions";
 import AskMika from "./ask-mika";
-
-const RESOLVE_TABS: PlanetTab[] = [
-  { id: "pedir", label: "Peça à MIKA", icon: "✦", anchors: ["ask-mika-title", "decide-title"] },
-  { id: "atalhos", label: "Favoritos e faça você mesmo", icon: "💜", anchors: ["fav-title", "preco-title"] },
-];
 
 type Favorite = { name: string; kind: "restaurante" | "hotel" | "outro"; address?: string };
 type Tastes = { likes?: string[]; city?: string; favorites?: Favorite[] };
@@ -50,10 +44,16 @@ export default function ResolveHub() {
   const restaurants = `https://www.google.com/maps/search/?api=1&query=${enc(`${food || "restaurantes"} em ${foodCity}`)}`;
 
   return (
-    <PlanetTabs label="Seções do Resolve" tabs={RESOLVE_TABS} mobileOnly>
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-      <TabPanel id="pedir" className="min-w-0"><AskMika key={ask} initial={ask} /><DecideCard /></TabPanel>
-      <TabPanel id="atalhos" className="min-w-0"><aside className="min-w-0 space-y-4">
+    <div className="mx-auto max-w-3xl space-y-4">
+      {/* One thing on screen: ask the MIKA. Everything else is folded below. */}
+      <AskMika key={ask} initial={ask} />
+      <details className="group/more rounded-2xl border border-white/10 bg-white/[0.03]">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-slate-200">
+          <span><T>{"🧰 Mais ferramentas"}</T> <span className="font-normal text-slate-400"><T>{"Decidir · Preço de passagem · Favoritos · Faça você mesmo"}</T></span></span>
+          <span aria-hidden="true" className="transition group-open/more:rotate-180">⌄</span>
+        </summary>
+        <div className="space-y-4 p-3 pt-0">
+      <DecideCard />
       <PriceWatchCard />
 
       {tastes?.favorites && tastes.favorites.length > 0 && (
@@ -116,8 +116,8 @@ export default function ResolveHub() {
       </Link>
 
       <p className="px-2 text-center text-xs text-slate-500"><T>{"A MIKA prepara e você confirma. Nada é reservado ou pago automaticamente. Em breve: MIKA no WhatsApp e reservas com parceiros."}</T></p>
-      </aside></TabPanel>
+        </div>
+      </details>
     </div>
-    </PlanetTabs>
   );
 }

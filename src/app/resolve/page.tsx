@@ -16,7 +16,7 @@ async function ResolveContent() {
     <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="resolve" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
-        <PlanetHeader planet="resolve" title="A MIKA resolve para você" subtitle="Transporte, hospedagem, onde comer e o que mais precisar, do seu jeito." />
+        <PlanetHeader planet="resolve" title="A MIKA resolve para você" subtitle="Diga o que precisa. A MIKA prepara, você confirma com um toque." />
         <ResolveHub />
       </div>
       <MikaHelpDesk page="Resolve" />

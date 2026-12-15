@@ -1213,4 +1213,7 @@ export const EN: Record<string, string> = {
   "Compromisso": "Event",
   "Indisponibilidade": "Unavailable",
   "Tema": "Theme",
+  "🧰 Mais ferramentas": "🧰 More tools",
+  "Decidir · Preço de passagem · Favoritos · Faça você mesmo": "Decide · Flight price · Favorites · Do it yourself",
+  "Diga o que precisa. A MIKA prepara, você confirma com um toque.": "Say what you need. MIKA prepares it, you confirm with one tap.",
 };
