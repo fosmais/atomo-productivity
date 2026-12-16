@@ -1,0 +1,37 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const read = p => fs.readFileSync(p, "utf8");
+
+test("one MIKA brain for WhatsApp and Telegram", () => {
+  const core = read("src/lib/mika-chat/core.ts");
+  assert.match(core, /export async function handleChatMessage\(ch: Channel, m: ChatInbound\)/);
+  assert.doesNotMatch(core, /myryra_whatsapp|myryra_telegram/);          // tables come from the channel
+  assert.match(read("src/app/api/whatsapp/webhook/route.ts"), /handleChatMessage\(WHATSAPP, m\)/);
+  assert.match(read("src/app/api/telegram/webhook/route.ts"), /handleChatMessage\(TELEGRAM, m\)/);
+});
+
+test("Telegram webhook is authenticated and only reads private chats", () => {
+  const route = read("src/app/api/telegram/webhook/route.ts");
+  assert.ok(route.indexOf("validSecret(") < route.indexOf("request.text()"));
+  const bot = read("src/lib/telegram/bot.ts");
+  assert.match(bot, /timingSafeEqual/);
+  assert.match(bot, /m\.chat\?\.type !== "private"/);
+  assert.match(bot, /secret_token: process\.env\.TELEGRAM_WEBHOOK_SECRET/);
+  assert.doesNotMatch(bot, /console\.(log|error)/);                         // the token never reaches logs
+  assert.match(bot, /\.replace\(\/\\\*\/g, ""\)/);                          // plain text: no markdown parsing errors
+});
+
+test("linking: t.me deep link with a one-time code; /start <code> is accepted", () => {
+  assert.match(read("src/app/api/telegram/link/route.ts"), /https:\/\/t\.me\/\$\{bot\}\?start=\$\{code\}/);
+  assert.match(read("src/lib/whatsapp/brain.ts"), /LINK_CODE = \/\^\(\?:\\\/start\\s\+\|mika\\s\*\)\?\(\\d\{6\}\)\$\/i/);
+  const setup = read("src/app/api/telegram/setup/route.ts");
+  assert.match(setup, /hasUnlimitedAccess/);
+});
+
+test("Telegram tables: RLS on, codes and messages server-only", () => {
+  const sql = read("supabase/migrations/20261216160000_telegram.sql");
+  for (const t of ["myryra_telegram_links", "myryra_telegram_link_codes", "myryra_telegram_messages"]) assert.match(sql, new RegExp(`alter table public\\.${t} enable row level security`));
+  assert.match(sql, /revoke all on public\.myryra_telegram_link_codes from anon, authenticated/);
+  assert.match(sql, /revoke all on public\.myryra_telegram_messages from anon, authenticated/);
+});

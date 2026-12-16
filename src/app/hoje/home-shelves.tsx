@@ -7,6 +7,7 @@ import { Shelf, ShelfCard, ShortcutRow, type Shortcut } from "@/components/shelf
 import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
 import WhatsAppConnect from "@/components/whatsapp-connect";
+import TelegramConnect from "@/components/telegram-connect";
 import BestTimeCard from "./best-time-card";
 import DreamPiggy from "./dream-piggy";
 import MomentumCard from "./momentum-card";
@@ -214,6 +215,7 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
       )}
 
       <WhatsAppConnect />
+      <TelegramConnect />
 
       <section id="avisos" aria-label="Avisos" className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <PushToggle compact />

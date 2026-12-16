@@ -2,7 +2,7 @@
 const SITE = "https://www.myryra.com";
 const enc = encodeURIComponent;
 
-export const LINK_CODE = /^(?:mika\s*)?(\d{6})$/i;
+export const LINK_CODE = /^(?:\/start\s+|mika\s*)?(\d{6})$/i;
 
 export function linkFor(kind: "concierge" | "lesson" | "journey", text: string) {
   const t = text.slice(0, 300);
@@ -24,13 +24,21 @@ export function quickIntent(text: string): QuickIntent | null {
   return null;
 }
 
-export const HELP = [
-  "Oi! Eu sou a MIKA ✦ Aqui no WhatsApp você pode:",
-  "• *hoje*: ver suas missões, aulas e compromissos",
-  "• *anotar pagar o IPVA amanhã*: criar uma tarefa",
-  "• pedir um jantar, uma viagem ou uma aula: eu preparo e te mando o link",
-  "• *desconectar*: desligar o WhatsApp da sua conta",
-].join("\n");
+export type ChannelName = "WhatsApp" | "Telegram";
+
+export function helpFor(channel: ChannelName) {
+  return [
+    `Oi! Eu sou a MIKA ✦ Aqui no ${channel} você pode:`,
+    "• *hoje*: ver suas missões, aulas e compromissos",
+    "• *anotar pagar o IPVA amanhã*: criar uma tarefa",
+    "• mandar um áudio ou a foto de um convite: eu agendo",
+    "• pedir um jantar, uma viagem ou uma aula: eu preparo e te mando o link",
+    `• *desconectar*: desligar o ${channel} da sua conta`,
+  ].join("\n");
+}
+
+/** Kept for existing callers and tests. */
+export const HELP = helpFor("WhatsApp");
 
 /** Due date words → YYYY-MM-DD in São Paulo. */
 export function dueFromText(text: string, nowMs: number): string | null {

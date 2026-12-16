@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const read = p => fs.readFileSync(p, "utf8");
 
 test("WhatsApp webhook is signed, idempotent, capped and never trusts the sender", () => {
-  const hook = read("src/app/api/whatsapp/webhook/route.ts");
+  const hook = read("src/app/api/whatsapp/webhook/route.ts") + read("src/lib/mika-chat/core.ts");
   assert.ok(hook.includes('validSignature(raw, request.headers.get("x-hub-signature-256")'));
   assert.ok(hook.includes("myryra_whatsapp_messages") && hook.includes("if (dup) return;"));
   assert.ok(hook.includes("DAILY_CAP"));
@@ -20,7 +20,7 @@ test("WhatsApp webhook is signed, idempotent, capped and never trusts the sender
 });
 
 test("WhatsApp audio, photo and mission proof (1, 2 e 3)", () => {
-  const hook = read("src/app/api/whatsapp/webhook/route.ts");
+  const hook = read("src/app/api/whatsapp/webhook/route.ts") + read("src/lib/mika-chat/core.ts");
   assert.ok(hook.includes('m.kind === "audio"') && hook.includes('model: "whisper-1"'));
   assert.ok(hook.includes("async function fromImage") && hook.includes('type: "input_image"'));
   assert.ok(hook.includes("async function missionProof") && hook.includes("EDUCATIONAL_MISSION.test(mission.title"));
