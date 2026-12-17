@@ -1,5 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
+
+/** Constant-time check of "Bearer <secret>"; a short or missing secret never authorizes. */
+function authorized(header: string | null, secret: string | undefined): boolean {
+  if (!secret || secret.length < 24 || !header) return false;
+  const actual = Buffer.from(header, "utf8");
+  const expected = Buffer.from(`Bearer ${secret}`, "utf8");
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
 
 
 const MAX_BATCH = 50;
@@ -8,7 +17,7 @@ const MAX_ATTEMPTS = 3;
 export async function POST(request: NextRequest) {
   const configuredSecret = process.env.MYRYRA_NOTIFICATION_WORKER_SECRET;
   const provided = request.headers.get("authorization");
-  if (!configuredSecret || !provided || provided !== `Bearer ${configuredSecret}`) {
+  if (!authorized(provided, configuredSecret)) {
     return NextResponse.json({ error: "Não autorizado." }, { status: 401 });
   }
 
