@@ -84,3 +84,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Correções: headers (CSP frame-ancestors/base-uri/object-src/form-action, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, sem X-Powered-By); limite de 12 tentativas/h por remetente não conectado no código de 6 dígitos (Telegram/WhatsApp); segredo do worker financeiro comparado em tempo constante. Revisão independente: ajustes aplicados (sem bloqueio global, sem exigir tamanho mínimo do segredo).
 - Publicado com autorização do dono ("publicar"): merge c09d9c6, deploy dpl_BXrmEKtaKjC4Vp8is8gu2hd2APS7; headers confirmados em www.myryra.com; sem erros de runtime. Rollback: dpl_J9ecyNsUsL86RnBJjovGHbPHZyFH.
 - Pendências do dono: ativar proteção de senha vazada (Supabase Auth) e alertas Dependabot (GitHub). Opcional pós-entrega: revogar grants de escrita do anon (RLS já bloqueia).
+
+## 125. Lembretes no app e no Telegram (PR #196) — 17/12/2026
+- Pedido do dono: lembretes de atividades, de voltar para a MIKA, tarefas paradas, agenda do dia — no app e no Telegram.
+- Despachante (pg_cron a cada 5 min): todo aviso vai por push e para o chat do Telegram vinculado (reminders=true); agenda às 7h (silêncio em dia vazio); lembretes configurados nos compromissos (antes só in-app) marcados como enviados ao chegar; "começa em 15 min"; às 20h no máximo 1 toque (sonho, tarefas paradas 3/7/14 dias, ou volta geral). Chat: "parar lembretes" / "ativar lembretes" / /lembretes.
+- Migração 20261217180000_reminders_everywhere aplicada em HML e, com autorização do dono ("publicar"), em PROD: novos tipos no log (mantido 'trial'), coluna reminders (default true) nos vínculos Telegram/WhatsApp, índice de lembretes pendentes. Verificado: RLS ligado, anon sem acesso, authenticated sem update na coluna.
+- Deploy dpl_5YQm8bfrcM3DG7kCfR835BvenoeZ (merge 5675df3) promovido; execuções do cron 18:25 e 18:30 UTC retornaram 200 com o novo formato; sem erros de runtime. Rollback: dpl_BXrmEKtaKjC4Vp8is8gu2hd2APS7.
