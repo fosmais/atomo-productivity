@@ -78,3 +78,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Correção: novo route "content" em src/lib/mika-chat/core.ts (Telegram e WhatsApp). Pedidos para criar/escrever algo agora (treino, receita, lista, roteiro, mensagem) recebem o conteúdo completo; treino com aquecimento + aviso de segurança e link para virar jornada; "anotar …" para guardar. max_output_tokens 400 → 900.
 - Teste novo em tests/mika-telegram.test.cjs; CI verde.
 - Publicado com autorização do dono ("Publicar"): merge 97bf5fe, deploy dpl_J9ecyNsUsL86RnBJjovGHbPHZyFH promovido; www.myryra.com servindo; sem erros de runtime. Rollback: dpl_AaGU35tdPLxh6VMjvjeiM3rN3jsn.
+
+## 124. Auditoria de segurança pré-entrega (PR #195) — 17/12/2026
+- Escopo: 120 rotas de API (auth, webhooks, cron, OAuth state, redirects), banco PROD (RLS em todas as tabelas, nenhuma policy anon/public ou "true", funções SECURITY DEFINER com auth.uid() e search_path fixo, storage privado por dono), segredos no repo e histórico (nada), CI (tsc, lint, build, npm audit high, 489 testes), erros de produção 7 dias (3 isolados, já tratados), links internos (nenhum quebrado).
+- Correções: headers (CSP frame-ancestors/base-uri/object-src/form-action, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, sem X-Powered-By); limite de 12 tentativas/h por remetente não conectado no código de 6 dígitos (Telegram/WhatsApp); segredo do worker financeiro comparado em tempo constante. Revisão independente: ajustes aplicados (sem bloqueio global, sem exigir tamanho mínimo do segredo).
+- Publicado com autorização do dono ("publicar"): merge c09d9c6, deploy dpl_BXrmEKtaKjC4Vp8is8gu2hd2APS7; headers confirmados em www.myryra.com; sem erros de runtime. Rollback: dpl_J9ecyNsUsL86RnBJjovGHbPHZyFH.
+- Pendências do dono: ativar proteção de senha vazada (Supabase Auth) e alertas Dependabot (GitHub). Opcional pós-entrega: revogar grants de escrita do anon (RLS já bloqueia).
