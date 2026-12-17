@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "MYRYRA | Metas que viram agenda. Progresso que se prova.",
+  title: "MYRYRA | Seu sonho, com data marcada.",
   description:
     "Diga o que você quer conquistar. A MIKA transforma sua meta em plano, coloca na sua agenda, ensina o que falta e só comemora quando você realmente evoluiu.",
   openGraph: {
-    title: "MYRYRA | Metas que viram agenda. Progresso que se prova.",
-    description: "Metas que viram agenda. Progresso que se prova. Com a MIKA, sua assistente de IA.",
+    title: "MYRYRA | Seu sonho, com data marcada.",
+    description: "Seu sonho, com data marcada. Com a MIKA, sua assistente de IA.",
     locale: "pt_BR",
     type: "website",
   },
@@ -46,8 +46,8 @@ export default function Home() {
         <div className="space-y-6">
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-violet-300">Sua vida em sintonia</p>
           <h1 className="text-4xl font-extrabold leading-tight md:text-5xl">
-            Metas que viram agenda.<br />
-            <span className="bg-gradient-to-r from-violet-300 to-orange-300 bg-clip-text text-transparent">Progresso que se prova.</span>
+            Seu sonho,<br />
+            <span className="bg-gradient-to-r from-violet-300 to-orange-300 bg-clip-text text-transparent">com data marcada.</span>
           </h1>
           <p className="max-w-xl text-lg leading-relaxed text-violet-100/90">
             Diga o que você quer conquistar. A MIKA transforma sua meta em plano, coloca na sua agenda,

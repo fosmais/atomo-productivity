@@ -1,6 +1,6 @@
 // Knowledge base for the MIKA help desk. Keep in sync with the product; no promises about unreleased features.
 export const MIKA_HELP_KNOWLEDGE = `
-PRODUTO: MYRYRA — "Metas que viram agenda. Progresso que se prova." Assistente: MIKA.
+PRODUTO: MYRYRA — "Seu sonho, com data marcada." Assistente: MIKA.
 TELA INICIAL: depois do login a pessoa cai na Jornada (/journey).
 JORNADA: criar jornada com a MIKA ("＋ Nova jornada"), missões semanais; missão de aula só conta com avaliação aprovada (mínimo 70 pontos) feita no treinamento da MIKA Professora.
 META → AGENDA: na Jornada, "Meta → Agenda" propõe horários livres e marca as próximas missões com confirmação.

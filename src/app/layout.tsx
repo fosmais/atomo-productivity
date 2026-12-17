@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MYRYRA | Metas que viram agenda. Progresso que se prova.",
+  title: "MYRYRA | Seu sonho, com data marcada.",
   description: "MYRYRA: produtividade inteligente, metas pessoais e planejamento com inteligência artificial.",
   icons: { icon: [{ url: "/app-icon-192.png", type: "image/png", sizes: "192x192" }], shortcut: "/app-icon-192.png" },
 };

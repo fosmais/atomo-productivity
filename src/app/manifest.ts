@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "MYRYRA",
     short_name: "MYRYRA",
-    description: "Metas que viram agenda. Progresso que se prova.",
+    description: "Seu sonho, com data marcada.",
     id: "/hoje",
     start_url: "/hoje",
     scope: "/",
