@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomInt } from "node:crypto";
 import { noStore, requireUser } from "@/lib/supabase/route-auth";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
-import { botUsername, telegramConfigured } from "@/lib/telegram/bot";
+import { botUsername, ensureWebhook, telegramConfigured } from "@/lib/telegram/bot";
 import { hasUnlimitedAccess } from "@/lib/billing/owner-access";
 
 /** Until TELEGRAM_PUBLIC=true, only owner accounts see and use the bot (safe test in production). */
@@ -19,11 +19,13 @@ export async function GET() {
 }
 
 /** One-time code (15 min) inside a t.me deep link: tapping Start in Telegram sends "/start <code>", which proves the chat is theirs. */
-export async function POST() {
+export async function POST(request: Request) {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
   const bot = botUsername();
   if (!(await canUse(auth.user.id)) || !bot) return NextResponse.json({ error: "MIKA no Telegram ainda não está disponível." }, { status: 503, headers: noStore });
+  // The bot can only answer if Telegram knows our webhook: check (and fix) it right before the person opens the bot.
+  await ensureWebhook(new URL(request.url).origin.replace("://myryra.com", "://www.myryra.com"));
   const admin = createSupabaseAdmin();
   for (let attempt = 0; attempt < 3; attempt++) {
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");

@@ -38,3 +38,9 @@ test("Telegram tables: RLS on, codes and messages server-only", () => {
   assert.match(sql, /revoke all on public\.myryra_telegram_link_codes from anon, authenticated/);
   assert.match(sql, /revoke all on public\.myryra_telegram_messages from anon, authenticated/);
 });
+
+test("connecting also makes sure Telegram knows the webhook (no manual step needed)", () => {
+  const link = read("src/app/api/telegram/link/route.ts");
+  assert.ok(link.indexOf("ensureWebhook(") < link.indexOf("myryra_telegram_link_codes"));
+  assert.match(read("src/lib/telegram/bot.ts"), /if \(info\?\.result\?\.url === want\) return true;/);
+});
