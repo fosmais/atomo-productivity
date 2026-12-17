@@ -17,8 +17,7 @@ export type Channel = {
 };
 
 const DAILY_CAP = 40;
-const LINK_TRIES_PER_SENDER = 8; // per hour, unlinked sender
-const LINK_TRIES_GLOBAL = 300; // per 15 min, all unlinked senders of the channel
+const LINK_TRIES_PER_SENDER = 12; // per hour, unlinked sender: ~1 in 80k chance per hour of guessing a live code
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 
 export async function handleChatMessage(ch: Channel, m: ChatInbound) {
@@ -33,15 +32,10 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
   if (!link) {
     const code = m.text.replace(/\s+/g, " ").match(LINK_CODE)?.[1];
     if (code) {
-      // Anti brute-force: link codes are 6 digits, so cap guesses per sender and across the channel.
-      const since = (ms: number) => new Date(Date.now() - ms).toISOString();
-      const [{ count: mine }, { count: all }] = await Promise.all([
-        admin.from(ch.tables.messages).select(ch.tables.msgIdCol, { count: "exact", head: true })
-          .eq(ch.tables.idCol, m.from).is("owner_id", null).gte("created_at", since(3_600_000)),
-        admin.from(ch.tables.messages).select(ch.tables.msgIdCol, { count: "exact", head: true })
-          .is("owner_id", null).gte("created_at", since(900_000)),
-      ]);
-      if ((mine ?? 0) > LINK_TRIES_PER_SENDER || (all ?? 0) > LINK_TRIES_GLOBAL) {
+      // Anti brute-force: link codes are 6 digits, so cap guesses per sender (all of a sender's unlinked messages count).
+      const { count: mine } = await admin.from(ch.tables.messages).select(ch.tables.msgIdCol, { count: "exact", head: true })
+        .eq(ch.tables.idCol, m.from).is("owner_id", null).gte("created_at", new Date(Date.now() - 3_600_000).toISOString());
+      if ((mine ?? 0) > LINK_TRIES_PER_SENDER) {
         if ((mine ?? 0) === LINK_TRIES_PER_SENDER + 1) await sendText(m.from, "Muitas tentativas de conexão. Espere uma hora e gere um novo código no app.");
         return;
       }

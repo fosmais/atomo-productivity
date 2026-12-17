@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 
-/** Constant-time check of "Bearer <secret>"; a short or missing secret never authorizes. */
+/** Constant-time check of "Bearer <secret>"; a missing secret never authorizes. */
 function authorized(header: string | null, secret: string | undefined): boolean {
-  if (!secret || secret.length < 24 || !header) return false;
+  if (!secret || !header) return false;
   const actual = Buffer.from(header, "utf8");
   const expected = Buffer.from(`Bearer ${secret}`, "utf8");
   return actual.length === expected.length && timingSafeEqual(actual, expected);
