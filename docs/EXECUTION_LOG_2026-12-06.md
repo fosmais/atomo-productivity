@@ -72,3 +72,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 4. Digitar um rascunho, trocar de aba e voltar → o rascunho permanece. Sair e entrar com outra conta → o rascunho não aparece.
 5. Professora: criar aula (assunto, nível, duração) → aparece em Minhas aulas; toque duplo não cria duplicata.
 6. Token expirado (deixar o app em segundo plano mais de 1 h) → a Home não pisca nem perde o rascunho.
+
+## 123. MIKA no chat cria conteúdo na hora (PR #194) — 17/12/2026
+- Problema (teste do dono no Telegram): "crie o meu treino" virava tarefa "Criar treino".
+- Correção: novo route "content" em src/lib/mika-chat/core.ts (Telegram e WhatsApp). Pedidos para criar/escrever algo agora (treino, receita, lista, roteiro, mensagem) recebem o conteúdo completo; treino com aquecimento + aviso de segurança e link para virar jornada; "anotar …" para guardar. max_output_tokens 400 → 900.
+- Teste novo em tests/mika-telegram.test.cjs; CI verde.
+- Publicado com autorização do dono ("Publicar"): merge 97bf5fe, deploy dpl_J9ecyNsUsL86RnBJjovGHbPHZyFH promovido; www.myryra.com servindo; sem erros de runtime. Rollback: dpl_AaGU35tdPLxh6VMjvjeiM3rN3jsn.
