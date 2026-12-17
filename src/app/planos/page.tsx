@@ -95,7 +95,7 @@ export default function PlanosPage() {
 
         <SubscriptionPanel />
         <FinancialCarePanel />
-        <p className="mt-10 text-center text-xs text-zinc-500"><T>{"Valores em reais, por mês. Consulte os"}</T> <Link href="/termos" className="underline"><T>{"Termos de Uso"}</T></Link> e a <Link href="/privacidade" className="underline"><T>{"Política de Privacidade"}</T></Link>.</p>
+        <p className="mt-10 text-center text-xs text-zinc-500"><T>{"Valores em reais, por mês. Consulte os"}</T> <Link href="/termos" className="underline"><T>{"Termos de Uso"}</T></Link> e a <Link href="/privacidade" className="underline"><T>{"Política de Privacidade"}</T></Link>. <Link href="/reembolso" className="underline"><T>{"Política de Reembolso"}</T></Link>.</p>
       </div>
       <MikaHelpDesk page="Planos" />
     </main>

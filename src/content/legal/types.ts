@@ -1,6 +1,6 @@
 export type LegalSection = { id: string; title: string; paragraphs: string[]; bullets?: string[] };
 export type LegalDocument = {
-  kind: "terms" | "privacy";
+  kind: "terms" | "privacy" | "refund";
   title: string;
   version: string;          // matches the published version label in myryra_privacy_document_versions
   effectiveLabel: string;
