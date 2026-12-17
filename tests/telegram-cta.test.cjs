@@ -15,3 +15,13 @@ test("Telegram call to action on Você, nav shortcut, local QR code", () => {
   assert.doesNotMatch(qr, /https?:\/\/(?!t\.me)/);           // no third-party QR service
   assert.match(read("src/components/qr-code.tsx"), /qrSvgPath\(value\)/);
 });
+
+test("phones: the Telegram link is a real button to tap (window.open after a fetch gets blocked)", () => {
+  for (const f of ["src/components/telegram-cta.tsx", "src/components/telegram-connect.tsx"]) {
+    assert.match(read(f), /<a href=\{link\} target="_blank"[^>]*>✈️ \{t\("Abrir a MIKA no Telegram"\)\}<\/a>/, f);
+  }
+  const setup = read("src/app/api/telegram/setup/route.ts");
+  assert.match(setup, /export async function GET\(\)/);
+  assert.ok(setup.indexOf("hasUnlimitedAccess", setup.indexOf("export async function GET")) > 0);
+  assert.doesNotMatch(read("src/lib/telegram/bot.ts").split("export async function webhookStatus")[1], /TELEGRAM_BOT_TOKEN|token\(\)\s*[,}]/);
+});

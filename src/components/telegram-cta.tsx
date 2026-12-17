@@ -59,13 +59,19 @@ export default function TelegramCta() {
             ))}
           </ul>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" disabled={busy} onClick={() => void connect(true)} className="min-h-11 rounded-xl bg-sky-500 px-4 text-sm font-semibold text-sky-950 hover:bg-sky-400 disabled:opacity-50">
+            {!link && <button type="button" disabled={busy} onClick={() => void connect(true)} className="min-h-11 rounded-xl bg-sky-500 px-4 text-sm font-semibold text-sky-950 hover:bg-sky-400 disabled:opacity-50">
               {busy ? t("Gerando...") : t("Conectar em 1 toque")}
-            </button>
+            </button>}
             {!link && <button type="button" disabled={busy} onClick={() => void connect(false)} className="hidden min-h-11 rounded-xl border border-white/15 px-3 text-sm lg:inline-block">{t("Mostrar QR code")}</button>}
             <button type="button" onClick={later} className="min-h-11 px-2 text-xs text-slate-400 underline">{t("Agora não")}</button>
           </div>
-          {link && <p className="mt-2 text-xs text-slate-300">{t("No Telegram, toque em Iniciar (Start) para conectar. O link vale 15 minutos.")}</p>}
+          {/* Phones block window.open after a network wait, so the real link is always shown as a button to tap. */}
+          {link && (
+            <div className="mt-3 rounded-xl border border-sky-300/30 bg-sky-500/10 p-3">
+              <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-sky-500 px-4 text-sm font-semibold text-sky-950 hover:bg-sky-400">✈️ {t("Abrir a MIKA no Telegram")}</a>
+              <p className="mt-2 text-xs text-slate-300">{t("No Telegram, toque em Iniciar (Start) para conectar. O link vale 15 minutos.")}</p>
+            </div>
+          )}
           {error && <p role="alert" className="mt-2 text-xs text-rose-200">{error}</p>}
         </div>
         {link && (

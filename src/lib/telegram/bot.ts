@@ -100,3 +100,17 @@ export async function registerWebhook(url: string) {
   }).catch(() => null);
   return { ok: Boolean(json?.ok), description: json?.description?.slice(0, 200) ?? null };
 }
+
+/** Owner diagnostics: which settings are valid (booleans only) and what Telegram reports about the webhook. */
+export async function webhookStatus() {
+  const checks = {
+    token: /^\d{5,15}:[A-Za-z0-9_-]{30,60}$/.test(token()),
+    secret: /^[A-Za-z0-9_-]{32,256}$/.test(process.env.TELEGRAM_WEBHOOK_SECRET ?? ""),
+    username: Boolean(botUsername()),
+  };
+  if (!checks.token) return { checks, webhook: null };
+  const info = await fetch(api("getWebhookInfo"), { signal: AbortSignal.timeout(10_000) }).then(r => r.ok ? r.json() : null).catch(() => null) as
+    { result?: { url?: string; pending_update_count?: number; last_error_message?: string; last_error_date?: number } } | null;
+  const r = info?.result;
+  return { checks, webhook: r ? { url: r.url ?? "", pending: r.pending_update_count ?? 0, lastError: r.last_error_message?.slice(0, 200) ?? null, lastErrorAt: r.last_error_date ? new Date(r.last_error_date * 1000).toISOString() : null } : null };
+}

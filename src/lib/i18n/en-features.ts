@@ -54,4 +54,5 @@ export const EN_FEATURES: Record<string, string> = {
   "QR code para abrir a MIKA no Telegram": "QR code to open MIKA on Telegram",
   "Escaneie com o celular": "Scan with your phone",
   "Telegram": "Telegram",
+  "Abrir a MIKA no Telegram": "Open MIKA on Telegram",
 };
