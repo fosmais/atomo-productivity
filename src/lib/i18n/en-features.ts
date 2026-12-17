@@ -56,4 +56,7 @@ export const EN_FEATURES: Record<string, string> = {
   "Telegram": "Telegram",
   "Abrir a MIKA no Telegram": "Open MIKA on Telegram",
   "🔔 A MIKA te manda a agenda às 7h e avisa antes dos compromissos. Para pausar, escreva parar lembretes.": "🔔 MIKA sends your agenda at 7am and reminds you before appointments. To pause, type: parar lembretes",
+  "Pagamento internacional indisponível no momento.": "International payment is unavailable right now.",
+  "Você já tem este plano ativo.": "You already have this plan.",
+  "Não foi possível carregar o pagamento internacional.": "Could not load the international payment.",
 };

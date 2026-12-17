@@ -1246,4 +1246,9 @@ export const EN: Record<string, string> = {
   "Dica: com uma jornada, a MIKA monta as aulas no seu plano e lembra de revisar.": "Tip: with a journey, MIKA builds the lessons into your plan and reminds you to review.",
   "Criar jornada": "Create journey",
   "Política de Reembolso": "Refund Policy",
+  "Moeda": "Currency",
+  "🇧🇷 Brasil · R$": "🇧🇷 Brazil · R$",
+  "🌎 Internacional · US$": "🌎 International · US$",
+  "equivale a {price}/mês": "equals {price}/month",
+  "🔒 Pagamento internacional pela Paddle (cartão, PayPal, Apple Pay ou Google Pay). Impostos do seu país podem ser somados no checkout. A Paddle é a revendedora oficial e emite o recibo.": "🔒 International payment by Paddle (card, PayPal, Apple Pay or Google Pay). Local taxes may be added at checkout. Paddle is the authorized reseller and issues your receipt.",
 };
