@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
-import { paddleReady, syncPaddleSubscription, validPaddleSignature } from "@/lib/billing/paddle";
+import { paddleReady, paddleWebhookSecret, syncPaddleSubscription, validPaddleSignature } from "@/lib/billing/paddle";
 
 const headers = { "Cache-Control": "no-store" };
 
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   if (Number(request.headers.get("content-length") ?? "0") > 262_144) return NextResponse.json({ error: "Evento muito grande." }, { status: 413, headers });
   const raw = await request.text();
   if (raw.length > 262_144) return NextResponse.json({ error: "Evento muito grande." }, { status: 413, headers });
-  if (!validPaddleSignature(request.headers.get("paddle-signature"), raw, process.env.PADDLE_NOTIFICATION_WEBHOOK_SECRET ?? "", Date.now()))
+  if (!validPaddleSignature(request.headers.get("paddle-signature"), raw, paddleWebhookSecret(), Date.now()))
     return NextResponse.json({ error: "Assinatura inválida." }, { status: 401, headers });
   let event: { event_id?: unknown; event_type?: unknown; data?: { id?: unknown; subscription_id?: unknown } };
   try { event = JSON.parse(raw); } catch { return NextResponse.json({ error: "JSON inválido." }, { status: 400, headers }); }
