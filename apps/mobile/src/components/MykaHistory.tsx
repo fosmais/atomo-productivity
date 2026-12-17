@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { supabase } from "../lib/supabase";
-import { mobileApi } from "../lib/mobile-api";
+import { isMfaRequired, mobileApi } from "../lib/mobile-api";
+import { clearDraft, readDraft, writeDraft, type ComposerAttachment } from "../lib/draft-store";
 import * as DocumentPicker from "expo-document-picker";
 import { MfaChallenge } from "./MfaChallenge";
 import { MykaVoiceRecorder } from "./MykaVoiceRecorder";
@@ -11,9 +12,14 @@ type Message = { id: string; role: string; content: string; created_at: string }
 export function MykaHistory({ userId }: { userId: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
-  const [draft, setDraft] = useState("");
-  const [attachment, setAttachment] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
-  const [voiceUri, setVoiceUri] = useState<string | null>(null);
+  // Composer content lives in a per-user store so it survives remounts
+  // (navigation, token refresh, MFA step-up) and is wiped on sign-out.
+  const [draft, setDraftState] = useState(() => readDraft(userId).text);
+  const [attachment, setAttachmentState] = useState<ComposerAttachment | null>(() => readDraft(userId).attachment);
+  const [voiceUri, setVoiceUriState] = useState<string | null>(() => readDraft(userId).voiceUri);
+  const setDraft = useCallback((text: string) => { setDraftState(text); writeDraft(userId, { text }); }, [userId]);
+  const setAttachment = useCallback((value: ComposerAttachment | null) => { setAttachmentState(value); writeDraft(userId, { attachment: value }); }, [userId]);
+  const setVoiceUri = useCallback((value: string | null) => { setVoiceUriState(value); writeDraft(userId, { voiceUri: value }); }, [userId]);
   const [transcribing, setTranscribing] = useState(false);
   const [sending, setSending] = useState(false);
   const [reply, setReply] = useState<string | null>(null);
@@ -54,7 +60,7 @@ export function MykaHistory({ userId }: { userId: string }) {
       if (!file || file.size === 0 || (file.size ?? 0) > 5 * 1024 * 1024) {
         setError("Escolha um arquivo de até 5 MB."); return;
       }
-      setAttachment(file); setError(null);
+      setAttachment({ uri: file.uri, name: file.name, size: file.size ?? null, mimeType: file.mimeType ?? null }); setError(null);
     } catch { setError("Não foi possível selecionar o arquivo."); }
   }
   async function transcribeVoice() {
@@ -66,7 +72,7 @@ export function MykaHistory({ userId }: { userId: string }) {
       const result = await mobileApi<unknown>("/api/myka/transcribe", { method: "POST", body: form }, userId);
       if (!result || typeof result !== "object" || !("text" in result) || typeof result.text !== "string") throw new Error("Transcrição inválida.");
       setDraft(result.text); setVoiceUri(null);
-    } catch (cause) { if (cause instanceof Error && cause.message === "Confirme seu segundo fator.") setMfaRequired(true); setError(cause instanceof Error ? cause.message : "Falha na transcrição."); }
+    } catch (cause) { if (isMfaRequired(cause)) setMfaRequired(true); setError(cause instanceof Error ? cause.message : "Falha na transcrição."); }
     finally { setTranscribing(false); }
   }
   async function send() {
@@ -90,9 +96,14 @@ export function MykaHistory({ userId }: { userId: string }) {
       const answer = "reply" in result && typeof result.reply === "string" ? result.reply : "analysis" in result && typeof result.analysis === "string" ? result.analysis : null;
       if (!answer) throw new Error("Resposta inesperada.");
       if ("conversationId" in result && typeof result.conversationId === "string") setConversationId(result.conversationId);
-      setReply(answer); setDraft(""); setAttachment(null);
+      setReply(answer); setDraftState(""); setAttachmentState(null); clearDraft(userId);
       await load();
-    } catch (cause) { if (cause instanceof Error && cause.message === "Confirme seu segundo fator.") setMfaRequired(true); setError(cause instanceof Error ? cause.message : "Falha ao enviar mensagem."); }
+    } catch (cause) {
+      // Never auto-resend: the request may not be idempotent. The draft and
+      // attachment stay in place for a manual retry.
+      if (isMfaRequired(cause)) setMfaRequired(true);
+      setError(cause instanceof Error ? cause.message : "Falha ao enviar mensagem.");
+    }
     finally { setSending(false); }
   }
   return <View style={styles.box}>
@@ -132,7 +143,7 @@ export function MykaHistory({ userId }: { userId: string }) {
 </Pressable>
     {reply ? <View style={styles.message}><Text style={styles.role}>MIKA · resposta recente</Text><Text style={styles.content}>{reply}</Text></View> : null}
     <Pressable accessibilityRole="button" onPress={() => void load()}><Text style={styles.action}>Atualizar mensagens</Text></Pressable>
-    {mfaRequired ? <MfaChallenge onVerified={() => { setMfaRequired(false); setError("Segundo fator confirmado. Tente enviar novamente."); }} /> : null}
+    {mfaRequired ? <MfaChallenge showSignOut={false} onVerified={() => { setMfaRequired(false); setError("Segundo fator confirmado. Sua mensagem foi mantida — toque em Enviar mensagem."); }} /> : null}
     {error ? <Text style={styles.caption}>{error}</Text> : null}
     {loading ? <ActivityIndicator color="#B98AFF" /> : messages.length === 0 ? <Text style={styles.caption}>Nenhuma mensagem encontrada.</Text>
       : messages.map(message => <View key={message.id} style={styles.message}>

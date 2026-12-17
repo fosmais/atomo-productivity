@@ -6,6 +6,10 @@ import { EditEventTitle } from "./EditEventTitle";
 
 type EventRow = { id: string; title: string; starts_at: string; ends_at: string; location: string | null; event_status: string | null };
 
+function isPast(value: Date): boolean {
+  return value.getTime() < Date.now();
+}
+
 export function AgendaScreen({ userId }: { userId: string }) {
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,7 +68,7 @@ export function AgendaScreen({ userId }: { userId: string }) {
       return value;
     };
     const start = parse(day, startTime); const end = parse(day, endTime);
-    if (!start || !end || end <= start || start.getTime() < Date.now()) { Alert.alert("Confira a data e os horários. O término deve ser posterior ao início."); return; }
+    if (!start || !end || end <= start || isPast(start)) { Alert.alert("Confira a data e os horários. O término deve ser posterior ao início."); return; }
     setSaving(true);
     try {
       const { data: auth, error: authError } = await supabase.auth.getUser();

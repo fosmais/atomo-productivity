@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef } from "react";
+﻿import React, { useEffect, useState } from "react";
 import {
   Animated,
   Easing,
@@ -7,9 +7,11 @@ import {
   Text,
   View
 } from "react-native";
+import { MIKA_IMAGE } from "../lib/assets";
 
 export function MikaWelcome() {
-  const motion = useRef(new Animated.Value(0)).current;
+  // Lazy state initializer: one stable Animated.Value without reading a ref during render.
+  const [motion] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     const animation = Animated.loop(
@@ -50,7 +52,7 @@ export function MikaWelcome() {
           transform: [{ translateY: motion }]
         }}>
           <Image
-            source={require("../../assets/branding/mika-login.png")}
+            source={MIKA_IMAGE}
             style={styles.mika}
             resizeMode="contain"
           />
