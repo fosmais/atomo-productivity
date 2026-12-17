@@ -69,7 +69,7 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
     setBusy(true); setError(null);
     try {
       const r = await fetch("/api/billing/paddle/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", body: JSON.stringify({ plan: plan.id, cycle }) });
-      if (r.status === 401) { window.location.href = "/login?next=%2Fdashboard"; return; }
+      if (r.status === 401) { window.location.assign("/login?next=%2Fdashboard"); return; }
       const data = await r.json().catch(() => null);
       if (!r.ok || typeof data?.priceId !== "string" || typeof data?.token !== "string") throw new Error(data?.error ?? "Não foi possível abrir o pagamento.");
       const paddle = await loadPaddle();
@@ -98,9 +98,9 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
       const r = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
         body: JSON.stringify({ plan: selected.id, cycle, name, cpfCnpj: doc, acceptsRenewal: renewal }) });
       const data = await r.json().catch(() => null);
-      if (r.status === 401) { window.location.href = "/login?next=%2Fdashboard"; return; }
+      if (r.status === 401) { window.location.assign("/login?next=%2Fdashboard"); return; }
       if (!r.ok || typeof data?.invoiceUrl !== "string") throw new Error(data?.error ?? "Não foi possível abrir o pagamento.");
-      window.location.href = data.invoiceUrl;
+      window.location.assign(data.invoiceUrl);
     } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível abrir o pagamento."); setBusy(false); }
   }
 
