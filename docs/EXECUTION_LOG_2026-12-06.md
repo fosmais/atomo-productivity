@@ -1085,3 +1085,10 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Causa: fundos com cor fixa (bg-[#hex], inclusive com /opacidade) não eram remapeados. O gerador (scripts/gen-themes.py) agora varre todas as cores fixas escuras do código; na Areia viram pastel da mesma cor (ou creme/areia), nas escuras viram fundo/cartão da paleta.
 - Verificação: nenhum erro de runtime em 10 min. Sem migração de banco.
 - Em paralelo: branch feat/whatsapp-20261215 com a MIKA no WhatsApp refeita sobre a base atual (não publicada; aguarda Meta).
+
+## 119. MIKA no Telegram (PR #190) — 17/12/2026
+- Autorizado pelo dono ("publicar"). Bot @MyryraMikaBot criado pelo Claude no BotFather (navegador do Claude, login do dono por QR); token, username e segredo do webhook cadastrados pelo dono direto na Vercel (Production). Conferidos só os nomes.
+- PROD DB: migrações whatsapp, telegram e chat_links_no_anon (6 tabelas, RLS ligado; autenticado só lê/remove o próprio vínculo; códigos e mensagens só no servidor; anon sem acesso). Testado antes no HML com usuários sintéticos (rollback).
+- PR #190 mergeado (squash 38e028e), CI verde. Produção: dpl_4giv5dR2oBwUARGYCwmMk23GGSJo. Rollback: dpl_EYpChEyVE7tFjBUgp6LVWXUF8Spq.
+- Cérebro único da MIKA para WhatsApp e Telegram (src/lib/mika-chat/core.ts). Telegram só para contas de dono até TELEGRAM_PUBLIC=true. PR #145 fechado (substituído). Pedido de revisão da Meta em análise desde 16/12.
+- Pendente: dono clicar "Ligar o Telegram" em /dono e testar; chamada/CTA do Telegram no app.
