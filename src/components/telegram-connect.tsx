@@ -40,6 +40,7 @@ export default function TelegramConnect() {
       {status.linked ? (
         <>
           <p className="mt-1 text-sm text-slate-200">{t("Conectado. No Telegram, escreva hoje, anotar ... ou mande um áudio.")}</p>
+          <p className="mt-1 text-xs text-slate-400">{t("🔔 A MIKA te manda a agenda às 7h e avisa antes dos compromissos. Para pausar, escreva parar lembretes.")}</p>
           <button type="button" disabled={busy} onClick={() => void disconnect()} className="mt-3 min-h-10 rounded-xl border border-white/15 px-3 text-xs font-semibold hover:bg-white/10 disabled:opacity-50">{t("Desconectar")}</button>
         </>
       ) : (

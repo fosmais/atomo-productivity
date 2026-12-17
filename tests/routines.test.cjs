@@ -43,7 +43,7 @@ test("rotinas: segurança e execução única por dia", () => {
   assert.doesNotMatch(run, /openai/i);
   const api = read("src/app/api/mika/routines/route.ts");
   assert.match(api, /PLAN_LIMIT_ROUTINES/);
-  assert.match(read("src/app/api/push/dispatch/route.ts"), /runRoutines\(admin, now\.getTime\(\)\)[\s\S]*if \(!pushConfigured\(\)\)/);
+  assert.match(read("src/app/api/push/dispatch/route.ts"), /runRoutines\(admin, now\.getTime\(\)\)[\s\S]*const pushOn = pushConfigured\(\)/);
   assert.match(read("src/lib/auth/safe-return.ts"), /"\/rotinas"/);
 });
 

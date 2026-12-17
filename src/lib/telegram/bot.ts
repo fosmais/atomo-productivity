@@ -95,7 +95,7 @@ export async function registerWebhook(url: string) {
   const json = res ? await res.json().catch(() => null) as { ok?: boolean; description?: string } | null : null;
   await fetch(api("setMyCommands"), {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ commands: [{ command: "hoje", description: "Ver meu dia" }, { command: "ajuda", description: "O que a MIKA faz aqui" }] }),
+    body: JSON.stringify({ commands: [{ command: "hoje", description: "Ver meu dia" }, { command: "lembretes", description: "Ligar os lembretes da MIKA" }, { command: "ajuda", description: "O que a MIKA faz aqui" }] }),
     signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
   return { ok: Boolean(json?.ok), description: json?.description?.slice(0, 200) ?? null };
