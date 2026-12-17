@@ -107,3 +107,10 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Dono criou no painel Paddle (formulários preparados por mim, sem eu ver valores): API key "MYRYRA servidor" (subscription read/write, sem expiração) e client-side token "MYRYRA site"; copiou o segredo do webhook. Colou na Vercel Production: PADDLE_API_KEY, PADDLE_CLIENT_TOKEN, PADDLE_NOTIFICATION_WEBHOOK_SECRET (tipo encrypted; recomendado recriar como Sensitive) e PADDLE_CHECKOUT_ENABLED.
 - Republicação autorizada ("publicar"): dpl_6UqMf3Wzn1vs76SSSE7xuBEdjzzR — config seguiu enabled=false.
 - PR #199 (autorizado "publicar 199", merge edcabc8): normaliza valores (espaços, aspas, TRUE/1), confere chave live x PADDLE_ENV, /config dinâmico (connection), GET /api/billing/paddle/status só para o dono com booleanos. Deploy dpl_3opwb1dhdeUynjKoM1oorvpmXEQS promovido; sem erros; config ainda enabled=false → aguardando o dono abrir o diagnóstico logado. Rollback: dpl_6UqMf3Wzn1vs76SSSE7xuBEdjzzR.
+
+## 129. Google Play Console + nova frase (PRs #200, #201 abertos) — 17/12/2026
+- Frase escolhida pelo dono: "Seu sonho, com data marcada." — PR #200 (CI verde, NÃO publicado). PR #201: permissão do microfone do app Android dizia "MYKA" → MIKA (CI verde, NÃO mesclado).
+- Doc "MYRYRA na Google Play — ficha da loja" criado (textos da loja, segurança dos dados, classificação, imagens, passos).
+- Conta Play Console criada pelo dono (organização, conta support@myryra.com, ID 8218426779146425679, nome público MYRYRA, perfil de pagamentos MYRYRA TECNOLOGIA LTDA, D-U-N-S 325407937). Eu preenchi formulários não sensíveis (nome público, site, tamanho 1-10, telefone fornecido pelo dono, experiência, planos de apps: 1 app, assinaturas, nenhuma categoria especial, idioma pt-BR); dono fez perfil de pagamentos, e-mails/códigos, termos e pagamento US$ 25.
+- Domínio myryra.com verificado no Google Search Console (TXT na HostGator, criado pelo dono) e site verificado no Play Console.
+- Pendentes do dono: verificação de identidade (documento), declaração de status de comerciante, verificação de telefones (após aprovação).
