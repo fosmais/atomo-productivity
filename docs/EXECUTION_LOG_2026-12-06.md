@@ -1098,3 +1098,7 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - Produção: dpl_2zAgVYGWztwQGm9pbyiLQ7CGGKvC em www.myryra.com. Rollback: dpl_4giv5dR2oBwUARGYCwmMk23GGSJo.
 - Cartão "Faça seus comandos da MIKA pelo Telegram" no Você (abaixo do Anotar; some quando conectado; "Agora não" = 14 dias), atalho ✈️ Telegram no menu do computador, QR code gerado localmente (src/lib/qr.ts, validado com OpenCV). Mesma regra do bot: só para o dono até TELEGRAM_PUBLIC=true.
 - Verificação: nenhum erro de runtime em 15 min. Sem migração. Vínculos do Telegram em produção: 0 (dono ainda não ligou o webhook/testou).
+
+## 121. Telegram: botão para abrir no celular + status (PR #192) — 17/12/2026
+- Dono relatou que o Start do bot não ia. Causa provável: abrir o Telegram automaticamente após gerar o código é bloqueado no celular. Agora há botão real "Abrir a MIKA no Telegram". Painel do dono ganhou "Ver status" (checagem sim/não das chaves e getWebhookInfo, sem segredos).
+- Autorizado ("publicar"). PR #192 mergeado (squash 941866e), CI verde. Produção: dpl_5kchoTqqsPyQWic1HV5Cu137maVu. Rollback: dpl_2zAgVYGWztwQGm9pbyiLQ7CGGKvC. Nenhum erro de runtime em 10 min.
