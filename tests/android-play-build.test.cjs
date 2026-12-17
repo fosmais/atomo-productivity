@@ -16,6 +16,7 @@ test("Play build: production profile is an app bundle pointed at PROD with publi
   assert.equal(app.android.package, "com.myryra.app");
   assert.equal(app.android.versionCode, 1);
   assert.equal(app.version, "1.0.0");
+  assert.match(JSON.stringify(app.plugins), /Permita que a MIKA use o microfone/);
   const wf = read(".github/workflows/android-production-aab.yml");
   assert.match(wf, /workflow_dispatch/);
   assert.match(wf, /--profile production/);
