@@ -1092,3 +1092,9 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 - PR #190 mergeado (squash 38e028e), CI verde. Produção: dpl_4giv5dR2oBwUARGYCwmMk23GGSJo. Rollback: dpl_EYpChEyVE7tFjBUgp6LVWXUF8Spq.
 - Cérebro único da MIKA para WhatsApp e Telegram (src/lib/mika-chat/core.ts). Telegram só para contas de dono até TELEGRAM_PUBLIC=true. PR #145 fechado (substituído). Pedido de revisão da Meta em análise desde 16/12.
 - Pendente: dono clicar "Ligar o Telegram" em /dono e testar; chamada/CTA do Telegram no app.
+
+## 120. Chamada do Telegram (PR #191) — 17/12/2026
+- Autorizado pelo dono ("publicar"). PR #191 mergeado (squash 34df7da), CI verde.
+- Produção: dpl_2zAgVYGWztwQGm9pbyiLQ7CGGKvC em www.myryra.com. Rollback: dpl_4giv5dR2oBwUARGYCwmMk23GGSJo.
+- Cartão "Faça seus comandos da MIKA pelo Telegram" no Você (abaixo do Anotar; some quando conectado; "Agora não" = 14 dias), atalho ✈️ Telegram no menu do computador, QR code gerado localmente (src/lib/qr.ts, validado com OpenCV). Mesma regra do bot: só para o dono até TELEGRAM_PUBLIC=true.
+- Verificação: nenhum erro de runtime em 15 min. Sem migração. Vínculos do Telegram em produção: 0 (dono ainda não ligou o webhook/testou).
