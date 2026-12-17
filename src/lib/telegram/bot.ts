@@ -114,3 +114,12 @@ export async function webhookStatus() {
   const r = info?.result;
   return { checks, webhook: r ? { url: r.url ?? "", pending: r.pending_update_count ?? 0, lastError: r.last_error_message?.slice(0, 200) ?? null, lastErrorAt: r.last_error_date ? new Date(r.last_error_date * 1000).toISOString() : null } : null };
 }
+
+/** Make sure Telegram knows our webhook (cheap check; registers only when missing or pointing elsewhere). */
+export async function ensureWebhook(origin: string) {
+  if (!telegramConfigured() || !/^https:\/\//.test(origin)) return false;
+  const want = `${origin}/api/telegram/webhook`;
+  const info = await fetch(api("getWebhookInfo"), { signal: AbortSignal.timeout(8_000) }).then(r => r.ok ? r.json() : null).catch(() => null) as { result?: { url?: string } } | null;
+  if (info?.result?.url === want) return true;
+  return (await registerWebhook(want)).ok;
+}
