@@ -5,6 +5,8 @@ import { isPhysicalPlace, leaveBy, prepChecklist } from "@/lib/concierge/day";
 import { pushConfigured, sendPush, type PushSubscription } from "@/lib/push/web-push";
 import { idleDays, isComeback, reschedulePlan, spDate } from "@/lib/engagement/momentum";
 import { runRoutines, type RoutineNotice } from "@/lib/routines/run";
+import { sendText as telegramSend, telegramConfigured } from "@/lib/telegram/bot";
+import { agendaMessage, chatText, comebackMessage, daysSince, eventReminderText, isNudgeDay, startsSoon, tasksIdleMessage } from "@/lib/reminders/plan";
 
 const headers = { "Cache-Control": "no-store" };
 const SP = 3 * 3_600_000; // São Paulo, UTC-03:00
@@ -24,7 +26,9 @@ export const maxDuration = 60;
 /**
  * Called every 5 minutes by the database scheduler (pg_cron + pg_net).
  * Sends "hora de sair" 10 min before the departure time, "prepare-se" for tomorrow at 19h, scheduled lessons
- * ~15 min before they start and due reviews at 9h (São Paulo).
+ * ~15 min before they start and due reviews at 9h (São Paulo); the agenda of the day at 7h; reminders the person
+ * set on events; "começa em 15 min" for other events; and at 20h at most one gentle check-in (sonho, tarefas
+ * paradas ou "volte para a MIKA"). Every notice goes to the app (web push) and to the linked Telegram chat.
  * Each notice is logged once per person (myryra_push_log primary key) before sending.
  */
 export async function POST(request: Request) {
@@ -40,11 +44,17 @@ export async function POST(request: Request) {
   // Rotinas da MIKA: run even without push (e.g. "Montar minha semana" creates tasks); notices go out below.
   let routineNotices: RoutineNotice[] = [], routines = 0;
   try { const r = await runRoutines(admin, now.getTime()); routineNotices = r.notices; routines = r.ran; } catch { routines = -1; }
-  if (!pushConfigured()) return NextResponse.json({ skipped: "not_configured", rescheduled, routines }, { headers });
-  const { data: subsData } = await admin.from("myryra_push_subscriptions").select("id,owner_id,endpoint,p256dh,auth,failure_count").limit(5000);
+  // Channels: web push (app) and Telegram (people who linked the bot and did not pause reminders).
+  const pushOn = pushConfigured(), telegramOn = telegramConfigured();
+  if (!pushOn && !telegramOn) return NextResponse.json({ skipped: "not_configured", rescheduled, routines }, { headers });
+  const [{ data: subsData }, { data: tgData }] = await Promise.all([
+    pushOn ? admin.from("myryra_push_subscriptions").select("id,owner_id,endpoint,p256dh,auth,failure_count").limit(5000) : Promise.resolve({ data: [] }),
+    telegramOn ? admin.from("myryra_telegram_links").select("owner_id,chat_id").eq("reminders", true).limit(5000) : Promise.resolve({ data: [] }),
+  ]);
   const subs = (subsData ?? []) as Sub[];
-  if (!subs.length) return NextResponse.json({ rescheduled, routines, sent: 0 }, { headers });
-  const owners = [...new Set(subs.map(s => s.owner_id))];
+  const telegramChat = new Map(((tgData ?? []) as { owner_id: string; chat_id: string }[]).map(t => [t.owner_id, t.chat_id]));
+  const owners = [...new Set([...subs.map(s => s.owner_id), ...telegramChat.keys()])];
+  if (!owners.length) return NextResponse.json({ rescheduled, routines, sent: 0 }, { headers });
 
   const localNow = new Date(now.getTime() - SP);
   const prepTime = localNow.getUTCHours() === 19;
@@ -52,13 +62,28 @@ export async function POST(request: Request) {
   const until = prepTime ? new Date(tomorrow + "T23:59:59-03:00") : new Date(now.getTime() + 5 * 3_600_000);
 
   const [{ data: events }, { data: tastes }] = await Promise.all([
-    admin.from("events").select("id,user_id,title,starts_at,location,notes").in("user_id", owners).is("deleted_at", null)
+    admin.from("events").select("id,user_id,title,starts_at,location,notes,teacher_session_id").in("user_id", owners).is("deleted_at", null)
       .gte("starts_at", now.toISOString()).lte("starts_at", until.toISOString()).order("starts_at").limit(5000),
     admin.from("myryra_user_tastes").select("owner_id,tastes").in("owner_id", owners),
   ]);
   const tasteBy = new Map((tastes ?? []).map(t => [t.owner_id as string, (t.tastes ?? {}) as { transport?: string; travelMinutes?: number }]));
 
-  const notices: { owner: string; kind: "leave" | "prep" | "review" | "buddy_nudge" | "lesson" | "companion" | "price_check" | "routine"; ref: string; title: string; body: string; tag: string; url?: string }[] = [...routineNotices];
+  type Kind = "leave" | "prep" | "review" | "buddy_nudge" | "lesson" | "companion" | "price_check" | "routine" | "agenda" | "event_reminder" | "event_soon" | "tasks_idle";
+  const notices: { owner: string; kind: Kind; ref: string; title: string; body: string; tag: string; url?: string; long?: string; reminderId?: string }[] = [...routineNotices];
+
+  // Lembretes que a pessoa configurou no compromisso (5 min … 1 dia antes). Older than 1 h stay in the app's list only.
+  const { data: dueReminders } = await admin.from("event_reminders").select("id,user_id,minutes_before,events!inner(id,title,starts_at,location,deleted_at)")
+    .in("user_id", owners).eq("status", "pending").is("events.deleted_at", null)
+    .lte("remind_at", now.toISOString()).gte("remind_at", new Date(now.getTime() - 3_600_000).toISOString()).limit(2000);
+  const remindedEvents = new Set<string>();
+  for (const r of (dueReminders ?? []) as unknown as { id: string; user_id: string; minutes_before: number; events: { id: string; title: string; starts_at: string; location: string | null } }[]) {
+    remindedEvents.add(r.events.id);
+    const t = eventReminderText(r.events.title, r.events.starts_at, r.minutes_before, r.events.location);
+    notices.push({ owner: r.user_id, kind: "event_reminder", ref: r.id, ...t, tag: "rem-" + r.id, url: "/dashboard", reminderId: r.id });
+  }
+  const { data: anyReminder } = await admin.from("event_reminders").select("event_id").in("user_id", owners).neq("status", "cancelled")
+    .gte("remind_at", new Date(now.getTime() - 86_400_000).toISOString()).limit(5000);
+  for (const r of anyReminder ?? []) remindedEvents.add(r.event_id as string);
   const prepDone = new Set<string>();
   for (const e of events ?? []) {
     const t = tasteBy.get(e.user_id) ?? {};
@@ -68,9 +93,41 @@ export async function POST(request: Request) {
       if (now.getTime() >= leaveAt - 10 * 60_000 && now.getTime() < leaveAt + 10 * 60_000)
         notices.push({ owner: e.user_id, kind: "leave", ref: e.id, title: `Hora de sair · ${e.title}`.slice(0, 80), body: `Saia às ${hhmm(leaveAtIso)} para chegar às ${hhmm(e.starts_at)}. Toque para chamar o Uber ou ver a rota.`, tag: "leave-" + e.id });
     }
+    // "Começa em 15 min" for every other event (places get "hora de sair"; lessons and own reminders have theirs).
+    const soon = startsSoon(e.starts_at, now.getTime());
+    if (soon !== null && !isPhysicalPlace(e.location) && !e.teacher_session_id && !remindedEvents.has(e.id))
+      notices.push({ owner: e.user_id, kind: "event_soon", ref: e.id, title: `⏰ Em ${soon} min: ${e.title}`.slice(0, 80), body: `Começa às ${hhmm(e.starts_at)}.`, tag: "soon-" + e.id, url: "/dashboard" });
     if (prepTime && !prepDone.has(e.user_id) && e.starts_at >= tomorrow + "T03:00:00" && prepChecklist(e.title, e.notes).length) {
       prepDone.add(e.user_id);
       notices.push({ owner: e.user_id, kind: "prep", ref: tomorrow, title: "Amanhã: prepare-se", body: `${e.title} às ${hhmm(e.starts_at)}. Toque para ver o que levar.`, tag: "prep-" + tomorrow });
+    }
+  }
+
+  // Agenda do dia (7h, São Paulo): compromissos, aulas, tarefas de hoje/atrasadas e o próximo passo do sonho.
+  if (localNow.getUTCHours() === 7) {
+    const today = localNow.toISOString().slice(0, 10);
+    const dayStart = new Date(today + "T00:00:00-03:00").toISOString(), dayEnd = new Date(today + "T23:59:59-03:00").toISOString();
+    const [{ data: ev }, { data: ls }, { data: tk }, { data: js }] = await Promise.all([
+      admin.from("events").select("user_id,title,starts_at,location,teacher_session_id").in("user_id", owners).is("deleted_at", null).gte("starts_at", dayStart).lte("starts_at", dayEnd).order("starts_at").limit(5000),
+      admin.from("mika_teacher_sessions").select("owner_id,topic,scheduled_at").in("owner_id", owners).eq("status", "active").gte("scheduled_at", dayStart).lte("scheduled_at", dayEnd).limit(2000),
+      admin.from("tasks").select("user_id,title,due_date").in("user_id", owners).eq("completed", false).is("deleted_at", null).not("due_date", "is", null).lte("due_date", today).limit(10000),
+      admin.from("myryra_journeys").select("id,owner_id").in("owner_id", owners).eq("status", "active").limit(5000),
+    ]);
+    const jIds = (js ?? []).map(j => j.id as string);
+    const { data: ms } = jIds.length ? await admin.from("myryra_journey_missions").select("journey_id,title,due_at").in("journey_id", jIds).neq("status", "completed").is("completed_at", null).order("due_at", { ascending: true, nullsFirst: false }).limit(10000) : { data: [] };
+    const jOwner = new Map((js ?? []).map(j => [j.id as string, j.owner_id as string]));
+    const nextBy = new Map<string, string>();
+    for (const m of ms ?? []) { const o = jOwner.get(m.journey_id as string); if (o && !nextBy.has(o)) nextBy.set(o, String(m.title).replace(/^(Semana|Mês) \d+: /, "")); }
+    for (const owner of owners) {
+      const mine = (tk ?? []).filter(t => t.user_id === owner);
+      const msg = agendaMessage({
+        events: (ev ?? []).filter(e => e.user_id === owner && !e.teacher_session_id).map(e => ({ title: String(e.title), starts_at: e.starts_at as string, location: e.location as string | null })),
+        lessons: (ls ?? []).filter(l => l.owner_id === owner).map(l => ({ topic: String(l.topic), scheduled_at: l.scheduled_at as string })),
+        tasksToday: mine.filter(t => t.due_date === today).map(t => String(t.title)),
+        tasksOverdue: mine.filter(t => (t.due_date as string) < today).length,
+        nextMission: nextBy.get(owner) ?? null,
+      });
+      if (msg) notices.push({ owner, kind: "agenda", ref: today, ...msg, tag: "agenda-" + today, url: "/hoje" });
     }
   }
 
@@ -139,6 +196,31 @@ export async function POST(request: Request) {
         notices.push({ owner, kind: "companion", ref: today, title: "💬 A MIKA quer saber", body: `Como está "${o.title.slice(0, 40)}"? Próximo passo: ${next}`, tag: "checkin-" + today, url: "/hoje#conversar" });
       }
     }
+    // Still at most one check-in per evening: tarefas paradas há 3/7/14 dias, ou um "volte para a MIKA" geral.
+    const nudged = new Set(notices.filter(n => n.kind === "companion" && n.ref === today).map(n => n.owner));
+    const rest = owners.filter(o => !nudged.has(o));
+    if (rest.length) {
+      const [{ data: tk }, { data: evs }, { data: chats }] = await Promise.all([
+        admin.from("tasks").select("user_id,completed,due_date,created_at,completed_at").in("user_id", rest).is("deleted_at", null).limit(20000),
+        admin.from("events").select("user_id,created_at").in("user_id", rest).order("created_at", { ascending: false }).limit(5000),
+        admin.from("myryra_telegram_messages").select("owner_id,created_at").in("owner_id", rest).order("created_at", { ascending: false }).limit(5000),
+      ]);
+      const done = (owner: string) => (byOwner.get(owner)?.done ?? []);
+      for (const owner of rest) {
+        const mine = (tk ?? []).filter(t => t.user_id === owner);
+        const pending = mine.filter(t => !t.completed);
+        const taskIdle = daysSince(mine.flatMap(t => [t.created_at as string, t.completed_at as string | null]), now.getTime());
+        if (pending.length && isNudgeDay(taskIdle)) {
+          const overdue = pending.filter(t => t.due_date && (t.due_date as string) < today).length;
+          notices.push({ owner, kind: "tasks_idle", ref: today, ...tasksIdleMessage(taskIdle!, pending.length, overdue), tag: "tasks-" + today, url: "/dashboard" });
+          continue;
+        }
+        const idle = daysSince([...mine.flatMap(t => [t.created_at as string, t.completed_at as string | null]), ...done(owner),
+          ...(evs ?? []).filter(e => e.user_id === owner).map(e => e.created_at as string),
+          ...(chats ?? []).filter(c => c.owner_id === owner).map(c => c.created_at as string)], now.getTime());
+        if (isNudgeDay(idle)) notices.push({ owner, kind: "companion", ref: today, ...comebackMessage(idle!), tag: "checkin-" + today, url: "/hoje" });
+      }
+    }
   }
 
   // Preço-alvo da viagem: on Wednesdays at 12h (São Paulo), a weekly "confira a passagem" per watch.
@@ -152,21 +234,28 @@ export async function POST(request: Request) {
     }
   }
 
-  let sent = 0, removed = 0;
+  let sent = 0, removed = 0, telegram = 0;
   for (const n of notices) {
+    // Only people reachable by a channel (routine notices can belong to anyone).
+    const devices = subs.filter(x => x.owner_id === n.owner), chat = telegramChat.get(n.owner);
+    if (!devices.length && !chat) continue;
     // log first: a notice is never sent twice, even if two runs overlap
     const { error } = await admin.from("myryra_push_log").insert({ owner_id: n.owner, kind: n.kind, ref: n.ref });
     if (error) continue;
-    for (const s of subs.filter(x => x.owner_id === n.owner)) {
+    let delivered = 0;
+    for (const s of devices) {
       try {
         const r = await sendPush(s, { title: n.title, body: n.body, url: n.url ?? "/hoje", tag: n.tag });
-        if (r.ok) { sent++; await admin.from("myryra_push_subscriptions").update({ last_sent_at: now.toISOString(), failure_count: 0 }).eq("id", s.id); }
+        if (r.ok) { sent++; delivered++; await admin.from("myryra_push_subscriptions").update({ last_sent_at: now.toISOString(), failure_count: 0 }).eq("id", s.id); }
         else if (r.gone || s.failure_count >= 9) { removed++; await admin.from("myryra_push_subscriptions").delete().eq("id", s.id); }
         else await admin.from("myryra_push_subscriptions").update({ failure_count: s.failure_count + 1 }).eq("id", s.id);
       } catch { /* network error: try next device */ }
     }
+    if (chat && await telegramSend(chat, chatText(n)).catch(() => false)) { telegram++; delivered++; }
+    // A reminder the person set leaves the in-app list only once it reached them somewhere.
+    if (n.reminderId && delivered) await admin.from("event_reminders").update({ status: "sent", sent_at: now.toISOString() }).eq("id", n.reminderId).eq("status", "pending");
   }
-  return NextResponse.json({ rescheduled, routines, notices: notices.length, sent, removed }, { headers });
+  return NextResponse.json({ rescheduled, routines, notices: notices.length, sent, telegram, removed }, { headers });
 }
 
 

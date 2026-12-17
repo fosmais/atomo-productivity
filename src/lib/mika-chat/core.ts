@@ -77,6 +77,13 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
     await sendText(m.from, `${ch.name} desconectado da sua conta. Para voltar, conecte de novo pelo app.`);
     return;
   }
+  if (quick?.kind === "reminders") {
+    const { error } = await admin.from(ch.tables.links).update({ reminders: quick.on }).eq("owner_id", ownerId);
+    await sendText(m.from, error ? "Não consegui mudar seus lembretes agora. Tente de novo em instantes."
+      : quick.on ? "🔔 Lembretes ligados! Te mando a agenda às 7h, aviso antes dos compromissos e dou um toque quando as tarefas ficarem paradas."
+      : "🔕 Lembretes pausados aqui. Para voltar, escreva: ativar lembretes");
+    return;
+  }
   if (quick?.kind === "today") { await sendText(m.from, echo + await todaySummary(admin, ownerId)); return; }
   if (quick?.kind === "task") { await sendText(m.from, echo + await createTask(admin, ownerId, quick.title, ch.name)); return; }
   if (PROOF.test(text)) { await sendText(m.from, echo + await missionProof(admin, ownerId, text, null)); return; }

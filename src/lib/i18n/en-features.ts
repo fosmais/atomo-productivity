@@ -55,4 +55,5 @@ export const EN_FEATURES: Record<string, string> = {
   "Escaneie com o celular": "Scan with your phone",
   "Telegram": "Telegram",
   "Abrir a MIKA no Telegram": "Open MIKA on Telegram",
+  "🔔 A MIKA te manda a agenda às 7h e avisa antes dos compromissos. Para pausar, escreva parar lembretes.": "🔔 MIKA sends your agenda at 7am and reminds you before appointments. To pause, type: parar lembretes",
 };

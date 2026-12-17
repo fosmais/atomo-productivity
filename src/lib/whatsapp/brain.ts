@@ -11,7 +11,7 @@ export function linkFor(kind: "concierge" | "lesson" | "journey", text: string) 
   return `${SITE}/journey?goal=${enc(t)}#journey-create`;
 }
 
-export type QuickIntent = { kind: "help" } | { kind: "today" } | { kind: "task"; title: string } | { kind: "unlink" };
+export type QuickIntent = { kind: "help" } | { kind: "today" } | { kind: "task"; title: string } | { kind: "unlink" } | { kind: "reminders"; on: boolean };
 
 /** Commands people type a lot; everything else goes to the AI. */
 export function quickIntent(text: string): QuickIntent | null {
@@ -19,6 +19,8 @@ export function quickIntent(text: string): QuickIntent | null {
   if (/^(ajuda|menu|oi|olá|ola|bom dia|boa tarde|boa noite)\W*$/i.test(t)) return { kind: "help" };
   if (/^(hoje|meu dia|agenda|o que tenho hoje)\W*$/i.test(t)) return { kind: "today" };
   if (/^(desconectar|sair|parar)\W*$/i.test(t)) return { kind: "unlink" };
+  if (/^\/?(parar|pausar|desligar|desativar|silenciar)\s+(os\s+)?(lembretes|avisos|notifica[cç][oõ]es)\W*$/i.test(t)) return { kind: "reminders", on: false };
+  if (/^\/?((ativar|ligar|voltar)\s+(os\s+)?(lembretes|avisos|notifica[cç][oõ]es)|lembretes)\W*$/i.test(t)) return { kind: "reminders", on: true };
   const m = t.match(/^(?:anotar|anota|lembrar|lembre|tarefa)\s*[:\-]?\s+(.{2,200})$/i);
   if (m) return { kind: "task", title: m[1].trim() };
   return null;
@@ -30,6 +32,7 @@ export function helpFor(channel: ChannelName) {
   return [
     `Oi! Eu sou a MIKA ✦ Aqui no ${channel} você pode:`,
     "• *hoje*: ver suas missões, aulas e compromissos",
+    "• lembretes: agenda às 7h, aviso antes dos compromissos e um toque quando as tarefas ficam paradas (*parar lembretes* / *ativar lembretes*)",
     "• *anotar pagar o IPVA amanhã*: criar uma tarefa",
     "• mandar um áudio ou a foto de um convite: eu agendo",
     "• pedir um jantar, uma viagem ou uma aula: eu preparo e te mando o link",
