@@ -116,13 +116,13 @@ const nullableString = { anyOf: [{ type: "string" }, { type: "null" }] };
 const UNDERSTAND = {
   type: "object", additionalProperties: false, required: ["route", "reply", "title", "date", "time", "location", "route_text"],
   properties: {
-    route: { type: "string", enum: ["event", "task", "concierge", "lesson", "journey", "none"] },
+    route: { type: "string", enum: ["event", "task", "content", "concierge", "lesson", "journey", "none"] },
     reply: { type: "string" }, title: { type: "string" }, date: nullableString, time: nullableString, location: nullableString, route_text: { type: "string" },
   },
 } as const;
 const RULES = [
-  "Você é a MIKA, assistente da MYRYRA, num chat de mensagens, em português do Brasil, calorosa e breve (até 2 frases em reply).",
-  "route 'event': compromisso com dia E horário (consulta, reunião, festa, aula marcada). 'task': algo a fazer, com ou sem data, sem horário marcado. 'concierge': sair, comer, hotel, viagem. 'lesson': aprender algo. 'journey': sonho/meta longa. 'none': o resto.",
+  "Você é a MIKA, assistente da MYRYRA, num chat de mensagens, em português do Brasil, calorosa e breve (até 2 frases em reply, exceto em 'content').",
+  "route 'event': compromisso com dia E horário (consulta, reunião, festa, aula marcada). 'task': algo que a PESSOA precisa lembrar de fazer (anotar, lembrar, pagar, comprar), com ou sem data, sem horário marcado. 'content': a pessoa pede para VOCÊ criar ou escrever algo agora (treino, receita, cardápio, lista de compras, roteiro do dia, mensagem, ideias, resumo): NÃO é tarefa; escreva o conteúdo completo em reply, pronto para usar, em tópicos curtos, até 1200 caracteres, adaptado ao pedido; se for exercício, inclua aquecimento e uma frase curta de segurança (respeitar limites, parar se sentir dor). 'concierge': sair, comer, hotel, viagem. 'lesson': aprender algo. 'journey': sonho/meta longa. 'none': o resto.",
   "date AAAA-MM-DD (resolva 'amanhã', 'quinta' etc. a partir de hoje), time HH:MM 24h, ou null. title curto e claro. location só se dita. route_text: o pedido resumido para abrir no app.",
   "Nunca diga que reservou, pagou ou marcou com terceiros. Não peça senha, documento ou cartão. Sem conselho médico, jurídico ou financeiro.",
 ].join("\n");
@@ -132,6 +132,10 @@ type Understood = { route: string; reply: string; title: string; date: string | 
 async function act(ch: Channel, admin: Admin, ownerId: string, u: Understood, original: string) {
   if (u.route === "event" && u.title && u.date && u.time) return createEvent(ch, admin, ownerId, u.title, u.date, u.time, u.location);
   if (u.route === "event" || u.route === "task") return createTask(admin, ownerId, u.date ? `${u.title || original} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}` : (u.title || original), ch.name);
+  if (u.route === "content" && u.reply.trim()) {
+    const tip = /treino|exerc|corr|academia|muscula|caminhad/i.test(original) ? `\n\n🎯 Quer transformar isso numa rotina com missões semanais? ${linkFor("journey", u.route_text || original)}` : "";
+    return `${u.reply.slice(0, 3200)}${tip}\n\nSe quiser guardar, responda: anotar ${(u.title || "isso").slice(0, 60)}`;
+  }
   if (u.route === "concierge" || u.route === "lesson" || u.route === "journey") {
     const label = u.route === "concierge" ? "Ver o plano com lugares e agenda" : u.route === "lesson" ? "Começar a aula" : "Montar meu plano";
     return `${u.reply.slice(0, 600)}\n\n👉 ${label}: ${linkFor(u.route, u.route_text || original)}`;
@@ -144,7 +148,7 @@ async function understand(ch: Channel, admin: Admin, ownerId: string, text: stri
   if (!process.env.OPENAI_API_KEY) return helpFor(ch.name);
   try {
     const r = await ai().responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 400, instructions: `${RULES}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
+      model: "gpt-4.1-mini", max_output_tokens: 900, instructions: `${RULES}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
       text: { format: { type: "json_schema", name: "mika_chat", strict: true, schema: UNDERSTAND as unknown as Record<string, unknown> } },
     });
     return await act(ch, admin, ownerId, JSON.parse(r.output_text) as Understood, text);
