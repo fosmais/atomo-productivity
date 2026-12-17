@@ -120,3 +120,10 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - App content preenchido por mim: política de privacidade (myryra.com/privacidade), sem anúncios, sem ID de publicidade, não é app de governo, sem recursos financeiros, sem recursos de saúde, status de comerciante do app = sim com Termos (myryra.com/termos). Sign in details: "Sim, restrito" — credenciais a cadastrar pelo dono.
 - PR #202 (perfil .aab de produção, versão 1.0.0, workflow manual, microfone MIKA) aberto, CI verde, NÃO mesclado; PR #201 fechado (incluído no #202). Imagem de destaque 1024×500 gerada e enviada.
 - Conta de revisão revisor.play@myryra.com (id 4d24711b-…) criada pelo dono; com autorização ("faça") marquei email_confirmed_at em PROD (somente esta conta). Sem MFA. Plano Free (Premium não autorizado ainda).
+
+## 131. Google Play — conteúdo do app, classificação e Data safety (2026-12-17)
+- App content: política de privacidade, sem anúncios, sem Advertising ID, não governamental, sem recursos financeiros/saúde, trader = sim (termos).
+- Classificação etária salva (ClassInd Livre / ESRB Everyone / PEGI 3 / IARC 3+).
+- Data safety (rascunho salvo; envio final depende do Público-alvo): coleta sem compartilhamento; criptografia em trânsito; exclusão via /excluir-conta.
+  Tipos: nome (opcional), e-mail e ID (obrigatórios; funcionalidade + gestão de conta), mensagens no app, eventos de agenda, conteúdo do usuário (opcionais), voz (opcional, efêmera).
+- Sign in details: formulário preenchido com nome, usuário revisor.play@myryra.com e instruções; senha digitada pelo dono (não manuseada pelo agente).
