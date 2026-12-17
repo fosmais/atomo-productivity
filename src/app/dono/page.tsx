@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { hasUnlimitedAccess } from "@/lib/billing/owner-access";
 import { PAGE_WIDTH } from "@/components/planet-header";
+import TelegramSetup from "./telegram-setup";
 import { biggestDrop, mrrCents, pct, sumWeeks, type Funnel } from "@/lib/owner/funnel";
 
 export const metadata: Metadata = { title: "Painel do dono | MYRYRA", robots: { index: false, follow: false } };
@@ -44,6 +45,7 @@ async function Content() {
         <h1 className="mt-1 text-2xl font-bold">Como as pessoas usam o MYRYRA</h1>
         <p className="text-xs text-slate-400">Somente contagens, sem dados pessoais · últimas 8 semanas · atualizado {new Date(f.generated_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>
       </header>
+      <TelegramSetup />
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["Contas", String(f.totals.users)], ["Ativos em 7 dias", String(f.totals.active_7d)], ["Assinantes", String(f.totals.paying_pro + f.totals.paying_premium)], ["Receita mensal est.", brl(mrrCents(f.totals))]].map(([k, v]) => (
           <div key={k} className="rounded-2xl border border-violet-400/25 bg-[#120f2a] p-4"><p className="text-xs text-slate-400">{k}</p><p className="mt-1 text-xl font-bold">{v}</p></div>

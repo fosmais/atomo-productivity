@@ -29,4 +29,15 @@ export const EN_FEATURES: Record<string, string> = {
   "Areia e coral (claro)": "Sand and coral (light)",
   "Grafite e laranja": "Graphite and orange",
   "Verde-água": "Aqua green",
+  // MIKA on Telegram
+  "MIKA no Telegram": "MIKA on Telegram",
+  "Conectado. No Telegram, escreva hoje, anotar ... ou mande um áudio.": "Connected. On Telegram, type hoje (today), anotar ... (note) or send a voice message.",
+  "Desconectar": "Disconnect",
+  "Anote tarefas, veja seu dia e mande áudios para a MIKA pelo Telegram, sem abrir o app.": "Note tasks, see your day and send voice messages to MIKA on Telegram, without opening the app.",
+  "No Telegram, toque em Iniciar (Start) para conectar. O link vale 15 minutos.": "In Telegram, tap Start to connect. The link is valid for 15 minutes.",
+  "Abrir o Telegram": "Open Telegram",
+  "Gerando...": "Generating...",
+  "Conectar Telegram": "Connect Telegram",
+  "Não foi possível gerar o código agora.": "Couldn't generate the code right now.",
+  "MIKA no Telegram ainda não está disponível.": "MIKA on Telegram isn't available yet.",
 };
