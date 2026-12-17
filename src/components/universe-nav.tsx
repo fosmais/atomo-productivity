@@ -1,4 +1,5 @@
 import { LanguageSwitch, T } from "@/components/i18n";
+import TelegramNavLink from "@/components/telegram-nav-link";
 import Link from "next/link";
 import { PLANETS, type PlanetId } from "@/lib/universe/planets";
 import { PAGE_WIDTH } from "@/components/planet-header";
@@ -18,6 +19,7 @@ export default function UniverseNav({ active }: { active: PlanetId }) {
             <span aria-hidden="true">{p.icon}</span><T>{p.label}</T>
           </Link>
         ))}
+        <TelegramNavLink />
         <LanguageSwitch className="ml-2" />
         </div>
       </nav>
