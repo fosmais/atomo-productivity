@@ -128,6 +128,7 @@ export default function Home() {
         <nav className="flex gap-4">
           <a href="/privacidade" className="hover:text-white">Privacidade</a>
           <a href="/termos" className="hover:text-white">Termos de Uso</a>
+          <a href="/reembolso" className="hover:text-white">Reembolso</a>
           <a href="mailto:support@myryra.com" className="hover:text-white">support@myryra.com</a>
         </nav>
       </footer>

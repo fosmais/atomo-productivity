@@ -1245,4 +1245,5 @@ export const EN: Record<string, string> = {
   "Ou outro assunto (opcional)": "Or another subject (optional)",
   "Dica: com uma jornada, a MIKA monta as aulas no seu plano e lembra de revisar.": "Tip: with a journey, MIKA builds the lessons into your plan and reminds you to review.",
   "Criar jornada": "Create journey",
+  "Política de Reembolso": "Refund Policy",
 };

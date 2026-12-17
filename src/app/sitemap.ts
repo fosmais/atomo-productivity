@@ -12,5 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/planos`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/privacidade`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/termos`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/reembolso`, changeFrequency: "yearly", priority: 0.3 },
   ];
 }
