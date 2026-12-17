@@ -27,6 +27,9 @@ test("linking: t.me deep link with a one-time code; /start <code> is accepted", 
   assert.match(read("src/lib/whatsapp/brain.ts"), /LINK_CODE = \/\^\(\?:\\\/start\\s\+\|mika\\s\*\)\?\(\\d\{6\}\)\$\/i/);
   const setup = read("src/app/api/telegram/setup/route.ts");
   assert.match(setup, /hasUnlimitedAccess/);
+  // owner-only until TELEGRAM_PUBLIC=true
+  assert.match(read("src/app/api/telegram/link/route.ts"), /process\.env\.TELEGRAM_PUBLIC === "true" \|\| await hasUnlimitedAccess/);
+  assert.match(read("supabase/migrations/20261216160000_telegram.sql"), /grant select, delete on public\.myryra_telegram_links to authenticated/);
 });
 
 test("Telegram tables: RLS on, codes and messages server-only", () => {

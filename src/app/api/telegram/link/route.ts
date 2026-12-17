@@ -3,13 +3,19 @@ import { randomInt } from "node:crypto";
 import { noStore, requireUser } from "@/lib/supabase/route-auth";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { botUsername, telegramConfigured } from "@/lib/telegram/bot";
+import { hasUnlimitedAccess } from "@/lib/billing/owner-access";
+
+/** Until TELEGRAM_PUBLIC=true, only owner accounts see and use the bot (safe test in production). */
+async function canUse(userId: string) {
+  return telegramConfigured() && (process.env.TELEGRAM_PUBLIC === "true" || await hasUnlimitedAccess(userId));
+}
 
 /** Is my Telegram connected? (own row via RLS) */
 export async function GET() {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
   const { data } = await auth.supabase.from("myryra_telegram_links").select("chat_id").eq("owner_id", auth.user.id).maybeSingle();
-  return NextResponse.json({ available: telegramConfigured(), linked: Boolean(data), bot: botUsername() }, { headers: noStore });
+  return NextResponse.json({ available: await canUse(auth.user.id), linked: Boolean(data), bot: botUsername() }, { headers: noStore });
 }
 
 /** One-time code (15 min) inside a t.me deep link: tapping Start in Telegram sends "/start <code>", which proves the chat is theirs. */
@@ -17,7 +23,7 @@ export async function POST() {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
   const bot = botUsername();
-  if (!telegramConfigured() || !bot) return NextResponse.json({ error: "MIKA no Telegram ainda não está disponível." }, { status: 503, headers: noStore });
+  if (!(await canUse(auth.user.id)) || !bot) return NextResponse.json({ error: "MIKA no Telegram ainda não está disponível." }, { status: 503, headers: noStore });
   const admin = createSupabaseAdmin();
   for (let attempt = 0; attempt < 3; attempt++) {
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
