@@ -82,3 +82,24 @@ test("planos: currency switch, Paddle overlay, cancel routed by provider, migrat
   assert.match(mig, /'asaas','referral','paddle'/);
   assert.match(mig, /'mercado_pago','stripe','asaas','paddle'/);
 });
+
+test("settings pasted with spaces, quotes or TRUE still count; diagnostic shows booleans only to the owner", () => {
+  const keep = { ...process.env };
+  Object.assign(process.env, {
+    PADDLE_CHECKOUT_ENABLED: " TRUE\n", PADDLE_ENV: "production",
+    PADDLE_API_KEY: ' "pdl_live_apikey_01abcdefghijklmnopqrstuvwx_ABCdef" ',
+    PADDLE_NOTIFICATION_WEBHOOK_SECRET: "pdl_ntfset_01abcdefghij_KLMNOP ",
+    PADDLE_CLIENT_TOKEN: "live_7d279f61a3499fed520f7cd8c08\n",
+  });
+  const q = loadPaddle();
+  const c = q.paddleChecks();
+  assert.deepEqual(c, { enabledFlag: true, apiKey: true, webhookSecret: true, clientToken: true, prices: true, environment: "production", keyMatchesEnvironment: true });
+  assert.equal(q.paddleReady(), true);
+  process.env.PADDLE_ENV = "sandbox";
+  assert.equal(loadPaddle().paddleChecks().keyMatchesEnvironment, false);
+  process.env = keep;
+  const status = read("src/app/api/billing/paddle/status/route.ts");
+  assert.match(status, /hasUnlimitedAccess\(auth\.user\.id\)/);
+  assert.match(status, /NextResponse\.json\(paddleChecks\(\)/);
+  assert.match(read("src/app/api/billing/paddle/config/route.ts"), /await connection\(\)/);
+});

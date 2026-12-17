@@ -22,18 +22,25 @@ const PRICE_ENV: Record<PaddlePlan, Record<PaddleCycle, string>> = {
 };
 const priceIdPattern = /^pri_[a-z0-9]{20,40}$/;
 
+/** Env values pasted in a dashboard often carry spaces, quotes or a line break: normalise before checking. */
+const env = (name: string) => (process.env[name] ?? "").trim().replace(/^["']|["']$/g, "").trim();
+const apiKey = () => env("PADDLE_API_KEY");
+const webhookSecret = () => env("PADDLE_NOTIFICATION_WEBHOOK_SECRET");
+
 export function paddleEnvironment(): "sandbox" | "production" {
   const v = (process.env.PADDLE_ENV ?? process.env.NEXT_PUBLIC_PADDLE_ENV ?? "").trim().toLowerCase();
   return v === "production" || v === "live" ? "production" : "sandbox";
 }
 
+export function paddleWebhookSecret() { return webhookSecret(); }
+
 export function paddleClientToken(): string | null {
-  const t = (process.env.PADDLE_CLIENT_TOKEN ?? process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ?? "").trim();
-  return /^(test|live)_[A-Za-z0-9]{20,60}$/.test(t) ? t : null;
+  const t = env("PADDLE_CLIENT_TOKEN") || env("NEXT_PUBLIC_PADDLE_CLIENT_TOKEN");
+  return /^(test|live)_[A-Za-z0-9_]{10,80}$/.test(t) ? t : null;
 }
 
 export function paddlePriceId(plan: PaddlePlan, cycle: PaddleCycle): string | null {
-  const v = (process.env[PRICE_ENV[plan][cycle]] ?? "").trim();
+  const v = env(PRICE_ENV[plan][cycle]);
   return priceIdPattern.test(v) ? v : null;
 }
 
@@ -45,12 +52,22 @@ export function planForPrice(priceId: string): { plan: PaddlePlan; cycle: Paddle
 }
 
 /** All pieces needed to sell: API key, webhook secret, client token and the 4 prices. */
+export function paddleChecks() {
+  return {
+    enabledFlag: /^(true|1|yes|on)$/i.test(env("PADDLE_CHECKOUT_ENABLED")),
+    apiKey: /^pdl_(sdbx|live)_apikey_[A-Za-z0-9_]{20,}$/.test(apiKey()),
+    webhookSecret: webhookSecret().length >= 16,
+    clientToken: paddleClientToken() !== null,
+    prices: (["pro", "premium"] as const).every(p => paddlePriceId(p, "MONTHLY") && paddlePriceId(p, "YEARLY")),
+    environment: paddleEnvironment(),
+    // Live key with sandbox environment (or the reverse) would call the wrong Paddle API.
+    keyMatchesEnvironment: apiKey().startsWith(paddleEnvironment() === "production" ? "pdl_live_" : "pdl_sdbx_"),
+  };
+}
+
 export function paddleReady(): boolean {
-  return process.env.PADDLE_CHECKOUT_ENABLED === "true"
-    && /^pdl_(sdbx|live)_apikey_[A-Za-z0-9_]{20,}$/.test(process.env.PADDLE_API_KEY ?? "")
-    && (process.env.PADDLE_NOTIFICATION_WEBHOOK_SECRET ?? "").length >= 16
-    && paddleClientToken() !== null
-    && (["pro", "premium"] as const).every(p => paddlePriceId(p, "MONTHLY") && paddlePriceId(p, "YEARLY"));
+  const c = paddleChecks();
+  return c.enabledFlag && c.apiKey && c.webhookSecret && c.clientToken && c.prices && c.keyMatchesEnvironment;
 }
 
 /** Paddle-Signature: "ts=<unix>;h1=<hex hmac-sha256 of `${ts}:${rawBody}`>". Rejects stale (>5 min) or forged calls. */
@@ -68,7 +85,7 @@ async function paddleApi(method: "GET" | "POST", path: string, body?: unknown): 
   const base = paddleEnvironment() === "production" ? "https://api.paddle.com" : "https://sandbox-api.paddle.com";
   const res = await fetch(base + path, {
     method,
-    headers: { Authorization: `Bearer ${process.env.PADDLE_API_KEY}`, "Content-Type": "application/json", "Paddle-Version": "1" },
+    headers: { Authorization: `Bearer ${apiKey()}`, "Content-Type": "application/json", "Paddle-Version": "1" },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),
     cache: "no-store",
