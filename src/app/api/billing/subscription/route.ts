@@ -2,6 +2,7 @@ import { NextResponse, connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { checkoutEnabled } from "@/lib/billing/asaas";
+import { paddleReady } from "@/lib/billing/paddle";
 
 const headers = { "Cache-Control": "private, no-store" };
 /** Read-only subscription lifecycle. Never accepts a user ID from the browser. */
@@ -26,8 +27,8 @@ export async function GET() {
       .maybeSingle();
     if (dbError) throw dbError;
     return NextResponse.json({
-      provider: "asaas",
-      checkoutEnabled: checkoutEnabled(),
+      provider: data?.provider === "paddle" ? "paddle" : "asaas",
+      checkoutEnabled: data?.provider === "paddle" ? paddleReady() : checkoutEnabled(),
       subscription: data ? {
         planId: data.plan_id,
         status: data.status,
