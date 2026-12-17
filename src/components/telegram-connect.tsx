@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/components/i18n";
+import QrCode from "@/components/qr-code";
 
 type Status = { available: boolean; linked: boolean; bot: string | null };
 
@@ -45,7 +46,10 @@ export default function TelegramConnect() {
         <>
           <p className="mt-1 text-sm text-slate-200">{t("Anote tarefas, veja seu dia e mande áudios para a MIKA pelo Telegram, sem abrir o app.")}</p>
           {link ? (
-            <p className="mt-3 text-sm">{t("No Telegram, toque em Iniciar (Start) para conectar. O link vale 15 minutos.")} <a href={link} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-200 underline">{t("Abrir o Telegram")}</a></p>
+            <div className="mt-3 flex items-start gap-4">
+              <p className="flex-1 text-sm">{t("No Telegram, toque em Iniciar (Start) para conectar. O link vale 15 minutos.")} <a href={link} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-200 underline">{t("Abrir o Telegram")}</a></p>
+              <div className="hidden shrink-0 text-center lg:block"><QrCode value={link} label={t("QR code para abrir a MIKA no Telegram")} size={132} /><p className="mt-1 text-[11px] text-slate-400">{t("Escaneie com o celular")}</p></div>
+            </div>
           ) : (
             <button type="button" disabled={busy} onClick={() => void start()} className="mt-3 min-h-11 rounded-xl bg-sky-500 px-4 text-sm font-semibold text-sky-950 hover:bg-sky-400 disabled:opacity-50">{busy ? t("Gerando...") : t("Conectar Telegram")}</button>
           )}

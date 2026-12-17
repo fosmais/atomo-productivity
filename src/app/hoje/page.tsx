@@ -10,6 +10,7 @@ import ReferralClaimer from "@/components/referral-claimer";
 import { PAGE_WIDTH } from "@/components/planet-header";
 import HomeShelves from "./home-shelves";
 import CaptureBar from "@/components/capture-bar";
+import TelegramCta from "@/components/telegram-cta";
 import ThemePicker from "@/components/theme-picker";
 
 async function HomeContent() {
@@ -29,6 +30,7 @@ async function HomeContent() {
       <div className={PAGE_WIDTH}>
         <div className="flex justify-end lg:hidden"><LanguageSwitch /></div>
         <div className="mt-2 lg:mt-4"><CaptureBar /></div>
+        <TelegramCta />
         <HomeShelves firstName={firstName} hasJourneys={(count ?? 0) > 0} />
         <details className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
           <summary className="cursor-pointer text-sm font-semibold text-slate-200">🎨 <T>{"Cores do app"}</T></summary>

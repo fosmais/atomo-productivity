@@ -40,4 +40,18 @@ export const EN_FEATURES: Record<string, string> = {
   "Conectar Telegram": "Connect Telegram",
   "Não foi possível gerar o código agora.": "Couldn't generate the code right now.",
   "MIKA no Telegram ainda não está disponível.": "MIKA on Telegram isn't available yet.",
+  // Telegram call to action
+  "Novo": "New",
+  "Faça seus comandos da MIKA pelo Telegram": "Give MIKA your commands on Telegram",
+  "Sem abrir o app: anote, veja seu dia e mande áudios. Tudo cai na sua conta.": "Without opening the app: take notes, see your day and send voice messages. It all lands in your account.",
+  "Exemplos": "Examples",
+  "hoje": "hoje (today)",
+  "anotar pagar a luz amanhã": "anotar pay the power bill tomorrow",
+  "🎙️ áudio: dentista quinta às 15h": "🎙️ voice: dentist Thursday at 3pm",
+  "Conectar em 1 toque": "Connect in 1 tap",
+  "Mostrar QR code": "Show QR code",
+  "Agora não": "Not now",
+  "QR code para abrir a MIKA no Telegram": "QR code to open MIKA on Telegram",
+  "Escaneie com o celular": "Scan with your phone",
+  "Telegram": "Telegram",
 };
