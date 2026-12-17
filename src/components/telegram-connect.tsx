@@ -47,7 +47,7 @@ export default function TelegramConnect() {
           <p className="mt-1 text-sm text-slate-200">{t("Anote tarefas, veja seu dia e mande áudios para a MIKA pelo Telegram, sem abrir o app.")}</p>
           {link ? (
             <div className="mt-3 flex items-start gap-4">
-              <p className="flex-1 text-sm">{t("No Telegram, toque em Iniciar (Start) para conectar. O link vale 15 minutos.")} <a href={link} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-200 underline">{t("Abrir o Telegram")}</a></p>
+              <p className="flex-1 text-sm">{t("No Telegram, toque em Iniciar (Start) para conectar. O link vale 15 minutos.")} <a href={link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-sky-500 px-4 font-semibold text-sky-950">✈️ {t("Abrir a MIKA no Telegram")}</a></p>
               <div className="hidden shrink-0 text-center lg:block"><QrCode value={link} label={t("QR code para abrir a MIKA no Telegram")} size={132} /><p className="mt-1 text-[11px] text-slate-400">{t("Escaneie com o celular")}</p></div>
             </div>
           ) : (
