@@ -114,3 +114,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Conta Play Console criada pelo dono (organização, conta support@myryra.com, ID 8218426779146425679, nome público MYRYRA, perfil de pagamentos MYRYRA TECNOLOGIA LTDA, D-U-N-S 325407937). Eu preenchi formulários não sensíveis (nome público, site, tamanho 1-10, telefone fornecido pelo dono, experiência, planos de apps: 1 app, assinaturas, nenhuma categoria especial, idioma pt-BR); dono fez perfil de pagamentos, e-mails/códigos, termos e pagamento US$ 25.
 - Domínio myryra.com verificado no Google Search Console (TXT na HostGator, criado pelo dono) e site verificado no Play Console.
 - Pendentes do dono: verificação de identidade (documento), declaração de status de comerciante, verificação de telefones (após aprovação).
+
+## 130. Google Play: app criado, declarações e conta de revisão — 17/12/2026
+- Telefones verificados pelo dono; app "MYRYRA: metas com a MIKA" (com.myryra.app, pt-BR, App, gratuito) criado pelo dono (declarações marcadas por ele).
+- App content preenchido por mim: política de privacidade (myryra.com/privacidade), sem anúncios, sem ID de publicidade, não é app de governo, sem recursos financeiros, sem recursos de saúde, status de comerciante do app = sim com Termos (myryra.com/termos). Sign in details: "Sim, restrito" — credenciais a cadastrar pelo dono.
+- PR #202 (perfil .aab de produção, versão 1.0.0, workflow manual, microfone MIKA) aberto, CI verde, NÃO mesclado; PR #201 fechado (incluído no #202). Imagem de destaque 1024×500 gerada e enviada.
+- Conta de revisão revisor.play@myryra.com (id 4d24711b-…) criada pelo dono; com autorização ("faça") marquei email_confirmed_at em PROD (somente esta conta). Sem MFA. Plano Free (Premium não autorizado ainda).
