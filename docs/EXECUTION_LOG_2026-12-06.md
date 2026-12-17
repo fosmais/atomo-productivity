@@ -135,3 +135,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Ficha padrão pt-BR (rascunho): nome, descrição curta e completa do doc; ícone 512 e destaque 1024x500 enviados.
   O destaque foi publicado no branch play-assets (store/play/feature-1024x500.png) só para o navegador buscar o arquivo.
 - Pendente: 2 a 8 capturas de celular; build .aab (PR #202) e teste interno.
+
+## 133. Google Play — capturas de tela (2026-12-17)
+- 7 telas enviadas pelo dono encaixadas em 1080x1920 (sem corte), publicadas em play-assets/store/play/shots e enviadas à ficha na ordem: Você, Planeja, Ensina, Organiza, Resolve (roteiro), Resolve (pedido), Login.
+- Ficha salva. Pendente na etapa Review: declaração de imagens geradas por IA (decisão do dono).
