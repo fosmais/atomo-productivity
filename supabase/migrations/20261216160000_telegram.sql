@@ -31,3 +31,4 @@ revoke all on public.myryra_telegram_link_codes from anon, authenticated;
 revoke all on public.myryra_telegram_messages from anon, authenticated;
 revoke insert, update on public.myryra_telegram_links from anon, authenticated;
 grant select, delete on public.myryra_telegram_links to authenticated;
+revoke all on public.myryra_telegram_links from anon;

@@ -31,3 +31,4 @@ revoke all on public.myryra_whatsapp_link_codes from anon, authenticated;
 revoke all on public.myryra_whatsapp_messages from anon, authenticated;
 revoke insert, update on public.myryra_whatsapp_links from anon, authenticated;
 grant select, delete on public.myryra_whatsapp_links to authenticated;
+revoke all on public.myryra_whatsapp_links from anon;
