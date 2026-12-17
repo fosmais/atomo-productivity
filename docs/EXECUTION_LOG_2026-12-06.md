@@ -127,3 +127,11 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Data safety (rascunho salvo; envio final depende do Público-alvo): coleta sem compartilhamento; criptografia em trânsito; exclusão via /excluir-conta.
   Tipos: nome (opcional), e-mail e ID (obrigatórios; funcionalidade + gestão de conta), mensagens no app, eventos de agenda, conteúdo do usuário (opcionais), voz (opcional, efêmera).
 - Sign in details: formulário preenchido com nome, usuário revisor.play@myryra.com e instruções; senha digitada pelo dono (não manuseada pelo agente).
+
+## 132. Google Play — acesso do revisor, público-alvo e ficha da loja (2026-12-17)
+- Sign in details salvo (conta revisora; senha digitada pelo dono).
+- Público-alvo: 18+ salvo. Data safety refeito na etapa 4 (rascunho perdera as respostas) e salvo. App content: nada pendente.
+- Store settings: categoria Produtividade; contato support@myryra.com e https://www.myryra.com (sem telefone público).
+- Ficha padrão pt-BR (rascunho): nome, descrição curta e completa do doc; ícone 512 e destaque 1024x500 enviados.
+  O destaque foi publicado no branch play-assets (store/play/feature-1024x500.png) só para o navegador buscar o arquivo.
+- Pendente: 2 a 8 capturas de celular; build .aab (PR #202) e teste interno.
