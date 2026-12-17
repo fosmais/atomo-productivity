@@ -1102,3 +1102,7 @@ Pendências paralelas: revogar as 2 chaves sandbox extras; corrigir o segredo hC
 ## 121. Telegram: botão para abrir no celular + status (PR #192) — 17/12/2026
 - Dono relatou que o Start do bot não ia. Causa provável: abrir o Telegram automaticamente após gerar o código é bloqueado no celular. Agora há botão real "Abrir a MIKA no Telegram". Painel do dono ganhou "Ver status" (checagem sim/não das chaves e getWebhookInfo, sem segredos).
 - Autorizado ("publicar"). PR #192 mergeado (squash 941866e), CI verde. Produção: dpl_5kchoTqqsPyQWic1HV5Cu137maVu. Rollback: dpl_2zAgVYGWztwQGm9pbyiLQ7CGGKvC. Nenhum erro de runtime em 10 min.
+
+## 122. Telegram liga o webhook sozinho (PR #193) — 17/12/2026
+- Bot não respondia: nenhuma mensagem chegava (webhook não registrado; passo manual em /dono não feito). Agora o POST de conectar chama ensureWebhook (getWebhookInfo; setWebhook se faltar).
+- Autorizado ("autorizo"). PR #193 mergeado (squash f207fca), CI verde. Produção: dpl_AaGU35tdPLxh6VMjvjeiM3rN3jsn. Rollback: dpl_5kchoTqqsPyQWic1HV5Cu137maVu. Nenhum erro de runtime em 10 min.
