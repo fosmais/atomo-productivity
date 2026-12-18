@@ -149,3 +149,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Dono autorizou ("faça o que tem que ser feito"). Branch release/android-aab (44554d6) adiciona o gatilho push ao workflow de produção; o checkout continua no base.
 - Run 50190238307 falhou em "Require Expo token": o segredo EXPO_TOKEN não existe no repositório (o preview APK também falha desde 25/11). Nada foi enviado ao EAS.
 - Próximo passo do dono: criar o token no expo.dev e cadastrar EXPO_TOKEN nos segredos de Actions do GitHub. Depois eu disparo de novo.
+
+## 136. AAB de produção enviado ao EAS (2026-12-17)
+- O dono cadastrou EXPO_TOKEN no GitHub. Run 50190238307 (tentativa 2) passou em todas as verificações (token, perfil só com valores públicos, typecheck) e pediu o build ao EAS.
+- Build EAS 08e52ff2-1fa5-4143-950b-a0d8abcdc7de (conta myryras-team, perfil production, app-bundle, keystore padrão do projeto).
