@@ -177,11 +177,11 @@ export async function POST(request: Request) {
     const proactive = new Set((profiles ?? []).filter(p => p.proactive !== false && p.consented_at && p.adult_confirmed).map(p => p.owner_id as string));
     const ids = (journeys ?? []).map(j => j.id as string);
     const { data: ms } = ids.length ? await admin.from("myryra_journey_missions").select("journey_id,title,status,due_at,completed_at").in("journey_id", ids).limit(20000) : { data: [] };
-    const byOwner = new Map<string, { title: string; done: string[]; next: { title: string; due: number } | null }>();
+    const byOwner = new Map<string, { id: string; title: string; done: string[]; next: { title: string; due: number } | null }>();
     const journeyOwner = new Map((journeys ?? []).map(j => [j.id as string, { owner: j.owner_id as string, title: j.title as string }]));
     for (const m of ms ?? []) {
       const j = journeyOwner.get(m.journey_id as string); if (!j) continue;
-      const o = byOwner.get(j.owner) ?? { title: j.title, done: [], next: null };
+      const o = byOwner.get(j.owner) ?? { id: m.journey_id as string, title: j.title, done: [], next: null };
       if (m.completed_at) o.done.push(m.completed_at as string);
       else if (m.status !== "completed") { const due = m.due_at ? Date.parse(m.due_at as string) : Number.MAX_SAFE_INTEGER; if (!o.next || due < o.next.due) o.next = { title: String(m.title), due }; }
       byOwner.set(j.owner, o);
@@ -193,7 +193,7 @@ export async function POST(request: Request) {
       if (isComeback(idle)) {
         notices.push({ owner, kind: "companion", ref: today, title: "💜 Que tal voltar hoje?", body: `Faz ${idle} dias. Uma missão curta já conta${next ? `: ${next}` : "."}`, tag: "checkin-" + today, url: "/hoje" });
       } else if (proactive.has(owner) && next) {
-        notices.push({ owner, kind: "companion", ref: today, title: "💬 A MIKA quer saber", body: `Como está "${o.title.slice(0, 40)}"? Próximo passo: ${next}`, tag: "checkin-" + today, url: "/hoje#conversar" });
+        notices.push({ owner, kind: "companion", ref: today, title: "💬 A MIKA quer saber", body: `Como está "${o.title.slice(0, 40)}"? Próximo passo: ${next}`, tag: "checkin-" + today, url: `/hoje?checkin=${o.id}#conversar` });
       }
     }
     // Still at most one check-in per evening: tarefas paradas há 3/7/14 dias, ou um "volte para a MIKA" geral.

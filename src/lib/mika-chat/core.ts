@@ -8,7 +8,7 @@ import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, type 
  * MIKA in a chat app (WhatsApp, Telegram): one brain, one set of rules.
  * Each channel brings its own tables (link, one-time codes, idempotency log), sender and media downloader.
  */
-export type ChatInbound = { id: string; from: string; kind: "text" | "audio" | "image"; text: string; mediaId: string | null; name: string | null };
+export type ChatInbound = { id: string; from: string; kind: "text" | "audio" | "image"; text: string; mediaId: string | null; name: string | null; replyTo?: string | null };
 export type Channel = {
   name: ChannelName;
   tables: { links: string; codes: string; messages: string; idCol: string; msgIdCol: string };
@@ -88,7 +88,14 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
   if (quick?.kind === "today") { await sendText(m.from, echo + await todaySummary(admin, ownerId)); return; }
   if (quick?.kind === "task") { await sendText(m.from, echo + await createTask(admin, ownerId, quick.title, ch.name)); return; }
   if (PROOF.test(text)) { await sendText(m.from, echo + await missionProof(admin, ownerId, text, null)); return; }
-  await sendText(m.from, echo + await understand(ch, admin, ownerId, text));
+  await sendText(m.from, echo + await understand(ch, admin, ownerId, checkinContext(m.replyTo, text)));
+}
+
+/** A reply to the MIKA's check-in ("A MIKA quer saber" / "Que tal voltar hoje?") carries the question, so the answer continues the conversation. */
+export function checkinContext(replyTo: string | null | undefined, text: string): string {
+  if (!replyTo || !/A MIKA quer saber|Que tal voltar hoje/i.test(replyTo)) return text;
+  const question = replyTo.split("\n").filter(l => l.trim() && !/^(👉|💬 Me responda)/.test(l.trim())).join(" ").slice(0, 300);
+  return `[Contexto: a MIKA perguntou: "${question}"] Resposta da pessoa: ${text}`;
 }
 
 async function todaySummary(admin: Admin, ownerId: string) {
@@ -139,6 +146,7 @@ const UNDERSTAND = {
 const RULES = [
   "Você é a MIKA, assistente da MYRYRA, num chat de mensagens, em português do Brasil, calorosa e breve (até 2 frases em reply, exceto em 'content').",
   "route 'event': compromisso com dia E horário (consulta, reunião, festa, aula marcada). 'task': algo que a PESSOA precisa lembrar de fazer (anotar, lembrar, pagar, comprar), com ou sem data, sem horário marcado. 'content': a pessoa pede para VOCÊ criar ou escrever algo agora (treino, receita, cardápio, lista de compras, roteiro do dia, mensagem, ideias, resumo): NÃO é tarefa; escreva o conteúdo completo em reply, pronto para usar, em tópicos curtos, até 1200 caracteres, adaptado ao pedido; se for exercício, inclua aquecimento e uma frase curta de segurança (respeitar limites, parar se sentir dor). 'concierge': sair, comer, hotel, viagem. 'lesson': aprender algo. 'journey': sonho/meta longa. 'none': o resto.",
+  "Se a mensagem começa com [Contexto: a MIKA perguntou ...], é a resposta ao check-in do sonho: use route 'none' com reply acolhedora, curta, que responda ao que a pessoa contou e proponha um próximo passo pequeno de hoje (a não ser que ela peça claramente para anotar ou agendar algo).",
   "Se a pessoa pede para marcar, agendar ou abrir um compromisso sem dizer o que é, o dia ou o horário, use route 'event' com date/time null (nunca 'task'); o title é o nome do compromisso (ex.: 'Dentista'), não o pedido.",
   "date AAAA-MM-DD (resolva 'amanhã', 'quinta' etc. a partir de hoje), time HH:MM 24h, ou null. title curto e claro. location só se dita. route_text: o pedido resumido para abrir no app.",
   "Nunca diga que reservou, pagou ou marcou com terceiros. Não peça senha, documento ou cartão. Sem conselho médico, jurídico ou financeiro.",

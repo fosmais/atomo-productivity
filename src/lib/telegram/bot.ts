@@ -31,6 +31,7 @@ export function validSecret(header: string | null) {
 type TgMessage = {
   message_id?: number; chat?: { id?: number; type?: string }; from?: { first_name?: string; is_bot?: boolean };
   text?: string; caption?: string;
+  reply_to_message?: { from?: { is_bot?: boolean }; text?: string };
   voice?: { file_id?: string; file_size?: number }; audio?: { file_id?: string; file_size?: number };
   photo?: { file_id?: string; file_size?: number }[];
 };
@@ -42,7 +43,9 @@ export function parseUpdate(payload: unknown): ChatInbound[] {
   if (typeof u?.update_id !== "number" || !m || m.chat?.type !== "private" || m.from?.is_bot) return [];
   const chatId = m.chat?.id;
   if (typeof chatId !== "number" || !Number.isSafeInteger(chatId) || chatId <= 0) return [];
-  const base = { id: `tg:${u.update_id}`, from: String(chatId), name: m.from?.first_name ? m.from.first_name.slice(0, 60) : null };
+  // When the person replies to one of the MIKA's messages (e.g. the 20h check-in), keep its text as context.
+  const replyTo = m.reply_to_message?.from?.is_bot && typeof m.reply_to_message.text === "string" ? m.reply_to_message.text.slice(0, 400) : null;
+  const base = { id: `tg:${u.update_id}`, from: String(chatId), name: m.from?.first_name ? m.from.first_name.slice(0, 60) : null, replyTo };
   const fileOk = (f?: { file_id?: string; file_size?: number }) => typeof f?.file_id === "string" && /^[A-Za-z0-9_-]{10,200}$/.test(f.file_id) && (f.file_size ?? 0) <= 8_000_000;
   const audio = m.voice ?? m.audio;
   if (fileOk(audio)) return [{ ...base, kind: "audio", text: "", mediaId: audio!.file_id! }];

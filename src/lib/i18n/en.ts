@@ -1280,4 +1280,9 @@ export const EN: Record<string, string> = {
   "No Chrome, toque no menu ⋮ (canto de cima) e depois em \"Instalar app\" ou \"Adicionar à tela inicial\".": "In Chrome, tap the ⋮ menu (top corner) and then \"Install app\" or \"Add to Home screen\".",
   "Avisos da MIKA": "MIKA's reminders",
   "Agenda do dia, hora de sair e lembretes das missões, mesmo com o app fechado.": "Today's calendar, time to leave and mission reminders, even with the app closed.",
+  "Como está \"{dream}\"? 💜 O próximo passo é: {step}. Me conta: já começou, travou em algo ou quer que eu te ajude a fazer agora?": "How is \"{dream}\" going? 💜 The next step is: {step}. Tell me: have you started, are you stuck, or do you want me to help you do it now?",
+  "Como estão os seus sonhos? 💜 Me conta como foi o seu dia que eu te ajudo com o próximo passo.": "How are your dreams going? 💜 Tell me about your day and I will help with the next step.",
+  "Já comecei": "I've started",
+  "Travei nesse passo": "I'm stuck on this step",
+  "Me ajuda a fazer agora": "Help me do it now",
 };

@@ -77,6 +77,8 @@ export function comebackMessage(idle: number) {
 /** Same notice as plain text for chat apps: title, body (or the long agenda) and the link to open. */
 export function chatText(n: { title: string; body: string; long?: string; url?: string }) {
   const link = `https://www.myryra.com${n.url && n.url.startsWith("/") ? n.url : "/hoje"}`;
+  // A check-in is a question: answering right here (reply to this message) keeps the conversation going.
+  if (/#conversar$/.test(n.url ?? "")) return `${n.title}\n${n.body}\n\n💬 Me responda aqui mesmo: é só responder a esta mensagem.\n👉 Ou continue no app: ${link}`;
   // The daily agenda carries the "how to pause" hint once a day; single reminders stay short.
   return `${n.long ?? `${n.title}\n${n.body}`}\n\n👉 ${link}${n.long ? "\n(Para pausar os lembretes aqui, escreva: parar lembretes)" : ""}`;
 }
