@@ -243,3 +243,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 157. Publicação #212 (2026-12-18)
 - Autorizado: "Publicar". #212 juntada (2497dc1). Produção: dpl_AwgxTGnozy5Errv2M3Hnqv3Kvz8W READY e promovido. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_6Z7mwEDhbSwpw5cWYiji3B1WVVbo.
+
+## 158. Cartão de avisos — PR #213 (2026-12-18)
+- Prints do dono ("Mais da MIKA" em outra conta): o cartão de avisos tinha um espaço vazio no topo e nenhum título.
+- PR #213: título "Avisos da MIKA" com uma linha de explicação; sem a margem extra do PushToggle compacto. CI verde. NÃO publicado.
