@@ -235,3 +235,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 155. Publicação #211 (2026-12-18)
 - Autorizado: "Publicar". #211 juntada (38b542e). Produção: dpl_6Z7mwEDhbSwpw5cWYiji3B1WVVbo READY e promovido. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_DwXeWzBM4DaDRrukUxQfAo1b9dEt.
+
+## 156. Seletor de idioma no login — PR #212 (2026-12-18)
+- Print do dono: na tela de verificação em 2 etapas, o seletor Português/English (absolute) cobria o botão "Como funciona".
+- PR #212: o seletor passa para a linha do cabeçalho; "Como funciona" aparece só a partir de sm. Teste novo. CI verde. NÃO publicado.
