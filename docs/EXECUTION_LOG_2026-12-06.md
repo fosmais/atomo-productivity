@@ -173,3 +173,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 140. Carrossel de atalhos de volta à primeira tela — PR #205 (2026-12-18)
 - O dono notou que o carrossel de atalhos (Planeja, Ensina, Agenda, Tarefas, Resolve, Viagem) tinha ido para "Mais da MIKA" na #203.
 - PR #205: o carrossel volta logo abaixo de "Seu próximo passo"; o teste garante a posição. CI verde. NÃO publicado.
+
+## 141. Publicação #200 + #205 (2026-12-18)
+- Autorizado: "publica 200 e 205". #200 juntada (e0278ba), #205 juntada (948e82a). Testes completos no base passaram (só a falha local conhecida de date-fns-tz).
+- Produção: dpl_HAqApWhyuXEpMraidmE6WBUsG5b4 READY e promovido. A home mostra "Seu sonho, com data marcada." no título, no hero e no og. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_wByszvipVWkjSb9Ba1PvQxWSbdBz.
