@@ -191,3 +191,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 144. MIKA no chat — compromisso sem detalhes — PR #207 (2026-12-18)
 - Bug relatado (print do Telegram): "Abrir um compromisso pra mim na minha agenda" foi anotado como tarefa com o próprio pedido; /start respondia "Como posso ajudar?".
 - PR #207: pedido de agendar sem o quê/quando → pergunta com exemplos; evento sem dia/hora nunca vira tarefa; /start mostra o menu. NÃO publicado.
+
+## 145. Publicação #207 (2026-12-18)
+- Autorizado: "Autorizado". #207 juntada (a5cf398). Produção: dpl_36Jj3JF3cUy82qRujAUUQkAdX2YS READY e promovido (www.myryra.com serve esse deploy). Erros de runtime: nenhum.
+- Anterior para rollback: dpl_HAqApWhyuXEpMraidmE6WBUsG5b4.
