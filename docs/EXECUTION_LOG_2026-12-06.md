@@ -218,3 +218,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 151. Publicação #209 (2026-12-18)
 - Autorizado: "subir pr 209". #209 juntada (198b38b). Produção: dpl_EEU9Y48w26CUXzQ6bzHkb3NtiZWD READY e promovido. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_HphXwVhX9qARbJ3hg2jjtdnemhwP.
+
+## 152. Sugestão de instalar o app em toda visita — PR #210 (2026-12-18)
+- Pedido do dono: o aviso "Instalar MYRYRA" do Chrome aparece uma vez; ele quer a sugestão sempre, enquanto o app não estiver instalado.
+- PR #210: faixa no topo no celular; o botão Instalar usa o pedido guardado do Chrome (beforeinstallprompt), com instruções de fallback para Android e iPhone. Fica escondida no modo app, no app Android e quando o Chrome informa que já está instalado (related_applications webapp). "Agora não" esconde só na sessão. CI verde. Prévia: atomo-productivity-k3c2cj2zb-fosmais.vercel.app. NÃO publicado.
