@@ -4,8 +4,9 @@ const fs = require("node:fs");
 const read = p => fs.readFileSync(p, "utf8");
 
 test("Telegram call to action on Você, nav shortcut, local QR code", () => {
-  const home = read("src/app/hoje/page.tsx");
-  assert.ok(home.indexOf("<CaptureBar />") < home.indexOf("<TelegramCta />"));
+  // Você shows a single Telegram card (TelegramConnect in "Mais da MIKA"), never the promo and the card together.
+  assert.doesNotMatch(read("src/app/hoje/page.tsx"), /<TelegramCta \/>/);
+  assert.match(read("src/app/hoje/home-shelves.tsx"), /<TelegramConnect \/>/);
   const cta = read("src/components/telegram-cta.tsx");
   assert.match(cta, /Faça seus comandos da MIKA pelo Telegram/);
   assert.match(cta, /status\.linked/);                       // gone once connected

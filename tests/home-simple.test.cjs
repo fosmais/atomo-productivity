@@ -20,5 +20,5 @@ test("Você: one clear next step, the rest folded into 'Mais da MIKA'", () => {
 
 test("Você page: capture, Telegram and colors live inside the folded area", () => {
   const page = read("src/app/hoje/page.tsx");
-  assert.match(page, /more=\{<>[\s\S]*<CaptureBar \/>[\s\S]*<TelegramCta \/>[\s\S]*<ThemePicker compact \/>/);
+  assert.match(page, /more=\{<>[\s\S]*<CaptureBar \/>[\s\S]*<ThemePicker compact \/>/);
 });

@@ -10,7 +10,6 @@ import ReferralClaimer from "@/components/referral-claimer";
 import { PAGE_WIDTH } from "@/components/planet-header";
 import HomeShelves from "./home-shelves";
 import CaptureBar from "@/components/capture-bar";
-import TelegramCta from "@/components/telegram-cta";
 import ThemePicker from "@/components/theme-picker";
 
 async function HomeContent({ quickCapture }: { quickCapture: boolean }) {
@@ -33,7 +32,6 @@ async function HomeContent({ quickCapture }: { quickCapture: boolean }) {
         <div className="mt-2 lg:mt-4">
           <HomeShelves firstName={firstName} hasJourneys={(count ?? 0) > 0} more={<>
             {!quickCapture && <section aria-label="Anotar"><CaptureBar /></section>}
-            <TelegramCta />
             <section aria-label="Cores do app" className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
               <p className="text-sm font-semibold text-slate-200">🎨 <T>{"Cores do app"}</T></p>
               <div className="mt-3"><ThemePicker compact /></div>
