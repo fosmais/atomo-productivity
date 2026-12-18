@@ -139,3 +139,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 133. Google Play — capturas de tela (2026-12-17)
 - 7 telas enviadas pelo dono encaixadas em 1080x1920 (sem corte), publicadas em play-assets/store/play/shots e enviadas à ficha na ordem: Você, Planeja, Ensina, Organiza, Resolve (roteiro), Resolve (pedido), Login.
 - Ficha salva. Pendente na etapa Review: declaração de imagens geradas por IA (decisão do dono).
+
+## 134. PR #202 juntada (build Android da Google Play) (2026-12-17)
+- Autorizado pelo dono ("sim autorizo"). CI verde (quality, e2e, myka-regression, expo-validation). Squash e29949d em fix/mika-professora-hml-20261203. Só app móvel, workflow e teste; site não muda.
+- O workflow "MYRYRA Android production AAB" só tem gatilho manual e não está no main (branch padrão), então o GitHub não o lista em Actions (dispatch pela API retorna 404).
+- Disparar pelo push num branch release/android-aab foi bloqueado pelo modo automático. Aguardando a decisão do dono.
