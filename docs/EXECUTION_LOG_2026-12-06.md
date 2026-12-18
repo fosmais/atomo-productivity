@@ -164,3 +164,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - O dono aprovou incorporar ao roteiro a Time Machine (entrega 2), Life Cost e Life Balance (6), o Simulador de Futuros (7) e o Together (depois). Documento do roteiro atualizado no projeto.
 - PR #204 (feat/time-machine): card "O custo de não começar" na prévia do plano, com horas em 1 ano começando hoje e começando em 6 meses, mais as horas até a data-alvo. Botão "Começar hoje". Cálculo puro, sem IA.
 - CI verde. Prévia: atomo-productivity-pg2m5p252-fosmais.vercel.app. NÃO publicado.
+
+## 139. Publicação #203 + #204 (2026-12-17)
+- Autorizado: "seguir com publicação 203 e 204". #203 juntada (9ee0ea4). #204 rebaseada (conflito só de en.ts, união sem chaves duplicadas), CI verde, juntada (e6a557e).
+- Produção: dpl_wByszvipVWkjSb9Ba1PvQxWSbdBz criado, READY e promovido. www.myryra.com/hoje serve o novo deploy (redireciona para /login sem sessão, como esperado). Erros de runtime: nenhum.
+- Anterior para rollback: dpl_3opwb1dhdeUynjKoM1oorvpmXEQS.
