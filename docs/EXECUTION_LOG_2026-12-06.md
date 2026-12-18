@@ -183,3 +183,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - O dono enviou o .aab do EAS (build 08e52ff2): com.myryra.app 1.0.0, versionCode 1, assinado com a chave de upload do Expo, minSdk 24, targetSdk 36, 17,2 MB na instalação.
 - Versão de teste interno criada (notas pt-BR); o dono clicou em "Save and publish". Status: disponível para testadores internos. A trilha fica inativa até cadastrar testadores.
 - PR da versão 2: versionCode 2, bloqueia SYSTEM_ALERT_WINDOW, armazenamento, DUMP e serviço de mídia em primeiro plano; o expo-audio fica sem reprodução em segundo plano. NÃO juntada.
+
+## 143. Google Play — testadores do teste interno (2026-12-18)
+- Lista "Equipe MYRYRA" criada com o e-mail do dono, ligada à trilha de teste interno e salva. Trilha agora ativa (versão 1, 1.0.0).
+- Link de convite: https://play.google.com/apps/internaltest/4701639892925591519
