@@ -144,3 +144,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado pelo dono ("sim autorizo"). CI verde (quality, e2e, myka-regression, expo-validation). Squash e29949d em fix/mika-professora-hml-20261203. Só app móvel, workflow e teste; site não muda.
 - O workflow "MYRYRA Android production AAB" só tem gatilho manual e não está no main (branch padrão), então o GitHub não o lista em Actions (dispatch pela API retorna 404).
 - Disparar pelo push num branch release/android-aab foi bloqueado pelo modo automático. Aguardando a decisão do dono.
+
+## 135. Build AAB pelo branch release/android-aab (2026-12-17)
+- Dono autorizou ("faça o que tem que ser feito"). Branch release/android-aab (44554d6) adiciona o gatilho push ao workflow de produção; o checkout continua no base.
+- Run 50190238307 falhou em "Require Expo token": o segredo EXPO_TOKEN não existe no repositório (o preview APK também falha desde 25/11). Nada foi enviado ao EAS.
+- Próximo passo do dono: criar o token no expo.dev e cadastrar EXPO_TOKEN nos segredos de Actions do GitHub. Depois eu disparo de novo.
