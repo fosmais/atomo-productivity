@@ -251,3 +251,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 159. Publicação #213 (2026-12-18)
 - Autorizado: "Subir". #213 juntada (a73f5e8). Produção: dpl_4M1k2fh1it1MqXXN5RTXnU3FKonc READY e promovido. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_AwgxTGnozy5Errv2M3Hnqv3Kvz8W.
+
+## 160. Hora da chuva — PR #214 (2026-12-18)
+- Print do dono às 18h49 mostrava "Chuva provável por volta das 12h": weatherAdvice olhava 7h–22h inteiro, inclusive horas passadas.
+- PR #214: considera só da hora atual (SP) até 22h; avisa "agora" quando a chuva é na hora atual; a partir das 20h usa a previsão de amanhã. Testes novos. CI verde. NÃO publicado.
