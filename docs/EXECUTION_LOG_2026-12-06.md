@@ -231,3 +231,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Reels 1080x1920 de 57 s (legendas, sem voz: não há TTS e a instalação de pacotes está bloqueada) e post 1080x1350 entregues no chat, com roteiro cronometrado e legenda.
 - Explicado o caminho para iPhone: PWA hoje; App Store/TestFlight exigem conta Apple Developer; lojas alternativas no Brasil precisam de autorização da Apple.
 - PR #211: "Mais da MIKA" com um só cartão do Telegram (sai o TelegramCta duplicado); botão de avisos com texto curto. CI verde. NÃO publicado.
+
+## 155. Publicação #211 (2026-12-18)
+- Autorizado: "Publicar". #211 juntada (38b542e). Produção: dpl_6Z7mwEDhbSwpw5cWYiji3B1WVVbo READY e promovido. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_DwXeWzBM4DaDRrukUxQfAo1b9dEt.
