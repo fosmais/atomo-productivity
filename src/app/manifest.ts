@@ -10,6 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/hoje",
     scope: "/",
     display: "standalone",
+    // Lets the site ask the browser whether the MYRYRA is already installed (getInstalledRelatedApps).
+    related_applications: [{ platform: "webapp", url: "https://www.myryra.com/manifest.webmanifest" }],
     background_color: "#070b1a",
     theme_color: "#070b1a",
     lang: "pt-BR",
