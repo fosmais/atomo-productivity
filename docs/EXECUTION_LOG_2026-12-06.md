@@ -187,3 +187,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 143. Google Play — testadores do teste interno (2026-12-18)
 - Lista "Equipe MYRYRA" criada com o e-mail do dono, ligada à trilha de teste interno e salva. Trilha agora ativa (versão 1, 1.0.0).
 - Link de convite: https://play.google.com/apps/internaltest/4701639892925591519
+
+## 144. MIKA no chat — compromisso sem detalhes — PR #207 (2026-12-18)
+- Bug relatado (print do Telegram): "Abrir um compromisso pra mim na minha agenda" foi anotado como tarefa com o próprio pedido; /start respondia "Como posso ajudar?".
+- PR #207: pedido de agendar sem o quê/quando → pergunta com exemplos; evento sem dia/hora nunca vira tarefa; /start mostra o menu. NÃO publicado.
