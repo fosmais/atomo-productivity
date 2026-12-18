@@ -214,3 +214,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 150. Resolve único — PR #209 (2026-12-18)
 - O dono aprovou unir Resolve, Viagem, Decidir e Passagem em um só atalho.
 - PR #209: a tela Você fica só com "⚡ Resolve"; no Resolve, uma fileira de botões (Viagem, Decidir, Passagem, Onde comer, Hotel, Ir a um lugar) abre cada ferramenta na mesma tela; saem os blocos dobrados; os links antigos por hash continuam funcionando. CI verde. Prévia: atomo-productivity-h9hl9k3kc-fosmais.vercel.app. NÃO publicado.
+
+## 151. Publicação #209 (2026-12-18)
+- Autorizado: "subir pr 209". #209 juntada (198b38b). Produção: dpl_EEU9Y48w26CUXzQ6bzHkb3NtiZWD READY e promovido. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_HphXwVhX9qARbJ3hg2jjtdnemhwP.
