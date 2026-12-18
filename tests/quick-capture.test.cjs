@@ -3,9 +3,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const read = p => fs.readFileSync(p, "utf8");
 
-test("quick capture is the first thing on Você and works from the PWA shortcut", () => {
+test("quick capture opens first on Você from the PWA shortcut (?anotar=1); otherwise it lives in 'Mais da MIKA'", () => {
   const page = read("src/app/hoje/page.tsx");
-  assert.ok(page.indexOf("<CaptureBar />") > 0 && page.indexOf("<CaptureBar />") < page.indexOf("<HomeShelves"));
+  assert.match(page, /params\.anotar === "1"/);
+  assert.match(page, /\{quickCapture && <div[^>]*><CaptureBar \/><\/div>\}[\s\S]*<HomeShelves/);
+  assert.match(page, /\{!quickCapture && <section aria-label="Anotar"><CaptureBar \/><\/section>\}/);
   assert.match(read("src/app/manifest.ts"), /url: "\/hoje\?anotar=1"/);
 });
 

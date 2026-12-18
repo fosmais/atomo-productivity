@@ -2,7 +2,7 @@
 
 import { T, useT } from "@/components/i18n";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Shelf, ShelfCard, ShortcutRow, type Shortcut } from "@/components/shelf";
 import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
@@ -38,7 +38,7 @@ const SHORTCUTS: Shortcut[] = [
 ];
 
 /** Você, "formato Amazon": compact top, shortcut tiles, and sideways shelves instead of one long column. */
-export default function HomeShelves({ firstName, hasJourneys }: { firstName: string; hasJourneys: boolean }) {
+export default function HomeShelves({ firstName, hasJourneys, more }: { firstName: string; hasJourneys: boolean; more?: ReactNode }) {
   const t = useT();
   const [today, setToday] = useState<Today | null>(null);
   const [day, setDay] = useState<Day | null>(null);
@@ -61,11 +61,21 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
     queueMicrotask(readSteps);
     const onCelebrate = () => { try { localStorage.setItem("myryra_first_mission", "1"); } catch { /* ignore */ } readSteps(); };
     window.addEventListener("myryra:celebrate", onCelebrate);
-    return () => { alive = false; window.removeEventListener("myryra:celebrate", onCelebrate); };
+    const openHash = () => {
+      const id = window.location.hash.slice(1);
+      const el = id ? document.getElementById(id) : null;
+      const box = el?.closest("details");
+      if (box && !box.open) { box.open = true; el?.scrollIntoView({ block: "start" }); }
+    };
+    queueMicrotask(openHash);
+    window.addEventListener("hashchange", openHash);
+    return () => { alive = false; window.removeEventListener("myryra:celebrate", onCelebrate); window.removeEventListener("hashchange", openHash); };
   }, [hasJourneys]);
 
   const openMika = () => window.dispatchEvent(new CustomEvent("myryra:open-mika", { detail: "" }));
-  const nowCards = (day?.departures.length ?? 0) + (today?.lessonsToday.length ?? 0) + (today?.reviewsDue ? 1 : 0) + (today?.nextMissions.length ?? 0);
+  const focus = today?.nextMissions[0];
+  const otherMissions = today?.nextMissions.slice(1) ?? [];
+  const nowCards = (day?.departures.length ?? 0) + (today?.lessonsToday.length ?? 0) + (today?.reviewsDue ? 1 : 0) + otherMissions.length;
 
   return (
     <div className="space-y-6">
@@ -108,6 +118,20 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
 
       {hasJourneys && <MomentumCard />}
 
+      {hasJourneys && today && (focus ? (
+        <section aria-labelledby="next-step" className="rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-500/[0.18] to-fuchsia-500/[0.08] p-4">
+          <p className="truncate text-[11px] font-semibold uppercase tracking-[.2em] text-violet-200"><T>{"Seu próximo passo"}</T> · {focus.journeyTitle}</p>
+          <h2 id="next-step" className="mt-1 line-clamp-3 text-lg font-bold leading-snug">{focus.title}</h2>
+          <Link href="/journey#journey-trail" className="mt-3 flex min-h-12 w-full items-center justify-center rounded-xl bg-violet-500 px-4 text-base font-semibold text-white hover:bg-violet-400"><T>{"Fazer agora"}</T></Link>
+        </section>
+      ) : (
+        <section aria-labelledby="next-step" className="rounded-2xl border border-emerald-400/30 bg-emerald-400/[0.08] p-4">
+          <h2 id="next-step" className="font-bold"><T>{"Tudo em dia por aqui ✨"}</T></h2>
+          <p className="mt-1 text-sm text-slate-300"><T>{"Nenhuma missão pendente agora. Quer começar um novo sonho?"}</T></p>
+          <Link href="/journey#journey-create" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"Novo sonho"}</T></Link>
+        </section>
+      ))}
+
       {hasJourneys && steps && !steps.dismissed && !(steps.mission && steps.push) && (() => {
         const items = [
           { done: hasJourneys, label: "Conte seu sonho para a MIKA", href: "/journey#journey-create", cta: "Começar" },
@@ -133,9 +157,6 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
         );
       })()}
 
-      <ShortcutRow items={SHORTCUTS} />
-
-      {hasJourneys && <BestTimeCard />}
 
 
       {nowCards > 0 && (
@@ -165,7 +186,7 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
               <span className="mt-auto pt-3 text-xs text-emerald-200"><T>{"Revisar →"}</T></span>
             </ShelfCard>
           )}
-          {today?.nextMissions.map(m => (
+          {otherMissions.map(m => (
             <ShelfCard key={m.journeyId} href="/journey#journey-trail">
               <p className="truncate text-[11px] uppercase tracking-wider text-violet-200">🎯 {m.journeyTitle}</p>
               <h3 className="mt-1 line-clamp-3 font-semibold">{m.title}</h3>
@@ -174,6 +195,16 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
           ))}
         </Shelf>
       )}
+
+      <details id="mais" className="group rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-100">
+          <span><T>{"Mais da MIKA"}</T> <span className="font-normal text-slate-400">· <T>{"atalhos, agenda, cofrinho, avisos"}</T></span></span>
+          <span aria-hidden="true" className="text-slate-400 transition group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="mt-4 space-y-6">
+      <ShortcutRow items={SHORTCUTS} />
+
+      {hasJourneys && <BestTimeCard />}
 
       {day && day.prepare.length > 0 && (
         <Shelf title="Prepare-se para amanhã">
@@ -221,6 +252,9 @@ export default function HomeShelves({ firstName, hasJourneys }: { firstName: str
         <PushToggle compact />
         {day && (!day.hasCity || !day.hasTravel) && <p className="mt-2 text-xs text-slate-400">{!day.hasCity ? t("Diga sua cidade para ver o tempo do dia.") + " " : ""}{!day.hasTravel ? t("Informe quanto tempo costuma levar para a hora de sair ficar mais precisa.") + " " : ""}<Link href="/meus-gostos" className="text-sky-200 underline"><T>{"Ajustar em Meus gostos"}</T></Link></p>}
       </section>
+      {more}
+        </div>
+      </details>
     </div>
   );
 }
