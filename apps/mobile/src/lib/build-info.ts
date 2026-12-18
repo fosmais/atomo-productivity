@@ -35,6 +35,8 @@ export function resolveApiBase(
 
 export function buildLabel(): string {
   const version = process.env.EXPO_PUBLIC_APP_VERSION?.trim() || "0.1.0";
+  // Store build: just the version. Test builds keep commit, environment and API so HML is never confused with PROD.
+  if (appEnvironment() === "production" && resolveApiBase() === PRODUCTION_API) return `v${version}`;
   const sha = (process.env.EXPO_PUBLIC_GIT_SHA?.trim() || "local").slice(0, 7);
   const env = appEnvironment();
   const envLabel = env === "production" ? "PROD" : env === "homologation" ? "HML" : "DEV";

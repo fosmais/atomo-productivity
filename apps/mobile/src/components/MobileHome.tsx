@@ -42,7 +42,7 @@ export function MobileHome({ userId, onSignOut }: Props) {
         <MyryraLogo />
         <View style={{ flex: 1 }}>
           <Text style={styles.brand}>MYRYRA</Text>
-          <Text style={styles.tagline}>YOUR LIFE. IN SYNC.</Text>
+          <Text style={styles.tagline}>SEU SONHO, COM DATA MARCADA.</Text>
         </View>
         {screen !== "home" && (
           <Pressable onPress={() => setScreen("home")}>
@@ -59,9 +59,9 @@ export function MobileHome({ userId, onSignOut }: Props) {
       >
         {screen === "home" && (
           <>
-            <Text style={styles.eyebrow}>SEU DIA COMECA AQUI</Text>
+            <Text style={styles.eyebrow}>SEU DIA COMEÇA AQUI</Text>
             <Text style={styles.title}>
-              Seu universo.{"\n"}Suas possibilidades.
+              Seu sonho,{"\n"}com data marcada.
             </Text>
 
             <Pressable

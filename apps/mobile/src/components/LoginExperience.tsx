@@ -48,7 +48,7 @@ export function LoginExperience() {
         <MyryraLogo />
         <View>
           <Text style={styles.brandName}>MYRYRA</Text>
-          <Text style={styles.tagline}>YOUR LIFE. IN SYNC.</Text>
+          <Text style={styles.tagline}>SEU SONHO, COM DATA MARCADA.</Text>
         </View>
       </View>
 
@@ -71,7 +71,7 @@ export function LoginExperience() {
         </Text>
 
         <Text style={styles.headline}>
-          {"Seu universo.\nSuas possibilidades."}
+          {"Seu sonho,\ncom data marcada."}
         </Text>
 
         <Text style={styles.description}>
@@ -82,10 +82,6 @@ export function LoginExperience() {
       <View style={styles.form}>
         <AuthScreen />
       </View>
-
-      <Text style={styles.footer}>
-        MYRYRA | MOBILE AURORA V2
-      </Text>
     </View>
   );
 }
