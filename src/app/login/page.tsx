@@ -248,7 +248,6 @@ export default function LoginPage() {
 
   return (
     <main className="relative isolate min-h-dvh overflow-x-hidden bg-[#08061a] text-white">
-      <div className="absolute right-3 top-3 z-20"><LanguageSwitch /></div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: "radial-gradient(60rem 40rem at 15% -10%, rgba(124,58,237,.35), transparent 60%), radial-gradient(50rem 35rem at 110% 110%, rgba(217,70,239,.18), transparent 60%), #08061a" }} />
       <div className="mx-auto grid min-h-dvh w-full max-w-6xl lg:grid-cols-2 lg:gap-12 lg:px-8">
         {/* Desktop: value proposition */}
@@ -260,7 +259,11 @@ export default function LoginPage() {
             <Link href="/" aria-label={t("Voltar para a página inicial da MYRYRA")} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white">
               <span aria-hidden="true">←</span><T>{"Voltar ao início"}</T>
             </Link>
-            <Link href="/#como-funciona" className="rounded-full border border-violet-400/40 px-3 py-1.5 text-sm font-medium text-violet-200 hover:bg-violet-500/10 hover:text-white lg:hidden"><T>{"Como funciona"}</T></Link>
+            {/* Language switch sits in the header row so it never covers other buttons on small screens. */}
+            <div className="flex items-center gap-2">
+              <Link href="/#como-funciona" className="hidden rounded-full border border-violet-400/40 px-3 py-1.5 text-sm font-medium text-violet-200 hover:bg-violet-500/10 hover:text-white sm:inline-flex lg:hidden"><T>{"Como funciona"}</T></Link>
+              <LanguageSwitch />
+            </div>
           </header>
 
           <div className="mx-auto mt-6 w-full max-w-[440px] lg:mt-8 lg:rounded-3xl lg:border lg:border-white/10 lg:bg-white/[0.03] lg:p-8 lg:shadow-2xl lg:shadow-black/40 lg:backdrop-blur">
