@@ -11,7 +11,7 @@ function spDay(offsetDays: number, now: Date) {
 }
 
 /** Free public forecast (Open-Meteo, no key). Only the city name leaves MYRYRA. */
-async function forecast(city: string, day: string): Promise<{ place: string; advice: string[] } | null> {
+async function forecast(city: string, day: string, fromHour: number, when: "hoje" | "amanha"): Promise<{ place: string; advice: string[] } | null> {
   try {
     const signal = AbortSignal.timeout(3500);
     const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&name=${encodeURIComponent(city)}`, { signal, next: { revalidate: 86_400 } }).then(r => r.ok ? r.json() : null);
@@ -20,7 +20,7 @@ async function forecast(city: string, day: string): Promise<{ place: string; adv
     const f = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&hourly=temperature_2m,precipitation_probability&timezone=America%2FSao_Paulo&start_date=${day}&end_date=${day}`, { signal, next: { revalidate: 1800 } }).then(r => r.ok ? r.json() : null);
     const times: string[] = f?.hourly?.time ?? [];
     const hours: WeatherHour[] = times.map((t, i) => ({ hour: Number(t.slice(11, 13)), temperature: Number(f.hourly.temperature_2m?.[i] ?? 0), rainProbability: Number(f.hourly.precipitation_probability?.[i] ?? 0) }));
-    return { place: String(g.name), advice: weatherAdvice(hours) };
+    return { place: String(g.name), advice: weatherAdvice(hours, fromHour, when) };
   } catch { return null; }
 }
 
@@ -48,7 +48,9 @@ export async function GET() {
     .filter(e => e.checklist.length > 0).slice(0, 3);
   const upcoming = (events ?? []).filter(e => e.starts_at > tomorrow.end).slice(0, 5)
     .map(e => ({ id: e.id, title: e.title, startsAt: e.starts_at, location: isPhysicalPlace(e.location) ? e.location as string : null }));
-  const weather = tastes.city ? await forecast(tastes.city, today.day) : null;
+  // Only what is still ahead: from now until 22h; from 20h on, tomorrow's forecast is the useful one.
+  const hourSP = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "America/Sao_Paulo" }).format(now));
+  const weather = !tastes.city ? null : hourSP >= 20 ? await forecast(tastes.city, tomorrow.day, 7, "amanha") : await forecast(tastes.city, today.day, hourSP, "hoje");
 
   return NextResponse.json({ departures, prepare, upcoming, weather, hasCity: Boolean(tastes.city), hasTravel: Boolean(tastes.travelMinutes) }, { headers: noStore });
 }

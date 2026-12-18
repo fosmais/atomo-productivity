@@ -38,17 +38,22 @@ export function prepChecklist(title: string, notes?: string | null): PrepItem[] 
   return RULES.find(r => r.match.test(text))?.items ?? [];
 }
 
-/** Short, practical weather advice for the waking hours (7h–22h). */
-export function weatherAdvice(hours: WeatherHour[]): string[] {
-  const day = hours.filter(h => h.hour >= 7 && h.hour <= 22);
+/**
+ * Short, practical weather advice for what is still ahead: from `fromHour` (the current hour in São Paulo,
+ * never earlier than 7h) until 22h. `when: "amanha"` describes tomorrow's waking hours instead.
+ */
+export function weatherAdvice(hours: WeatherHour[], fromHour = 7, when: "hoje" | "amanha" = "hoje"): string[] {
+  const start = Math.max(7, Math.min(23, Math.floor(fromHour)));
+  const day = hours.filter(h => h.hour >= start && h.hour <= 22);
   if (!day.length) return [];
+  const pre = when === "amanha" ? "Amanhã: " : "";
   const out: string[] = [];
   const rain = day.find(h => h.rainProbability >= 50);
-  if (rain) out.push(`☔ Chuva provável por volta das ${rain.hour}h: leve guarda-chuva.`);
+  if (rain) out.push(rain.hour <= start && when === "hoje" ? "☔ Chuva provável agora: leve guarda-chuva." : `☔ ${pre}chuva provável por volta das ${rain.hour}h: leve guarda-chuva.`.replace("☔ chuva", "☔ Chuva"));
   const max = Math.max(...day.map(h => h.temperature));
   const min = Math.min(...day.map(h => h.temperature));
-  if (max >= 30) out.push(`☀️ Máxima de ${Math.round(max)}°: leve água e protetor solar.`);
-  if (min <= 15) out.push(`🧥 Mínima de ${Math.round(min)}°: leve um casaco.`);
-  if (!out.length) out.push(`🌤️ Entre ${Math.round(min)}° e ${Math.round(max)}°, sem chuva prevista.`);
+  if (max >= 30) out.push(`☀️ ${pre}máxima de ${Math.round(max)}°: leve água e protetor solar.`.replace("☀️ máxima", "☀️ Máxima"));
+  if (min <= 15) out.push(`🧥 ${pre}mínima de ${Math.round(min)}°: leve um casaco.`.replace("🧥 mínima", "🧥 Mínima"));
+  if (!out.length) out.push(when === "amanha" ? `🌤️ Amanhã: entre ${Math.round(min)}° e ${Math.round(max)}°, sem chuva prevista.` : `🌤️ Entre ${Math.round(min)}° e ${Math.round(max)}°, sem chuva prevista até a noite.`);
   return out;
 }

@@ -14,7 +14,10 @@ test("concierge day helpers behave (leave-by, checklist, weather, online links)"
       uber: m.leaveBy("2026-12-07T17:00:00.000Z", "uber", 30).leaveAtIso,
       est: m.leaveBy("2026-12-07T17:00:00.000Z", undefined, undefined).estimated,
       doc: m.prepChecklist("Consulta com dentista").length > 0, none: m.prepChecklist("Almoço").length,
-      rain: m.weatherAdvice([{ hour: 17, rainProbability: 70, temperature: 22 }])[0]
+      rain: m.weatherAdvice([{ hour: 17, rainProbability: 70, temperature: 22 }])[0],
+      pastRain: m.weatherAdvice([{ hour: 12, rainProbability: 80, temperature: 22 }, { hour: 19, rainProbability: 10, temperature: 20 }, { hour: 21, rainProbability: 5, temperature: 19 }], 18),
+      nowRain: m.weatherAdvice([{ hour: 18, rainProbability: 80, temperature: 22 }], 18)[0],
+      tomorrow: m.weatherAdvice([{ hour: 12, rainProbability: 80, temperature: 22 }], 7, "amanha")[0]
     })))`]).toString();
   const r = JSON.parse(out);
   assert.deepEqual(r.phys, [true, false, false]);
@@ -23,6 +26,11 @@ test("concierge day helpers behave (leave-by, checklist, weather, online links)"
   assert.equal(r.doc, true);
   assert.equal(r.none, 0);
   assert.match(r.rain, /guarda-chuva/);
+  // At 18h, rain that was expected at 12h is already past: no umbrella warning for it.
+  assert.ok(!r.pastRain.some(a => /12h/.test(a)), JSON.stringify(r.pastRain));
+  assert.match(r.pastRain[0], /sem chuva prevista até a noite/);
+  assert.equal(r.nowRain, "☔ Chuva provável agora: leve guarda-chuva.");
+  assert.equal(r.tomorrow, "☔ Amanhã: chuva provável por volta das 12h: leve guarda-chuva.");
 });
 
 test("concierge route is read-only and sends only the city to the weather service", () => {
