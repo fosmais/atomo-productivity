@@ -199,3 +199,6 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 146. App Android instalado pelo teste interno; PR #206 ampliada (2026-12-18)
 - O dono instalou a versão 1 pela Play (Play Protect ok) e entrou na conta. Prints mostraram: ícone genérico do Android, "YOUR LIFE. IN SYNC.", "SEU DIA COMECA AQUI", rodapé interno "MOBILE AURORA V2" e "v1.0.0 · local · PROD".
 - PR #206 (rebaseada): ícone da MIKA (icon + adaptive), frase nova nas telas do app, cedilha, rodapé só com a versão na build da loja, permissões extras bloqueadas, versionCode 2. CI verde (inclui expo-validation). NÃO juntada.
+
+## 147. PR #206 juntada e build da versão 2 no EAS (2026-12-18)
+- Autorizado ("sim"). #206 juntada (cd938fe). Run 50190238307 refeito (tentativa 3, faz checkout do base) com sucesso; build EAS 3ba467bc-25cc-4487-8799-9573fee2472a (production, app-bundle, versionCode 2).
