@@ -107,7 +107,7 @@ function AppContent() {
       <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <MyryraLogo />
-        <Text style={styles.subtitle}>Your life. In sync.</Text>
+        <Text style={styles.subtitle}>Seu sonho, com data marcada.</Text>
         {view === "mfa"
           ? <MfaChallenge onVerified={() => void handleMfaVerified()} />
           : <ActivityIndicator style={{ marginTop: 36 }} color="#B98AFF" />}

@@ -33,3 +33,16 @@ test("Play build: versionCode sobe e permissões que o app não usa ficam fora d
   assert.equal(audio[1].enableBackgroundPlayback, false);
   assert.equal(audio[1].recordAudioAndroid, true);
 });
+
+test("app Android: ícone próprio e frase nova, sem rótulos internos na tela", () => {
+  const app = JSON.parse(read("apps/mobile/app.json")).expo;
+  assert.equal(app.icon, "./assets/icon.png");
+  assert.ok(fs.existsSync("apps/mobile/assets/icon.png") && fs.existsSync("apps/mobile/assets/adaptive-icon.png"));
+  assert.equal(app.android.adaptiveIcon.foregroundImage, "./assets/adaptive-icon.png");
+  for (const f of ["apps/mobile/App.tsx", "apps/mobile/src/components/LoginExperience.tsx", "apps/mobile/src/components/MobileHome.tsx"]) {
+    const s = read(f);
+    assert.doesNotMatch(s, /YOUR LIFE|Your life\. In sync|AURORA V2|COMECA/, f);
+  }
+  assert.match(read("apps/mobile/src/components/LoginExperience.tsx"), /com data marcada/);
+  assert.match(read("apps/mobile/src/lib/build-info.ts"), /return `v\$\{version\}`;/);
+});
