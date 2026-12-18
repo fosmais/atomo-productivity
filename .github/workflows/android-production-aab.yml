@@ -5,6 +5,8 @@ name: MYRYRA Android production AAB (Google Play)
 # downloaded from expo.dev and uploaded to Play Console by the owner.
 on:
   workflow_dispatch:
+  push:
+    branches: [release/android-aab]
 
 permissions:
   contents: read
