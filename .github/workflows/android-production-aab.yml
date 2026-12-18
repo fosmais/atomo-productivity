@@ -1,0 +1,47 @@
+name: MYRYRA Android production AAB (Google Play)
+
+# Manual: GitHub → Actions → this workflow → Run workflow. Builds the signed Android App Bundle on EAS
+# with the PUBLIC production values in apps/mobile/eas.json (no secrets in the app). The .aab is
+# downloaded from expo.dev and uploaded to Play Console by the owner.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/mika-professora-hml-20261203
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require Expo token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: test -n "$EXPO_TOKEN" || { echo "::error::EXPO_TOKEN ausente"; exit 1; }
+      - name: Guard production profile (public values only, production project)
+        run: |
+          node -e '
+            const p=require("./eas.json").build.production; const e=p.env||{};
+            if (p.android.buildType!=="app-bundle") throw new Error("production must be app-bundle");
+            if (e.EXPO_PUBLIC_SUPABASE_URL!=="https://qothgddrvrpeqsprslqk.supabase.co") throw new Error("wrong Supabase project");
+            if (e.EXPO_PUBLIC_MYRYRA_API_URL!=="https://www.myryra.com") throw new Error("wrong API");
+            if (!/^sb_publishable_/.test(e.EXPO_PUBLIC_SUPABASE_ANON_KEY||"")) throw new Error("only a publishable key is allowed");
+            for (const [k,v] of Object.entries(e)) if (/secret|service_role|sb_secret_/i.test(k+String(v))) throw new Error("secret in app env: "+k);'
+      - run: npm install --no-audit --no-fund
+      - run: npx expo install --check
+      - run: npm run typecheck
+      - run: npm install --global eas-cli
+      - name: Request production Android App Bundle
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_GIT_SHA: ${{ github.sha }}
+        run: eas build --platform android --profile production --non-interactive --no-wait

@@ -3,12 +3,13 @@
     "name": "MYRYRA",
     "slug": "myryra",
     "scheme": "myryra",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.myryra.app",
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "versionCode": 1
     },
     "ios": {
       "supportsTablet": true
@@ -17,7 +18,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Permita que a MYKA use o microfone para gravar suas mensagens de voz.",
+          "microphonePermission": "Permita que a MIKA use o microfone para gravar suas mensagens de voz.",
           "recordAudioAndroid": true
         }
       ],
