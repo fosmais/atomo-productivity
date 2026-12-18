@@ -9,10 +9,12 @@ test("Você: one clear next step, the rest folded into 'Mais da MIKA'", () => {
   assert.match(top, /Seu próximo passo/);
   assert.match(top, /Qual é o seu sonho\?/);
   assert.match(top, /<Shelf title="Para hoje"/);
+  // the round shortcuts carousel stays on the first screen, right after the next step
+  assert.ok(top.indexOf("<ShortcutRow") > top.indexOf("Seu próximo passo") && top.indexOf("<ShortcutRow") < top.indexOf('<Shelf title="Para hoje"'));
   assert.match(home, /today\?\.nextMissions\[0\]/);
   assert.match(home, /nextMissions\.slice\(1\)/); // the focus mission is not repeated in the shelf
   const more = home.slice(home.indexOf('<details id="mais"'));
-  for (const s of ["<ShortcutRow", "<DreamPiggy", "<TelegramConnect", 'id="avisos"', "{more}"]) assert.ok(more.includes(s), s);
+  for (const s of ["<DreamPiggy", "<TelegramConnect", 'id="avisos"', "{more}"]) assert.ok(more.includes(s), s);
   assert.match(home, /closest\("details"\)/); // #avisos / #cofrinho links open the folded area
 });
 
