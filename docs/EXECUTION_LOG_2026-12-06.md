@@ -247,3 +247,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 158. Cartão de avisos — PR #213 (2026-12-18)
 - Prints do dono ("Mais da MIKA" em outra conta): o cartão de avisos tinha um espaço vazio no topo e nenhum título.
 - PR #213: título "Avisos da MIKA" com uma linha de explicação; sem a margem extra do PushToggle compacto. CI verde. NÃO publicado.
+
+## 159. Publicação #213 (2026-12-18)
+- Autorizado: "Subir". #213 juntada (a73f5e8). Produção: dpl_4M1k2fh1it1MqXXN5RTXnU3FKonc READY e promovido. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_AwgxTGnozy5Errv2M3Hnqv3Kvz8W.
