@@ -13,9 +13,10 @@ test("Planeja, Ensina and Resolve show one section at a time, like Organiza", ()
   assert.ok(read("src/components/planet-tabs.tsx").includes("anchors"));
   assert.ok(read("src/app/journey/page.tsx").includes('<PlanetTabs label="Seções do Planeja"'));
   assert.ok(read("src/app/mika-professora/page.tsx").includes('<PlanetTabs label="Seções do Ensina" tabs={tabs} mobileOnly>'));
-  // Resolve went further: a single "Peça à MIKA" and everything else folded under "Mais ferramentas".
+  // Resolve: a single "Peça à MIKA" and a row of tool buttons right below it (nothing hidden in folds).
   const hub = read("src/app/resolve/resolve-hub.tsx");
-  assert.ok(hub.indexOf("<AskMika") < hub.indexOf("🧰 Mais ferramentas"));
+  assert.ok(hub.indexOf("<AskMika") < hub.indexOf('aria-label={tx("Ferramentas do Resolve")}'));
+  assert.ok(!hub.includes("Mais ferramentas"));
   assert.ok(!hub.includes("PlanetTabs"));
 });
 

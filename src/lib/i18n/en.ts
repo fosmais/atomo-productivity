@@ -1266,4 +1266,10 @@ export const EN: Record<string, string> = {
   "Até a sua data: {now} h começando hoje, {later} h se começar daqui a 1 mês.": "By your date: {now} h starting today, {later} h if you start in 1 month.",
   "Conta simples com o ritmo que você escolheu. A primeira missão cabe em poucos minutos.": "Simple math with the pace you chose. The first mission fits in a few minutes.",
   "Começar hoje": "Start today",
+  "Ferramentas do Resolve": "Resolve tools",
+  "✈️ Viagem": "✈️ Trip",
+  "🤔 Decidir": "🤔 Decide",
+  "🎫 Passagem": "🎫 Airfare",
+  "🏨 Hotel": "🏨 Hotel",
+  "🚗 Ir a um lugar": "🚗 Go somewhere",
 };
