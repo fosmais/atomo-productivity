@@ -13,7 +13,7 @@ import CaptureBar from "@/components/capture-bar";
 import TelegramCta from "@/components/telegram-cta";
 import ThemePicker from "@/components/theme-picker";
 
-async function HomeContent() {
+async function HomeContent({ quickCapture }: { quickCapture: boolean }) {
   await connection();
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
@@ -29,19 +29,28 @@ async function HomeContent() {
       <ReferralClaimer />
       <div className={PAGE_WIDTH}>
         <div className="flex justify-end lg:hidden"><LanguageSwitch /></div>
-        <div className="mt-2 lg:mt-4"><CaptureBar /></div>
-        <TelegramCta />
-        <HomeShelves firstName={firstName} hasJourneys={(count ?? 0) > 0} />
-        <details className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-slate-200">🎨 <T>{"Cores do app"}</T></summary>
-          <div className="mt-3"><ThemePicker compact /></div>
-        </details>
+        {quickCapture && <div className="mt-2 lg:mt-4"><CaptureBar /></div>}
+        <div className="mt-2 lg:mt-4">
+          <HomeShelves firstName={firstName} hasJourneys={(count ?? 0) > 0} more={<>
+            {!quickCapture && <section aria-label="Anotar"><CaptureBar /></section>}
+            <TelegramCta />
+            <section aria-label="Cores do app" className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="text-sm font-semibold text-slate-200">🎨 <T>{"Cores do app"}</T></p>
+              <div className="mt-3"><ThemePicker compact /></div>
+            </section>
+          </>} />
+        </div>
       </div>
       <MikaHelpDesk page="Você (início)" />
     </main>
   );
 }
 
-export default function HojePage() {
-  return <Suspense fallback={<main className="min-h-dvh bg-[#070b1a]" />}><HomeContent /></Suspense>;
+async function HojeWithParams({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  return <HomeContent quickCapture={params.anotar === "1"} />;
+}
+
+export default function HojePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  return <Suspense fallback={<main className="min-h-dvh bg-[#070b1a]" />}><HojeWithParams searchParams={searchParams} /></Suspense>;
 }

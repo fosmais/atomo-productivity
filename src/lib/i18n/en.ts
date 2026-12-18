@@ -1251,4 +1251,10 @@ export const EN: Record<string, string> = {
   "🌎 Internacional · US$": "🌎 International · US$",
   "equivale a {price}/mês": "equals {price}/month",
   "🔒 Pagamento internacional pela Paddle (cartão, PayPal, Apple Pay ou Google Pay). Impostos do seu país podem ser somados no checkout. A Paddle é a revendedora oficial e emite o recibo.": "🔒 International payment by Paddle (card, PayPal, Apple Pay or Google Pay). Local taxes may be added at checkout. Paddle is the authorized reseller and issues your receipt.",
+  "Seu próximo passo": "Your next step",
+  "Tudo em dia por aqui ✨": "All caught up here ✨",
+  "Nenhuma missão pendente agora. Quer começar um novo sonho?": "No missions pending right now. Want to start a new dream?",
+  "Novo sonho": "New dream",
+  "Mais da MIKA": "More from MIKA",
+  "atalhos, agenda, cofrinho, avisos": "shortcuts, calendar, piggy bank, reminders",
 };
