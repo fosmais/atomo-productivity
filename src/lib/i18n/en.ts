@@ -1256,7 +1256,7 @@ export const EN: Record<string, string> = {
   "Nenhuma missão pendente agora. Quer começar um novo sonho?": "No missions pending right now. Want to start a new dream?",
   "Novo sonho": "New dream",
   "Mais da MIKA": "More from MIKA",
-  "atalhos, agenda, cofrinho, avisos": "shortcuts, calendar, piggy bank, reminders",
+  "agenda, cofrinho, avisos": "calendar, piggy bank, reminders",
   "O custo de não começar": "The cost of not starting",
   "1 vez por mês": "once a month",
   "{n}x por semana": "{n}x a week",

@@ -132,6 +132,8 @@ export default function HomeShelves({ firstName, hasJourneys, more }: { firstNam
         </section>
       ))}
 
+      <ShortcutRow items={SHORTCUTS} />
+
       {hasJourneys && steps && !steps.dismissed && !(steps.mission && steps.push) && (() => {
         const items = [
           { done: hasJourneys, label: "Conte seu sonho para a MIKA", href: "/journey#journey-create", cta: "Começar" },
@@ -198,12 +200,10 @@ export default function HomeShelves({ firstName, hasJourneys, more }: { firstNam
 
       <details id="mais" className="group rounded-2xl border border-white/10 bg-white/[0.03] p-3">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-100">
-          <span><T>{"Mais da MIKA"}</T> <span className="font-normal text-slate-400">· <T>{"atalhos, agenda, cofrinho, avisos"}</T></span></span>
+          <span><T>{"Mais da MIKA"}</T> <span className="font-normal text-slate-400">· <T>{"agenda, cofrinho, avisos"}</T></span></span>
           <span aria-hidden="true" className="text-slate-400 transition group-open:rotate-180">⌄</span>
         </summary>
         <div className="mt-4 space-y-6">
-      <ShortcutRow items={SHORTCUTS} />
-
       {hasJourneys && <BestTimeCard />}
 
       {day && day.prepare.length > 0 && (
