@@ -2,7 +2,7 @@ import "server-only";
 import OpenAI from "openai";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { EDUCATIONAL_MISSION } from "@/lib/journey/mission-assessment";
-import { LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, type ChannelName } from "@/lib/whatsapp/brain";
+import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, type ChannelName } from "@/lib/whatsapp/brain";
 
 /**
  * MIKA in a chat app (WhatsApp, Telegram): one brain, one set of rules.
@@ -84,6 +84,7 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
       : "🔕 Lembretes pausados aqui. Para voltar, escreva: ativar lembretes");
     return;
   }
+  if (quick?.kind === "ask_event") { await sendText(m.from, echo + ASK_EVENT); return; }
   if (quick?.kind === "today") { await sendText(m.from, echo + await todaySummary(admin, ownerId)); return; }
   if (quick?.kind === "task") { await sendText(m.from, echo + await createTask(admin, ownerId, quick.title, ch.name)); return; }
   if (PROOF.test(text)) { await sendText(m.from, echo + await missionProof(admin, ownerId, text, null)); return; }
@@ -138,6 +139,7 @@ const UNDERSTAND = {
 const RULES = [
   "Você é a MIKA, assistente da MYRYRA, num chat de mensagens, em português do Brasil, calorosa e breve (até 2 frases em reply, exceto em 'content').",
   "route 'event': compromisso com dia E horário (consulta, reunião, festa, aula marcada). 'task': algo que a PESSOA precisa lembrar de fazer (anotar, lembrar, pagar, comprar), com ou sem data, sem horário marcado. 'content': a pessoa pede para VOCÊ criar ou escrever algo agora (treino, receita, cardápio, lista de compras, roteiro do dia, mensagem, ideias, resumo): NÃO é tarefa; escreva o conteúdo completo em reply, pronto para usar, em tópicos curtos, até 1200 caracteres, adaptado ao pedido; se for exercício, inclua aquecimento e uma frase curta de segurança (respeitar limites, parar se sentir dor). 'concierge': sair, comer, hotel, viagem. 'lesson': aprender algo. 'journey': sonho/meta longa. 'none': o resto.",
+  "Se a pessoa pede para marcar, agendar ou abrir um compromisso sem dizer o que é, o dia ou o horário, use route 'event' com date/time null (nunca 'task'); o title é o nome do compromisso (ex.: 'Dentista'), não o pedido.",
   "date AAAA-MM-DD (resolva 'amanhã', 'quinta' etc. a partir de hoje), time HH:MM 24h, ou null. title curto e claro. location só se dita. route_text: o pedido resumido para abrir no app.",
   "Nunca diga que reservou, pagou ou marcou com terceiros. Não peça senha, documento ou cartão. Sem conselho médico, jurídico ou financeiro.",
 ].join("\n");
@@ -146,7 +148,13 @@ type Understood = { route: string; reply: string; title: string; date: string | 
 
 async function act(ch: Channel, admin: Admin, ownerId: string, u: Understood, original: string) {
   if (u.route === "event" && u.title && u.date && u.time) return createEvent(ch, admin, ownerId, u.title, u.date, u.time, u.location);
-  if (u.route === "event" || u.route === "task") return createTask(admin, ownerId, u.date ? `${u.title || original} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}` : (u.title || original), ch.name);
+  // A compromisso without day or time is not a task: ask for what is missing instead of noting the request itself.
+  if (u.route === "event") {
+    const what = (u.title || "").trim();
+    if (!what || !u.date) return ASK_EVENT;
+    return `🕒 Que horas é *${what.slice(0, 80)}* no dia ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}? Responda tudo junto, por exemplo: *${what.slice(0, 40)} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)} às 15h*.`;
+  }
+  if (u.route === "task") return createTask(admin, ownerId, u.date ? `${u.title || original} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}` : (u.title || original), ch.name);
   if (u.route === "content" && u.reply.trim()) {
     const tip = /treino|exerc|corr|academia|muscula|caminhad/i.test(original) ? `\n\n🎯 Quer transformar isso numa rotina com missões semanais? ${linkFor("journey", u.route_text || original)}` : "";
     return `${u.reply.slice(0, 3200)}${tip}\n\nSe quiser guardar, responda: anotar ${(u.title || "isso").slice(0, 60)}`;
