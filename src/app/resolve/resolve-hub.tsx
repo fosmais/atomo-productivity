@@ -37,14 +37,29 @@ export default function ResolveHub() {
       setTastes(t);
       if (t.city) { setFoodCity(c => c || t.city!); setCity(c => c || t.city!); }
     }).catch(() => undefined);
-    return () => { alive = false; };
+    // Shortcuts (Viagem, Decidir, Passagem) point at a tool by #id: open the folded section it lives in, scroll and focus.
+    let tries = 0;
+    const openHash = () => {
+      const id = window.location.hash.slice(1);
+      const el = id ? document.getElementById(id) : null;
+      // Some tools render after their data loads (e.g. the price watch): try again for a few seconds.
+      if (!el) { if (id && tries++ < 12) t = window.setTimeout(openHash, 300); return; }
+      for (let d = el.closest("details"); d; d = d.parentElement?.closest("details") ?? null) d.open = true;
+      el.scrollIntoView({ block: "start", behavior: "smooth" });
+      const field = el.closest("section")?.querySelector<HTMLTextAreaElement | HTMLInputElement>("textarea, input:not([type=hidden])");
+      field?.focus({ preventScroll: true });
+    };
+    let t = window.setTimeout(openHash, 150);
+    const onHash = () => { tries = 0; openHash(); };
+    window.addEventListener("hashchange", onHash);
+    return () => { alive = false; window.clearTimeout(t); window.removeEventListener("hashchange", onHash); };
   }, []);
   const datesOk = !checkIn || !checkOut || checkOut > checkIn;
   const booking = `https://www.booking.com/searchresults.pt-br.html?ss=${enc(city)}${checkIn ? `&checkin=${checkIn}` : ""}${checkOut ? `&checkout=${checkOut}` : ""}&group_adults=${guests}`;
   const restaurants = `https://www.google.com/maps/search/?api=1&query=${enc(`${food || "restaurantes"} em ${foodCity}`)}`;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="space-y-4">
       {/* One thing on screen: ask the MIKA. Everything else is folded below. */}
       <AskMika key={ask} initial={ask} />
       <details className="group/more rounded-2xl border border-white/10 bg-white/[0.03]">

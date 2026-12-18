@@ -25,7 +25,7 @@ export default function InvitePanel() {
     try { await navigator.clipboard.writeText(link); setCopied(true); } catch { setCopied(false); }
   }
   return (
-    <div className="space-y-4">
+    <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr] lg:items-stretch">
       <div className="rounded-2xl border border-violet-400/30 bg-violet-500/10 p-4">
         <p className="text-xs uppercase tracking-[.2em] text-violet-200">Seu link de convite</p>
         <p className="mt-2 break-all font-mono text-sm">{link}</p>
@@ -34,7 +34,7 @@ export default function InvitePanel() {
           <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl border border-emerald-400/50 px-4 text-sm font-semibold text-emerald-100 hover:bg-emerald-500/10">Enviar no WhatsApp</a>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 text-center">
+      <div className="grid grid-cols-3 gap-2 text-center lg:content-center">
         {[["Convidados", data.invited], ["Assinaram", data.qualified], ["Meses Pro ganhos", data.rewarded]].map(([label, n]) => (
           <div key={String(label)} className="rounded-xl bg-white/[0.05] p-3"><strong className="block text-2xl">{n}</strong><span className="text-xs text-slate-300">{label}</span></div>
         ))}

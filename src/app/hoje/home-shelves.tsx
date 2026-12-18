@@ -31,7 +31,7 @@ const get = <R,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.o
 const SHORTCUTS: Shortcut[] = [
   { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
   { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" },
-  { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Viagem", href: "/resolve#ask-mika-title", icon: "✈️" }, { label: "Cofrinho", href: "#cofrinho", icon: "🐷" }, { label: "Decidir", href: "/resolve#decide-title", icon: "🤔" }, { label: "Passagem", href: "/resolve#preco-title", icon: "🎫" },
+  { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Viagem", href: "/resolve?q=Planejar%20uma%20viagem%20para%20#ask-mika-title", icon: "✈️" }, { label: "Cofrinho", href: "#cofrinho", icon: "🐷" }, { label: "Decidir", href: "/resolve#decide-title", icon: "🤔" }, { label: "Passagem", href: "/resolve#preco-title", icon: "🎫" },
   { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "Ideias", href: "/ideias", icon: "💡" }, { label: "Meus gostos", href: "/meus-gostos", icon: "💜" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
   { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" }, { label: "Planos", href: "/planos", icon: "💎" },
   { label: "No celular", href: "/dashboard#calendar-feed", icon: "📲" }, { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" },

@@ -74,11 +74,11 @@ export default function MyTastesPage() {
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <Link href="/resolve" className="text-sm text-violet-300">← Voltar ao Resolve</Link>
         <PlanetHeader planet="resolve" title="💜 Meus gostos" subtitle="Conte o que você curte. A MIKA usa isso para sugerir transporte, restaurantes, hotéis e programas do seu jeito. Você edita ou apaga quando quiser." />
-        <div className="max-w-3xl space-y-5">
+        <div className="space-y-5">
         {state === "loading" && <p className="text-sm text-slate-400">Carregando...</p>}
         {state === "auth" && <p className="rounded-xl border border-amber-300/40 bg-amber-400/10 p-4 text-sm">Entre na sua conta para salvar seus gostos. <Link href="/login" className="underline">Entrar</Link></p>}
         {state === "error" && <p role="alert" className="rounded-xl border border-rose-400/40 p-4 text-sm text-rose-200">Não foi possível carregar agora. Tente de novo em instantes.</p>}
-        {state === "ready" && <form onSubmit={e => { e.preventDefault(); void save(); }} className="space-y-5">
+        {state === "ready" && <form onSubmit={e => { e.preventDefault(); void save(); }} className="grid gap-5 lg:grid-cols-2 lg:items-start">
           <section className="space-y-3 rounded-2xl border border-white/10 bg-white/5 p-5">
             <h2 className="font-semibold">Do que você gosta?</h2>
             <input value={likesText} onChange={e => setLikesText(e.target.value)} placeholder="Ex.: comida japonesa, café, lugares tranquilos" className={input} aria-label="Do que você gosta (separe por vírgulas)" />
@@ -121,8 +121,8 @@ export default function MyTastesPage() {
             <input value={fav.address ?? ""} onChange={e => setFav({ ...fav, address: e.target.value })} placeholder="Endereço ou cidade (opcional)" className={input} aria-label="Endereço do favorito" />
             <button type="button" onClick={addFavorite} disabled={!fav.name.trim()} className="rounded-lg border border-violet-400/50 px-3 py-2 text-sm text-violet-100 disabled:opacity-40">+ Adicionar favorito</button>
           </section>
-          <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-violet-600 font-semibold disabled:opacity-50">{busy ? "Salvando..." : "Salvar meus gostos"}</button>
-          {message && <p role="status" className="text-center text-sm text-violet-100">{message}</p>}
+          <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-violet-600 font-semibold disabled:opacity-50 lg:col-span-2">{busy ? "Salvando..." : "Salvar meus gostos"}</button>
+          {message && <p role="status" className="text-center text-sm text-violet-100 lg:col-span-2">{message}</p>}
           {justSaved && (() => {
             const like = t.likes?.[0];
             const ideas = [
@@ -131,7 +131,7 @@ export default function MyTastesPage() {
               "Organizar um jantar no sábado com amigos",
             ].filter((x): x is string => Boolean(x)).slice(0, 3);
             return (
-              <section aria-label="O que a MIKA faz com seus gostos" className="rounded-2xl border border-violet-400/40 bg-violet-950/40 p-5">
+              <section aria-label="O que a MIKA faz com seus gostos" className="lg:col-span-2 rounded-2xl border border-violet-400/40 bg-violet-950/40 p-5">
                 <h2 className="font-semibold">✦ Veja a MIKA usando seus gostos agora</h2>
                 <p className="mt-1 text-sm text-slate-300">Toque em um pedido e a MIKA prepara o plano com restaurantes, Uber, mensagem e agenda do seu jeito.</p>
                 <div className="mt-3 flex flex-col gap-2">
@@ -145,7 +145,7 @@ export default function MyTastesPage() {
               </section>
             );
           })()}
-          <button type="button" onClick={() => void wipe()} className="block w-full text-center text-xs text-rose-200 underline">Apagar tudo</button>
+          <button type="button" onClick={() => void wipe()} className="block w-full text-center text-xs text-rose-200 underline lg:col-span-2">Apagar tudo</button>
         </form>}
         </div>
       </div>
