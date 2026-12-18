@@ -206,3 +206,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 148. Atalhos e layout no computador — PR #208 (2026-12-18)
 - Relatado pelo dono: os atalhos Passagem, Decidir e Viagem abriam só o topo do Resolve; layout do Resolve e do Convidar errado no computador.
 - PR #208: os atalhos abrem a ferramenta (o hash abre "Mais ferramentas", rola até ela e foca o campo; Viagem já vem com o pedido preenchido). Resolve, Convidar e Meus gostos usam a largura da página. CI verde. Prévia: atomo-productivity-4ljdy8onz-fosmais.vercel.app. NÃO publicado.
+
+## 149. Publicação #208 (2026-12-18)
+- Autorizado: "subir o 208". #208 juntada (27908f7). Produção: dpl_HphXwVhX9qARbJ3hg2jjtdnemhwP READY e promovido. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_36Jj3JF3cUy82qRujAUUQkAdX2YS.
