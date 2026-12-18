@@ -1257,4 +1257,13 @@ export const EN: Record<string, string> = {
   "Novo sonho": "New dream",
   "Mais da MIKA": "More from MIKA",
   "atalhos, agenda, cofrinho, avisos": "shortcuts, calendar, piggy bank, reminders",
+  "O custo de não começar": "The cost of not starting",
+  "1 vez por mês": "once a month",
+  "{n}x por semana": "{n}x a week",
+  "{n} min": "{n} min",
+  "Começando hoje, em 1 ano são {h} horas dedicadas ao seu sonho.": "Starting today, in 1 year that’s {h} hours devoted to your dream.",
+  "Se deixar para daqui a 6 meses, serão só {h} horas.": "If you wait 6 months, it’ll be only {h} hours.",
+  "Até a sua data: {now} h começando hoje, {later} h se começar daqui a 1 mês.": "By your date: {now} h starting today, {later} h if you start in 1 month.",
+  "Conta simples com o ritmo que você escolheu. A primeira missão cabe em poucos minutos.": "Simple math with the pace you chose. The first mission fits in a few minutes.",
+  "Começar hoje": "Start today",
 };
