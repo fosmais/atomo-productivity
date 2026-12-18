@@ -153,3 +153,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 136. AAB de produção enviado ao EAS (2026-12-17)
 - O dono cadastrou EXPO_TOKEN no GitHub. Run 50190238307 (tentativa 2) passou em todas as verificações (token, perfil só com valores públicos, typecheck) e pediu o build ao EAS.
 - Build EAS 08e52ff2-1fa5-4143-950b-a0d8abcdc7de (conta myryras-team, perfil production, app-bundle, keystore padrão do projeto).
+
+## 137. Roteiro 1/7 — Home simples (tela Você) — PR #203 (2026-12-17)
+- Roteiro de 7 entregas salvo no projeto (claude/roadmap-entregas.md). Forma de entrega: uma por vez.
+- PR #203 (feat/home-simples): saudação e Peça à MIKA no topo; um bloco de foco (sonho / próximo passo / tudo em dia); "Para hoje" aberto; o resto em "Mais da MIKA". O atalho ?anotar=1 mantém o campo de anotar no topo.
+- CI verde (quality, e2e, myka-regression). Prévia: atomo-productivity-km26f1kb6-fosmais.vercel.app. NÃO publicado.
+- O app Android (.aab) é nativo (Expo) e não muda com essa PR. As capturas da loja vieram do app web, e o app nativo não tem todas essas telas.
