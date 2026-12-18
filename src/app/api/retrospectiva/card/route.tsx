@@ -33,7 +33,7 @@ export async function GET(request: Request) {
           ))}
         </div>
         {r.bestMonth && <div style={{ marginTop: 60, fontSize: 40, color: "#ddd6fe" }}>{`Melhor mês: ${r.bestMonth.label}`}</div>}
-        <div style={{ marginTop: "auto", fontSize: 36, color: "#a78bfa" }}>Metas que viram agenda. Progresso que se prova. · myryra.com</div>
+        <div style={{ marginTop: "auto", fontSize: 36, color: "#a78bfa" }}>Seu sonho, com data marcada. · myryra.com</div>
       </div>
     ),
     { width: 1080, height: 1920, headers: { "Cache-Control": "private, no-store" } },

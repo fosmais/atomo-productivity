@@ -23,7 +23,7 @@ export default function MykaLoginScene() {
         className="relative h-auto w-[96px] rounded-full bg-violet-500/10 ring-1 ring-violet-400/30"
       />}<span className="text-left"><span className="block text-lg font-extrabold tracking-[.3em] text-white">MYRYRA</span><span className="block text-sm text-violet-200">com a MIKA, sua parceira de metas</span></span></div>
       
-      <h2 className="relative mt-10 text-left text-[clamp(2.2rem,3.4vw,3rem)] font-bold leading-tight tracking-tight text-white">Metas que viram agenda. <span className="text-violet-300">Progresso que se prova.</span></h2>
+      <h2 className="relative mt-10 text-left text-[clamp(2.2rem,3.4vw,3rem)] font-bold leading-tight tracking-tight text-white">Seu sonho, <span className="text-violet-300">com data marcada.</span></h2>
       <ul className="relative mt-8 w-full space-y-4 text-[15px] text-slate-200">
         {[
           ["🎯", "Diga sua meta", "a MIKA monta a jornada com missões."],
