@@ -169,3 +169,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado: "seguir com publicação 203 e 204". #203 juntada (9ee0ea4). #204 rebaseada (conflito só de en.ts, união sem chaves duplicadas), CI verde, juntada (e6a557e).
 - Produção: dpl_wByszvipVWkjSb9Ba1PvQxWSbdBz criado, READY e promovido. www.myryra.com/hoje serve o novo deploy (redireciona para /login sem sessão, como esperado). Erros de runtime: nenhum.
 - Anterior para rollback: dpl_3opwb1dhdeUynjKoM1oorvpmXEQS.
+
+## 140. Carrossel de atalhos de volta à primeira tela — PR #205 (2026-12-18)
+- O dono notou que o carrossel de atalhos (Planeja, Ensina, Agenda, Tarefas, Resolve, Viagem) tinha ido para "Mais da MIKA" na #203.
+- PR #205: o carrossel volta logo abaixo de "Seu próximo passo"; o teste garante a posição. CI verde. NÃO publicado.
