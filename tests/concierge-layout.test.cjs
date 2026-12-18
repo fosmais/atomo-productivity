@@ -10,7 +10,7 @@ test("concierge result: carousel of places, choose → one decision panel, manua
   assert.match(ui, /Convidar/);
   assert.doesNotMatch(ui, /plan\.steps\.map/);           // filler steps no longer shown
   const hub = read("src/app/resolve/resolve-hub.tsx");
-  assert.match(hub, /<details/);
-  assert.match(hub, /Prefere fazer você mesmo/);
+  // do-it-yourself tools are one tap away (no folded "Prefere fazer você mesmo?" anymore)
+  for (const t of ['"comer"', '"hotel"', '"ir"']) assert.ok(hub.includes(`tool === ${t}`), t);
   assert.match(read("src/lib/concierge/places.ts"), /places\.location/);
 });
