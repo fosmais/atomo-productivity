@@ -1278,4 +1278,6 @@ export const EN: Record<string, string> = {
   "Instalar": "Install",
   "No Safari, toque em Compartilhar (o quadrado com a seta) e depois em \"Adicionar à Tela de Início\".": "In Safari, tap Share (the square with the arrow) and then \"Add to Home Screen\".",
   "No Chrome, toque no menu ⋮ (canto de cima) e depois em \"Instalar app\" ou \"Adicionar à tela inicial\".": "In Chrome, tap the ⋮ menu (top corner) and then \"Install app\" or \"Add to Home screen\".",
+  "Avisos da MIKA": "MIKA's reminders",
+  "Agenda do dia, hora de sair e lembretes das missões, mesmo com o app fechado.": "Today's calendar, time to leave and mission reminders, even with the app closed.",
 };
