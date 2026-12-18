@@ -255,3 +255,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 160. Hora da chuva — PR #214 (2026-12-18)
 - Print do dono às 18h49 mostrava "Chuva provável por volta das 12h": weatherAdvice olhava 7h–22h inteiro, inclusive horas passadas.
 - PR #214: considera só da hora atual (SP) até 22h; avisa "agora" quando a chuva é na hora atual; a partir das 20h usa a previsão de amanhã. Testes novos. CI verde. NÃO publicado.
+
+## 161. Publicação #214 (2026-12-18)
+- Autorizado: "Publicar". #214 juntada (144ef24). Produção: dpl_DUkNp1qMjPV4QPwhg1BT3uiQ3ubH READY e promovido. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_4M1k2fh1it1MqXXN5RTXnU3FKonc.
