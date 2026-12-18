@@ -159,3 +159,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - PR #203 (feat/home-simples): saudação e Peça à MIKA no topo; um bloco de foco (sonho / próximo passo / tudo em dia); "Para hoje" aberto; o resto em "Mais da MIKA". O atalho ?anotar=1 mantém o campo de anotar no topo.
 - CI verde (quality, e2e, myka-regression). Prévia: atomo-productivity-km26f1kb6-fosmais.vercel.app. NÃO publicado.
 - O app Android (.aab) é nativo (Expo) e não muda com essa PR. As capturas da loja vieram do app web, e o app nativo não tem todas essas telas.
+
+## 138. Roteiro 2/7 (parte 1) — Time Machine — PR #204 (2026-12-17)
+- O dono aprovou incorporar ao roteiro a Time Machine (entrega 2), Life Cost e Life Balance (6), o Simulador de Futuros (7) e o Together (depois). Documento do roteiro atualizado no projeto.
+- PR #204 (feat/time-machine): card "O custo de não começar" na prévia do plano, com horas em 1 ano começando hoje e começando em 6 meses, mais as horas até a data-alvo. Botão "Começar hoje". Cálculo puro, sem IA.
+- CI verde. Prévia: atomo-productivity-pg2m5p252-fosmais.vercel.app. NÃO publicado.
