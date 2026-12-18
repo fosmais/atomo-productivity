@@ -72,7 +72,7 @@ export default function PushToggle({ compact = false }: { compact?: boolean }) {
   if (state === "loading" || state === "unconfigured") return null;
   const btn = "min-h-10 rounded-lg border px-3 text-xs font-semibold disabled:opacity-50";
   return (
-    <div className={compact ? "mt-3" : "mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3"}>
+    <div className={compact ? "" : "mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3"}>
       {state === "off" && <button type="button" disabled={busy} onClick={() => void enable()} className={`${btn} border-sky-300/50 text-sky-100 hover:bg-sky-400/10`}>🔔 Ativar avisos no celular</button>}
       {state === "on" && <div className="flex flex-wrap items-center gap-2 text-xs"><span className="text-emerald-200">🔔 Avisos ativos neste aparelho, mesmo com o app fechado.</span><button type="button" disabled={busy} onClick={() => void test()} className={`${btn} border-white/20 text-slate-100`}>Enviar teste</button><button type="button" disabled={busy} onClick={() => void disable()} className="text-xs text-slate-400 underline">Desativar</button></div>}
       {state === "denied" && <p className="text-xs text-amber-200">Os avisos estão bloqueados neste navegador. Libere em Configurações do site → Notificações e recarregue.</p>}

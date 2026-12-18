@@ -248,9 +248,13 @@ export default function HomeShelves({ firstName, hasJourneys, more }: { firstNam
       <WhatsAppConnect />
       <TelegramConnect />
 
-      <section id="avisos" aria-label="Avisos" className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <section id="avisos" aria-labelledby="avisos-title" className="scroll-mt-24 space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <div>
+          <h3 id="avisos-title" className="font-semibold">🔔 <T>{"Avisos da MIKA"}</T></h3>
+          <p className="mt-1 text-sm text-slate-300"><T>{"Agenda do dia, hora de sair e lembretes das missões, mesmo com o app fechado."}</T></p>
+        </div>
         <PushToggle compact />
-        {day && (!day.hasCity || !day.hasTravel) && <p className="mt-2 text-xs text-slate-400">{!day.hasCity ? t("Diga sua cidade para ver o tempo do dia.") + " " : ""}{!day.hasTravel ? t("Informe quanto tempo costuma levar para a hora de sair ficar mais precisa.") + " " : ""}<Link href="/meus-gostos" className="text-sky-200 underline"><T>{"Ajustar em Meus gostos"}</T></Link></p>}
+        {day && (!day.hasCity || !day.hasTravel) && <p className="text-xs text-slate-400">{!day.hasCity ? t("Diga sua cidade para ver o tempo do dia.") + " " : ""}{!day.hasTravel ? t("Informe quanto tempo costuma levar para a hora de sair ficar mais precisa.") + " " : ""}<Link href="/meus-gostos" className="text-sky-200 underline"><T>{"Ajustar em Meus gostos"}</T></Link></p>}
       </section>
       {more}
         </div>
