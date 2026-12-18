@@ -226,3 +226,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 153. Publicação #210 (2026-12-18)
 - Autorizado: "Subir". #210 juntada (416e455). Produção: dpl_DwXeWzBM4DaDRrukUxQfAo1b9dEt READY e promovido. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_EEU9Y48w26CUXzQ6bzHkb3NtiZWD.
+
+## 154. Vídeo de divulgação, iPhone e PR #211 (2026-12-18)
+- Reels 1080x1920 de 57 s (legendas, sem voz: não há TTS e a instalação de pacotes está bloqueada) e post 1080x1350 entregues no chat, com roteiro cronometrado e legenda.
+- Explicado o caminho para iPhone: PWA hoje; App Store/TestFlight exigem conta Apple Developer; lojas alternativas no Brasil precisam de autorização da Apple.
+- PR #211: "Mais da MIKA" com um só cartão do Telegram (sai o TelegramCta duplicado); botão de avisos com texto curto. CI verde. NÃO publicado.
