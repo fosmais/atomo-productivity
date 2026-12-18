@@ -52,3 +52,17 @@ test("'crie meu treino' gets the content, not a to-do", () => {
   assert.match(core, /if \(u\.route === "content" && u\.reply\.trim\(\)\)/);
   assert.match(core, /max_output_tokens: 900/);
 });
+
+test("compromisso sem o quê/quando: a MIKA pergunta em vez de anotar o pedido como tarefa; /start mostra o menu", () => {
+  const fs = require("node:fs"); const ts = require("typescript");
+  const src = fs.readFileSync("src/lib/whatsapp/brain.ts", "utf8");
+  const mod = { exports: {} }; new Function("module", "exports", "require", ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText)(mod, mod.exports, require);
+  const { quickIntent, isVagueEventRequest } = mod.exports;
+  for (const t of ["Abrir um compromisso pra mim na minha agenda", "marcar uma reunião", "quero agendar uma consulta", "coloca um evento na agenda"]) assert.deepEqual(quickIntent(t), { kind: "ask_event" }, t);
+  for (const t of ["marcar dentista quinta às 15h", "reunião amanhã 9h", "agenda", "anotar marcar consulta", "comprar pão"]) assert.ok(!isVagueEventRequest(t) || quickIntent(t)?.kind !== "ask_event", t);
+  assert.deepEqual(quickIntent("/start"), { kind: "help" });
+  assert.deepEqual(quickIntent("/start abc123"), { kind: "help" });
+  const core = fs.readFileSync("src/lib/mika-chat/core.ts", "utf8");
+  assert.match(core, /if \(u\.route === "event"\) \{[\s\S]*return ASK_EVENT;/);
+  assert.doesNotMatch(core, /u\.route === "event" \|\| u\.route === "task"\) return createTask/);
+});
