@@ -6,6 +6,7 @@ import { useT } from "@/components/i18n";
 type SavedJourneySummary = { id: string; title: string; status: string; target_date: string | null };
 import { createJourneyDraft, type JourneyDraft } from "@/lib/journey/create-journey-draft";
 import { dreamBySlug, MONEY_DREAMS } from "@/lib/dreams/catalog";
+import TimeMachineCard from "./time-machine-card";
 import QuickPiggy from "@/components/quick-piggy";
 
 const WHEN_CHIPS = [
@@ -425,10 +426,11 @@ export default function MikaJourneyPlanner() {
         <ol className="max-h-64 list-decimal space-y-1 overflow-auto pl-5 text-sm">
           {draft.missions.map((mission) => <li key={mission.id}>Semana {mission.week}: {mission.title}</li>)}
         </ol>
+        <TimeMachineCard daysPerWeek={days} monthly={monthly} targetDate={targetDate} />
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={busy} onClick={() => void submit(true)}
-            className="rounded-lg bg-violet-600 px-4 py-2 font-semibold disabled:opacity-50">
-            {busy ? "Salvando..." : "Confirmar e salvar"}
+            className="min-h-12 flex-1 rounded-xl bg-violet-600 px-4 font-semibold disabled:opacity-50">
+            {busy ? tx("Salvando...") : `✨ ${tx("Começar hoje")}`}
           </button>
           <button type="button" disabled={busy} onClick={() => { resetDraft(); setStep(0); }}
             className="rounded-lg border border-white/30 px-4 py-2">{tx("Editar objetivo")}</button>
