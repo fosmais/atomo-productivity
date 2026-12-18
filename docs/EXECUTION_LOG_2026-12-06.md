@@ -202,3 +202,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 
 ## 147. PR #206 juntada e build da versão 2 no EAS (2026-12-18)
 - Autorizado ("sim"). #206 juntada (cd938fe). Run 50190238307 refeito (tentativa 3, faz checkout do base) com sucesso; build EAS 3ba467bc-25cc-4487-8799-9573fee2472a (production, app-bundle, versionCode 2).
+
+## 148. Atalhos e layout no computador — PR #208 (2026-12-18)
+- Relatado pelo dono: os atalhos Passagem, Decidir e Viagem abriam só o topo do Resolve; layout do Resolve e do Convidar errado no computador.
+- PR #208: os atalhos abrem a ferramenta (o hash abre "Mais ferramentas", rola até ela e foca o campo; Viagem já vem com o pedido preenchido). Resolve, Convidar e Meus gostos usam a largura da página. CI verde. Prévia: atomo-productivity-4ljdy8onz-fosmais.vercel.app. NÃO publicado.
