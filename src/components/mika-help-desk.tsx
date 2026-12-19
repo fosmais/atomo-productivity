@@ -70,8 +70,25 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
     window.addEventListener("myryra:open-companion", onTalk);
     // Push "A MIKA quer saber" opens /hoje#conversar straight into the conversation.
     if (window.location.hash === "#conversar") {
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
-      queueMicrotask(onTalk);
+      const params = new URLSearchParams(window.location.search);
+      const checkin = params.get("checkin");
+      params.delete("checkin");
+      const rest = params.toString();
+      window.history.replaceState(window.history.state, "", window.location.pathname + (rest ? `?${rest}` : ""));
+      if (checkin && /^[0-9a-f-]{36}$/i.test(checkin)) queueMicrotask(() => void openCheckin(checkin));
+      else queueMicrotask(onTalk);
+    }
+    // The 20h check-in ("A MIKA quer saber") continues here: the MIKA's question opens the chat, ready for the answer.
+    async function openCheckin(journeyId: string) {
+      setOpen(true); setMode("help");
+      const day = await fetch("/api/mika/today", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) as { nextMissions?: { journeyId: string; journeyTitle: string; title: string }[] } | null;
+      const list = day?.nextMissions ?? [];
+      const m = list.find(x => x.journeyId === journeyId) ?? list[0];
+      const step = m ? m.title.replace(/^(Semana|Mês) \d+: /, "") : "";
+      setMessages([{ role: "assistant", text: m
+        ? t("Como está \"{dream}\"? 💜 O próximo passo é: {step}. Me conta: já começou, travou em algo ou quer que eu te ajude a fazer agora?", { dream: m.journeyTitle, step })
+        : t("Como estão os seus sonhos? 💜 Me conta como foi o seu dia que eu te ajudo com o próximo passo.") }]);
+      setQuick([t("Já comecei"), t("Travei nesse passo"), t("Me ajuda a fazer agora")]);
     }
     return () => { window.removeEventListener("myryra:open-mika", onOpen); window.removeEventListener("myryra:open-companion", onTalk); };
   }, []);
