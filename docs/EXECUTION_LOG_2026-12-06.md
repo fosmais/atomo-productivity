@@ -264,3 +264,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Relato do dono: o link do "A MIKA quer saber" abria a MIKA genérica.
 - PR #215: link /hoje?checkin=<jornada>#conversar abre a MIKA com a pergunta e respostas rápidas; no Telegram a mensagem convida a responder ali, e a resposta (reply_to_message) chega à MIKA com a pergunta como contexto. CI verde. NÃO publicado.
 - Observação: o print do app estava em outra conta (Samantha) enquanto o Telegram é do dono; o link abre a conta que está logada no navegador.
+
+## 163. Publicação #215 (2026-12-18)
+- Autorizado: "Publicar". #215 juntada (4619b7a). Produção: dpl_7VkDzcexGXDp83CbE3A3nLiQ2yTK READY e promovido. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_DUkNp1qMjPV4QPwhg1BT3uiQ3ubH.
