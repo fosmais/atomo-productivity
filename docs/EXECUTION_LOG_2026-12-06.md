@@ -337,3 +337,13 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado: "Publicar". #220 (semver 7.8.6, bc01296) e #221 (roteiro 5/7, 543431a; log rebaseado por conflito só no EXECUTION_LOG) juntadas. Produção: dpl_9EsBgeP41HUey1cTnhYgQ9x5jTz2 READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_EgRVqTVCWzFLEXuArcMemJt7P4pC.
 - Próxima: roteiro 6/7 (indicadores de progresso, Life Cost e Life Balance).
+
+## 175. Roteiro 6/7 — Indicadores, Life Cost e Life Balance (Painel da vida) — PR (2026-12-20)
+- Pedido do dono: "Seguir". Já existiam: % por jornada no mapa e o "Plano realista" (ritmo × prazo) por jornada. Faltava a visão da vida inteira.
+- Nova aba "Painel da vida" no Planeja (quem já tem jornada) e atalho "◎ Painel da vida" no carrossel da Você.
+  - Life Cost (aparece primeiro, só quando há o que fazer): sonho parado há 7+ dias ("a chegada já ficou cerca de N semanas mais longe") ou chegando depois da meta no ritmo atual ("chega em DD/MM/AAAA: N semanas depois da sua meta"), com "Dar um passo hoje".
+  - Indicadores: cada sonho ativo com %, missões feitas/total e a chegada no ritmo atual (prazo quando está em dia; senão a data realista do Plano realista).
+  - Life Balance: 5 áreas (Dinheiro, Saúde, Estudo e trabalho, Viagens e lazer, Pessoas e propósito), passos nos últimos 30 dias por área e sugestão de sonho para a primeira área sem sonho.
+- Lógica pura em src/lib/life/life-panel.ts (classificação por palavras do título, sem IA); API só leitura GET /api/mika/life (requireUser com MFA, só jornadas ativas do dono, reaproveita analyzeJourneyPace).
+- Sem migração. Textos em inglês. Teste tests/life-panel.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px) com dados de exemplo.
+- NÃO publicado (aguarda "publicar").
