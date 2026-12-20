@@ -24,7 +24,7 @@ async function HomeContent({ quickCapture }: { quickCapture: boolean }) {
   const firstName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim().split(/\s+/)[0] : "";
   const firstDream = typeof user.user_metadata?.first_dream === "string" ? user.user_metadata.first_dream : null;
   return (
-    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
+    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="voce" />
       <ReferralClaimer />
       <div className={PAGE_WIDTH}>

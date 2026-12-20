@@ -12,6 +12,7 @@ import BestTimeCard from "./best-time-card";
 import DreamPiggy from "./dream-piggy";
 import MomentumCard, { DayStrip, type MomentumData } from "./momentum-card";
 import { DREAMS } from "@/lib/dreams/catalog";
+import { stepTitle } from "@/lib/journey/step-title";
 import { FIRST_DREAM_KEY, describeFirstDream, firstDreamHref } from "@/lib/dreams/first-dream";
 import CompanionEntry from "@/components/companion-entry";
 import GoodMorning, { morningScript } from "./good-morning";
@@ -84,6 +85,9 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
   const openMika = () => window.dispatchEvent(new CustomEvent("myryra:open-mika", { detail: "" }));
   const myDream = hasJourneys ? null : describeFirstDream(firstDream ?? storedDream);
   const myDreamHref = myDream ? firstDreamHref(firstDream ?? storedDream) : null;
+  // "Seus primeiros passos": the first mission counts once any mission was ever completed (not only this week).
+  const everDone = momentum ? momentum.idle !== null : false;
+  useEffect(() => { if (everDone) { try { localStorage.setItem("myryra_first_mission", "1"); } catch { /* ignore */ } } }, [everDone]);
   const focus = today?.nextMissions[0];
   const otherMissions = today?.nextMissions.slice(1) ?? [];
   const nowCards = (day?.departures.length ?? 0) + (today?.lessonsToday.length ?? 0) + (today?.reviewsDue ? 1 : 0) + otherMissions.length;
@@ -103,7 +107,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
             ...(day?.departures ?? []).map(d => `${d.title} às ${hhmm(d.startsAt)}, saia às ${hhmm(d.leaveAt)}`),
             ...(today?.lessonsToday ?? []).map(l => `aula de ${l.topic} às ${hhmm(l.scheduledAt)}`),
             ...(today && today.reviewsDue > 0 ? [today.reviewsDue === 1 ? "uma revisão" : `${today.reviewsDue} revisões`] : []),
-            ...(today?.nextMissions ?? []).slice(0, 2).map(m => `a missão ${m.title}`),
+            ...(today?.nextMissions ?? []).slice(0, 2).map(m => `a missão ${stepTitle(m.title)}`),
           ],
         })} />
         </div>
@@ -139,7 +143,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
       {hasJourneys && today && (focus ? (momentum?.doneToday ? (
         <section aria-labelledby="next-step" className="rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-500/[0.16] to-violet-500/[0.08] p-4">
           <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-emerald-200"><T>{"Passo de hoje dado ✅"}</T></p>
-          <h2 id="next-step" className="mt-1 line-clamp-3 text-lg font-bold leading-snug"><T>{"Amanhã:"}</T> {focus.title.replace(/^(Semana|Mês) \d+:\s*/, "")}</h2>
+          <h2 id="next-step" className="mt-1 line-clamp-3 text-lg font-bold leading-snug"><T>{"Amanhã:"}</T> {stepTitle(focus.title)}</h2>
           <p className="mt-1 text-xs text-slate-300"><T>{"Um passo por dia, no seu ritmo. A MIKA lembra você amanhã."}</T></p>
           {momentum.days && <DayStrip days={momentum.days} />}
           <Link href="/journey#journey-trail" className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-emerald-300/40 px-4 text-sm font-semibold text-emerald-100 hover:bg-emerald-400/10"><T>{"Quero adiantar"}</T></Link>
@@ -147,7 +151,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
       ) : (
         <section aria-labelledby="next-step" className="rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-500/[0.18] to-fuchsia-500/[0.08] p-4">
           <p className="truncate text-[11px] font-semibold uppercase tracking-[.2em] text-violet-200"><T>{"Seu próximo passo"}</T> · {focus.journeyTitle}</p>
-          <h2 id="next-step" className="mt-1 line-clamp-3 text-lg font-bold leading-snug">{focus.title}</h2>
+          <h2 id="next-step" className="mt-1 line-clamp-3 text-lg font-bold leading-snug">{stepTitle(focus.title)}</h2>
           {momentum?.days && momentum.days.some(d => d.done) && <DayStrip days={momentum.days} />}
           <Link href="/journey#journey-trail" className="mt-3 flex min-h-12 w-full items-center justify-center rounded-xl bg-violet-500 px-4 text-base font-semibold text-white hover:bg-violet-400"><T>{"Fazer agora"}</T></Link>
         </section>
@@ -169,10 +173,10 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
         </div>
       )}
 
-      {hasJourneys && steps && !steps.dismissed && !(steps.mission && steps.push) && (() => {
+      {hasJourneys && steps && !steps.dismissed && !((steps.mission || everDone) && steps.push) && (() => {
         const items = [
           { done: hasJourneys, label: "Conte seu sonho para a MIKA", href: "/journey#journey-create", cta: "Começar" },
-          { done: steps.mission, label: "Faça a primeira missão (10 minutos)", href: "/journey#journey-trail", cta: "Fazer agora" },
+          { done: steps.mission || everDone, label: "Faça a primeira missão (10 minutos)", href: "/journey#journey-trail", cta: "Fazer agora" },
           { done: steps.push, label: "Ative os avisos para não esquecer", href: "#avisos", cta: "Ativar" },
         ];
         const doneCount = items.filter(i => i.done).length;
@@ -226,7 +230,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
           {otherMissions.map(m => (
             <ShelfCard key={m.journeyId} href="/journey#journey-trail">
               <p className="truncate text-[11px] uppercase tracking-wider text-violet-200">🎯 {m.journeyTitle}</p>
-              <h3 className="mt-1 line-clamp-3 font-semibold">{m.title}</h3>
+              <h3 className="mt-1 line-clamp-3 font-semibold">{stepTitle(m.title)}</h3>
               <span className="mt-auto pt-3 text-xs text-violet-200"><T>{"Fazer a missão →"}</T></span>
             </ShelfCard>
           ))}

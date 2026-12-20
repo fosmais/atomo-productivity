@@ -80,7 +80,7 @@ export default function RoutinesPage() {
   const titleOf = (id: string) => { const r = routines?.find(x => x.id === id); if (r?.template === "personalizada") return `${r.mode === "inteligente" ? "✨" : "🤖"} ${r.title}`; const t = ROUTINE_TEMPLATES.find(x => x.id === r?.template); return t ? `${t.emoji} ${tr(t.title)}` : tr("Rotina"); };
 
   return (
-    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
+    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="voce" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <Link href="/hoje" className="text-sm text-violet-300"><T>{"← Voltar"}</T></Link>

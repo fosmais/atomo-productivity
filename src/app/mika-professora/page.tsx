@@ -282,7 +282,7 @@ export default function MikaProfessorPage() {
     />
   );
   return (
-    <main className="min-h-screen bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
+    <main className="min-h-screen bg-[#070b1a] px-3 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="ensina" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <PlanetHeader planet="ensina" mascot title={<><T>{"MIKA Professora"}</T> <span className="text-violet-300"><T>{"no seu ritmo."}</T></span></>} subtitle={tx("Aprenda qualquer assunto, com ou sem uma jornada. Agende a aula só quando quiser.")} />

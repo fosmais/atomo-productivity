@@ -69,7 +69,7 @@ export default function MyTastesPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
+    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="resolve" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <Link href="/resolve" className="text-sm text-violet-300">← Voltar ao Resolve</Link>

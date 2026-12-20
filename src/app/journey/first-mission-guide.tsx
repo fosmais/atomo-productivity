@@ -2,13 +2,14 @@
 
 import { T, useT } from "@/components/i18n";
 import { useEffect, useState } from "react";
+import { stepTitle as missionStep } from "@/lib/journey/step-title";
 
 // Roteiro 3/7 — primeira missão guiada. Shown only while a journey has no completed mission:
 // 1) entender o passo, 2) fazer por 10 minutos (cronômetro + ajuda da MIKA), 3) concluir e ganhar MYRAs.
 // Client-only: the timer start lives in localStorage, completion uses the trail's existing flow.
 export const FIRST_MISSION_MINUTES = 10;
 const storageKey = (missionId: string) => `myryra:first-mission:${missionId}`;
-export const missionStep = (title: string) => title.replace(/^(Semana|Mês) \d+:\s*/, "").trim();
+export { missionStep };
 
 export default function FirstMissionGuide({ journeyTitle, mission, isLesson, busy, onOpenLesson, onComplete }: {
   journeyTitle: string;

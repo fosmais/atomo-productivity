@@ -13,7 +13,7 @@ async function InviteContent() {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) redirect("/login?next=%2Fconvidar");
   return (
-    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
+    <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="voce" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         <PlanetHeader planet="voce" title="🎁 Convide um amigo" subtitle={<>Quando seu amigo criar a conta pelo seu link e assinar o Pro ou o Premium, você ganha <strong>1 mês do plano Pro</strong>. Até 12 meses por ano.</>} />

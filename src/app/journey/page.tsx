@@ -40,7 +40,7 @@ async function JourneyContent() {
   const returning = (activeJourneys ?? 0) > 0;
   const firstName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim().split(/\s+/)[0] : "";
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
+    <main className="min-h-screen overflow-x-hidden bg-[#070b1a] px-3 pb-[calc(11rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="planeja" />
       <div className={`${PAGE_WIDTH} space-y-5`}>
         {returning ? (
