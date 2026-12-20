@@ -347,3 +347,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Lógica pura em src/lib/life/life-panel.ts (classificação por palavras do título, sem IA); API só leitura GET /api/mika/life (requireUser com MFA, só jornadas ativas do dono, reaproveita analyzeJourneyPace).
 - Sem migração. Textos em inglês. Teste tests/life-panel.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px) com dados de exemplo.
 - NÃO publicado (aguarda "publicar").
+
+## 176. Publicação #222 (2026-12-20)
+- Autorizado: "Publicar". #222 juntada (8698a85). Produção: dpl_2VpW6nCYPmaiEeRQdJGX1eNoKbX4 READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_9EsBgeP41HUey1cTnhYgQ9x5jTz2.
+- Próxima: roteiro 7/7 (monetização; Simulador de Futuros como destaque do Premium).
