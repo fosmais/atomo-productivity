@@ -22,6 +22,7 @@ async function HomeContent({ quickCapture }: { quickCapture: boolean }) {
   if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" && !(await hasCurrentLegalAcceptance(user.id))) redirect("/privacy/accept");
   const { count } = await supabase.from("myryra_journeys").select("id", { count: "exact", head: true }).eq("owner_id", user.id).neq("status", "archived");
   const firstName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim().split(/\s+/)[0] : "";
+  const firstDream = typeof user.user_metadata?.first_dream === "string" ? user.user_metadata.first_dream : null;
   return (
     <main className="min-h-dvh bg-[#070b1a] px-3 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-white sm:px-6 lg:pt-0 lg:pb-8">
       <UniverseNav active="voce" />
@@ -30,7 +31,7 @@ async function HomeContent({ quickCapture }: { quickCapture: boolean }) {
         <div className="flex justify-end lg:hidden"><LanguageSwitch /></div>
         {quickCapture && <div className="mt-2 lg:mt-4"><CaptureBar /></div>}
         <div className="mt-2 lg:mt-4">
-          <HomeShelves firstName={firstName} hasJourneys={(count ?? 0) > 0} more={<>
+          <HomeShelves firstName={firstName} firstDream={firstDream} hasJourneys={(count ?? 0) > 0} more={<>
             {!quickCapture && <section aria-label="Anotar"><CaptureBar /></section>}
             <section aria-label="Cores do app" className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
               <p className="text-sm font-semibold text-slate-200">🎨 <T>{"Cores do app"}</T></p>

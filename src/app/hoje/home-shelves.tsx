@@ -12,6 +12,7 @@ import BestTimeCard from "./best-time-card";
 import DreamPiggy from "./dream-piggy";
 import MomentumCard from "./momentum-card";
 import { DREAMS } from "@/lib/dreams/catalog";
+import { FIRST_DREAM_KEY, describeFirstDream, firstDreamHref } from "@/lib/dreams/first-dream";
 import CompanionEntry from "@/components/companion-entry";
 import GoodMorning, { morningScript } from "./good-morning";
 
@@ -38,13 +39,16 @@ const SHORTCUTS: Shortcut[] = [
 ];
 
 /** Você, "formato Amazon": compact top, shortcut tiles, and sideways shelves instead of one long column. */
-export default function HomeShelves({ firstName, hasJourneys, more }: { firstName: string; hasJourneys: boolean; more?: ReactNode }) {
+export default function HomeShelves({ firstName, firstDream = null, hasJourneys, more }: { firstName: string; firstDream?: string | null; hasJourneys: boolean; more?: ReactNode }) {
   const t = useT();
   const [today, setToday] = useState<Today | null>(null);
   const [day, setDay] = useState<Day | null>(null);
   const [week, setWeek] = useState<Week | null>(null);
   const [hello, setHello] = useState("Olá");
   const [steps, setSteps] = useState<{ mission: boolean; push: boolean; dismissed: boolean } | null>(null);
+  // Dream told on the sign-up form (account metadata; Google sign-up keeps it in this browser).
+  const [storedDream, setStoredDream] = useState<string | null>(null);
+  const [pickOther, setPickOther] = useState(false);
   useEffect(() => {
     let alive = true;
     const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(new Date()));
@@ -59,6 +63,7 @@ export default function HomeShelves({ firstName, hasJourneys, more }: { firstNam
       if (alive) setSteps({ mission, push, dismissed });
     };
     queueMicrotask(readSteps);
+    if (!hasJourneys) queueMicrotask(() => { try { const v = localStorage.getItem(FIRST_DREAM_KEY); if (alive && v) setStoredDream(v); } catch { /* ignore */ } });
     const onCelebrate = () => { try { localStorage.setItem("myryra_first_mission", "1"); } catch { /* ignore */ } readSteps(); };
     window.addEventListener("myryra:celebrate", onCelebrate);
     const openHash = () => {
@@ -73,6 +78,8 @@ export default function HomeShelves({ firstName, hasJourneys, more }: { firstNam
   }, [hasJourneys]);
 
   const openMika = () => window.dispatchEvent(new CustomEvent("myryra:open-mika", { detail: "" }));
+  const myDream = hasJourneys ? null : describeFirstDream(firstDream ?? storedDream);
+  const myDreamHref = myDream ? firstDreamHref(firstDream ?? storedDream) : null;
   const focus = today?.nextMissions[0];
   const otherMissions = today?.nextMissions.slice(1) ?? [];
   const nowCards = (day?.departures.length ?? 0) + (today?.lessonsToday.length ?? 0) + (today?.reviewsDue ? 1 : 0) + otherMissions.length;
@@ -105,6 +112,12 @@ export default function HomeShelves({ firstName, hasJourneys, more }: { firstNam
       {!hasJourneys && (
         <section aria-labelledby="first-minute" className="rounded-2xl border border-orange-300/40 bg-gradient-to-br from-orange-400/[0.12] to-fuchsia-500/[0.08] p-4">
           <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-orange-200"><T>{"Seu primeiro minuto"}</T></p>
+          {myDream && myDreamHref && !pickOther ? (<>
+            <h2 id="first-minute" className="mt-1 text-lg font-bold"><T>{"Seu sonho"}</T>: {myDream.dream?.emoji ?? "✨"} {myDream.dream ? t(myDream.label) : myDream.label}</h2>
+            <p className="mt-1 text-sm text-orange-50/90"><T>{"A MIKA transforma em plano, com a primeira missão para hoje. Leva menos de 1 minuto."}</T></p>
+            <Link href={myDreamHref} className="mt-3 flex min-h-12 w-full items-center justify-center rounded-xl bg-orange-500 px-4 text-base font-semibold text-[#1a0d00] hover:bg-orange-400"><T>{"Montar meu plano agora"}</T></Link>
+            <button type="button" onClick={() => setPickOther(true)} className="mt-3 text-xs text-orange-100 underline"><T>{"Escolher outro sonho"}</T></button>
+          </>) : (<>
           <h2 id="first-minute" className="mt-1 text-lg font-bold"><T>{"Qual é o seu sonho?"}</T></h2>
           <p className="mt-1 text-sm text-orange-50/90">Toque em um: a MIKA monta o plano, a primeira missão cabe no seu dia de hoje{" "}e, se for um sonho de dinheiro, já cria o cofrinho.</p>
           <ul className="mt-3 grid grid-cols-2 gap-2">
@@ -113,6 +126,7 @@ export default function HomeShelves({ firstName, hasJourneys, more }: { firstNam
             ))}
           </ul>
           <Link href="/journey#journey-create" className="mt-3 inline-block text-xs text-orange-100 underline"><T>{"Outro sonho? Escreva do seu jeito"}</T></Link>
+          </>)}
         </section>
       )}
 
