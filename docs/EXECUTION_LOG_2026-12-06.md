@@ -361,3 +361,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - /planos: "Simulador de Futuros" vira o primeiro destaque do Premium; comparação ganha "Painel da vida" (todos) e "Simulador de Futuros" (só Premium); cartões ganham âncora (#free, #pro, #premium).
 - Sem migração. Textos em inglês. Teste tests/futures-simulator.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px) nos modos completo e prévia.
 - NÃO publicado (aguarda "publicar").
+
+## 178. Publicação #223 — roteiro de 7 entregas concluído (2026-12-20)
+- Autorizado: "Publicar". #223 juntada (1ea2dba). Produção: dpl_AAenv57jbBy27oTjUJcqJET1RCDE READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum. Conferido em www.myryra.com/planos#premium: âncora abre o cartão Premium com "Simulador de Futuros" em destaque; a comparação mostra "Painel da vida" (todos) e "Simulador de Futuros" (só Premium).
+- Anterior para rollback: dpl_2VpW6nCYPmaiEeRQdJGX1eNoKbX4.
+- Roteiro de 7 entregas (claude/roadmap-entregas.md): 1 a 7 publicadas em 20/12 (#216, #217, #218, #221, #222, #223; 1/7 e a Time Machine já estavam). Pendência a confirmar com o dono: valor de BILLING_ENTITLEMENTS_ENABLED em produção (em preview = true; o valor de produção não pôde ser lido). Depois do roteiro: "Together" (sonhos compartilhados).
