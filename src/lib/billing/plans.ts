@@ -36,7 +36,7 @@ export const BILLING_PLANS = {
     aiMessagesPerDay: 250,
     activeJourneys: null, // ilimitadas
     buddiesPerJourney: 3,
-    features: ["agenda", "tasks", "smart_calendar", "what_now", "daily_briefing", "autopilot", "weekly_intelligence", "advanced_insights", "goals", "document_plan"],
+    features: ["agenda", "tasks", "smart_calendar", "what_now", "daily_briefing", "autopilot", "weekly_intelligence", "advanced_insights", "goals", "document_plan", "futures_simulator"],
   },
 } as const;
 

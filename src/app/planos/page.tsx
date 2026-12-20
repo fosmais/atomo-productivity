@@ -18,7 +18,7 @@ const details = {
   },
   premium: {
     tagline: "Para quem quer a MIKA ao lado o tempo todo.",
-    highlights: ["Tudo do Pro", "Jornadas ilimitadas", "25x mais conversa com a MIKA", "MIKA no WhatsApp (em breve)", "Atendimento prioritário"],
+    highlights: ["Tudo do Pro", "Simulador de Futuros: veja quando cada sonho chega em cada ritmo", "Jornadas ilimitadas", "25x mais conversa com a MIKA", "MIKA no WhatsApp (em breve)", "Atendimento prioritário"],
   },
 } as const;
 
@@ -28,6 +28,8 @@ const compare: Array<[string, string | boolean, string | boolean, string | boole
   ["Missões, agenda e aulas da MIKA", true, true, true],
   ["Progresso verificado e certificado", true, true, true],
   ["Portfólio público e Retrospectiva", true, true, true],
+  ["Painel da vida (progresso, Life Cost e Life Balance)", true, true, true],
+  ["Simulador de Futuros", false, false, true],
   ["Pessoas na dupla de meta (por jornada)", "1", "Até 3", "Até 3"],
   ["Plano a partir de documento (ex.: edital)", false, true, true],
   ["Insights avançados de evolução", false, false, true],
