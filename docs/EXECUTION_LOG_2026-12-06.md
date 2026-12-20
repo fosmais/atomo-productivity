@@ -324,3 +324,11 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - npm audit (dependências de produção) no branch publicado: 1 moderada, GHSA-rfgr-cjwv-66j6 (ReDoS em node-semver >=7.0.0 <7.8.6), via next → sharp → semver 7.8.5.
 - Correção: só a entrada node_modules/sharp/node_modules/semver do package-lock vai para 7.8.6 (integridade conferida no registro). `npm audit fix` desta máquina reescrevia o lock inteiro (campos libc), por isso a edição pontual. npm ci ok; npm audit --omit=dev: 0 vulnerabilidades; npm test ok.
 - As 13 do aviso do GitHub (1 crítica) são do branch main, parado desde 30/11 e fora da publicação.
+## 173. Roteiro 5/7 — Estabilidade e experiência no celular — PR (2026-12-20)
+- Levantamento: erros de runtime em 7 dias = 1 caso (login Google com pkce_code_verifier_not_found em 15/12, começo e fim do login em navegadores diferentes; a tela de login já orienta). Varredura das páginas públicas (/, /login, cadastro, /sonhos, /sonhos/casa-propria, /termos, /privacidade, /reembolso, /excluir-conta, /privacy) em 360 e 390 px: nada vaza na horizontal. /planos não fechou "networkidle" no ambiente local (scripts de pagamento), sem achado.
+- Achados do print do dono (Você, 20/12):
+  1. "Seus primeiros passos" pedia a 1ª missão a quem já está na Semana 4 (o sinal vinha só das missões desta semana). Agora usa o momentum (qualquer missão concluída: idle != null) e grava o sinal no aparelho.
+  2. Títulos com "Semana N:" ocupavam espaço no celular. Novo stepTitle (src/lib/journey/step-title.ts) usado no próximo passo, no "Amanhã", na prateleira "Para hoje" e no bom-dia falado; o guia da 1ª missão passa a usar o mesmo.
+  3. O botão flutuante ✦ MIKA (6,5rem do fundo) cobria o fim das páginas, que reservavam 7rem. As 9 páginas com a barra do universo passam a reservar 11rem.
+- Teste tests/mobile-stability.test.cjs; npm test, tsc, eslint (0 erros). Sem migração. App nativo Android (Expo) fora deste PR.
+- NÃO publicado (aguarda "publicar").
