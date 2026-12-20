@@ -295,3 +295,11 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado: "Publicar". #217 juntada (52c6d42). Produção: dpl_5bBN9Eygjg25rsPQrvFNkFt6cdtZ READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_Bptx2yrZQYwpVsNephUNauGTDFsa.
 - Próxima entrega do roteiro: 4/7 — continuidade diária da jornada.
+
+## 168. Roteiro 4/7 — Continuidade diária da jornada — PR (2026-12-20)
+- Pedido do dono: "Seguir". Antes, npm audit (só dependências de produção) no branch publicado: 1 moderada (semver, ReDoS); as 13 do aviso do GitHub são do branch main parado. Correção da semver fica para PR separado.
+- /api/mika/momentum passa a devolver days (últimos 7 dias em horário de SP, hoje por último, só missões com status completed) e doneToday. Função pura lastDays em src/lib/engagement/momentum.ts.
+- Você: com o passo de hoje dado, o cartão vira "Passo de hoje dado ✅ · Amanhã: <próximo passo>" com a faixa dos 7 dias e "Quero adiantar"; sem passo hoje, o cartão "Seu próximo passo" mostra a faixa (quando há algum dia marcado). A tela faz um só pedido ao momentum (MomentumCard recebe os dados).
+- Mapa: a comemoração de missão mostra "Passo de hoje dado · Amanhã: <próximo passo>".
+- Sem migração. Textos em inglês. Teste tests/daily-continuity.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
+- NÃO publicado (aguarda "publicar").

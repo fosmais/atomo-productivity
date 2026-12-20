@@ -56,3 +56,15 @@ export function reschedulePlan(overdue: { id: string; due_at: string }[], nowMs:
   const sorted = [...overdue].sort((a, b) => Date.parse(a.due_at) - Date.parse(b.due_at));
   return new Map(sorted.map((m, i) => [m.id, new Date(today + i * DAY).toISOString()]));
 }
+
+/**
+ * Continuidade diária (roteiro 4/7): the last `n` São Paulo days, oldest first, each marked
+ * when at least one mission was completed that day. The last entry is today.
+ */
+export function lastDays(completedIso: string[], nowMs: number, n = 7): { date: string; done: boolean }[] {
+  const days = new Set(completedIso.map(d => Date.parse(d)).filter(Number.isFinite).map(spDate));
+  return Array.from({ length: n }, (_, i) => {
+    const date = spDate(nowMs - (n - 1 - i) * DAY);
+    return { date, done: days.has(date) };
+  });
+}

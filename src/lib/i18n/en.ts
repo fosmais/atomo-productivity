@@ -1327,4 +1327,11 @@ export const EN: Record<string, string> = {
   "🎉 Sua primeira vitória! O sonho já começou.": "🎉 Your first win! The dream has started.",
   "Ative os avisos para a MIKA lembrar você do próximo passo no melhor horário.": "Turn on alerts so MIKA reminds you of the next step at the best time.",
   "🔔 Ativar avisos": "🔔 Turn on alerts",
+  "{n} de 7 dias com um passo dado": "{n} of 7 days with a step taken",
+  "hoje": "today",
+  "Passo de hoje dado ✅": "Today's step done ✅",
+  "Amanhã:": "Tomorrow:",
+  "Um passo por dia, no seu ritmo. A MIKA lembra você amanhã.": "One step a day, at your pace. MIKA will remind you tomorrow.",
+  "Quero adiantar": "I want to get ahead",
+  "Passo de hoje dado · Amanhã": "Today's step done · Tomorrow",
 };
