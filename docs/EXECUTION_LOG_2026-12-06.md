@@ -352,3 +352,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado: "Publicar". #222 juntada (8698a85). Produção: dpl_2VpW6nCYPmaiEeRQdJGX1eNoKbX4 READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_9EsBgeP41HUey1cTnhYgQ9x5jTz2.
 - Próxima: roteiro 7/7 (monetização; Simulador de Futuros como destaque do Premium).
+
+## 177. Roteiro 7/7 — Monetização: Simulador de Futuros como destaque do Premium — PR (2026-12-20)
+- Pedido do dono: "Seguir" (última entrega do roteiro).
+- Simulador de Futuros (src/lib/life/futures.ts, aritmética pura sobre missões restantes, ritmo observado e prazo; sem IA) dentro do Painel da vida: escolha do sonho, 4 futuros prontos (ritmo de hoje, +1 passo/semana, modo foco 2x, pausa de 1 mês) com data de chegada e semanas antes/depois da meta, e o controle "Teste o seu ritmo" (1 a 7 passos/semana) que muda a data na hora.
+- Premium: novo recurso futures_simulator só no plano Premium (plans.ts). GET /api/mika/life decide no servidor: sem limites de plano ligados (BILLING_ENTITLEMENTS_ENABLED != true) todos têm o simulador completo, como os demais recursos; com limites ligados, só Premium (ou dono) tem "full"; erro de cobrança → "preview" (falha fechada). A API também passa remaining e observedPerWeek por jornada.
+- Prévia para Free/Pro: o futuro de hoje fica aberto; os outros três com cadeado e desfoque, controle desligado e botão "💎 Desbloquear no Premium" (/planos#premium).
+- /planos: "Simulador de Futuros" vira o primeiro destaque do Premium; comparação ganha "Painel da vida" (todos) e "Simulador de Futuros" (só Premium); cartões ganham âncora (#free, #pro, #premium).
+- Sem migração. Textos em inglês. Teste tests/futures-simulator.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px) nos modos completo e prévia.
+- NÃO publicado (aguarda "publicar").

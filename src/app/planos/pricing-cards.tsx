@@ -131,7 +131,7 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
           const price = international && plan.id !== "free" ? usd![plan.id][yearly ? "YEARLY" : "MONTHLY"] : yearly ? plan.yearlyPriceCents : plan.monthlyPriceCents;
           const cur = international ? "USD" : "BRL";
           return (
-            <section key={plan.id} className={`relative flex flex-col rounded-3xl border p-7 ${featured ? "border-violet-400 bg-gradient-to-b from-violet-900/50 to-[#120a2e] shadow-2xl shadow-violet-900/40 md:-mt-3 md:pb-10" : "border-white/10 bg-white/[0.03]"}`}>
+            <section key={plan.id} id={plan.id} className={`scroll-mt-24 relative flex flex-col rounded-3xl border p-7 ${featured ? "border-violet-400 bg-gradient-to-b from-violet-900/50 to-[#120a2e] shadow-2xl shadow-violet-900/40 md:-mt-3 md:pb-10" : "border-white/10 bg-white/[0.03]"}`}>
               {featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-violet-500 px-3 py-1 text-xs font-semibold"><T>{"Mais escolhido"}</T></span>}
               <h2 className="text-xl font-semibold">{plan.name}</h2>
               <p className="mt-1 min-h-10 text-sm text-zinc-400">{t(details[plan.id].tagline)}</p>

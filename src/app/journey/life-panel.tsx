@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { T, useT } from "@/components/i18n";
 import { AREAS, brDate, type AreaId, type BalanceArea } from "@/lib/life/life-panel";
+import FuturesSimulator from "./futures-simulator";
 
 // Roteiro 6/7 — "Painel da vida": progress of each active dream, Life Cost and Life Balance.
-type Row = { id: string; title: string; area: AreaId | null; target: string | null; projected: string | null; pace: string; done: number; total: number; percent: number; idle: number; cost: "idle" | "late" | "ok"; costText: string | null; steps30: number };
-type Data = { journeys: Row[]; balance: { areas: BalanceArea[]; covered: number; neglected: BalanceArea | null } };
+type Row = { id: string; title: string; area: AreaId | null; target: string | null; projected: string | null; pace: string; done: number; total: number; percent: number; idle: number; cost: "idle" | "late" | "ok"; costText: string | null; steps30: number; remaining: number; observedPerWeek: number | null };
+type Data = { journeys: Row[]; balance: { areas: BalanceArea[]; covered: number; neglected: BalanceArea | null }; futures?: "full" | "preview" };
 
 const emojiOf = (area: AreaId | null) => AREAS.find(a => a.id === area)?.emoji ?? "✧";
 
@@ -78,6 +79,8 @@ export default function LifePanel() {
           ))}
         </ul>
       </section>
+
+      <FuturesSimulator journeys={data.journeys} access={data.futures ?? "preview"} />
 
       <section aria-labelledby="life-balance-title" className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.05] p-4">
         <p className="text-[11px] font-bold uppercase tracking-[.2em] text-emerald-200"><T>{"Life Balance"}</T></p>
