@@ -14,7 +14,12 @@ test("Você: one clear next step, the rest folded into 'Mais da MIKA'", () => {
   assert.match(home, /today\?\.nextMissions\[0\]/);
   assert.match(home, /nextMissions\.slice\(1\)/); // the focus mission is not repeated in the shelf
   const more = home.slice(home.indexOf('<details id="mais"'));
-  for (const s of ["<DreamPiggy", "<TelegramConnect", 'id="avisos"', "{more}"]) assert.ok(more.includes(s), s);
+  for (const s of ["<TelegramConnect", 'id="avisos"', "{more}"]) assert.ok(more.includes(s), s);
+  // Cofrinho is only behind its shortcut (#cofrinho), never duplicated inside "Mais da MIKA"
+  assert.ok(!more.includes("<DreamPiggy"));
+  assert.match(top, /\{piggyOpen && \(\n\s+<div className="relative">\n\s+<DreamPiggy \/>/);
+  assert.match(home, /if \(id === "cofrinho"\) \{ setPiggyOpen\(true\)/);
+  assert.match(home, /amanhã, sua semana, avisos/);
   assert.match(home, /closest\("details"\)/); // #avisos / #cofrinho links open the folded area
 });
 

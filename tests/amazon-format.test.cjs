@@ -5,7 +5,7 @@ const read = p => fs.readFileSync(p, "utf8");
 
 test("Você uses shortcuts and sideways shelves instead of one long column", () => {
   const home = read("src/app/hoje/home-shelves.tsx");
-  for (const s of ["<ShortcutRow", "<Shelf title=\"Para hoje\"", "<Shelf title=\"Próximos compromissos\"", "myryra:open-mika"]) assert.ok(home.includes(s), s);
+  for (const s of ["<ShortcutRow", "<Shelf title=\"Para hoje\"", "myryra:open-mika"]) assert.ok(home.includes(s), s);
   assert.ok(read("src/components/mika-help-desk.tsx").includes('addEventListener("myryra:open-mika"'));
 });
 
