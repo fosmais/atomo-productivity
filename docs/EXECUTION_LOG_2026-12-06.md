@@ -303,3 +303,14 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Mapa: a comemoração de missão mostra "Passo de hoje dado · Amanhã: <próximo passo>".
 - Sem migração. Textos em inglês. Teste tests/daily-continuity.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
 - NÃO publicado (aguarda "publicar").
+
+## 169. Publicação #218 (2026-12-20)
+- Autorizado: "Publicar". #218 juntada (aa5d75f). Produção: dpl_4fX9wSBceJQjPNFmv29aP1Ls8zTg READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_5bBN9Eygjg25rsPQrvFNkFt6cdtZ.
+
+## 170. "Mais da MIKA" sem repetir o carrossel — PR (2026-12-20)
+- Print do dono: o Cofrinho estava no carrossel de atalhos e dentro de "Mais da MIKA" ("agenda, cofrinho, avisos"); pediu um lugar só, e "Agenda também".
+- Cofrinho: sai de "Mais da MIKA"; abre só pelo atalho (#cofrinho), logo abaixo do carrossel, com "Fechar cofrinho". Links antigos /hoje#cofrinho (sonhos, MIKA) continuam funcionando.
+- Agenda: sai a prateleira "Próximos compromissos" de "Mais da MIKA" (o atalho Agenda leva à agenda completa). Fica "Prepare-se para amanhã" (checklist do dia seguinte).
+- Resumo do bloco: "Mais da MIKA · amanhã, sua semana, avisos".
+- Testes atualizados (home-simple, amazon-format). npm test, tsc, eslint (0 erros). Sem migração.

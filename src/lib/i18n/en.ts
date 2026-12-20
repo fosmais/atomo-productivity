@@ -1334,4 +1334,6 @@ export const EN: Record<string, string> = {
   "Um passo por dia, no seu ritmo. A MIKA lembra você amanhã.": "One step a day, at your pace. MIKA will remind you tomorrow.",
   "Quero adiantar": "I want to get ahead",
   "Passo de hoje dado · Amanhã": "Today's step done · Tomorrow",
+  "Fechar cofrinho": "Close piggy bank",
+  "amanhã, sua semana, avisos": "tomorrow, your week, reminders",
 };

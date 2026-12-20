@@ -25,7 +25,6 @@ type Week = { proved: number; lessons: number; reviews: number; pending: number;
 
 const tz = "America/Sao_Paulo";
 const hhmm = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
-const dayLabel = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: tz, weekday: "short", day: "2-digit", month: "2-digit" }).format(new Date(iso));
 const enc = encodeURIComponent;
 const get = <R,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<R> : null).catch(() => null);
 
@@ -50,6 +49,8 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
   // Dream told on the sign-up form (account metadata; Google sign-up keeps it in this browser).
   const [storedDream, setStoredDream] = useState<string | null>(null);
   const [pickOther, setPickOther] = useState(false);
+  // Cofrinho lives behind its shortcut only (no copy inside "Mais da MIKA"): opened by #cofrinho.
+  const [piggyOpen, setPiggyOpen] = useState(false);
   useEffect(() => {
     let alive = true;
     const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(new Date()));
@@ -70,6 +71,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
     window.addEventListener("myryra:celebrate", onCelebrate);
     const openHash = () => {
       const id = window.location.hash.slice(1);
+      if (id === "cofrinho") { setPiggyOpen(true); requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("cofrinho")?.scrollIntoView({ block: "start" }))); return; }
       const el = id ? document.getElementById(id) : null;
       const box = el?.closest("details");
       if (box && !box.open) { box.open = true; el?.scrollIntoView({ block: "start" }); }
@@ -159,6 +161,14 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
 
       <ShortcutRow items={SHORTCUTS} />
 
+      {piggyOpen && (
+        <div className="relative">
+          <DreamPiggy />
+          <button type="button" onClick={() => { setPiggyOpen(false); const u = new URL(window.location.href); u.hash = ""; window.history.replaceState(window.history.state, "", u.toString()); }}
+            className="mt-2 text-xs text-slate-400 underline hover:text-white">✕ <T>{"Fechar cofrinho"}</T></button>
+        </div>
+      )}
+
       {hasJourneys && steps && !steps.dismissed && !(steps.mission && steps.push) && (() => {
         const items = [
           { done: hasJourneys, label: "Conte seu sonho para a MIKA", href: "/journey#journey-create", cta: "Começar" },
@@ -225,7 +235,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
 
       <details id="mais" className="group rounded-2xl border border-white/10 bg-white/[0.03] p-3">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-100">
-          <span><T>{"Mais da MIKA"}</T> <span className="font-normal text-slate-400">· <T>{"agenda, cofrinho, avisos"}</T></span></span>
+          <span><T>{"Mais da MIKA"}</T> <span className="font-normal text-slate-400">· <T>{"amanhã, sua semana, avisos"}</T></span></span>
           <span aria-hidden="true" className="text-slate-400 transition group-open:rotate-180">⌄</span>
         </summary>
         <div className="mt-4 space-y-6">
@@ -243,20 +253,6 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
           ))}
         </Shelf>
       )}
-
-      {day?.upcoming && day.upcoming.length > 0 && (
-        <Shelf title="Próximos compromissos" href="/dashboard#vyra-calendar" hrefLabel="Agenda">
-          {day.upcoming.map(u => (
-            <ShelfCard key={u.id} href="/dashboard#vyra-calendar" tone="sky">
-              <p className="text-[11px] capitalize text-sky-200">{dayLabel(u.startsAt)} · {hhmm(u.startsAt)}</p>
-              <h3 className="mt-1 line-clamp-3 font-semibold">{u.title}</h3>
-              {u.location && <p className="mt-1 truncate text-xs text-slate-400">{u.location}</p>}
-            </ShelfCard>
-          ))}
-        </Shelf>
-      )}
-
-      <DreamPiggy />
 
       {week && week.activeJourneys > 0 && (
         <section aria-label={t("Sua semana")} className="min-w-0">
