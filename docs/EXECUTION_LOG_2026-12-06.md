@@ -278,3 +278,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Sem migração de banco. Textos em inglês adicionados. Teste tests/first-dream-signup.test.cjs; npm test, tsc e eslint (0 erros) ok. Conferido no celular (390 px): corrigido o bloco que alargava a coluna (fieldset/grid com min-w-0).
 - Fora do escopo: app nativo Android (Expo) tem cadastro próprio e ainda não pergunta o sonho.
 - NÃO publicado (aguarda "publicar").
+
+## 165. Publicação #216 (2026-12-20)
+- Autorizado: "Publicar". #216 juntada (46c51bb). Produção: dpl_Bptx2yrZQYwpVsNephUNauGTDFsa READY e promovido; www.myryra.com/login?mode=signup mostra "Qual é o seu sonho?". Erros de runtime: nenhum.
+- Anterior para rollback: dpl_7VkDzcexGXDp83CbE3A3nLiQ2yTK.
