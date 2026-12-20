@@ -14,10 +14,12 @@ import UniverseNav from "@/components/universe-nav";
 import { PAGE_WIDTH } from "@/components/planet-header";
 import TodayBriefing from "./today-briefing";
 import PlanetTabs, { TabPanel, type PlanetTab } from "@/components/planet-tabs";
+import LifePanel from "./life-panel";
 
 const TRAIL_ANCHORS = ["first-mission", "journey-trail", "journey-tools", "journey-map", "journey-replan", "journey-following"];
 const RETURNING_TABS: PlanetTab[] = [
   { id: "jornadas", label: "Minhas jornadas", icon: "◈", anchors: TRAIL_ANCHORS },
+  { id: "painel", label: "Painel da vida", icon: "◎", anchors: ["life-panel"] },
   { id: "nova", label: "Nova jornada", icon: "＋", anchors: ["journey-create", "journey-create-details"] },
 ];
 const NEW_TABS: PlanetTab[] = [
@@ -100,6 +102,13 @@ async function JourneyContent() {
           <JourneyTrash />
         </section>
           </TabPanel>
+          {returning && <TabPanel id="painel" className="space-y-5">
+            <section id="life-panel" aria-labelledby="life-panel-title" className="scroll-mt-24 space-y-3">
+              <div><p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-300"><T>{"Sua vida em um olhar"}</T></p><h2 id="life-panel-title" className="mt-1 text-xl font-bold sm:text-2xl"><T>{"Painel da vida"}</T></h2>
+                <p className="mt-1 text-sm text-slate-300"><T>{"Seus sonhos ativos, o custo de esperar e o equilíbrio entre as áreas da vida."}</T></p></div>
+              <LifePanel />
+            </section>
+          </TabPanel>}
           <TabPanel id="nova" className="space-y-5">
         {!returning && (
           <section id="journey-create" aria-labelledby="first-win-title" className="scroll-mt-6 space-y-4 rounded-[24px] border border-violet-400/30 bg-[#120f2a] p-4 sm:p-6">
