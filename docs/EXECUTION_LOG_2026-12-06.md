@@ -332,3 +332,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
   3. O botão flutuante ✦ MIKA (6,5rem do fundo) cobria o fim das páginas, que reservavam 7rem. As 9 páginas com a barra do universo passam a reservar 11rem.
 - Teste tests/mobile-stability.test.cjs; npm test, tsc, eslint (0 erros). Sem migração. App nativo Android (Expo) fora deste PR.
 - NÃO publicado (aguarda "publicar").
+
+## 174. Publicação #220 + #221 (2026-12-20)
+- Autorizado: "Publicar". #220 (semver 7.8.6, bc01296) e #221 (roteiro 5/7, 543431a; log rebaseado por conflito só no EXECUTION_LOG) juntadas. Produção: dpl_9EsBgeP41HUey1cTnhYgQ9x5jTz2 READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_EgRVqTVCWzFLEXuArcMemJt7P4pC.
+- Próxima: roteiro 6/7 (indicadores de progresso, Life Cost e Life Balance).
