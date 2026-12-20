@@ -10,7 +10,7 @@ import WhatsAppConnect from "@/components/whatsapp-connect";
 import TelegramConnect from "@/components/telegram-connect";
 import BestTimeCard from "./best-time-card";
 import DreamPiggy from "./dream-piggy";
-import MomentumCard from "./momentum-card";
+import MomentumCard, { DayStrip, type MomentumData } from "./momentum-card";
 import { DREAMS } from "@/lib/dreams/catalog";
 import { FIRST_DREAM_KEY, describeFirstDream, firstDreamHref } from "@/lib/dreams/first-dream";
 import CompanionEntry from "@/components/companion-entry";
@@ -44,6 +44,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
   const [today, setToday] = useState<Today | null>(null);
   const [day, setDay] = useState<Day | null>(null);
   const [week, setWeek] = useState<Week | null>(null);
+  const [momentum, setMomentum] = useState<MomentumData | null>(null);
   const [hello, setHello] = useState("Olá");
   const [steps, setSteps] = useState<{ mission: boolean; push: boolean; dismissed: boolean } | null>(null);
   // Dream told on the sign-up form (account metadata; Google sign-up keeps it in this browser).
@@ -55,6 +56,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
     queueMicrotask(() => { if (alive) setHello(hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite"); });
     void get<Today>("/api/mika/today").then(j => { if (alive && j) setToday(j); });
     void get<Day>("/api/mika/concierge-day").then(j => { if (alive && j) setDay(j); });
+    if (hasJourneys) void get<MomentumData>("/api/mika/momentum").then(j => { if (alive && j) setMomentum(j); });
     if (hasJourneys) void get<Week>("/api/mika/week").then(j => { if (alive && j) { setWeek(j); if (j.proved > 0) { try { localStorage.setItem("myryra_first_mission", "1"); } catch { /* ignore */ } } } });
     const readSteps = () => {
       let mission = false, dismissed = false;
@@ -130,15 +132,24 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
         </section>
       )}
 
-      {hasJourneys && <MomentumCard />}
+      {hasJourneys && <MomentumCard data={momentum} />}
 
-      {hasJourneys && today && (focus ? (
+      {hasJourneys && today && (focus ? (momentum?.doneToday ? (
+        <section aria-labelledby="next-step" className="rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-500/[0.16] to-violet-500/[0.08] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-emerald-200"><T>{"Passo de hoje dado ✅"}</T></p>
+          <h2 id="next-step" className="mt-1 line-clamp-3 text-lg font-bold leading-snug"><T>{"Amanhã:"}</T> {focus.title.replace(/^(Semana|Mês) \d+:\s*/, "")}</h2>
+          <p className="mt-1 text-xs text-slate-300"><T>{"Um passo por dia, no seu ritmo. A MIKA lembra você amanhã."}</T></p>
+          {momentum.days && <DayStrip days={momentum.days} />}
+          <Link href="/journey#journey-trail" className="mt-3 inline-flex min-h-11 items-center rounded-xl border border-emerald-300/40 px-4 text-sm font-semibold text-emerald-100 hover:bg-emerald-400/10"><T>{"Quero adiantar"}</T></Link>
+        </section>
+      ) : (
         <section aria-labelledby="next-step" className="rounded-2xl border border-violet-400/40 bg-gradient-to-br from-violet-500/[0.18] to-fuchsia-500/[0.08] p-4">
           <p className="truncate text-[11px] font-semibold uppercase tracking-[.2em] text-violet-200"><T>{"Seu próximo passo"}</T> · {focus.journeyTitle}</p>
           <h2 id="next-step" className="mt-1 line-clamp-3 text-lg font-bold leading-snug">{focus.title}</h2>
+          {momentum?.days && momentum.days.some(d => d.done) && <DayStrip days={momentum.days} />}
           <Link href="/journey#journey-trail" className="mt-3 flex min-h-12 w-full items-center justify-center rounded-xl bg-violet-500 px-4 text-base font-semibold text-white hover:bg-violet-400"><T>{"Fazer agora"}</T></Link>
         </section>
-      ) : (
+      )) : (
         <section aria-labelledby="next-step" className="rounded-2xl border border-emerald-400/30 bg-emerald-400/[0.08] p-4">
           <h2 id="next-step" className="font-bold"><T>{"Tudo em dia por aqui ✨"}</T></h2>
           <p className="mt-1 text-sm text-slate-300"><T>{"Nenhuma missão pendente agora. Quer começar um novo sonho?"}</T></p>
