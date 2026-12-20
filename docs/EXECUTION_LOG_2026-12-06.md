@@ -290,3 +290,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Primeira vitória: a comemoração ganha o convite "Ativar avisos" (/hoje#avisos).
 - Sem migração e sem chamada nova ao servidor. Textos em inglês. Teste tests/first-mission-guide.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
 - NÃO publicado (aguarda "publicar").
+
+## 167. Publicação #217 (2026-12-20)
+- Autorizado: "Publicar". #217 juntada (52c6d42). Produção: dpl_5bBN9Eygjg25rsPQrvFNkFt6cdtZ READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_Bptx2yrZQYwpVsNephUNauGTDFsa.
+- Próxima entrega do roteiro: 4/7 — continuidade diária da jornada.
