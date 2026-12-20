@@ -319,3 +319,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado: "Publicar". #219 juntada (d1cf169). Produção: dpl_EgRVqTVCWzFLEXuArcMemJt7P4pC READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_4fX9wSBceJQjPNFmv29aP1Ls8zTg.
 - Próximas: roteiro 5/7 (estabilidade e experiência no celular); PR separado para a semver (moderada).
+
+## 172. Segurança: semver 7.8.6 — PR (2026-12-20)
+- npm audit (dependências de produção) no branch publicado: 1 moderada, GHSA-rfgr-cjwv-66j6 (ReDoS em node-semver >=7.0.0 <7.8.6), via next → sharp → semver 7.8.5.
+- Correção: só a entrada node_modules/sharp/node_modules/semver do package-lock vai para 7.8.6 (integridade conferida no registro). `npm audit fix` desta máquina reescrevia o lock inteiro (campos libc), por isso a edição pontual. npm ci ok; npm audit --omit=dev: 0 vulnerabilidades; npm test ok.
+- As 13 do aviso do GitHub (1 crítica) são do branch main, parado desde 30/11 e fora da publicação.
