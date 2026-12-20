@@ -440,7 +440,7 @@ export default function MikaJourneyPlanner() {
         <div role="status" className="mt-4 rounded-2xl border border-emerald-300/40 bg-emerald-500/10 p-4">
           <p className="text-base font-bold text-emerald-100">🎉 Jornada criada! Agora, sua primeira vitória.</p>
           <p className="mt-1 text-sm text-emerald-50/90">A primeira missão foi pensada para caber em poucos minutos. Faça agora e veja seu progresso começar hoje.</p>
-          <a href="#journey-trail" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">Começar minha 1ª missão ↓</a>
+          <a href="#first-mission" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400">Começar minha 1ª missão ↓</a>
           {moneyDream && <QuickPiggy title={moneyDream.label} emoji={moneyDream.emoji} />}
         </div>
       )}
