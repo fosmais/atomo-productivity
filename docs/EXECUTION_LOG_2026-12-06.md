@@ -268,3 +268,13 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 163. Publicação #215 (2026-12-18)
 - Autorizado: "Publicar". #215 juntada (4619b7a). Produção: dpl_7VkDzcexGXDp83CbE3A3nLiQ2yTK READY e promovido. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_DUkNp1qMjPV4QPwhg1BT3uiQ3ubH.
+
+## 164. Roteiro 2/7 (parte 2) — Primeiro sonho no cadastro — PR (2026-12-20)
+- Pedido do dono: "seguir com o desenvolvimento do roteiro". Entrega 1 já estava publicada; segui com a parte que faltava da entrega 2.
+- Cadastro (/login, aba Criar conta): bloco "Qual é o seu sonho? (opcional)" com os 8 sonhos do catálogo e "Outro" (texto livre, 3 a 120 caracteres). Quem vem de /sonhos/<slug> já chega com o sonho marcado.
+- O sonho vai em user_metadata.first_dream (signUp options.data) e no localStorage (myryra_first_dream). Google: sonho do catálogo segue no ?next permitido (/journey?dream=<slug>); texto livre fica no navegador.
+- /auth/confirm: conta nova (signup/email) e sem jornada é levada direto para o planejador com o sonho; a MIKA começa o plano sozinha (fluxo ?dream= / ?goal= já existente). Com jornada, segue para Você.
+- Você: sem jornada e com sonho guardado, o cartão "Seu primeiro minuto" mostra "Seu sonho: …" com "Montar meu plano agora" e "Escolher outro sonho" (volta aos chips).
+- Sem migração de banco. Textos em inglês adicionados. Teste tests/first-dream-signup.test.cjs; npm test, tsc e eslint (0 erros) ok. Conferido no celular (390 px): corrigido o bloco que alargava a coluna (fieldset/grid com min-w-0).
+- Fora do escopo: app nativo Android (Expo) tem cadastro próprio e ainda não pergunta o sonho.
+- NÃO publicado (aguarda "publicar").

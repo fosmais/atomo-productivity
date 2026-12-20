@@ -1,6 +1,7 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { firstDreamHref } from "@/lib/dreams/first-dream";
 
 const emailOtpTypes: EmailOtpType[] = [
   "email",
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  const { error } = await supabase.auth.verifyOtp({
+  const { data, error } = await supabase.auth.verifyOtp({
     token_hash: tokenHash,
     type,
   });
@@ -50,6 +51,15 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(
       new URL("/login?error=confirm", url.origin)
     );
+  }
+
+  // Primeiro sonho no cadastro: confirming a new account opens the planner with the dream
+  // chosen on the sign-up form, so the MIKA starts the plan right away.
+  const dreamHref = type === "signup" || type === "email" ? firstDreamHref(data.user?.user_metadata?.first_dream) : null;
+  if (dreamHref && data.user) {
+    // Only a brand-new account (no journey yet); later e-mail logins keep landing on Você.
+    const { count, error: countError } = await supabase.from("myryra_journeys").select("id", { count: "exact", head: true }).eq("owner_id", data.user.id).neq("status", "archived");
+    if (!countError && (count ?? 0) === 0) response.headers.set("Location", new URL(dreamHref, url.origin).toString());
   }
 
   return response;

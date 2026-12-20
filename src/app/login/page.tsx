@@ -12,6 +12,8 @@ import MykaLoginScene from "./myka-login-scene";
 import MikaHelpDesk from "@/components/mika-help-desk";
 import TurnstileCaptcha from "./turnstile-captcha";
 import HcaptchaCaptcha from "./hcaptcha-captcha";
+import { DREAMS } from "@/lib/dreams/catalog";
+import { FIRST_DREAM_KEY, FIRST_DREAM_MAX, dreamFromReturnPath, firstDreamHref, normalizeFirstDream } from "@/lib/dreams/first-dream";
 
 export default function LoginPage() {
   const t = useT();
@@ -34,6 +36,11 @@ export default function LoginPage() {
   const [mfaFactorId, setMfaFactorId] = useState("");
   const [mfaCode, setMfaCode] = useState("");
   const [mfaFactors, setMfaFactors] = useState<{ id: string; name: string }[]>([]);
+  // Primeiro sonho no cadastro: a catalog slug, "other" (own words) or "" (decide later).
+  const [dreamChoice, setDreamChoice] = useState("");
+  const [dreamText, setDreamText] = useState("");
+  const firstDream = dreamChoice === "other" ? normalizeFirstDream(dreamText) : normalizeFirstDream(dreamChoice);
+  const keepFirstDream = () => { try { if (firstDream) localStorage.setItem(FIRST_DREAM_KEY, firstDream); } catch { /* storage unavailable */ } };
 
   useEffect(() => {
     let active = true;
@@ -51,6 +58,8 @@ export default function LoginPage() {
       if (params.get("session") === "expired") { setIsError(false); setMessage("Sua sessão expirou. Entre novamente para continuar com segurança."); }
       const safe = safeReturnPath(requestedReturn);
       if (safe) setReturnTo(safe);
+      const landingDream = dreamFromReturnPath(safe);
+      if (landingDream) setDreamChoice(landingDream);
       if (params.get("mfa") === "required") { setMessage("Acesso Google concluído. Aguarde a verificação do autenticador para finalizar o login."); setIsError(false); }
       if (errorCode === "recovery") {
         setIsError(true);
@@ -108,11 +117,15 @@ export default function LoginPage() {
           throw new Error(`Para criar sua conta, use uma senha com pelo menos ${passwordMin} caracteres.`);
         }
         if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
+        if (dreamChoice === "other" && !firstDream) throw new Error("Escreva o seu sonho em poucas palavras (mínimo de 3 letras) ou escolha um da lista.");
+        keepFirstDream();
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             emailRedirectTo: "https://www.myryra.com/auth/confirm",
+            // The dream travels with the account, so the confirmation link (on any device) opens the plan.
+            ...(firstDream ? { data: { first_dream: firstDream } } : {}),
             ...(captchaEnabled ? { captchaToken } : {}),
           },
         });
@@ -121,14 +134,15 @@ export default function LoginPage() {
 
         if (data.session) {
           // When email confirmation is disabled, Supabase signs the user in immediately.
-          router.replace(HOME_PATH);
+          router.replace(firstDreamHref(firstDream) ?? HOME_PATH);
           router.refresh();
           return;
         }
 
         setPassword("");
-        setMessage(
-          "Solicitação recebida! Se o endereço estiver apto para cadastro, enviaremos um link de confirmação. Confira sua caixa de entrada e a pasta de spam."
+        setMessage(firstDream
+          ? "Solicitação recebida! Se o endereço estiver apto para cadastro, enviaremos um link de confirmação. Ao confirmar, a MIKA já começa o plano do seu sonho. Confira a caixa de entrada e o spam."
+          : "Solicitação recebida! Se o endereço estiver apto para cadastro, enviaremos um link de confirmação. Confira sua caixa de entrada e a pasta de spam."
         );
       } else {
         if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
@@ -174,9 +188,16 @@ export default function LoginPage() {
     setMessage("");
     setIsError(false);
     try {
+      // New Google accounts: a catalog dream goes in ?next (allowlisted); own words wait in localStorage for Você.
+      let next = returnTo;
+      if (mode === "signup" && firstDream) {
+        keepFirstDream();
+        const href = firstDreamHref(firstDream);
+        if (next === HOME_PATH && href && safeReturnPath(href)) next = href;
+      }
       const { error } = await createClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `https://www.myryra.com/auth/oauth-callback${returnTo !== HOME_PATH ? `?next=${encodeURIComponent(returnTo)}` : ""}` },
+        options: { redirectTo: `https://www.myryra.com/auth/oauth-callback${next !== HOME_PATH ? `?next=${encodeURIComponent(next)}` : ""}` },
       });
       if (error) throw error;
     } catch {
@@ -254,7 +275,7 @@ export default function LoginPage() {
         <aside className="hidden items-center lg:flex"><MykaLoginScene /></aside>
 
         {/* Auth column */}
-        <section className="flex flex-col px-5 pb-28 pt-5 sm:px-8 lg:justify-center lg:px-0 lg:pb-10">
+        <section className="flex min-w-0 flex-col px-5 pb-28 pt-5 sm:px-8 lg:justify-center lg:px-0 lg:pb-10">
           <header className="mx-auto flex w-full max-w-[440px] items-center justify-between">
             <Link href="/" aria-label={t("Voltar para a página inicial da MYRYRA")} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-violet-400/60 hover:bg-violet-500/10 hover:text-white">
               <span aria-hidden="true">←</span><T>{"Voltar ao início"}</T>
@@ -290,6 +311,26 @@ export default function LoginPage() {
                   </button>
                 ))}
               </div>
+            )}
+
+            {!mfaFactorId && isSignup && (
+              <fieldset className="mt-5 min-w-0 rounded-2xl border border-orange-300/30 bg-orange-400/[0.07] p-3">
+                <legend className="px-1 text-sm font-semibold text-orange-100"><T>{"Qual é o seu sonho?"}</T> <span className="font-normal text-slate-400"><T>{"(opcional)"}</T></span></legend>
+                <p className="text-xs text-slate-300"><T>{"Escolha um: quando você entrar, a MIKA já monta o plano e a primeira missão."}</T></p>
+                <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t("Sonhos")}>
+                  {[...DREAMS.map(d => ({ id: d.slug, label: `${d.emoji} ${t(d.label)}` })), { id: "other", label: `✍️ ${t("Outro")}` }].map(o => (
+                    <button key={o.id} type="button" disabled={loading} aria-pressed={dreamChoice === o.id}
+                      onClick={() => { setDreamChoice(dreamChoice === o.id ? "" : o.id); if (o.id === "other") requestAnimationFrame(() => document.getElementById("first-dream")?.focus()); }}
+                      className={`min-h-9 whitespace-nowrap rounded-full border px-2.5 text-[13px] font-medium transition ${dreamChoice === o.id ? "border-orange-300 bg-orange-400/25 text-white" : "border-white/15 bg-white/[0.04] text-slate-200 hover:border-orange-300/60"}`}>
+                      {o.label}
+                    </button>
+                  ))}
+                </div>
+                {dreamChoice === "other" && (
+                  <input id="first-dream" type="text" maxLength={FIRST_DREAM_MAX} disabled={loading} value={dreamText} onChange={e => setDreamText(e.target.value)}
+                    aria-label={t("Seu sonho, com as suas palavras")} placeholder={t("Ex.: abrir uma ONG, aprender piano")} className={inputClass + " mt-2"} />
+                )}
+              </fieldset>
             )}
 
             {!mfaFactorId && googleEnabled && (
