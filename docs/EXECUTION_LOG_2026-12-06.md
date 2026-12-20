@@ -314,3 +314,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Agenda: sai a prateleira "Próximos compromissos" de "Mais da MIKA" (o atalho Agenda leva à agenda completa). Fica "Prepare-se para amanhã" (checklist do dia seguinte).
 - Resumo do bloco: "Mais da MIKA · amanhã, sua semana, avisos".
 - Testes atualizados (home-simple, amazon-format). npm test, tsc, eslint (0 erros). Sem migração.
+
+## 171. Publicação #219 (2026-12-20)
+- Autorizado: "Publicar". #219 juntada (d1cf169). Produção: dpl_EgRVqTVCWzFLEXuArcMemJt7P4pC READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_4fX9wSBceJQjPNFmv29aP1Ls8zTg.
+- Próximas: roteiro 5/7 (estabilidade e experiência no celular); PR separado para a semver (moderada).
