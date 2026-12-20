@@ -8,6 +8,8 @@ import { educationalLessonFor } from "@/lib/journey/lesson-topics";
 
 import { useEffect, useRef, useState } from "react";
 import JourneyAchievementCard from "./journey-achievement-card";
+import FirstMissionGuide from "./first-mission-guide";
+import Link from "next/link";
 import TaskConfirmation from "../dashboard/task-confirmation";
 import MikaReviewCalendar from "./mika-review-calendar";
 import JourneyAgendaPlanner from "./journey-agenda-planner";
@@ -35,6 +37,7 @@ export default function JourneyTrail() {
   const [busy, setBusy] = useState("");
   const [celebratedMission, setCelebratedMission] = useState<string | null>(null);
   const [earnedMyra, setEarnedMyra] = useState(false);
+  const [firstWin, setFirstWin] = useState(false);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
   const [goalTitle, setGoalTitle] = useState("");
@@ -148,7 +151,8 @@ export default function JourneyTrail() {
           setSelected(journeyId);
           setShowAllMissions(false);
           setError("");
-          document.getElementById("journey-map")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          // The guided first mission (roteiro 3/7) is the first thing to see after creating a journey.
+          requestAnimationFrame(() => (document.getElementById("first-mission") ?? document.getElementById("journey-map"))?.scrollIntoView({ behavior: "smooth", block: "start" }));
         })
         .catch(error => setError(error instanceof Error ? error.message : "Atualize a página para visualizar a nova jornada."));
     };
@@ -405,6 +409,7 @@ export default function JourneyTrail() {
       setMissions(old => old.map(m => m.id === mission.id ? { ...m, status: updatedStatus } : m));
       setEarnedMyra(false);
       if (updatedStatus === "completed") {
+        setFirstWin(missions.every(m => m.status !== "completed"));
         setCelebratedMission(mission.id);
         window.dispatchEvent(new CustomEvent("myryra:celebrate", { detail: "mission" }));
         try {
@@ -499,6 +504,10 @@ export default function JourneyTrail() {
           <div className="flex gap-2"><button type="button" disabled={!!busy || !goalTitle.trim()} onClick={() => void changeGoal(false)} className="rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"><T>{"Salvar alterações"}</T></button><button type="button" onClick={() => setEditing(false)} className="rounded-lg border border-white/20 px-3 py-2 text-xs text-white"><T>{"Cancelar"}</T></button><button type="button" disabled={!!busy} onClick={() => void changeGoal(true)} className="ml-auto rounded-lg border border-rose-300/40 px-3 py-2 text-xs font-semibold text-rose-200"><T>{"Excluir meta"}</T></button></div>
         </div>}
       </div>}
+      {current && current.status === "active" && !loading && missions.length > 0 && done === 0 && firstPending === 0 && (
+        <FirstMissionGuide key={missions[0].id} journeyTitle={current.title} mission={missions[0]} isLesson={!!educationalLessonFor(missions[0].title)} busy={!!busy}
+          onOpenLesson={() => { if (openLesson !== missions[0].id) void openOfficialLesson(missions[0]); }} onComplete={() => void complete(missions[0])} />
+      )}
       {current && life.show && !lifeDismissed[current.id] && !replan && <div role="status" className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-400/10 p-4">
         <p className="text-base font-bold text-amber-50"><T>{"💜 A vida aconteceu? Tudo bem."}</T></p>
         <p className="mt-1 text-sm text-amber-50/90">{life.daysAway !== null && life.daysAway >= 4 ? `Faz ${life.daysAway} dias desde sua última missão` : "Algumas missões ficaram para trás"}{life.overdue > 0 ? ` e ${life.overdue} estão atrasadas` : ""}. A MIKA pode reorganizar o caminho a partir de hoje, sem apagar nada do que você já conquistou.</p>
@@ -507,7 +516,7 @@ export default function JourneyTrail() {
           <button type="button" onClick={() => setLifeDismissed(d => ({ ...d, [current.id]: true }))} className="min-h-11 rounded-xl border border-amber-200/40 px-4 text-sm text-amber-50 hover:bg-amber-400/10"><T>{"Vou seguir do meu jeito"}</T></button>
         </div>
       </div>}
-      {celebratedMission && !finished && <div role="status" className="mt-5 rounded-2xl border border-amber-300/50 bg-gradient-to-r from-violet-900/90 to-fuchsia-900/80 p-4 text-center shadow-[0_0_35px_rgba(232,121,249,0.2)]"><div aria-hidden="true" className="relative mx-auto flex h-20 w-28 items-center justify-center"><span className="absolute left-0 top-2 text-2xl motion-safe:animate-bounce">✨</span><span className="text-5xl motion-safe:animate-bounce">🪙</span><span className="absolute right-0 top-0 text-2xl motion-safe:animate-pulse">⭐</span><span className="absolute bottom-0 right-3 text-xl motion-safe:animate-bounce">✨</span></div><p className="mt-2 text-lg font-bold text-amber-200"><T>{"Missão conquistada!"}</T></p>{earnedMyra && <p className="mt-2 text-2xl font-black text-amber-300 motion-safe:animate-pulse"><T>{"+10 MYRAs 🪙"}</T></p>}<p className="mt-1 text-sm text-violet-100"><T>{"A MIKA está celebrando seu progresso. Continue avançando pelo mapa!"}</T></p><button type="button" onClick={() => setCelebratedMission(null)} className="mt-3 rounded-xl border border-white/30 px-4 py-2 text-xs font-semibold text-white"><T>{"Continuar minha aventura"}</T></button></div>}
+      {celebratedMission && !finished && <div role="status" className="mt-5 rounded-2xl border border-amber-300/50 bg-gradient-to-r from-violet-900/90 to-fuchsia-900/80 p-4 text-center shadow-[0_0_35px_rgba(232,121,249,0.2)]"><div aria-hidden="true" className="relative mx-auto flex h-20 w-28 items-center justify-center"><span className="absolute left-0 top-2 text-2xl motion-safe:animate-bounce">✨</span><span className="text-5xl motion-safe:animate-bounce">🪙</span><span className="absolute right-0 top-0 text-2xl motion-safe:animate-pulse">⭐</span><span className="absolute bottom-0 right-3 text-xl motion-safe:animate-bounce">✨</span></div><p className="mt-2 text-lg font-bold text-amber-200"><T>{"Missão conquistada!"}</T></p>{earnedMyra && <p className="mt-2 text-2xl font-black text-amber-300 motion-safe:animate-pulse"><T>{"+10 MYRAs 🪙"}</T></p>}<p className="mt-1 text-sm text-violet-100"><T>{"A MIKA está celebrando seu progresso. Continue avançando pelo mapa!"}</T></p>{firstWin && <div className="mx-auto mt-3 max-w-sm rounded-xl border border-emerald-300/40 bg-emerald-500/10 p-3 text-left"><p className="text-sm font-bold text-emerald-100"><T>{"🎉 Sua primeira vitória! O sonho já começou."}</T></p><p className="mt-1 text-xs text-emerald-50/90"><T>{"Ative os avisos para a MIKA lembrar você do próximo passo no melhor horário."}</T></p><Link href="/hoje#avisos" className="mt-2 inline-flex min-h-10 items-center rounded-lg bg-emerald-500 px-3 text-xs font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"🔔 Ativar avisos"}</T></Link></div>}<button type="button" onClick={() => setCelebratedMission(null)} className="mt-3 rounded-xl border border-white/30 px-4 py-2 text-xs font-semibold text-white"><T>{"Continuar minha aventura"}</T></button></div>}
       {current && finished && !loading && (
         <div role="status" aria-label={tx("Jornada concluída")} className="relative mt-6 overflow-hidden rounded-3xl border border-amber-300/50 bg-gradient-to-br from-amber-500/25 via-fuchsia-700/25 to-violet-900/80 p-6 text-center shadow-[0_0_60px_rgba(217,70,239,0.18)] sm:p-9">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #fbbf24 1px, transparent 2px), radial-gradient(circle at 80% 60%, #e879f9 1px, transparent 2px)", backgroundSize: "37px 43px, 53px 61px" }} />

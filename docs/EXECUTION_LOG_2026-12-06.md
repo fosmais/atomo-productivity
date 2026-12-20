@@ -282,3 +282,11 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 165. Publicação #216 (2026-12-20)
 - Autorizado: "Publicar". #216 juntada (46c51bb). Produção: dpl_Bptx2yrZQYwpVsNephUNauGTDFsa READY e promovido; www.myryra.com/login?mode=signup mostra "Qual é o seu sonho?". Erros de runtime: nenhum.
 - Anterior para rollback: dpl_7VkDzcexGXDp83CbE3A3nLiQ2yTK.
+
+## 166. Roteiro 3/7 — Primeira missão guiada — PR (2026-12-20)
+- Pedido do dono: "Seguir" (próxima entrega do roteiro).
+- Novo guia "Sua 1ª missão · com a MIKA" no mapa da jornada (src/app/journey/first-mission-guide.tsx), só enquanto a jornada ativa não tem nenhuma missão concluída: 1) Entenda o passo (botão "Não sei por onde começar" abre a MIKA com o pedido pronto); 2) Faça por 10 minutos (cronômetro guardado no aparelho; em missão-aula abre o treinamento); 3) Conclua e ganhe +10 MYRAs (usa o mesmo fluxo de conclusão do mapa, com a conferência de MYRAs e a regra das aulas).
+- "Começar minha 1ª missão" (depois de criar a jornada) leva ao guia (#first-mission; a aba Minhas jornadas abre sozinha).
+- Primeira vitória: a comemoração ganha o convite "Ativar avisos" (/hoje#avisos).
+- Sem migração e sem chamada nova ao servidor. Textos em inglês. Teste tests/first-mission-guide.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
+- NÃO publicado (aguarda "publicar").
