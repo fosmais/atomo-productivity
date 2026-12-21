@@ -31,7 +31,7 @@ const get = <R,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.o
 
 const SHORTCUTS: Shortcut[] = [
   { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
-  { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" },
+  { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" }, { label: "Casa", href: "/casa", icon: "🏠" },
   { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Cofrinho", href: "#cofrinho", icon: "🐷" },
   { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "Ideias", href: "/ideias", icon: "💡" }, { label: "Meus gostos", href: "/meus-gostos", icon: "💜" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
   { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" }, { label: "Planos", href: "/planos", icon: "💎" },

@@ -387,3 +387,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado: "Subir". #225 juntada (eca14cf). Produção: dpl_EtFe6hDsQczYLZE3FzwxsCPrWdca READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_tcfrnv5gwGiz6pWzt4v28coC1Q8X.
 - Próximo: dono tenta o pagamento de novo; o motivo da recusa aparece na tela e nos logs ("[billing-checkout] refused").
+
+## 184. Organização compartilhada ("Casa") — PR (2026-12-21)
+- Pedido do dono: desenvolver "🤝 Organização compartilhada" (dividir responsabilidades da casa e da família, com responsáveis e acompanhamento) antes de "🌟 Sonho em movimento".
+- Banco (supabase/migrations/20261221090000_household.sql): casas, pessoas, convites (link de uso único, 7 dias), tarefas (responsável, data, repetição diária/semanal) e histórico. RLS ligado em todas; leitura só para quem participa da casa; nenhuma escrita direta (só funções security definer com checagem de participação). Limites: 3 casas por pessoa, 8 pessoas por casa, 300 tarefas abertas. Tarefa que repete volta na próxima data a partir de hoje (atraso não acumula). Quem criou a casa sai por último; ao sair, as tarefas da pessoa ficam sem responsável; a última saída apaga a casa.
+- Testado em Postgres local (PGlite) com 26 cenários: scripts/test-household-sql.mjs — todos passaram.
+- API: /api/household (GET/POST), /api/household/[houseId]/invite, /members/[userId], /tasks, /api/household/tasks/[taskId](/done), /api/household/invite/[token] (prévia e entrada). Todas com login + MFA.
+- Tela /casa (no Organiza): abas Tarefas (filtros Todas/Minhas/Sem responsável, nova/editar/apagar, marcar como feita), Pessoas (placar da semana, convite com Compartilhar e WhatsApp, remover/sair) e Histórico; /casa/convite/<token> para entrar com o nome que a casa vai ver. Atalhos "🏠 Casa" na Você e no Organiza. /casa, o convite e /planos entram na lista de volta depois do login (corrige também o #225, que voltava para a Você).
+- Sem custo de IA. Textos em inglês. Testes tests/household.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
+- Para publicar: aplicar a migração em PROD antes do deploy (a prévia usa o banco de HML, sem as tabelas). NÃO publicado.
