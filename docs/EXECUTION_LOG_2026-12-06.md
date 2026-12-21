@@ -470,3 +470,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Decisão do dono (21/12 15h19): manter a conta do WhatsApp "Myryra" (1211197468236632); a duplicada "Myryra-Mika" (1838005053991523) será removida na próxima sessão.
 - 21/12 15h30: app de desenvolvedor "MYRYRA MIKA" (1700101045097506) criado no portfólio Myryra-Mika (caso de uso WhatsApp). Número na conta Myryra: phone number id 1486573407875855, "Não registrado" (registro liberado após aprovação do nome de exibição). Vercel produção: WHATSAPP_PHONE_NUMBER_ID e WHATSAPP_PUBLIC_NUMBER criados (recurso segue desligado até WHATSAPP_TOKEN, WHATSAPP_APP_SECRET e WHATSAPP_VERIFY_TOKEN existirem). Exclusão do número duplicado (1539265652603791, conta Myryra-Mika) parada na senha da Meta — feita pelo dono.
 - 21/12 20h38: dono excluiu a conta duplicada "Myryra-Mika". Resta só a conta do WhatsApp "Myryra" (+55 11 98451-7700), nome de exibição "Pendente" às 20h40.
+
+## §200 — 🌟 Sonho em movimento (21/12, PR aberto, aguardando publicação)
+- Na jornada ativa, painel "🌟 Sonho em movimento": custo estimado de cada etapa, uma pequena ação (5–60 min) e "📅 Pôr na agenda" (evento "⚡ ação" na agenda, sem duplicar).
+- "✨ MIKA, sugira custos e pequenas ações": só preenche campos vazios; nada é salvo até tocar em "Salvar plano". Usa a cota diária da MIKA, store:false, idioma da pessoa.
+- Cofrinho do sonho: cria ou atualiza uma meta em myryra_finance_goals com o valor das etapas que faltam (aparece também em Hoje) e mostra quanto guardar por semana até o prazo da jornada.
+- Banco: migração 20261222090000_dream_movement.sql (myryra_dream_step_plans, myryra_dream_money), RLS só do dono, etapa precisa ser da própria jornada, cofrinho precisa ser próprio. PGlite: 15/15 (scripts/test-dream-movement-sql.mjs).
+- Testes: npm test 579/0 (+7 novos), tsc e eslint ok, tela conferida em 390px.
+- Para publicar: aplicar a migração em produção antes do deploy.
+

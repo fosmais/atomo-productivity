@@ -15,7 +15,7 @@ const PHASE1 = [
   "src/app/hoje/home-shelves.tsx", "src/app/login/page.tsx", "src/app/planos/page.tsx", "src/app/planos/pricing-cards.tsx",
   "src/app/planos/subscription-panel.tsx", "src/app/rotinas/page.tsx", "src/components/mika-help-desk.tsx", "src/components/shelf.tsx",
   // phase 2: inside the planets
-  "src/app/journey/journey-trail.tsx", "src/app/journey/page.tsx", "src/app/journey/journey-pace-panel.tsx", "src/app/journey/journey-agenda-planner.tsx",
+  "src/app/journey/journey-trail.tsx", "src/app/journey/page.tsx", "src/app/journey/journey-pace-panel.tsx", "src/app/journey/journey-agenda-planner.tsx", "src/app/journey/dream-movement-panel.tsx",
   "src/app/mika-professora/page.tsx", "src/app/mika-professora/lesson-series.tsx", "src/app/resolve/ask-mika.tsx", "src/app/resolve/resolve-hub.tsx",
   "src/app/resolve/price-watch.tsx", "src/app/resolve/decide-card.tsx", "src/app/resolve/trip-card.tsx", "src/app/dashboard/task-kanban.tsx", "src/app/dashboard/calendar-events.tsx",
 ];
