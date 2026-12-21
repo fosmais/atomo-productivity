@@ -462,3 +462,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 198. Paddle — domínio reenviado para verificação (2026-12-21)
 - E-mail do Paddle: não conseguiram verificar myryra.com (site fora do ar/sem HTTPS/bloqueio por login ou robôs). Conferido: myryra.com redireciona 308 para www.myryra.com, HTTPS válido, sem firewall customizado no Vercel; acesso automático lê a página inteira com links de Termos, Privacidade e Reembolso.
 - Domínio reenviado no painel do Paddle (Get started → Verify your account) às 11h28: "myryra.com — In review". Dono confirmou que o login de e-mail pelo Resend foi configurado no Supabase (ainda sem envio novo nos logs para conferir).
+
+## 199. MIKA no WhatsApp — número cadastrado no portfólio Myryra-Mika (2026-12-21)
+- Meta manteve a restrição do portfólio Myryra.app (análise concluída em 21/12, "Não removemos as restrições"); WhatsApp Manager dele indisponível. Conta de anúncios Myryra App desabilitada em definitivo.
+- Portfólio Myryra-Mika (1237308805917398, criado em 12/12, "No advertising issues"): dono ativou 2FA na conta pessoal e preencheu os dados (MYRYRA TECNOLOGIA LTDA, endereço, site). Termos da WhatsApp Business Platform e da Cloud API aceitos com OK do dono. Número +55 11 98451-7700 liberado (estava em uso) e verificado por SMS.
+- Ficaram duas contas do WhatsApp com o número: "Myryra" (1211197468236632) e "Myryra-Mika" (1838005053991523), ambas "Pendente". Próximos: manter uma, app/usuário do sistema e token, registrar o número na Cloud API, webhook, envs WHATSAPP_* e teste. Sem muitas alterações no mesmo dia.
