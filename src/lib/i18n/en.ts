@@ -207,6 +207,7 @@ export const EN: Record<string, string> = {
   "Incluído no seu plano": "Included in your plan",
   "Você já tem o Premium": "You already have Premium",
   "Assinar {plan}": "Subscribe to {plan}",
+  "Trocar depois": "Change later",
   "Entre na sua conta para assinar": "Sign in to subscribe",
   "O plano fica ligado à sua conta. Depois de entrar, você volta para esta página.": "The plan is tied to your account. After signing in, you come back to this page.",
   "Entrar e continuar": "Sign in and continue",
