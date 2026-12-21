@@ -453,3 +453,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 196. Google Play — enviado para revisão de produção (2026-12-21)
 - Autorizado: "vamos seguir". Ficha da loja: parágrafo PLANOS removido (app não vende planos), adicionados Primeiro passo juntos e Casa; declaração de IA: ícone e imagem de destaque rotulados como feitos com IA (capturas não). Produção: país Brasil; versão 3 (1.1.0) do teste interno (mesmo bundle), notas pt-BR.
 - Visão geral de publicação: 11 mudanças enviadas ("Changes in review"); verificações rápidas do Google em andamento (até 14 min). Publicação gerenciada desligada: aprovado = publicado. Revisão do Google em geral até 7 dias.
+
+## 197. MIKA no WhatsApp — situação na Meta e número (2026-12-21)
+- Suporte para Empresas da Meta: portfólio Myryra.app (id 1870220897428889) restrito desde 09/12 por "automação fora das regras", análise "Em análise" (atualizada em 21/12; resposta típica < 4 dias). Conta de anúncios Myryra App (120247827590320088) restrita desde 12/12, sem pedido de análise (não bloqueia o WhatsApp). Recomendação: não mexer no portfólio durante a análise.
+- Número da MIKA definido pelo dono: (11) 98451-7700 (chip dedicado). (11) 94812-6660 segue no app WhatsApp Business para atendimento humano.
+- Após a liberação: criar a WABA no portfólio, cadastrar o número, token permanente (usuário do sistema), webhook do MYRYRA, envs WHATSAPP_* no Vercel e teste ponta a ponta.
