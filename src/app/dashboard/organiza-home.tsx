@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useVyraNavigation } from "./vyra-module-context";
 import OrganizaShelves from "./organiza-shelves";
 
@@ -8,6 +9,7 @@ type Tile = { label: string; icon: string; go: () => void };
 /** Organiza, "formato Amazon": round shortcuts to every tool + what needs attention. Modules open on tap. */
 export default function OrganizaHome() {
   const { navigateTo, navigateToQuickAction } = useVyraNavigation();
+  const router = useRouter();
   const view = (v: "tasks" | "today" | "intelligence" | "focus") => () => {
     navigateTo("vyra-tasks");
     window.setTimeout(() => window.dispatchEvent(new CustomEvent("myryra:planner-view", { detail: v })), 50);
@@ -17,6 +19,7 @@ export default function OrganizaHome() {
     { label: "Meu dia", icon: "☼", go: view("today") },
     { label: "Nova ideia", icon: "＋", go: () => navigateToQuickAction?.("capture") },
     { label: "Agenda", icon: "📅", go: () => navigateTo("vyra-calendar") },
+    { label: "Casa", icon: "🏠", go: () => router.push("/casa") },
     { label: "Foco", icon: "◎", go: view("focus") },
     { label: "Planejar", icon: "✧", go: view("intelligence") },
     { label: "No celular", icon: "📲", go: () => { navigateTo("vyra-calendar"); window.setTimeout(() => document.getElementById("calendar-feed-title")?.scrollIntoView({ behavior: "smooth", block: "center" }), 150); } },
