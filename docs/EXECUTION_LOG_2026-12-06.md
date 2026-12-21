@@ -366,3 +366,10 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado: "Publicar". #223 juntada (1ea2dba). Produção: dpl_AAenv57jbBy27oTjUJcqJET1RCDE READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum. Conferido em www.myryra.com/planos#premium: âncora abre o cartão Premium com "Simulador de Futuros" em destaque; a comparação mostra "Painel da vida" (todos) e "Simulador de Futuros" (só Premium).
 - Anterior para rollback: dpl_2VpW6nCYPmaiEeRQdJGX1eNoKbX4.
 - Roteiro de 7 entregas (claude/roadmap-entregas.md): 1 a 7 publicadas em 20/12 (#216, #217, #218, #221, #222, #223; 1/7 e a Time Machine já estavam). Pendência a confirmar com o dono: valor de BILLING_ENTITLEMENTS_ENABLED em produção (em preview = true; o valor de produção não pôde ser lido). Depois do roteiro: "Together" (sonhos compartilhados).
+
+## 179. #178 (teste grátis de 7 dias) — atualização e revisão para produção (2026-12-21)
+- Pedido do dono: "Favor seguir" (resolver conflito, mudança no banco e teste no sandbox).
+- PR refeito sobre o branch publicado (92 commits atrás). Conflitos resolvidos em src/app/api/push/dispatch/route.ts (mantidos os avisos novos de agenda/lembretes; 'trial' entra no tipo e o aviso de 2 dias antes da cobrança fica antes do envio) e src/app/planos/pricing-cards.tsx (mantidos textos traduzidos e o pagamento internacional/Paddle; botão "Testar 7 dias grátis" e termos do teste agora traduzidos).
+- Erro encontrado na migração original: redefinia myryra_push_log_kind_check com a lista antiga e apagaria os tipos 'agenda', 'event_reminder', 'event_soon' e 'tasks_idle' já usados em produção (a produção já aceita 'trial'). Trecho removido; teste garante que a migração não toca nessa regra. Arquivo renomeado para 20261221070000_billing_trial.sql.
+- Conferido no banco de produção: myryra_billing_trials e myryra_billing_start_trial não existem; asaas_subscription_links, billing_payment_activations e o índice único billing_subscriptions(user_id) existem e batem com a função.
+- npm test, tsc ok.
