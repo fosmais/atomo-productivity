@@ -90,19 +90,31 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
   const [renewal, setRenewal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // If the browser does not leave for the Asaas page (popup/app restrictions), offer the link itself.
+  const [payLink, setPayLink] = useState<string | null>(null);
 
   async function pay() {
     if (!selected) return;
-    setBusy(true); setError(null);
+    setBusy(true); setError(null); setPayLink(null);
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 25_000);
     try {
-      const r = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
+      const r = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: ctrl.signal,
         body: JSON.stringify({ plan: selected.id, cycle, name, cpfCnpj: doc, acceptsRenewal: renewal }) });
       const data = await r.json().catch(() => null);
-      if (r.status === 401) { window.location.assign("/login?next=%2Fdashboard"); return; }
-      if (!r.ok || typeof data?.invoiceUrl !== "string") throw new Error(data?.error ?? "Não foi possível abrir o pagamento.");
+      if (r.status === 401) { window.location.assign("/login?next=%2Fplanos"); return; }
+      if (!r.ok || typeof data?.invoiceUrl !== "string") throw new Error(`${data?.error ?? "Não foi possível abrir o pagamento."} (${r.status})`);
+      setPayLink(data.invoiceUrl);
       window.location.assign(data.invoiceUrl);
-    } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível abrir o pagamento."); setBusy(false); }
+      window.setTimeout(() => setBusy(false), 4000);
+    } catch (e) {
+      const aborted = e instanceof DOMException && e.name === "AbortError";
+      setError(aborted ? "O pagamento demorou para responder. Tente de novo em instantes." : e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
+      setBusy(false);
+      requestAnimationFrame(() => document.getElementById("checkout-error")?.scrollIntoView({ block: "center" }));
+    } finally { window.clearTimeout(timer); }
   }
+
 
   return (
     <>
@@ -165,7 +177,7 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
       {error && !selected && <p role="alert" className="mt-3 text-center text-sm text-rose-300">{t(error)}</p>}
       {selected && (
         <div role="dialog" aria-modal="true" aria-label={`Assinar ${selected.name}`} className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-4 backdrop-blur sm:items-center">
-          <div className="w-full max-w-md rounded-3xl border border-violet-400/40 bg-[#120d26] p-6 text-white">
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-violet-400/40 bg-[#120d26] p-6 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs uppercase tracking-wider text-violet-300"><T>{"Assinatura"}</T></p>
@@ -180,7 +192,8 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
             <label className="mt-4 flex items-start gap-2 text-sm text-zinc-200"><input type="checkbox" checked={renewal} onChange={e => setRenewal(e.target.checked)} className="mt-1" />
               <span>{cycle === "YEARLY" ? t("Entendo que a assinatura renova automaticamente a cada ano até eu cancelar, e que posso desistir em até 7 dias com reembolso integral.") : t("Entendo que a assinatura renova automaticamente a cada mês até eu cancelar, e que posso desistir em até 7 dias com reembolso integral.")}</span></label>
             <p className="mt-4 rounded-xl bg-white/[0.05] p-3 text-xs text-zinc-300"><T>{"🔒 O pagamento é feito na página segura do Asaas, com"}</T> <strong><T>{"Pix, cartão ou boleto"}</T></strong><T>{". A MYRYRA não recebe os dados do seu cartão. O plano é ativado assim que o pagamento é confirmado."}</T></p>
-            {error && <p role="alert" className="mt-3 text-sm text-rose-300">{t(error)}</p>}
+            {error && <p id="checkout-error" role="alert" className="mt-3 rounded-xl border border-rose-400/50 bg-rose-500/15 p-3 text-sm font-semibold text-rose-100">⚠️ {t(error.replace(/ \(\d{3}\)$/, ""))}{/ \(\d{3}\)$/.test(error) ? ` ${error.slice(-5)}` : ""}</p>}
+            {payLink && !error && <a href={payLink} className="mt-3 block rounded-xl border border-violet-300/40 p-3 text-center text-sm font-semibold text-violet-100 underline"><T>{"Não abriu? Toque aqui para ir ao pagamento"}</T></a>}
             <button type="button" disabled={busy || name.trim().length < 3 || doc.replace(/\D/g, "").length < 11 || !renewal} onClick={() => void pay()} className="mt-5 h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold disabled:opacity-50"><T>{busy ? "Abrindo pagamento..." : "Ir para o pagamento"}</T></button>
           </div>
         </div>
