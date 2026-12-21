@@ -382,3 +382,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 182. Publicação #224 (2026-12-21)
 - Autorizado: "Subir a correção 224". #224 juntada (bfcae80). Produção: dpl_tcfrnv5gwGiz6pWzt4v28coC1Q8X READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
 - Anterior para rollback: dpl_AAenv57jbBy27oTjUJcqJET1RCDE.
+
+## 183. Publicação #225 (2026-12-21)
+- Autorizado: "Subir". #225 juntada (eca14cf). Produção: dpl_EtFe6hDsQczYLZE3FzwxsCPrWdca READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_tcfrnv5gwGiz6pWzt4v28coC1Q8X.
+- Próximo: dono tenta o pagamento de novo; o motivo da recusa aparece na tela e nos logs ("[billing-checkout] refused").
