@@ -33,3 +33,14 @@ test("teste grátis: banco, aviso antes da cobrança e tela", () => {
   assert.match(ui, /nada é cobrado hoje/);
   assert.match(read("src/app/api/billing/trial/route.ts"), /acceptsTrialTerms !== true/);
 });
+
+test("teste grátis: o servidor pode abrir o Checkout do Asaas (/checkouts) e listar assinaturas do cliente", () => {
+  const asaas = read("src/lib/billing/asaas.ts");
+  const allowed = new RegExp(asaas.match(/const ALLOWED = \/(.+)\/;/)[1]);
+  assert.ok(allowed.test("/checkouts"));
+  assert.ok(allowed.test("/subscriptions"));
+  assert.ok(!allowed.test("/transfers"));
+  assert.match(read("src/lib/billing/trial.ts"), /asaasApi\("POST", "\/checkouts"/);
+  assert.match(asaas, /method === "GET" && route === "\/subscriptions" && \/\^customer=cus_\[A-Za-z0-9_-\]\+&limit=\\d\{1,3\}\$\/\.test\(query\)/);
+});
+

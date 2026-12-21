@@ -53,11 +53,14 @@ export function asaasBaseUrl(): string | null {
   return null;
 }
 
-const ALLOWED = /^\/(customers|subscriptions|subscriptions\/sub_[A-Za-z0-9_-]+|subscriptions\/sub_[A-Za-z0-9_-]+\/payments|payments\/pay_[A-Za-z0-9_-]+|payments\/pay_[A-Za-z0-9_-]+\/pixQrCode)$/;
+const ALLOWED = /^\/(customers|checkouts|subscriptions|subscriptions\/sub_[A-Za-z0-9_-]+|subscriptions\/sub_[A-Za-z0-9_-]+\/payments|payments\/pay_[A-Za-z0-9_-]+|payments\/pay_[A-Za-z0-9_-]+\/pixQrCode)$/;
 
 export async function asaasApi(method: "GET" | "POST" | "DELETE", path: string, body?: Record<string, unknown>): Promise<unknown> {
   const base = asaasBaseUrl();
-  if (!base || !process.env.ASAAS_API_KEY || !ALLOWED.test(path)) throw new Error("Asaas não configurado.");
+  // Only listed paths; a query string is allowed solely for listing one customer's subscriptions (trial linking).
+  const [route, query] = path.split("?", 2);
+  const queryOk = query === undefined || (method === "GET" && route === "/subscriptions" && /^customer=cus_[A-Za-z0-9_-]+&limit=\d{1,3}$/.test(query));
+  if (!base || !process.env.ASAAS_API_KEY || !ALLOWED.test(route) || !queryOk) throw new Error("Asaas não configurado.");
   const response = await fetch(base + path, {
     method,
     headers: { access_token: process.env.ASAAS_API_KEY, accept: "application/json", "User-Agent": "MYRYRA/1.0", ...(body ? { "Content-Type": "application/json" } : {}) },
