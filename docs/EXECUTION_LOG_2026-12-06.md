@@ -378,3 +378,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Correção: a rota /api/billing/checkout registra toda recusa com status e motivo (android_app, checkout_disabled, plan_cycle, name, document, renewal_terms, auth, legal_acceptance, email, already_active), sem dados pessoais. A tela mostra o erro em destaque com o código, rola até ele, tem tempo-limite de 25 s, volta para /planos depois do login (antes ia para /dashboard) e oferece "Não abriu? Toque aqui para ir ao pagamento" se o navegador não sair para o Asaas; o modal passa a rolar em telas pequenas.
 - Achado para o #178: asaasApi só permite customers/subscriptions/payments; /checkouts (usado pelo teste grátis) não está na lista → o teste grátis falharia. Corrigir no #178.
 - Teste tests/checkout-diagnostics.test.cjs; npm test, tsc, eslint (0 erros).
+
+## 182. Publicação #224 (2026-12-21)
+- Autorizado: "Subir a correção 224". #224 juntada (bfcae80). Produção: dpl_tcfrnv5gwGiz6pWzt4v28coC1Q8X READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_AAenv57jbBy27oTjUJcqJET1RCDE.
