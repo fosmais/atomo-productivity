@@ -10,3 +10,10 @@ export function isAndroidAppRequest(request: Request): boolean {
 export function isAndroidAppClient(): boolean {
   return typeof document !== "undefined" && /(?:^|;\s*)myryra_app=android(?:;|$)/.test(document.cookie);
 }
+
+/** Client side: is this page inside the MYRYRA Android app itself (v3+, the site in a WebView)?
+ *  There Google sign-in is blocked by Google and web push is not available. */
+export function isNativeAndroidShell(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /MyryraApp\/Android/.test(navigator.userAgent) || (typeof window !== "undefined" && (window as unknown as { MYRYRA_NATIVE_APP?: string }).MYRYRA_NATIVE_APP === "android");
+}

@@ -414,3 +414,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado pelo dono ("Seguir", "Posso"). Migração together_first_step aplicada em PROD e conferida: RLS ligado nas 2 tabelas; anon sem acesso; authenticated só lê; myryra_together_reply só service_role; create/owner para authenticated.
 - #227 juntada (b38eb39). Produção: dpl_3LjkRF33ryYNGoU2SiLKYwjE48bP READY e promovido. www.myryra.com/junto/<token inexistente> mostra "Este link não está mais disponível"; sem erros de runtime.
 - Anterior para rollback: dpl_6i4gpbj5CGxstyAfomHKbNquh9Gt.
+
+## 188. App Android versão 3 — o site completo no app — PR (2026-12-21)
+- Pedido do dono: "Segue com a versão" (versão 3 com o site completo, recomendada porque o app nativo só tinha login, Você, Agenda e MIKA professora; as capturas da loja vêm do site).
+- apps/mobile: App.tsx vira uma WebView do site (src/lib/site-shell.ts: decideNavigation, siteStartUrl, BEFORE_LOAD_SCRIPT); 1.1.0 / versionCode 3; testes tests/site-shell.test.mts (9) + typecheck + expo install --check.
+- Site: isNativeAndroidShell() (src/lib/android-app.ts); login sem Google dentro do app; push-toggle explica Telegram; tests/android-app-v3.test.cjs; tests/android-play-build.test.cjs aceita a versão do eas.json. npm test 569/0.
+- Depois de juntar: rodar o workflow "MYRYRA Android production AAB" (build EAS) e o dono envia o .aab à Play Console.

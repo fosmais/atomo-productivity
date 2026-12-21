@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { isNativeAndroidShell } from "@/lib/android-app";
 
 type State = "loading" | "unsupported" | "ios-install" | "off" | "on" | "denied" | "unconfigured";
 const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
@@ -77,7 +78,7 @@ export default function PushToggle({ compact = false }: { compact?: boolean }) {
       {state === "on" && <div className="flex flex-wrap items-center gap-2 text-xs"><span className="text-emerald-200">🔔 Avisos ativos neste aparelho, mesmo com o app fechado.</span><button type="button" disabled={busy} onClick={() => void test()} className={`${btn} border-white/20 text-slate-100`}>Enviar teste</button><button type="button" disabled={busy} onClick={() => void disable()} className="text-xs text-slate-400 underline">Desativar</button></div>}
       {state === "denied" && <p className="text-xs text-amber-200">Os avisos estão bloqueados neste navegador. Libere em Configurações do site → Notificações e recarregue.</p>}
       {state === "ios-install" && <p className="text-xs text-slate-300">No iPhone: toque em <strong>Compartilhar → Adicionar à Tela de Início</strong>, abra a MYRYRA por lá e ative os avisos.</p>}
-      {state === "unsupported" && <p className="text-xs text-slate-400">Este navegador não recebe avisos com o app fechado. No celular, use o Chrome (Android) ou adicione à Tela de Início (iPhone).</p>}
+      {state === "unsupported" && <p className="text-xs text-slate-400">{isNativeAndroidShell() ? "No app Android, os avisos com o app fechado chegam pelo Telegram da MIKA por enquanto." : "Este navegador não recebe avisos com o app fechado. No celular, use o Chrome (Android) ou adicione à Tela de Início (iPhone)."}</p>}
       {note && <p role="status" className="mt-2 text-xs text-slate-300">{note}</p>}
     </div>
   );

@@ -1,125 +1,118 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StatusBar, StyleSheet, Text } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, BackHandler, Linking, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import type { Session } from "@supabase/supabase-js";
-import { MobileHome } from "./src/components/MobileHome";
-import { LoginExperience } from "./src/components/LoginExperience";
+import { WebView } from "react-native-webview";
+import type { ShouldStartLoadRequest, WebViewNavigation } from "react-native-webview/lib/WebViewTypes";
 import { MyryraLogo } from "./src/components/MyryraLogo";
-import { MfaChallenge } from "./src/components/MfaChallenge";
-import { supabase } from "./src/lib/supabase";
-import { registerAuthLifecycle } from "./src/lib/auth-lifecycle";
-import { buildLabel } from "./src/lib/build-info";
-import { bindDraftOwner, clearAllDrafts } from "./src/lib/draft-store";
-import { gateView, INITIAL_GATE, nextGate, type AssuranceResult, type GateState } from "./src/lib/session-gate";
+import { resolveApiBase } from "./src/lib/build-info";
+import { APP_USER_AGENT_TAG, BEFORE_LOAD_SCRIPT, decideNavigation, siteStartUrl } from "./src/lib/site-shell";
+
+// Version 3: the app shows the full MYRYRA site (everything published on www.myryra.com),
+// so each new feature reaches Android without a new store release.
+const BASE = resolveApiBase() ?? "https://www.myryra.com";
+const START_URL = siteStartUrl(BASE);
+const BG = "#0C0816";
 
 export default function App() {
-  return <SafeAreaProvider><AppContent /></SafeAreaProvider>;
+  return <SafeAreaProvider><SiteShell /></SafeAreaProvider>;
 }
 
-async function readAssurance(): Promise<AssuranceResult> {
-  try {
-    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (error || !data) return { ok: false };
-    return { ok: true, currentLevel: data.currentLevel ?? null, nextLevel: data.nextLevel ?? null };
-  } catch {
-    return { ok: false };
-  }
-}
+function SiteShell() {
+  const webRef = useRef<WebView>(null);
+  const canGoBack = useRef(false);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-function AppContent() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [gate, setGate] = useState<GateState>(INITIAL_GATE);
-
-  const userId = session?.user.id ?? null;
-  const accessToken = session?.access_token ?? null;
-
-  // Draft isolation: any user switch or sign-out wipes in-memory drafts.
+  // Android back button walks back inside the site before leaving the app.
   useEffect(() => {
-    if (!userId) { clearAllDrafts(); return; }
-    bindDraftOwner(userId);
-  }, [userId]);
-
-  // Re-check assurance whenever the token changes, without unmounting the
-  // authenticated UI for the same user.
-  useEffect(() => {
-    if (!userId || !accessToken) return;
-    let cancelled = false;
-    void readAssurance().then(result => {
-      if (!cancelled) setGate(previous => nextGate(previous, userId, result));
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (canGoBack.current && webRef.current) { webRef.current.goBack(); return true; }
+      return false;
     });
-    return () => { cancelled = true; };
-  }, [userId, accessToken]);
-
-  useEffect(() => {
-    const unregisterLifecycle = registerAuthLifecycle();
-    let mounted = true;
-    supabase.auth.getSession()
-      .then(({ data }) => { if (mounted) { setSession(data.session); setLoading(false); } })
-      .catch(() => { if (mounted) setLoading(false); });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
-      if (!mounted) return;
-      // Sign-out resets admission so a later sign-in (even of the same user)
-      // always goes through a fresh assurance check before any screen shows.
-      if (!next) setGate(INITIAL_GATE);
-      setSession(next);
-    });
-    return () => { mounted = false; subscription.unsubscribe(); unregisterLifecycle(); };
+    return () => sub.remove();
   }, []);
 
-  const handleMfaVerified = useCallback(async () => {
-    const { data, error } = await supabase.auth.getSession();
-    if (error || !data.session) return;
-    setSession(data.session);
-    const result = await readAssurance();
-    setGate(previous => nextGate(previous, data.session!.user.id, result));
-  }, []);
+  const openOutside = useCallback((url: string) => { void Linking.openURL(url).catch(() => undefined); }, []);
 
-  const view = gateView(loading, userId, gate);
+  const onShouldStart = useCallback((request: ShouldStartLoadRequest) => {
+    const decision = decideNavigation(request.url, BASE, request.isTopFrame ?? true);
+    if (decision === "external") openOutside(request.url);
+    return decision === "load";
+  }, [openOutside]);
 
-  if (view === "home" && session) {
-    return (
-      <>
-        <StatusBar barStyle="light-content" />
-        <MobileHome
-          key={session.user.id}
-          userId={session.user.id}
-          onSignOut={() => { clearAllDrafts(); void supabase.auth.signOut(); }}
-        />
-      </>
-    );
-  }
+  const onNavigation = useCallback((nav: WebViewNavigation) => { canGoBack.current = nav.canGoBack; }, []);
 
-  if (view === "signed_out") {
-    return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#0C0816" }}>
-        <StatusBar barStyle="light-content" backgroundColor="#0C0816" />
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-          <LoginExperience />
-          <Text style={styles.build} accessibilityLabel="Versão do aplicativo">{buildLabel()}</Text>
-        </ScrollView>
-      </SafeAreaView>
-    );
-  }
+  const retry = useCallback(() => { setFailed(false); setReady(false); setReloadKey(k => k + 1); }, []);
 
   return (
-    <SafeAreaView style={styles.page}>
-      <StatusBar barStyle="light-content" />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <MyryraLogo />
-        <Text style={styles.subtitle}>Seu sonho, com data marcada.</Text>
-        {view === "mfa"
-          ? <MfaChallenge onVerified={() => void handleMfaVerified()} />
-          : <ActivityIndicator style={{ marginTop: 36 }} color="#B98AFF" />}
-        <Text style={styles.build}>{buildLabel()}</Text>
-      </ScrollView>
+    <SafeAreaView style={styles.page} edges={["top", "bottom"]}>
+      <StatusBar barStyle="light-content" backgroundColor={BG} />
+      {failed ? (
+        <View style={styles.center}>
+          <MyryraLogo />
+          <Text style={styles.title}>Sem conexão</Text>
+          <Text style={styles.text}>Confira sua internet e tente de novo.</Text>
+          <Pressable accessibilityRole="button" onPress={retry} style={styles.button}>
+            <Text style={styles.buttonText}>Tentar de novo</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <WebView
+          key={reloadKey}
+          ref={webRef}
+          source={{ uri: START_URL }}
+          style={styles.web}
+          containerStyle={styles.web}
+          originWhitelist={["https://*", "http://*", "about:*", "data:*", "blob:*", "mailto:*", "tel:*", "sms:*", "whatsapp:*", "geo:*", "market:*"]}
+          onShouldStartLoadWithRequest={onShouldStart}
+          onNavigationStateChange={onNavigation}
+          onOpenWindow={event => {
+            const url = event.nativeEvent.targetUrl;
+            const decision = decideNavigation(url, BASE, true);
+            if (decision === "load") webRef.current?.injectJavaScript(`window.location.href=${JSON.stringify(url)};true;`);
+            else if (decision === "external") openOutside(url);
+          }}
+          onLoadEnd={() => setReady(true)}
+          onError={() => setFailed(true)}
+          onHttpError={() => setReady(true)}
+          onRenderProcessGone={() => retry()}
+          injectedJavaScriptBeforeContentLoaded={BEFORE_LOAD_SCRIPT}
+          applicationNameForUserAgent={APP_USER_AGENT_TAG}
+          javaScriptEnabled
+          domStorageEnabled
+          thirdPartyCookiesEnabled={false}
+          setSupportMultipleWindows
+          allowsBackForwardNavigationGestures
+          mediaPlaybackRequiresUserAction={false}
+          mediaCapturePermissionGrantType="grantIfSameHostElsePrompt"
+          allowFileAccess={false}
+          allowFileAccessFromFileURLs={false}
+          allowUniversalAccessFromFileURLs={false}
+          mixedContentMode="never"
+          overScrollMode="never"
+          textZoom={100}
+          webviewDebuggingEnabled={__DEV__}
+        />
+      )}
+      {!ready && !failed && (
+        <View style={[StyleSheet.absoluteFill, styles.center, styles.splash]} pointerEvents="none">
+          <MyryraLogo />
+          <Text style={styles.text}>Seu sonho, com data marcada.</Text>
+          <ActivityIndicator style={{ marginTop: 28 }} color="#B98AFF" />
+        </View>
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: "#110B22" },
-  content: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: 28 },
-  subtitle: { color: "#D5C3FF", fontSize: 16, marginTop: 8 },
-  build: { color: "#7E6F99", fontSize: 10, textAlign: "center", marginTop: 24, marginBottom: 12 },
+  page: { flex: 1, backgroundColor: BG },
+  web: { flex: 1, backgroundColor: BG },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 28 },
+  splash: { backgroundColor: BG },
+  title: { color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginTop: 18 },
+  text: { color: "#D5C3FF", fontSize: 15, marginTop: 8, textAlign: "center" },
+  button: { marginTop: 22, backgroundColor: "#8B5CF6", borderRadius: 999, paddingHorizontal: 26, paddingVertical: 12 },
+  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
 });

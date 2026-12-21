@@ -1,5 +1,6 @@
 "use client";
 
+import { isNativeAndroidShell } from "@/lib/android-app";
 import { LanguageSwitch, T, useT } from "@/components/i18n";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import Link from "next/link";
@@ -32,6 +33,9 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [inApp, setInApp] = useState(false);
+  // Inside the MYRYRA Android app Google blocks its sign-in, so only e-mail and password are offered.
+  const [nativeApp, setNativeApp] = useState(false);
+  useEffect(() => { queueMicrotask(() => setNativeApp(isNativeAndroidShell())); }, []);
   const [isError, setIsError] = useState(false);
   const [mfaFactorId, setMfaFactorId] = useState("");
   const [mfaCode, setMfaCode] = useState("");
@@ -333,7 +337,7 @@ export default function LoginPage() {
               </fieldset>
             )}
 
-            {!mfaFactorId && googleEnabled && (
+            {!mfaFactorId && googleEnabled && !nativeApp && (
               <div className="mt-5">
                 {inApp && <p role="note" className="rounded-xl border border-amber-300/40 bg-amber-400/10 p-3 text-xs text-amber-100"><T>{"Você abriu pelo WhatsApp, Instagram ou outro app. O Google pode bloquear o login aqui: toque em"}</T> <strong>⋯</strong> <T>{"e escolha"}</T> <strong><T>{"Abrir no navegador"}</T></strong> <T>{"(Safari ou Chrome), ou entre com e-mail e senha."}</T></p>}
                 <button type="button" disabled={loading} onClick={() => void signInWithGoogle()} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-white text-[15px] font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 disabled:opacity-50">
