@@ -458,3 +458,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Suporte para Empresas da Meta: portfólio Myryra.app (id 1870220897428889) restrito desde 09/12 por "automação fora das regras", análise "Em análise" (atualizada em 21/12; resposta típica < 4 dias). Conta de anúncios Myryra App (120247827590320088) restrita desde 12/12, sem pedido de análise (não bloqueia o WhatsApp). Recomendação: não mexer no portfólio durante a análise.
 - Número da MIKA definido pelo dono: (11) 98451-7700 (chip dedicado). (11) 94812-6660 segue no app WhatsApp Business para atendimento humano.
 - Após a liberação: criar a WABA no portfólio, cadastrar o número, token permanente (usuário do sistema), webhook do MYRYRA, envs WHATSAPP_* no Vercel e teste ponta a ponta.
+
+## 198. Paddle — domínio reenviado para verificação (2026-12-21)
+- E-mail do Paddle: não conseguiram verificar myryra.com (site fora do ar/sem HTTPS/bloqueio por login ou robôs). Conferido: myryra.com redireciona 308 para www.myryra.com, HTTPS válido, sem firewall customizado no Vercel; acesso automático lê a página inteira com links de Termos, Privacidade e Reembolso.
+- Domínio reenviado no painel do Paddle (Get started → Verify your account) às 11h28: "myryra.com — In review". Dono confirmou que o login de e-mail pelo Resend foi configurado no Supabase (ainda sem envio novo nos logs para conferir).
