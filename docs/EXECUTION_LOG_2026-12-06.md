@@ -409,3 +409,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Telas: /juntos (criar, convite pronto para WhatsApp no formato pedido pelo dono, acompanhar respostas, esconder mensagem, "Concluí o passo" com a celebração "Eu comecei. E você fez parte disso." e "Contar para <nome> pelo WhatsApp"); /junto/<token> público (aceitar, mensagem, combinar um momento com .ics/Google Agenda, celebração quando concluído). O dono recebe aviso no app e no Telegram (se ligado). Atalho "💜 Juntos" na Você.
 - Teste tests/together-first-step.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
 - Para publicar: aplicar a migração em PROD antes do deploy. NÃO publicado.
+
+## 187. Publicação #227 — Primeiro passo juntos (2026-12-21)
+- Autorizado pelo dono ("Seguir", "Posso"). Migração together_first_step aplicada em PROD e conferida: RLS ligado nas 2 tabelas; anon sem acesso; authenticated só lê; myryra_together_reply só service_role; create/owner para authenticated.
+- #227 juntada (b38eb39). Produção: dpl_3LjkRF33ryYNGoU2SiLKYwjE48bP READY e promovido. www.myryra.com/junto/<token inexistente> mostra "Este link não está mais disponível"; sem erros de runtime.
+- Anterior para rollback: dpl_6i4gpbj5CGxstyAfomHKbNquh9Gt.
