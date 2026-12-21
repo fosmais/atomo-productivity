@@ -74,10 +74,12 @@ export default function PlanosPage() {
 
         <section aria-labelledby="comparar" className="mt-16">
           <h2 id="comparar" className="text-center text-2xl font-bold"><T>{"Compare os planos"}</T></h2>
-          <div className="mt-6 overflow-x-auto rounded-2xl border border-white/10">
-            <table className="w-full min-w-[560px] text-left text-sm">
-              <thead className="bg-white/[0.04] text-zinc-300"><tr><th className="px-4 py-3 font-medium"><T>{"Recurso"}</T></th><th className="px-4 py-3 text-center font-medium"><T>{"Free"}</T></th><th className="px-4 py-3 text-center font-medium text-violet-200"><T>{"Pro"}</T></th><th className="px-4 py-3 text-center font-medium"><T>{"Premium"}</T></th></tr></thead>
-              <tbody>{compare.map(([label, f, p, pr]) => <tr key={label} className="border-t border-white/5"><td className="px-4 py-3 text-zinc-200"><T>{label}</T></td><td className="px-4 py-3 text-center">{cell(f)}</td><td className="px-4 py-3 text-center">{cell(p)}</td><td className="px-4 py-3 text-center">{cell(pr)}</td></tr>)}</tbody>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-white/10">
+            {/* Fits a 360px phone: the three plans are always visible side by side (no sideways scroll). */}
+            <table className="w-full table-fixed text-left text-xs sm:text-sm">
+              <colgroup><col className="w-[43%] sm:w-auto" /><col /><col /><col /></colgroup>
+              <thead className="bg-white/[0.04] text-zinc-300"><tr><th className="px-2.5 py-3 font-medium sm:px-4"><T>{"Recurso"}</T></th><th className="px-1 py-3 text-center font-medium sm:px-4"><T>{"Free"}</T></th><th className="px-1 py-3 text-center font-medium text-violet-200 sm:px-4"><T>{"Pro"}</T></th><th className="px-1 py-3 text-center font-medium sm:px-4"><T>{"Premium"}</T></th></tr></thead>
+              <tbody>{compare.map(([label, f, p, pr]) => <tr key={label} className="border-t border-white/5"><td className="break-words px-2.5 py-3 leading-snug text-zinc-200 sm:px-4"><T>{label}</T></td><td className="break-words px-1 py-3 text-center leading-snug sm:px-4">{cell(f)}</td><td className="break-words px-1 py-3 text-center leading-snug sm:px-4">{cell(p)}</td><td className="break-words px-1 py-3 text-center leading-snug sm:px-4">{cell(pr)}</td></tr>)}</tbody>
             </table>
           </div>
         </section>

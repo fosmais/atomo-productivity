@@ -14,7 +14,7 @@ import MikaHelpDesk from "@/components/mika-help-desk";
 import TurnstileCaptcha from "./turnstile-captcha";
 import HcaptchaCaptcha from "./hcaptcha-captcha";
 import { DREAMS } from "@/lib/dreams/catalog";
-import { FIRST_DREAM_KEY, FIRST_DREAM_MAX, dreamFromReturnPath, firstDreamHref, normalizeFirstDream } from "@/lib/dreams/first-dream";
+import { FIRST_DREAM_KEY, dreamFromReturnPath, firstDreamHref, normalizeFirstDream } from "@/lib/dreams/first-dream";
 
 export default function LoginPage() {
   const t = useT();
@@ -42,8 +42,7 @@ export default function LoginPage() {
   const [mfaFactors, setMfaFactors] = useState<{ id: string; name: string }[]>([]);
   // Primeiro sonho no cadastro: a catalog slug, "other" (own words) or "" (decide later).
   const [dreamChoice, setDreamChoice] = useState("");
-  const [dreamText, setDreamText] = useState("");
-  const firstDream = dreamChoice === "other" ? normalizeFirstDream(dreamText) : normalizeFirstDream(dreamChoice);
+  const firstDream = normalizeFirstDream(dreamChoice);
   const keepFirstDream = () => { try { if (firstDream) localStorage.setItem(FIRST_DREAM_KEY, firstDream); } catch { /* storage unavailable */ } };
 
   useEffect(() => {
@@ -121,7 +120,6 @@ export default function LoginPage() {
           throw new Error(`Para criar sua conta, use uma senha com pelo menos ${passwordMin} caracteres.`);
         }
         if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
-        if (dreamChoice === "other" && !firstDream) throw new Error("Escreva o seu sonho em poucas palavras (mínimo de 3 letras) ou escolha um da lista.");
         keepFirstDream();
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -329,25 +327,17 @@ export default function LoginPage() {
               </div>
             )}
 
-            {!mfaFactorId && isSignup && (
-              <fieldset className="mt-5 min-w-0 rounded-2xl border border-orange-300/30 bg-orange-400/[0.07] p-3">
-                <legend className="px-1 text-sm font-semibold text-orange-100"><T>{"Qual é o seu sonho?"}</T> <span className="font-normal text-slate-400"><T>{"(opcional)"}</T></span></legend>
-                <p className="text-xs text-slate-300"><T>{"Escolha um: quando você entrar, a MIKA já monta o plano e a primeira missão."}</T></p>
-                <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t("Sonhos")}>
-                  {[...DREAMS.map(d => ({ id: d.slug, label: `${d.emoji} ${t(d.label)}` })), { id: "other", label: `✍️ ${t("Outro")}` }].map(o => (
-                    <button key={o.id} type="button" disabled={loading} aria-pressed={dreamChoice === o.id}
-                      onClick={() => { setDreamChoice(dreamChoice === o.id ? "" : o.id); if (o.id === "other") requestAnimationFrame(() => document.getElementById("first-dream")?.focus()); }}
-                      className={`min-h-9 whitespace-nowrap rounded-full border px-2.5 text-[13px] font-medium transition ${dreamChoice === o.id ? "border-orange-300 bg-orange-400/25 text-white" : "border-white/15 bg-white/[0.04] text-slate-200 hover:border-orange-300/60"}`}>
-                      {o.label}
-                    </button>
-                  ))}
-                </div>
-                {dreamChoice === "other" && (
-                  <input id="first-dream" type="text" maxLength={FIRST_DREAM_MAX} disabled={loading} value={dreamText} onChange={e => setDreamText(e.target.value)}
-                    aria-label={t("Seu sonho, com as suas palavras")} placeholder={t("Ex.: abrir uma ONG, aprender piano")} className={inputClass + " mt-2"} />
-                )}
-              </fieldset>
-            )}
+            {/* The dream question lives on Você after sign-up (short sign-up form). A dream picked on a
+                "Sonhos do Brasil" page still travels with the account, shown here as one line. */}
+            {!mfaFactorId && isSignup && dreamChoice && (() => {
+              const picked = DREAMS.find(d => d.slug === dreamChoice);
+              return picked ? (
+                <p className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-orange-300/30 bg-orange-400/[0.07] px-3 py-2 text-sm text-orange-50">
+                  <span className="min-w-0"><T>{"Seu sonho"}</T>: {picked.emoji} {t(picked.label)}</span>
+                  <button type="button" disabled={loading} onClick={() => setDreamChoice("")} className="shrink-0 text-xs text-orange-200 underline"><T>{"Trocar depois"}</T></button>
+                </p>
+              ) : null;
+            })()}
 
             {!mfaFactorId && googleEnabled && !nativeApp && (
               <div className="mt-5">

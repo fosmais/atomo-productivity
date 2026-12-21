@@ -21,3 +21,9 @@ test("checkout asks to sign in before collecting personal data", () => {
   assert.doesNotMatch(s, /window\.location\.assign\("\/login\?next=%2Fplanos"\)/);
   assert.match(read("src/lib/auth/safe-return.ts"), /\/planos/);
 });
+
+test("planos: a tabela cabe no celular, com Free, Pro e Premium visíveis", () => {
+  const s = read("src/app/planos/page.tsx");
+  assert.doesNotMatch(s, /min-w-\[560px\]/);
+  assert.match(s, /table-fixed/);
+});
