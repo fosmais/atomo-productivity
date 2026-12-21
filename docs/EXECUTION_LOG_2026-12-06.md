@@ -430,3 +430,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Causa 1: com o captcha ligado, o pedido parava no navegador quando a verificação "I am human" (abaixo da senha) não estava marcada, e a mensagem era genérica. Nenhum /recover chegou ao Supabase nas últimas 24 h (auth logs). Correção: mensagem explicando e rolagem até a verificação; limite de envio e captcha vencido com mensagens próprias.
 - Causa 2: logs de produção mostram [billing-checkout] refused {status:401, reason:'auth'} às 12:30 e 12:33 UTC: a conta não estava logada (logout às 12:29, login com senha inválida depois). A tela mandava ao login só depois do nome e CPF. Correção: /planos detecta 401/403 ao abrir e o modal pede "Entrar e continuar" (volta para /planos) antes de pedir dados; 401/403 no pagamento mostra o mesmo bloco.
 - Testes: tests/password-reset-and-checkout-login.test.cjs; checkout-diagnostics ajustado. npm test 571/0; tsc ok; eslint 0 erros.
+
+## 191. Publicação #229 + parte do site da versão 3 do app (2026-12-21)
+- Autorizado: "Publicar". #229 juntada (265193f); inclui #228 (054f077). Produção: dpl_5PY4eHZHDe9RfvvB561SHtuxggFF READY e promovido.
+- Conferido em www.myryra.com sem login: "Assinar Premium" mostra "Entre na sua conta para assinar" antes de pedir dados; "Esqueci minha senha" sem a verificação mostra a mensagem nova. Sem erros de runtime.
+- Anterior para rollback: dpl_3LjkRF33ryYNGoU2SiLKYwjE48bP.
