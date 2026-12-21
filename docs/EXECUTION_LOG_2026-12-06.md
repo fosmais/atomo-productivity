@@ -424,3 +424,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 189. Versão 3 do app juntada e build no EAS (2026-12-21)
 - #228 juntada (054f077), CI verde (inclui expo-validation). Workflow "MYRYRA Android production AAB" run 50801522962 ok → build EAS bde4f031-0a06-42bf-a943-044cc1117a4f (production, app-bundle, 1.1.0, versionCode 3).
 - Site em produção ainda não atualizado (prévia dpl_9Nfc75kfKPJzCoJkT6ceR1uTG31p pronta): a publicação aguarda confirmação do dono. Sem ela o app v3 funciona, só mostra o botão do Google (que não conclui no app).
+
+## 190. Recuperação de senha e "Assinar" sem login — PR (2026-12-21)
+- Relato do dono (prints 9h32–9h35): "Esqueci minha senha" mostrava "Não foi possível solicitar a recuperação"; em /planos, "Ir para o pagamento" levava para outra tela.
+- Causa 1: com o captcha ligado, o pedido parava no navegador quando a verificação "I am human" (abaixo da senha) não estava marcada, e a mensagem era genérica. Nenhum /recover chegou ao Supabase nas últimas 24 h (auth logs). Correção: mensagem explicando e rolagem até a verificação; limite de envio e captcha vencido com mensagens próprias.
+- Causa 2: logs de produção mostram [billing-checkout] refused {status:401, reason:'auth'} às 12:30 e 12:33 UTC: a conta não estava logada (logout às 12:29, login com senha inválida depois). A tela mandava ao login só depois do nome e CPF. Correção: /planos detecta 401/403 ao abrir e o modal pede "Entrar e continuar" (volta para /planos) antes de pedir dados; 401/403 no pagamento mostra o mesmo bloco.
+- Testes: tests/password-reset-and-checkout-login.test.cjs; checkout-diagnostics ajustado. npm test 571/0; tsc ok; eslint 0 erros.

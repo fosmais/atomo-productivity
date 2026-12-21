@@ -222,16 +222,28 @@ export default function LoginPage() {
     setMessage("");
     setIsError(false);
     try {
-      if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
+      if (captchaEnabled && !captchaToken) {
+        // The check sits below the password field: explain and take the person there instead of a generic failure.
+        setIsError(true);
+        setMessage("Para receber o link, marque a verificação \"Não sou um robô\" abaixo e toque de novo em \"Esqueci minha senha\".");
+        setLoading(false);
+        requestAnimationFrame(() => document.getElementById("login-captcha")?.scrollIntoView({ block: "center", behavior: "smooth" }));
+        return;
+      }
       const result = await createClient().auth.resetPasswordForEmail(email.trim(), {
         redirectTo: "https://www.myryra.com/auth/recovery-callback",
         ...(captchaEnabled ? { captchaToken } : {}),
       });
       if (result.error) throw result.error;
-      setMessage("Se este e-mail estiver cadastrado, você receberá instruções para redefinir sua senha.");
-    } catch {
+      setMessage("Se este e-mail estiver cadastrado, você receberá em instantes um link para criar uma nova senha. Confira também o spam.");
+    } catch (error) {
       setIsError(true);
-      setMessage("Não foi possível solicitar a recuperação. Tente novamente.");
+      const raw = error instanceof Error ? error.message : "";
+      setMessage(/rate limit|security purposes|seconds/i.test(raw)
+        ? "Um link já foi pedido há pouco. Aguarde um minuto e tente de novo — e confira sua caixa de entrada e o spam."
+        : /captcha/i.test(raw)
+          ? "A verificação \"Não sou um robô\" expirou. Marque de novo e toque em \"Esqueci minha senha\"."
+          : "Não foi possível solicitar a recuperação. Tente novamente em instantes.");
     } finally {
       if (captchaEnabled) { setCaptchaToken(""); setCaptchaReset((n) => n + 1); }
       setLoading(false);
@@ -377,7 +389,7 @@ export default function LoginPage() {
                 </div>
 
                 {captchaEnabled && (
-                  <div className="space-y-2">
+                  <div id="login-captcha" className="space-y-2">
                     <p className={`text-xs font-medium ${captchaToken ? "text-emerald-300" : "text-slate-400"}`} role="status">
                       {captchaToken ? "✓ Verificação de segurança concluída." : "Confirme que você não é um robô:"}
                     </p>
