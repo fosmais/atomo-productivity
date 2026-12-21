@@ -15,7 +15,8 @@ test("Play build: production profile is an app bundle pointed at PROD with publi
   const app = JSON.parse(read("apps/mobile/app.json")).expo;
   assert.equal(app.android.package, "com.myryra.app");
   assert.ok(Number.isInteger(app.android.versionCode) && app.android.versionCode >= 1);
-  assert.equal(app.version, "1.0.0");
+  assert.equal(app.version, p.env.EXPO_PUBLIC_APP_VERSION);
+  assert.match(app.version, /^\d+\.\d+\.\d+$/);
   assert.match(JSON.stringify(app.plugins), /Permita que a MIKA use o microfone/);
   const wf = read(".github/workflows/android-production-aab.yml");
   assert.match(wf, /workflow_dispatch/);
@@ -25,7 +26,7 @@ test("Play build: production profile is an app bundle pointed at PROD with publi
 
 test("Play build: versionCode sobe e permissões que o app não usa ficam fora do pacote", () => {
   const app = JSON.parse(require("node:fs").readFileSync("apps/mobile/app.json", "utf8")).expo;
-  assert.ok(app.android.versionCode >= 2);
+  assert.ok(app.android.versionCode >= 3);
   for (const p of ["SYSTEM_ALERT_WINDOW", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE", "DUMP", "FOREGROUND_SERVICE_MEDIA_PLAYBACK"])
     assert.ok(app.android.blockedPermissions.includes(`android.permission.${p}`), p);
   assert.ok(!app.android.blockedPermissions.includes("android.permission.RECORD_AUDIO"));

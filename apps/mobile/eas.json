@@ -23,7 +23,7 @@
       },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "production",
-        "EXPO_PUBLIC_APP_VERSION": "1.0.0",
+        "EXPO_PUBLIC_APP_VERSION": "1.1.0",
         "EXPO_PUBLIC_MYRYRA_API_URL": "https://www.myryra.com",
         "EXPO_PUBLIC_SUPABASE_URL": "https://qothgddrvrpeqsprslqk.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_3Vf7hlPkl-61cLzNIyWjlw_041EXk5P",

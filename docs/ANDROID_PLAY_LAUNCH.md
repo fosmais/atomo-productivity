@@ -61,3 +61,9 @@ pelo site (Asaas) segue valendo no navegador. Integrar Play Faturamento é uma e
 - [ ] Textos da ficha e capturas de tela.
 - [ ] Conta de teste para a revisão.
 - [ ] Ligar os avisos (chaves VAPID — ver log seção 45).
+
+## Versão 3 (1.1.0, versionCode 3) — o site completo dentro do app (21/12/2026)
+- O app Expo passa a abrir `https://www.myryra.com/hoje?app=android` numa WebView: tudo o que está publicado no site aparece no app, sem nova versão na loja.
+- Páginas do MYRYRA abrem no app; outros sites, WhatsApp, telefone e e-mail abrem fora; javascript:, file: e intent: são recusados. Botão voltar do Android volta dentro do site. Tela "Sem conexão" com "Tentar de novo".
+- O app marca o cookie `myryra_app=android` antes do site carregar (planos e pagamento escondidos/recusados) e se identifica com `MyryraApp/Android` no user agent: o login Google fica escondido (o Google bloqueia login em WebView) e o aviso de notificações explica que, no app, os avisos chegam pelo Telegram.
+- Pendente para depois: notificações nativas do Android (expo-notifications) e download de arquivos .ics dentro do app.
