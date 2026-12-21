@@ -449,3 +449,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - O dono pediu para terminar a publicação ("pode assumir o controle"). Play Console no navegador do app Claude (conta já logada). Configuração do app: 11 de 12 tarefas ok; falta só a etapa Review da ficha (declaração de imagens com IA — decisão do dono pendente).
 - .aab do EAS bde4f031 (1.1.0, versionCode 3, com.myryra.app, 48,9 MB) enviado pelo dono; notas pt-BR; aviso único: sem arquivo de desofuscação (opcional). "Save and publish" no teste interno às 10h55: "Available to internal testers", 16,1 MB na instalação, 12.728 celulares compatíveis.
 - Próximos: dono testa no celular; declaração de IA; produção (Brasil) e envio para revisão com OK do dono.
+
+## 196. Google Play — enviado para revisão de produção (2026-12-21)
+- Autorizado: "vamos seguir". Ficha da loja: parágrafo PLANOS removido (app não vende planos), adicionados Primeiro passo juntos e Casa; declaração de IA: ícone e imagem de destaque rotulados como feitos com IA (capturas não). Produção: país Brasil; versão 3 (1.1.0) do teste interno (mesmo bundle), notas pt-BR.
+- Visão geral de publicação: 11 mudanças enviadas ("Changes in review"); verificações rápidas do Google em andamento (até 14 min). Publicação gerenciada desligada: aprovado = publicado. Revisão do Google em geral até 7 dias.
