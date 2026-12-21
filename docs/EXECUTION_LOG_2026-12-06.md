@@ -440,3 +440,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Auth logs 13:02 UTC: /recover 200 e mail.send (recovery) de noreply@mail.app.supabase.io. O pedido funciona; o e-mail sai pelo servidor de testes do Supabase, que só entrega para membros da equipe do projeto e tem limite baixo por hora. O mesmo vale para confirmação de cadastro.
 - Correção (dono, no painel do Supabase): Authentication → Emails → SMTP Settings com o Resend (já usado no projeto: RESEND_API_KEY no Vercel): host smtp.resend.com, porta 465, usuário resend, senha = chave do Resend, remetente noreply@myryra.com, nome MYRYRA. Domínio myryra.com precisa estar verificado no Resend.
 - Saída imediata para o dono: "Continuar com Google" no navegador com o mesmo Gmail.
+
+## 194. Publicação #230 (2026-12-21)
+- Autorizado: "sim". #230 juntada (09667fb). Produção: dpl_2C85eYZra1PQZEr1zEBuLb2hAQ4e READY e promovido. Cadastro em www.myryra.com sem o quadro de sonhos; sem erros de runtime.
+- Anterior para rollback: dpl_5PY4eHZHDe9RfvvB561SHtuxggFF.
