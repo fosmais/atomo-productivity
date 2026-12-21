@@ -435,3 +435,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado: "Publicar". #229 juntada (265193f); inclui #228 (054f077). Produção: dpl_5PY4eHZHDe9RfvvB561SHtuxggFF READY e promovido.
 - Conferido em www.myryra.com sem login: "Assinar Premium" mostra "Entre na sua conta para assinar" antes de pedir dados; "Esqueci minha senha" sem a verificação mostra a mensagem nova. Sem erros de runtime.
 - Anterior para rollback: dpl_3LjkRF33ryYNGoU2SiLKYwjE48bP.
+
+## 192. E-mail de recuperação não chega — causa: SMTP padrão do Supabase (2026-12-21)
+- Auth logs 13:02 UTC: /recover 200 e mail.send (recovery) de noreply@mail.app.supabase.io. O pedido funciona; o e-mail sai pelo servidor de testes do Supabase, que só entrega para membros da equipe do projeto e tem limite baixo por hora. O mesmo vale para confirmação de cadastro.
+- Correção (dono, no painel do Supabase): Authentication → Emails → SMTP Settings com o Resend (já usado no projeto: RESEND_API_KEY no Vercel): host smtp.resend.com, porta 465, usuário resend, senha = chave do Resend, remetente noreply@myryra.com, nome MYRYRA. Domínio myryra.com precisa estar verificado no Resend.
+- Saída imediata para o dono: "Continuar com Google" no navegador com o mesmo Gmail.
