@@ -396,3 +396,16 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Tela /casa (no Organiza): abas Tarefas (filtros Todas/Minhas/Sem responsável, nova/editar/apagar, marcar como feita), Pessoas (placar da semana, convite com Compartilhar e WhatsApp, remover/sair) e Histórico; /casa/convite/<token> para entrar com o nome que a casa vai ver. Atalhos "🏠 Casa" na Você e no Organiza. /casa, o convite e /planos entram na lista de volta depois do login (corrige também o #225, que voltava para a Você).
 - Sem custo de IA. Textos em inglês. Testes tests/household.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
 - Para publicar: aplicar a migração em PROD antes do deploy (a prévia usa o banco de HML, sem as tabelas). NÃO publicado.
+
+## 185. Publicação #226 — Casa compartilhada (2026-12-21)
+- Autorizado: "Seguir e publicar". Migração household aplicada em PROD (5 tabelas com RLS; authenticated só lê; anon nada; escrita só por funções) e conferida. #226 juntada (dadc3e8). Produção: dpl_6i4gpbj5CGxstyAfomHKbNquh9Gt READY e promovido. www.myryra.com/casa/convite/<token> abre e pede login para quem não está logado.
+- Anterior para rollback: dpl_EtFe6hDsQczYLZE3FzwxsCPrWdca.
+
+## 186. "Primeiro passo juntos" — PR (2026-12-21)
+- Pedido do dono (texto completo na conversa de 21/12): a MIKA transforma um desejo adiado num passo desta semana e a pessoa convida alguém pelo WhatsApp; quem recebe participa pelo link, sem conta; celebração para os dois ao concluir. Aprovado com "Seguir e publicar".
+- Banco (20261221120000_together_first_step.sql): myryra_together_steps e myryra_together_replies com RLS (dono só lê o que é dele); respostas sem conta só pelo servidor (função só para service_role); link de 32 hex que vence em 30 dias (+14 dias de celebração depois de concluído); até 30 respostas por passo e 5 por minuto; um aceite; até 5 passos abertos por pessoa. Testado em Postgres local: scripts/test-together-sql.mjs (19 cenários, todos ok).
+- Privacidade: o desabafo original (wish) fica só na conta; o convite e o link mostram só o passo e, se a pessoa deixar marcado, o objetivo (frase curta positiva) e a data. Mensagens com links são recusadas.
+- MIKA (/api/together/suggest): segurança antes de tudo (crise → ajuda humana), depois a cota diária, depois a IA (gpt-4.1-mini, store:false) com objetivo ≤60, passo que cabe na semana e uma frase de incentivo.
+- Telas: /juntos (criar, convite pronto para WhatsApp no formato pedido pelo dono, acompanhar respostas, esconder mensagem, "Concluí o passo" com a celebração "Eu comecei. E você fez parte disso." e "Contar para <nome> pelo WhatsApp"); /junto/<token> público (aceitar, mensagem, combinar um momento com .ics/Google Agenda, celebração quando concluído). O dono recebe aviso no app e no Telegram (se ligado). Atalho "💜 Juntos" na Você.
+- Teste tests/together-first-step.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
+- Para publicar: aplicar a migração em PROD antes do deploy. NÃO publicado.
