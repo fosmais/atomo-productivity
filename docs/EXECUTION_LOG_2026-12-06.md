@@ -366,3 +366,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Autorizado: "Publicar". #223 juntada (1ea2dba). Produção: dpl_AAenv57jbBy27oTjUJcqJET1RCDE READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum. Conferido em www.myryra.com/planos#premium: âncora abre o cartão Premium com "Simulador de Futuros" em destaque; a comparação mostra "Painel da vida" (todos) e "Simulador de Futuros" (só Premium).
 - Anterior para rollback: dpl_2VpW6nCYPmaiEeRQdJGX1eNoKbX4.
 - Roteiro de 7 entregas (claude/roadmap-entregas.md): 1 a 7 publicadas em 20/12 (#216, #217, #218, #221, #222, #223; 1/7 e a Time Machine já estavam). Pendência a confirmar com o dono: valor de BILLING_ENTITLEMENTS_ENABLED em produção (em preview = true; o valor de produção não pôde ser lido). Depois do roteiro: "Together" (sonhos compartilhados).
+
+## 180. Você: clima e saudação atualizam ao voltar ao app — PR (2026-12-21)
+- Pergunta do dono (print às 6h17): "Essa mensagem da chuva ela não atualiza?".
+- Diagnóstico: o servidor já calcula só o que vem pela frente (da hora atual até 22h; a partir das 20h, amanhã) com previsão de até 30 min (Open-Meteo). Mas a tela Você buscava os dados só ao abrir; com o app aberto em segundo plano (PWA/TWA), o aviso e o "Bom dia" ficavam parados.
+- Correção: a Você relê saudação, clima, próximo passo e os 7 dias quando volta à tela depois de 10+ min (visibilitychange/focus) e a cada 30 min enquanto visível; limpeza correta dos ouvintes.
+- Teste tests/home-refresh.test.cjs; npm test, tsc, eslint (0 erros). Sem migração.
