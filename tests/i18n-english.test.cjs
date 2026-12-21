@@ -13,7 +13,7 @@ const EN = loadEN();
 
 const PHASE1 = [
   "src/app/hoje/home-shelves.tsx", "src/app/login/page.tsx", "src/app/planos/page.tsx", "src/app/planos/pricing-cards.tsx",
-  "src/app/planos/subscription-panel.tsx", "src/app/rotinas/page.tsx", "src/components/mika-help-desk.tsx", "src/components/shelf.tsx",
+  "src/app/planos/subscription-panel.tsx", "src/app/rotinas/page.tsx", "src/components/mika-help-desk.tsx", "src/components/agenda-card.tsx", "src/components/shelf.tsx",
   // phase 2: inside the planets
   "src/app/journey/journey-trail.tsx", "src/app/journey/page.tsx", "src/app/journey/journey-pace-panel.tsx", "src/app/journey/journey-agenda-planner.tsx",
   "src/app/mika-professora/page.tsx", "src/app/mika-professora/lesson-series.tsx", "src/app/resolve/ask-mika.tsx", "src/app/resolve/resolve-hub.tsx",
