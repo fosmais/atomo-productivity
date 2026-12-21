@@ -16,7 +16,7 @@ test("checkout: toda recusa deixa o motivo no log (sem dados pessoais)", () => {
 test("tela: erro destacado com o código, tempo-limite de 25 s, volta para /planos no login e link reserva para o pagamento", () => {
   const ui = read("src/app/planos/pricing-cards.tsx");
   assert.match(ui, /window\.setTimeout\(\(\) => ctrl\.abort\(\), 25_000\)/);
-  assert.match(ui, /window\.location\.assign\("\/login\?next=%2Fplanos"\)/);
+  assert.match(ui, /href="\/login\?next=%2Fplanos"/);
   assert.match(ui, /id="checkout-error" role="alert"/);
   assert.match(ui, /Não abriu\? Toque aqui para ir ao pagamento/);
   assert.match(ui, /max-h-\[92dvh\] w-full max-w-md overflow-y-auto/);

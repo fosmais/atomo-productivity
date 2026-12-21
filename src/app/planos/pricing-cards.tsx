@@ -37,10 +37,12 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
   const checkoutOpen = checkoutEnabled && !inAndroidApp;
   // Current paid plan (if any): show it instead of an "Assinar" button that would confuse a paying customer.
   const [currentPlan, setCurrentPlan] = useState<Plan["id"] | null>(null);
+  // Signed out (401) or missing the second step (403): ask to sign in BEFORE collecting name and CPF.
+  const [needsLogin, setNeedsLogin] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/billing/subscription", { cache: "no-store", signal: controller.signal })
-      .then(r => r.ok ? r.json() : null)
+      .then(r => { if (r.status === 401 || r.status === 403) setNeedsLogin(true); return r.ok ? r.json() : null; })
       .then(j => {
         const sub = j?.subscription;
         if (sub && (sub.status === "active" || sub.status === "trialing") && (sub.planId === "pro" || sub.planId === "premium")) setCurrentPlan(sub.planId);
@@ -102,7 +104,7 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
       const r = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: ctrl.signal,
         body: JSON.stringify({ plan: selected.id, cycle, name, cpfCnpj: doc, acceptsRenewal: renewal }) });
       const data = await r.json().catch(() => null);
-      if (r.status === 401) { window.location.assign("/login?next=%2Fplanos"); return; }
+      if (r.status === 401 || (r.status === 403 && data?.code === "MFA_REQUIRED")) { setNeedsLogin(true); setBusy(false); return; }
       if (!r.ok || typeof data?.invoiceUrl !== "string") throw new Error(`${data?.error ?? "Não foi possível abrir o pagamento."} (${r.status})`);
       setPayLink(data.invoiceUrl);
       window.location.assign(data.invoiceUrl);
@@ -162,7 +164,7 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
               ) : plan.id === "free" ? <FreePlanAction /> : international ? (
                 <button type="button" disabled={busy} onClick={() => void payInternational(plan)} className={`mt-8 h-12 w-full rounded-xl text-sm font-semibold disabled:opacity-60 ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>{t("Assinar {plan}", { plan: plan.name })}</button>
               ) : checkoutOpen ? (
-                <button type="button" onClick={() => { setSelected(plan); setError(null); }} className={`mt-8 h-12 w-full rounded-xl text-sm font-semibold ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>{t("Assinar {plan}", { plan: plan.name })}</button>
+                <button type="button" onClick={() => { setSelected(plan); setError(null); }} data-plan={plan.id} className={`mt-8 h-12 w-full rounded-xl text-sm font-semibold ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>{t("Assinar {plan}", { plan: plan.name })}</button>
               ) : (
                 <button type="button" disabled aria-label={t("Assinatura {plan} em breve", { plan: plan.name })} className={`mt-8 h-12 w-full cursor-not-allowed rounded-xl text-sm font-semibold ${featured ? "bg-violet-500/40 text-white/80" : "border border-white/15 text-zinc-300"}`}><T>{"Em breve"}</T></button>
               )}
@@ -186,6 +188,14 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
               </div>
               <button type="button" onClick={() => setSelected(null)} aria-label="Fechar" className="rounded-lg px-2 py-1 text-zinc-300 hover:bg-white/10">✕</button>
             </div>
+            {needsLogin ? (
+              <div className="mt-5 rounded-2xl border border-violet-400/40 bg-violet-500/10 p-4">
+                <p className="text-sm font-semibold"><T>{"Entre na sua conta para assinar"}</T></p>
+                <p className="mt-1 text-sm text-zinc-300"><T>{"O plano fica ligado à sua conta. Depois de entrar, você volta para esta página."}</T></p>
+                <a href="/login?next=%2Fplanos" className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold"><T>{"Entrar e continuar"}</T></a>
+                <a href="/login?next=%2Fplanos&mode=signup" className="mt-2 block text-center text-sm text-violet-200 underline"><T>{"Ainda não tenho conta"}</T></a>
+              </div>
+            ) : (<>
             <label className="mt-5 block text-sm"><T>{"Nome completo"}</T><input className={field + " mt-1"} value={name} maxLength={120} autoComplete="name" onChange={e => setName(e.target.value)} /></label>
             <label className="mt-3 block text-sm"><T>{"CPF ou CNPJ"}</T><input className={field + " mt-1"} value={doc} inputMode="numeric" maxLength={18} placeholder={t("Somente números")} onChange={e => setDoc(e.target.value)} /></label>
             <p className="mt-1 text-xs text-zinc-400"><T>{"Exigido para emitir a cobrança. Usado só para pagamento e nota fiscal."}</T></p>
@@ -195,6 +205,7 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
             {error && <p id="checkout-error" role="alert" className="mt-3 rounded-xl border border-rose-400/50 bg-rose-500/15 p-3 text-sm font-semibold text-rose-100">⚠️ {t(error.replace(/ \(\d{3}\)$/, ""))}{/ \(\d{3}\)$/.test(error) ? ` ${error.slice(-5)}` : ""}</p>}
             {payLink && !error && <a href={payLink} className="mt-3 block rounded-xl border border-violet-300/40 p-3 text-center text-sm font-semibold text-violet-100 underline"><T>{"Não abriu? Toque aqui para ir ao pagamento"}</T></a>}
             <button type="button" disabled={busy || name.trim().length < 3 || doc.replace(/\D/g, "").length < 11 || !renewal} onClick={() => void pay()} className="mt-5 h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold disabled:opacity-50"><T>{busy ? "Abrindo pagamento..." : "Ir para o pagamento"}</T></button>
+            </>)}
           </div>
         </div>
       )}
