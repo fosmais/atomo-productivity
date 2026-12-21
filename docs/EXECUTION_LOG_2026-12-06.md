@@ -420,3 +420,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - apps/mobile: App.tsx vira uma WebView do site (src/lib/site-shell.ts: decideNavigation, siteStartUrl, BEFORE_LOAD_SCRIPT); 1.1.0 / versionCode 3; testes tests/site-shell.test.mts (9) + typecheck + expo install --check.
 - Site: isNativeAndroidShell() (src/lib/android-app.ts); login sem Google dentro do app; push-toggle explica Telegram; tests/android-app-v3.test.cjs; tests/android-play-build.test.cjs aceita a versão do eas.json. npm test 569/0.
 - Depois de juntar: rodar o workflow "MYRYRA Android production AAB" (build EAS) e o dono envia o .aab à Play Console.
+
+## 189. Versão 3 do app juntada e build no EAS (2026-12-21)
+- #228 juntada (054f077), CI verde (inclui expo-validation). Workflow "MYRYRA Android production AAB" run 50801522962 ok → build EAS bde4f031-0a06-42bf-a943-044cc1117a4f (production, app-bundle, 1.1.0, versionCode 3).
+- Site em produção ainda não atualizado (prévia dpl_9Nfc75kfKPJzCoJkT6ceR1uTG31p pronta): a publicação aguarda confirmação do dono. Sem ela o app v3 funciona, só mostra o botão do Google (que não conclui no app).
