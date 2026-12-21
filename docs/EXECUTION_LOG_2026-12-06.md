@@ -444,3 +444,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 ## 194. Publicação #230 (2026-12-21)
 - Autorizado: "sim". #230 juntada (09667fb). Produção: dpl_2C85eYZra1PQZEr1zEBuLb2hAQ4e READY e promovido. Cadastro em www.myryra.com sem o quadro de sonhos; sem erros de runtime.
 - Anterior para rollback: dpl_5PY4eHZHDe9RfvvB561SHtuxggFF.
+
+## 195. Google Play — versão 3 no teste interno (2026-12-21)
+- O dono pediu para terminar a publicação ("pode assumir o controle"). Play Console no navegador do app Claude (conta já logada). Configuração do app: 11 de 12 tarefas ok; falta só a etapa Review da ficha (declaração de imagens com IA — decisão do dono pendente).
+- .aab do EAS bde4f031 (1.1.0, versionCode 3, com.myryra.app, 48,9 MB) enviado pelo dono; notas pt-BR; aviso único: sem arquivo de desofuscação (opcional). "Save and publish" no teste interno às 10h55: "Available to internal testers", 16,1 MB na instalação, 12.728 celulares compatíveis.
+- Próximos: dono testa no celular; declaração de IA; produção (Brasil) e envio para revisão com OK do dono.
