@@ -1387,4 +1387,6 @@ export const EN: Record<string, string> = {
   "Simulador de Futuros: veja quando cada sonho chega em cada ritmo": "Futures Simulator: see when each dream arrives at each pace",
   "Painel da vida (progresso, Life Cost e Life Balance)": "Life panel (progress, Life Cost and Life Balance)",
   "Simulador de Futuros": "Futures Simulator",
+  "Não abriu? Toque aqui para ir ao pagamento": "Didn't open? Tap here to go to the payment",
+  "O pagamento demorou para responder. Tente de novo em instantes.": "The payment took too long to respond. Try again in a moment.",
 };

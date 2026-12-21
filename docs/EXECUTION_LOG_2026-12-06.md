@@ -372,3 +372,13 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Diagnóstico: o servidor já calcula só o que vem pela frente (da hora atual até 22h; a partir das 20h, amanhã) com previsão de até 30 min (Open-Meteo). Mas a tela Você buscava os dados só ao abrir; com o app aberto em segundo plano (PWA/TWA), o aviso e o "Bom dia" ficavam parados.
 - Correção: a Você relê saudação, clima, próximo passo e os 7 dias quando volta à tela depois de 10+ min (visibilitychange/focus) e a cada 30 min enquanto visível; limpeza correta dos ouvintes.
 - Teste tests/home-refresh.test.cjs; npm test, tsc, eslint (0 erros). Sem migração.
+## 181. "Ir para o pagamento" sem reação — diagnóstico e correção — PR (2026-12-21)
+- Relato do dono (print 6h20, Premium mensal): "Eu clico e não vai para lugar nenhum".
+- Apurado: nenhum registro novo em billing_asaas_checkout_attempts, asaas_provisioning_operations, asaas_subscription_links ou asaas_customer_links nas últimas horas e nenhum erro de runtime → o pedido foi recusado antes de chegar ao Asaas (checagens iniciais da rota), e essas recusas não deixavam rastro. CPF do print passa na validação; não é o app Android (o cookie do app esconderia o botão).
+- Correção: a rota /api/billing/checkout registra toda recusa com status e motivo (android_app, checkout_disabled, plan_cycle, name, document, renewal_terms, auth, legal_acceptance, email, already_active), sem dados pessoais. A tela mostra o erro em destaque com o código, rola até ele, tem tempo-limite de 25 s, volta para /planos depois do login (antes ia para /dashboard) e oferece "Não abriu? Toque aqui para ir ao pagamento" se o navegador não sair para o Asaas; o modal passa a rolar em telas pequenas.
+- Achado para o #178: asaasApi só permite customers/subscriptions/payments; /checkouts (usado pelo teste grátis) não está na lista → o teste grátis falharia. Corrigir no #178.
+- Teste tests/checkout-diagnostics.test.cjs; npm test, tsc, eslint (0 erros).
+
+## 182. Publicação #224 (2026-12-21)
+- Autorizado: "Subir a correção 224". #224 juntada (bfcae80). Produção: dpl_tcfrnv5gwGiz6pWzt4v28coC1Q8X READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_AAenv57jbBy27oTjUJcqJET1RCDE.
