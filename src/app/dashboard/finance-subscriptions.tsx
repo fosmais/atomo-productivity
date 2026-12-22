@@ -1,5 +1,7 @@
 "use client";
 
+import FinanceEditForm from "./finance-edit-form";
+import type { FinanceEdit } from "@/lib/finance/edit";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useVyraNavigation } from "./vyra-module-context";
@@ -58,6 +60,7 @@ export default function FinanceSubscriptions() {
   const [notifications, setNotifications] = useState<FinanceNotification[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notificationsError, setNotificationsError] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const lastAutoSyncKey = useRef("");
   const monthlyCents = useMemo(() => items.reduce((sum, item) => sum + (item.billing_cycle === "monthly" ? Number(item.amount_cents) : Number(item.amount_cents) / 12), 0), [items]);
   useEffect(() => {
@@ -335,7 +338,23 @@ export default function FinanceSubscriptions() {
     } catch { setError("Não foi possível salvar a assinatura."); }
     finally { setBusy(false); }
   }
+  async function edit(id: string, e: FinanceEdit): Promise<string> {
+    try {
+      const db = createClient();
+      const { data: auth, error: authError } = await db.auth.getUser();
+      if (authError || !auth.user) return "Sessão expirada. Entre de novo.";
+      const { data, error: updateError } = await db.from("myryra_finance_subscriptions").update({ title: e.name, amount_cents: e.cents, billing_cycle: e.choice, next_due_date: e.date })
+        .eq("id", id).eq("user_id", auth.user.id).select("id,title,amount_cents,billing_cycle,next_due_date").maybeSingle();
+      if (updateError) return "Não foi possível salvar agora. Tente de novo.";
+      if (!data) return "Essa assinatura não existe mais. Atualize a tela.";
+      setItems(previous => previous.map(item => (item.id === id ? data as Subscription : item)).sort((a, b) => a.next_due_date.localeCompare(b.next_due_date)));
+      setEditingId(null);
+      return "";
+    } catch { return "Não foi possível salvar agora. Tente de novo."; }
+  }
   async function remove(id: string) {
+    const target = items.find(item => item.id === id);
+    if (!target || !window.confirm(`Excluir a assinatura "${target.title}"? Esta ação não pode ser desfeita.`)) return;
     setError("");
     try {
       const db = createClient();
@@ -421,7 +440,7 @@ export default function FinanceSubscriptions() {
       <button type="submit" disabled={busy || loading} className="rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-2 lg:col-span-4">{busy ? "Salvando..." : "Adicionar assinatura"}</button>
     </form>
     {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
-    <ul className="space-y-2">{items.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-3"><div className="min-w-0"><p className="truncate font-medium text-white">{item.title}</p><p className="text-xs text-slate-400">{item.billing_cycle === "monthly" ? "Mensal" : "Anual"} · Próximo vencimento: {item.next_due_date.split("-").reverse().join("/")}</p></div><div className="flex items-center gap-4"><span className="text-sm font-semibold text-white">{brl(item.amount_cents)}</span><button type="button" onClick={() => void remove(item.id)} className="text-xs text-violet-300 hover:text-white">Excluir</button></div></li>)}</ul>
+    <ul className="space-y-2">{items.map(item => editingId === item.id ? <li key={item.id} className="rounded-xl border border-violet-400/40 p-3"><FinanceEditForm name={item.title} cents={Number(item.amount_cents)} choice={item.billing_cycle} choices={[["monthly", "Mensal"], ["yearly", "Anual"]]} choiceLabel="Periodicidade" date={item.next_due_date} onSave={e => edit(item.id, e)} onCancel={() => setEditingId(null)} /></li> : <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 p-3"><div className="min-w-0"><p className="truncate font-medium text-white">{item.title}</p><p className="text-xs text-slate-400">{item.billing_cycle === "monthly" ? "Mensal" : "Anual"} · Próximo vencimento: {item.next_due_date.split("-").reverse().join("/")}</p></div><div className="flex items-center gap-4"><span className="text-sm font-semibold text-white">{brl(item.amount_cents)}</span><button type="button" onClick={() => setEditingId(item.id)} aria-label={`Editar ${item.title}`} className="min-h-9 text-xs text-violet-300 hover:text-white">Editar</button><button type="button" onClick={() => void remove(item.id)} className="text-xs text-violet-300 hover:text-white">Excluir</button></div></li>)}</ul>
     {!loading && items.length === 0 && <p className="text-sm text-slate-400">Nenhuma assinatura cadastrada.</p>}
   </section>;
 }

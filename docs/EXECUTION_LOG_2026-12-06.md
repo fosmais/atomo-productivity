@@ -482,3 +482,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Causa: o botão olhava só o navegador e dizia "Avisos ativos" mesmo com a inscrição apagada no servidor; nada religava. O passo da Você sumia só com a permissão. Fora do chat, nenhum convite ao salvar compromisso.
 - Correção: estado conferido no servidor; religa sozinho só para a mesma conta que ligou e nunca depois de desligar; troca de endereço tratada no sw.js; teste enviado na ativação; convite após salvar compromisso futuro (1x por semana, Telegram no app Android); textos em inglês; resultado anônimo nos logs como "[push]".
 - Sem migração de banco. Pendente: teste em aparelho real (Android/Chrome e iPhone) após publicar; a prévia não tem a chave privada de envio.
+
+## 203. Finanças: editar lançamentos e assinaturas (issue #7) — PR (2026-12-22, NÃO publicado)
+- Conferido em produção: coluna deleted_at, permissão por coluna e política UPDATE só do dono já existem; a tela não tinha edição. A "lixeira inconsistente" da issue não está na versão atual: excluir é definitivo e pede confirmação.
+- Correção: "Editar" em lançamentos (descrição, valor, tipo) e assinaturas (descrição, valor, periodicidade, vencimento), com recálculo do saldo. Excluir assinatura agora também pede confirmação.
+- Sem migração. Lixeira com restauração fica como decisão do dono.
