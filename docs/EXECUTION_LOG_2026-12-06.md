@@ -547,3 +547,13 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Testes: npm test 615/0; tela exercitada com servidor de login simulado (app → link em outro navegador → autenticador → senha gravada; link expirado; planos no app e no site).
 - NÃO verificado: entrega real do e-mail a quem não é da equipe do Supabase (seção 192/198). Conferir depois de publicar.
 - Atenção #178 (teste grátis): vai conflitar em pricing-cards.tsx e en.ts.
+
+## 215. "Tá combinado", versão 1 — PR (2026-12-22, NÃO publicado)
+- Decisão do dono: o ChatGPT (dots, no Plus desde 02/12) ocupou o lugar do assistente pessoal; a MYRYRA muda para o que depende de várias pessoas. #239 (fazer junto na frente) pronto e segurado, para mudar a página inicial uma vez só.
+- /combinado (login): criar (até 5 datas, mínimo, prazo, lugar, valor), convite e lembrete prontos para o WhatsApp, melhor data calculada por regra (sem IA), fechar, reabrir, cancelar, tirar resposta. /combinado/<token> (sem conta): datas, valor cabe ou não, mínimo próprio, o que leva; mudar, apagar, entrar depois de fechado, agenda (Google ou .ics).
+- Diferenças do plano: responder já é o "sim" condicional (sem segunda confirmação em 48 h); valor é cabe/não cabe; link pessoal virou chave guardada no aparelho (quem troca de aparelho responde de novo). Pedido por frase para a MIKA e inglês ficam para depois.
+- Privacidade: ninguém lê a tabela de respostas (nem o dono, por RLS sem política); a API do dono manda só nome, o que leva e a melhor data. Respostas apagadas 7 dias após o evento ou 30 após a última data (limpeza na rotina de avisos).
+- Sem menu nem divulgação: só abre quem tem o endereço.
+- Testes: npm test 621/0; SQL 31 cenários; fluxo completo em navegador 390 px com rotas reais e Postgres local (dono + 5 aparelhos).
+- NÃO verificado: Supabase real, WhatsApp real, aviso ao dono. Texto de privacidade: falta revisão de advogado antes de abrir ao público (o teste com 5 grupos também coleta nomes: usar só com conhecidos avisados).
+- Para publicar: aplicar 20261223000000_deals.sql ANTES do deploy (só cria tabelas e funções novas).
