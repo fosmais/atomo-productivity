@@ -533,3 +533,4 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - iPhone: campos de data/hora não passam mais da borda do cartão (regra só para iOS, vale no app todo). NÃO verificado em iPhone real.
 - Testes: npm test 612/0; scripts/test-household-sql.mjs todos ok com a nova migração; tela exercitada em 390 px.
 - Para publicar: aplicar 20261222230000_household_task_items.sql em PROD ANTES do deploy (só acrescenta; a versão no ar continua funcionando).
+- CI: alerta novo em es-toolkit (dependência indireta, usada pelos gráficos; GHSA-mc5p-3gj7-h877) resolvido atualizando só o package-lock. O app não usa a função afetada diretamente.
