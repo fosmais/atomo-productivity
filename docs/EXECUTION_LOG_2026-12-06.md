@@ -525,3 +525,11 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Correções: todas as etapas entram no total; 5 por vez na tela, abertas primeiro; salva só o que mudou, em partes de até 30; a MIKA sugere para as etapas vazias da tela; cofrinho só atualiza com o plano salvo; tempo sugerido sempre existe no menu; horário ocupado e total acima do limite têm mensagem própria; agenda e cofrinho abertos se atualizam.
 - Testes: 611 passando; PGlite 15/15; tela exercitada em 390 px com 94 etapas.
 - Para publicar: aplicar 20261222090000_dream_movement.sql em produção ANTES do deploy (só cria duas tabelas).
+
+## 210. Casa: descrição e lista de itens na tarefa — PR (2026-12-22, NÃO publicado)
+- Relato de usuária (print iPhone 18h30): ao criar "Compras" não havia onde escrever o que comprar. Em PROD: 1 casa, 0 tarefas.
+- Agora: descrição (500 letras) e lista de até 100 itens (um por linha ou separados por vírgula). Qualquer pessoa da casa marca, adiciona e tira itens; aparece quem marcou. Concluir com itens faltando pede confirmação. Tarefa repetida volta com a lista desmarcada.
+- Cada item é uma linha no banco: duas pessoas marcam ao mesmo tempo sem se sobrescrever.
+- iPhone: campos de data/hora não passam mais da borda do cartão (regra só para iOS, vale no app todo). NÃO verificado em iPhone real.
+- Testes: npm test 612/0; scripts/test-household-sql.mjs todos ok com a nova migração; tela exercitada em 390 px.
+- Para publicar: aplicar 20261222230000_household_task_items.sql em PROD ANTES do deploy (só acrescenta; a versão no ar continua funcionando).

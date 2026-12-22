@@ -38,3 +38,9 @@ body {
 /* Mobile safety: nothing may widen the page beyond the screen (prevents zoomed-out tiny text on Android/iPhone). */
 html, body { overflow-x: clip; }
 body { overflow-wrap: break-word; }
+
+/* iPhone: date/time fields ignore the width of their box and spill over the edge of the card. */
+@supports (-webkit-touch-callout: none) {
+  input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"]) { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+  input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"])::-webkit-date-and-time-value { text-align: left; }
+}

@@ -36,3 +36,25 @@ test("tela: abas Tarefas/Pessoas/Histórico, filtros, convite por link e WhatsAp
   assert.match(read("src/app/hoje/home-shelves.tsx"), /\{ label: "Casa", href: "\/casa", icon: "🏠" \}/);
   assert.match(read("src/app/dashboard/organiza-home.tsx"), /\{ label: "Casa", icon: "🏠", go: \(\) => router\.push\("\/casa"\) \}/);
 });
+
+test("tarefa da casa: descrição e lista de itens que todos marcam", () => {
+  const ts = require("typescript");
+  const mod = { exports: {} };
+  new Function("module", "exports", ts.transpileModule(read("src/lib/household/rules.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(mod, mod.exports);
+  const { splitItems, detailsOf, itemsOf } = mod.exports;
+  assert.deepEqual(splitItems("Arroz\n- Leite\n\n3. Pão\n[ ] Café"), ["Arroz", "Leite", "Pão", "Café"]);
+  assert.deepEqual(splitItems("arroz, leite, 1,5 kg de carne"), ["arroz", "leite", "1,5 kg de carne"]);
+  assert.deepEqual(splitItems("2 leites, integral\nPão"), ["2 leites, integral", "Pão"]);
+  assert.deepEqual(splitItems(" , \n"), []);
+  assert.equal(itemsOf(Array(150).fill("x")).length, 100);
+  assert.equal(detailsOf(" linha 1\r\nlinha 2 "), "linha 1\nlinha 2");
+  assert.equal(detailsOf("  "), null);
+  const sql = read("supabase/migrations/20261222230000_household_task_items.sql");
+  assert.match(sql, /alter table public\.myryra_household_task_items enable row level security/);
+  assert.match(sql, /revoke all on public\.myryra_household_task_items from anon, authenticated;/);
+  assert.doesNotMatch(sql, /grant (insert|update|delete)/);
+  for (const f of ["src/app/api/household/tasks/[taskId]/items/route.ts", "src/app/api/household/items/[itemId]/route.ts"]) assert.match(read(f), /await requireUser\(\)/, f);
+  const ui = read("src/app/casa/house-app.tsx");
+  for (const s of ["Descrição (opcional)", "Lista de itens (opcional): um por linha", "Concluir mesmo assim"]) assert.ok(ui.includes(s), s);
+  assert.match(read("src/app/globals.css"), /-webkit-touch-callout: none/);
+});
