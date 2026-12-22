@@ -51,6 +51,14 @@ async function Content() {
           <div key={k} className="rounded-2xl border border-violet-400/25 bg-[#120f2a] p-4"><p className="text-xs text-slate-400">{k}</p><p className="mt-1 text-xl font-bold">{v}</p></div>
         ))}
       </section>
+      {f.totals.week2_eligible !== undefined && (
+        <section className="space-y-3 rounded-2xl border border-emerald-400/30 bg-[#120f2a] p-4">
+          <h2 className="font-semibold">Quem volta na segunda semana</h2>
+          <Bar label="Todas as contas com 14 dias ou mais" n={f.totals.week2_returned ?? 0} d={f.totals.week2_eligible} />
+          <Bar label="Quem usa com outra pessoa (Casa, Juntos, Dupla)" n={f.totals.together_week2_returned ?? 0} d={f.totals.together_week2_eligible ?? 0} />
+          <p className="text-xs text-slate-400">{f.totals.together_people ?? 0} pessoas usam com alguém hoje.{(f.totals.together_week2_eligible ?? 0) < 20 ? " Ainda são poucas para comparar: trate como sinal, não como prova." : ""}</p>
+        </section>
+      )}
       <section className="space-y-3 rounded-2xl border border-violet-400/25 bg-[#120f2a] p-4">
         <h2 className="font-semibold">Funil (cadastros das últimas 8 semanas)</h2>
         <Bar label="Cadastros" n={all.signups} d={all.signups} />

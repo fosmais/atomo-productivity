@@ -1,7 +1,9 @@
 // Owner funnel: pure helpers over the aggregated counts from public.myryra_owner_funnel.
 
 export type FunnelWeek = { week: string; signups: number; journey: number; mission: number; lesson: number; d7_eligible: number; d7: number; paid: number };
-export type FunnelTotals = { users: number; active_7d: number; paying_pro: number; paying_premium: number };
+export type FunnelTotals = { users: number; active_7d: number; paying_pro: number; paying_premium: number;
+  /** Second week (days 7-14) of accounts with 14+ days; absent until the database function is updated. */
+  week2_eligible?: number; week2_returned?: number; together_people?: number; together_week2_eligible?: number; together_week2_returned?: number };
 export type Funnel = { generated_at: string; weeks: FunnelWeek[]; totals: FunnelTotals };
 
 export const pct = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 100) : null);
