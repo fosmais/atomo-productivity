@@ -1,4 +1,5 @@
 "use client";
+import { useVyraNavigation } from "./vyra-module-context";
 import FeatureHint from "./feature-hint";
 
 import { useState } from "react";
@@ -52,6 +53,7 @@ function rank(task: Omit<Candidate, "score">): number {
 }
 
 export default function WhatNow() {
+  const { navigateTo } = useVyraNavigation();
   const [loading, setLoading] = useState(false);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [error, setError] = useState("");
@@ -120,7 +122,9 @@ export default function WhatNow() {
             {suggestion.availableUntil ? `${suggestion.freeMinutes} min livres agora, até ${suggestion.availableUntil.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.` :
               "Nenhuma janela livre de planejamento neste momento."}
           </p>
-          {!suggestion.fits && <p className="mt-2 text-xs text-amber-200">Não foi possível confirmar uma tarefa que caiba agora. Ajuste a duração ou consulte o Smart Scheduling.</p>}
+          {!suggestion.task.duration
+            ? <p className="mt-2 text-xs text-amber-200">Falta informar quanto tempo esta tarefa leva. <button type="button" onClick={() => navigateTo("vyra-scheduling")} className="min-h-9 font-semibold underline">Informar a duração</button></p>
+            : !suggestion.fits && <p className="mt-2 text-xs text-amber-200">Esta tarefa não cabe no tempo livre de agora. <button type="button" onClick={() => navigateTo("vyra-scheduling")} className="min-h-9 font-semibold underline">Ver horários ou ajustar a duração</button></p>}
           <p className="mt-2 text-xs text-slate-400">Considera compromissos bloqueantes da MYRYRA e dos calendários Google selecionados, quando conectados. Eventos Google são consultados somente para leitura.</p>
         </div>
       )}
