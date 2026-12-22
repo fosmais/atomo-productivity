@@ -547,3 +547,15 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Testes: npm test 615/0; tela exercitada com servidor de login simulado (app → link em outro navegador → autenticador → senha gravada; link expirado; planos no app e no site).
 - NÃO verificado: entrega real do e-mail a quem não é da equipe do Supabase (seção 192/198). Conferir depois de publicar.
 - Atenção #178 (teste grátis): vai conflitar em pricing-cards.tsx e en.ts.
+
+## 213. Publicação #238 (login e planos no app Android) (2026-12-22)
+- Autorizado: "Publicar". Produção: dpl_A25eVXQBQ5C4xW6yTyWXQxKttV28 (3dfa54f). Rollback: dpl_DbW6ikxK63wDfejUbSV5Fgtd7F21. Falta o teste do dono no app e a entrega do e-mail a quem não é da equipe.
+
+## 214. "Fazer junto" na frente — PR (2026-12-22, NÃO publicado)
+- Motivo: o dono viu o ChatGPT oferecer agenda (próximos eventos, conflitos, tempo livre). Decisão com o dono: agenda só em manutenção; destaque para o que se faz com outras pessoas.
+- Uso real em 22/12: 41 contas; 3 com alguma ação em 7 dias; 5 de 27 (19%) voltaram na 2ª semana; 2 pessoas usam juntas (as 2 voltaram: amostra pequena, sinal e não prova). A usuária da Casa já tem 1 tarefa e 5 itens.
+- Você: cartão da casa (até 3 tarefas: atrasada, hoje, minha) ou convite para dividir a casa/chamar alguém (dá para esconder); atalhos Casa e Juntos primeiro.
+- Página inicial: seção com Casa, Primeiro passo juntos e Dupla (só o que já existe; sem citar concorrente).
+- /dono: volta na 2ª semana, total e de quem usa com alguém. Migração 20261222233000_owner_funnel_together.sql (só troca a função de contagem; consulta conferida em PROD em modo leitura). O painel funciona antes e depois dela.
+- "Tá combinado" segue sem código: primeiro o teste manual com 5 grupos até 10/01.
+- Testes: npm test 618/0; telas em 390 px.

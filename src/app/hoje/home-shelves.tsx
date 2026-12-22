@@ -16,6 +16,7 @@ import { DREAMS } from "@/lib/dreams/catalog";
 import { stepTitle } from "@/lib/journey/step-title";
 import { FIRST_DREAM_KEY, describeFirstDream, firstDreamHref } from "@/lib/dreams/first-dream";
 import CompanionEntry from "@/components/companion-entry";
+import TogetherCard from "./together-card";
 import GoodMorning, { morningScript } from "./good-morning";
 
 type Today = { nextMissions: { journeyId: string; journeyTitle: string; title: string }[]; lessonsToday: { id: string; topic: string; scheduledAt: string }[]; reviewsDue: number };
@@ -31,8 +32,9 @@ const enc = encodeURIComponent;
 const get = <R,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<R> : null).catch(() => null);
 
 const SHORTCUTS: Shortcut[] = [
-  { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" }, { label: "Juntos", href: "/juntos", icon: "💜" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
-  { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" }, { label: "Casa", href: "/casa", icon: "🏠" },
+  { label: "Casa", href: "/casa", icon: "🏠" }, { label: "Juntos", href: "/juntos", icon: "💜" },
+  { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
+  { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" },
   { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Cofrinho", href: "#cofrinho", icon: "🐷" },
   { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "Ideias", href: "/ideias", icon: "💡" }, { label: "Meus gostos", href: "/meus-gostos", icon: "💜" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
   { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" }, { label: "Planos", href: "/planos", icon: "💎" },
@@ -180,6 +182,8 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
           <Link href="/journey#journey-create" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"Novo sonho"}</T></Link>
         </section>
       ))}
+
+      <TogetherCard />
 
       <ShortcutRow items={SHORTCUTS} />
 
