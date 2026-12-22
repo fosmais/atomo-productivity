@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { asaasApi } from "@/lib/billing/asaas";
+import { closeOpenTrialCheckout } from "@/lib/billing/trial";
 import { BILLING_PLANS, planPriceCents, type BillingCycle } from "@/lib/billing/plans";
 
 type PaidPlan = "pro" | "premium";
@@ -26,6 +27,9 @@ export async function startCheckout(input: { userId: string; email: string; name
   const { data: current } = await admin.from("billing_subscriptions").select("plan_id,status,current_period_end").eq("user_id", input.userId).maybeSingle();
   if (current && current.status === "active" && current.current_period_end && Date.parse(current.current_period_end) > Date.now())
     throw Object.assign(new Error("Você já tem um plano ativo."), { code: "ALREADY_ACTIVE" });
+
+  // A trial page left open must not turn into a second subscription next to this one.
+  if (await closeOpenTrialCheckout(input.userId)) throw Object.assign(new Error("O teste grátis já começou."), { code: "ALREADY_ACTIVE" });
 
   // Reuse an open (not canceled) subscription and its pending invoice instead of creating a new one.
   const { data: openLinks } = await admin.from("asaas_subscription_links").select("asaas_subscription_id,plan_id,cycle").eq("user_id", input.userId).is("canceled_at", null).order("created_at", { ascending: false }).limit(1);

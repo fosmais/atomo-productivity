@@ -367,6 +367,15 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Anterior para rollback: dpl_2VpW6nCYPmaiEeRQdJGX1eNoKbX4.
 - Roteiro de 7 entregas (claude/roadmap-entregas.md): 1 a 7 publicadas em 20/12 (#216, #217, #218, #221, #222, #223; 1/7 e a Time Machine já estavam). Pendência a confirmar com o dono: valor de BILLING_ENTITLEMENTS_ENABLED em produção (em preview = true; o valor de produção não pôde ser lido). Depois do roteiro: "Together" (sonhos compartilhados).
 
+## 179. #178 (teste grátis de 7 dias) — atualização e revisão para produção (2026-12-21)
+- Pedido do dono: "Favor seguir" (resolver conflito, mudança no banco e teste no sandbox).
+- PR refeito sobre o branch publicado (92 commits atrás). Conflitos resolvidos em src/app/api/push/dispatch/route.ts (mantidos os avisos novos de agenda/lembretes; 'trial' entra no tipo e o aviso de 2 dias antes da cobrança fica antes do envio) e src/app/planos/pricing-cards.tsx (mantidos textos traduzidos e o pagamento internacional/Paddle; botão "Testar 7 dias grátis" e termos do teste agora traduzidos).
+- Erro encontrado na migração original: redefinia myryra_push_log_kind_check com a lista antiga e apagaria os tipos 'agenda', 'event_reminder', 'event_soon' e 'tasks_idle' já usados em produção (a produção já aceita 'trial'). Trecho removido; teste garante que a migração não toca nessa regra. Arquivo renomeado para 20261221070000_billing_trial.sql.
+- Conferido no banco de produção: myryra_billing_trials e myryra_billing_start_trial não existem; asaas_subscription_links, billing_payment_activations e o índice único billing_subscriptions(user_id) existem e batem com a função.
+- npm test, tsc ok.
+- Migração billing_trial aplicada em PROD (aprovada pelo dono no plano "Favor seguir"): tabela myryra_billing_trials (RLS ligado, sem acesso de anon/authenticated, 0 linhas) e função myryra_billing_start_trial (só service_role). Regra de tipos do push_log intacta. Sem efeito enquanto BILLING_TRIAL_ENABLED não estiver ligado em produção.
+- Teste no sandbox: a prévia do branch (Asaas sandbox, teste ligado só nela) está protegida pelo login da Vercel e usa o banco de HML; o passo do cartão de teste na página do Asaas precisa ser feito pelo dono. Roteiro entregue ao dono. #178 NÃO juntado/publicado até o teste.
+- (#178, 21/12) Dois defeitos corrigidos antes do teste no sandbox: (1) asaasApi não permitia /checkouts (o teste grátis não abriria); (2) a consulta GET /subscriptions?customer=…&limit=… (vínculo do teste) era recusada por ter parâmetros. Agora /checkouts está na lista e só essa consulta exata com parâmetros é aceita. Teste em tests/billing-trial.test.cjs.
 ## 180. Você: clima e saudação atualizam ao voltar ao app — PR (2026-12-21)
 - Pergunta do dono (print às 6h17): "Essa mensagem da chuva ela não atualiza?".
 - Diagnóstico: o servidor já calcula só o que vem pela frente (da hora atual até 22h; a partir das 20h, amanhã) com previsão de até 30 min (Open-Meteo). Mas a tela Você buscava os dados só ao abrir; com o app aberto em segundo plano (PWA/TWA), o aviso e o "Bom dia" ficavam parados.
@@ -525,3 +534,20 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Correções: todas as etapas entram no total; 5 por vez na tela, abertas primeiro; salva só o que mudou, em partes de até 30; a MIKA sugere para as etapas vazias da tela; cofrinho só atualiza com o plano salvo; tempo sugerido sempre existe no menu; horário ocupado e total acima do limite têm mensagem própria; agenda e cofrinho abertos se atualizam.
 - Testes: 611 passando; PGlite 15/15; tela exercitada em 390 px com 94 etapas.
 - Para publicar: aplicar 20261222090000_dream_movement.sql em produção ANTES do deploy (só cria duas tabelas).
+
+## 208. Publicação #231 (Sonho em movimento) e avisos no celular (2026-12-22)
+- #231 publicado com autorização do dono: migração dream_movement aplicada em PROD; dpl_AdNGYQLoyyc1EZczPDXM9RLqarF6 (848f310). Rollback: dpl_DExRr1ZU9xfCmD4GdcxyV3KKtqGp.
+- Primeiro aparelho com avisos ativos em produção (22/12 14h01, Chrome do dono); teste disparado pelo servidor. Falta o dono confirmar que apareceu na tela.
+- WhatsApp: Evolution API descartada por enquanto (canal não oficial arrisca o número; canal oficial depende da mesma aprovação). Nome de exibição: último status conferido "Pendente" (21/12 20h40).
+
+## 209. #178 (teste grátis de 7 dias) — atualizado e revisado (2026-12-22, NÃO publicado, desligado)
+- Conflitos resolvidos sobre 848f310 (preços: mantidos login antes dos dados, tempo-limite, erro visível e link reserva).
+- Defeitos corrigidos na revisão:
+  1. Quem estava em teste não via o botão de cancelar (só aparecia para status "active").
+  2. O vínculo exigia nextDueDate = 8º dia, mas o Asaas cria a cobrança 40 dias antes e avança esse campo: agora vale a data da 1ª cobrança criada.
+  3. O vínculo pelo webhook dependia de SUBSCRIPTION_CREATED/CHECKOUT_PAID; em PROD só chegaram eventos PAYMENT_*. Agora PAYMENT_CREATED/CONFIRMED/RECEIVED também vinculam, antes da ativação.
+  4. Duas abas podiam virar duas assinaturas: a página anterior é cancelada no Asaas antes de abrir outra; assinatura antiga não paga é cancelada quando o teste começa.
+  5. O aviso de 2 dias antes só chegava a quem tem avisos/Telegram: agora vai por e-mail para todos (Resend), com nova tentativa se falhar.
+  6. Teste cancelado impedia excluir a conta; o teste só liga se as regras de plano (BILLING_ENTITLEMENTS_ENABLED) estiverem ligadas; ao voltar do Asaas a tela confirma sozinha.
+- Testes: npm test 621/0 (7 novos executam o fluxo com Asaas e banco simulados), tsc e eslint sem erros; tela exercitada em 390 px (abrir teste e cancelar).
+- NÃO verificado: Asaas de verdade. Falta o teste no sandbox com o dono (cartão de teste). Antes: BILLING_ENTITLEMENTS_ENABLED=true na prévia deste branch (hoje false). A documentação é ambígua sobre o campo customer em /checkouts: conferir no sandbox.

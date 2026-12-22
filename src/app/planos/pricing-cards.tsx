@@ -45,8 +45,32 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
       .then(r => { if (r.status === 401 || r.status === 403) setNeedsLogin(true); return r.ok ? r.json() : null; })
       .then(j => {
         const sub = j?.subscription;
-        if (sub && (sub.status === "active" || sub.status === "trialing") && (sub.planId === "pro" || sub.planId === "premium")) setCurrentPlan(sub.planId);
+        if (sub && (sub.status === "active" || (sub.status === "trialing" && Date.parse(sub.currentPeriodEnd ?? "") > Date.now())) && (sub.planId === "pro" || sub.planId === "premium")) setCurrentPlan(sub.planId);
       })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+  // 7-day free trial (card on the Asaas page, first charge on the 8th day), when offered to this person.
+  const [trial, setTrial] = useState<{ eligible: boolean; chargeOn?: string } | null>(null);
+  const [trialMode, setTrialMode] = useState(false);
+  const [trialNote, setTrialNote] = useState<"waiting" | "late" | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const back = new URLSearchParams(window.location.search).get("teste") === "ok";
+    // Back from the Asaas page: the subscription can take a few seconds to exist there, so ask a few times.
+    const confirmTrial = async () => {
+      setTrialNote("waiting");
+      for (let i = 0; i < 6 && !controller.signal.aborted; i++) {
+        if (i) await new Promise(done => window.setTimeout(done, 4000));
+        const r = await fetch("/api/billing/trial/sync", { method: "POST", signal: controller.signal }).then(x => x.ok ? x.json() : null).catch(() => null);
+        if (r?.started) { window.location.replace("/planos#minha-assinatura"); return; }
+      }
+      if (!controller.signal.aborted) setTrialNote("late");
+    };
+    (back ? confirmTrial() : Promise.resolve())
+      .then(() => fetch("/api/billing/trial", { cache: "no-store", signal: controller.signal }))
+      .then(r => r.ok ? r.json() : null)
+      .then(j => { if (j) setTrial({ eligible: Boolean(j.eligible), chargeOn: typeof j.chargeOnIfStartedToday === "string" ? j.chargeOnIfStartedToday : undefined }); })
       .catch(() => undefined);
     return () => controller.abort();
   }, []);
@@ -101,13 +125,14 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), 25_000);
     try {
-      const r = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: ctrl.signal,
-        body: JSON.stringify({ plan: selected.id, cycle, name, cpfCnpj: doc, acceptsRenewal: renewal }) });
+      const r = await fetch(trialMode ? "/api/billing/trial" : "/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store", signal: ctrl.signal,
+        body: JSON.stringify({ plan: selected.id, cycle, name, cpfCnpj: doc, ...(trialMode ? { acceptsTrialTerms: renewal } : { acceptsRenewal: renewal }) }) });
       const data = await r.json().catch(() => null);
       if (r.status === 401 || (r.status === 403 && data?.code === "MFA_REQUIRED")) { setNeedsLogin(true); setBusy(false); return; }
-      if (!r.ok || typeof data?.invoiceUrl !== "string") throw new Error(`${data?.error ?? "Não foi possível abrir o pagamento."} (${r.status})`);
-      setPayLink(data.invoiceUrl);
-      window.location.assign(data.invoiceUrl);
+      const url = trialMode ? data?.link : data?.invoiceUrl;
+      if (!r.ok || typeof url !== "string") throw new Error(`${data?.error ?? "Não foi possível abrir o pagamento."} (${r.status})`);
+      setPayLink(url);
+      window.location.assign(url);
       window.setTimeout(() => setBusy(false), 4000);
     } catch (e) {
       const aborted = e instanceof DOMException && e.name === "AbortError";
@@ -120,6 +145,7 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
 
   return (
     <>
+      {trialNote && <p role="status" className="mx-auto mt-6 max-w-xl rounded-2xl border border-violet-400/40 bg-violet-500/10 p-4 text-center text-sm text-violet-100"><T>{trialNote === "waiting" ? "Confirmando seu cartão com o Asaas… leva alguns segundos." : "O Asaas ainda não confirmou seu cartão. Se você concluiu o cadastro, volte aqui em alguns minutos: o teste começa sozinho."}</T></p>}
       {usd && !inAndroidApp && (
         <div className="mt-8 flex justify-center">
           <div role="radiogroup" aria-label={t("Moeda")} className="inline-flex rounded-xl bg-white/[0.05] p-1 text-xs font-semibold">
@@ -164,7 +190,10 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
               ) : plan.id === "free" ? <FreePlanAction /> : international ? (
                 <button type="button" disabled={busy} onClick={() => void payInternational(plan)} className={`mt-8 h-12 w-full rounded-xl text-sm font-semibold disabled:opacity-60 ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>{t("Assinar {plan}", { plan: plan.name })}</button>
               ) : checkoutOpen ? (
-                <button type="button" onClick={() => { setSelected(plan); setError(null); }} data-plan={plan.id} className={`mt-8 h-12 w-full rounded-xl text-sm font-semibold ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>{t("Assinar {plan}", { plan: plan.name })}</button>
+                <div className="mt-8 space-y-2">
+                  {trial?.eligible && <button type="button" onClick={() => { setSelected(plan); setTrialMode(true); setRenewal(false); setError(null); setPayLink(null); }} className={`h-12 w-full rounded-xl text-sm font-semibold ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}><T>{"Testar 7 dias grátis"}</T></button>}
+                  <button type="button" data-plan={plan.id} onClick={() => { setSelected(plan); setTrialMode(false); setRenewal(false); setError(null); setPayLink(null); }} className={trial?.eligible ? "h-10 w-full rounded-xl text-sm text-violet-200 underline-offset-2 hover:underline" : `h-12 w-full rounded-xl text-sm font-semibold ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>{trial?.eligible ? t("Assinar {plan} agora", { plan: plan.name }) : t("Assinar {plan}", { plan: plan.name })}</button>
+                </div>
               ) : (
                 <button type="button" disabled aria-label={t("Assinatura {plan} em breve", { plan: plan.name })} className={`mt-8 h-12 w-full cursor-not-allowed rounded-xl text-sm font-semibold ${featured ? "bg-violet-500/40 text-white/80" : "border border-white/15 text-zinc-300"}`}><T>{"Em breve"}</T></button>
               )}
@@ -182,7 +211,7 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
           <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-violet-400/40 bg-[#120d26] p-6 text-white">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-wider text-violet-300"><T>{"Assinatura"}</T></p>
+                <p className="text-xs uppercase tracking-wider text-violet-300"><T>{trialMode ? "Teste grátis de 7 dias" : "Assinatura"}</T></p>
                 <h3 className="text-xl font-semibold">{selected.name} {cycle === "YEARLY" ? "anual" : "mensal"}</h3>
                 <p className="text-sm text-zinc-300">{money(cycle === "YEARLY" ? selected.yearlyPriceCents : selected.monthlyPriceCents)} {cycle === "YEARLY" ? t("por ano") : t("por mês")}</p>
               </div>
@@ -200,11 +229,18 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
             <label className="mt-3 block text-sm"><T>{"CPF ou CNPJ"}</T><input className={field + " mt-1"} value={doc} inputMode="numeric" maxLength={18} placeholder={t("Somente números")} onChange={e => setDoc(e.target.value)} /></label>
             <p className="mt-1 text-xs text-zinc-400"><T>{"Exigido para emitir a cobrança. Usado só para pagamento e nota fiscal."}</T></p>
             <label className="mt-4 flex items-start gap-2 text-sm text-zinc-200"><input type="checkbox" checked={renewal} onChange={e => setRenewal(e.target.checked)} className="mt-1" />
-              <span>{cycle === "YEARLY" ? t("Entendo que a assinatura renova automaticamente a cada ano até eu cancelar, e que posso desistir em até 7 dias com reembolso integral.") : t("Entendo que a assinatura renova automaticamente a cada mês até eu cancelar, e que posso desistir em até 7 dias com reembolso integral.")}</span></label>
-            <p className="mt-4 rounded-xl bg-white/[0.05] p-3 text-xs text-zinc-300"><T>{"🔒 O pagamento é feito na página segura do Asaas, com"}</T> <strong><T>{"Pix, cartão ou boleto"}</T></strong><T>{". A MYRYRA não recebe os dados do seu cartão. O plano é ativado assim que o pagamento é confirmado."}</T></p>
+              {trialMode
+                ? <span>{t(cycle === "YEARLY"
+                    ? "Entendo que uso o {plan} grátis por 7 dias e que, se eu não cancelar antes, a primeira cobrança de {value} será feita no cartão em {date}, renovando a cada ano até eu cancelar."
+                    : "Entendo que uso o {plan} grátis por 7 dias e que, se eu não cancelar antes, a primeira cobrança de {value} será feita no cartão em {date}, renovando a cada mês até eu cancelar.",
+                    { plan: selected.name, value: money(cycle === "YEARLY" ? selected.yearlyPriceCents : selected.monthlyPriceCents), date: trial?.chargeOn ? trial.chargeOn.split("-").reverse().join("/") : t("8 dias") })}</span>
+                : <span>{cycle === "YEARLY" ? t("Entendo que a assinatura renova automaticamente a cada ano até eu cancelar, e que posso desistir em até 7 dias com reembolso integral.") : t("Entendo que a assinatura renova automaticamente a cada mês até eu cancelar, e que posso desistir em até 7 dias com reembolso integral.")}</span>}</label>
+            {trialMode
+              ? <p className="mt-4 rounded-xl bg-white/[0.05] p-3 text-xs text-zinc-300"><T>{"🔒 Você cadastra o cartão de crédito na página segura do Asaas, e nada é cobrado hoje. Dois dias antes da primeira cobrança avisamos no seu e-mail. Para cancelar sem custo, vá em Planos → Minha assinatura antes da data."}</T></p>
+              : <p className="mt-4 rounded-xl bg-white/[0.05] p-3 text-xs text-zinc-300"><T>{"🔒 O pagamento é feito na página segura do Asaas, com"}</T> <strong><T>{"Pix, cartão ou boleto"}</T></strong><T>{". A MYRYRA não recebe os dados do seu cartão. O plano é ativado assim que o pagamento é confirmado."}</T></p>}
             {error && <p id="checkout-error" role="alert" className="mt-3 rounded-xl border border-rose-400/50 bg-rose-500/15 p-3 text-sm font-semibold text-rose-100">⚠️ {t(error.replace(/ \(\d{3}\)$/, ""))}{/ \(\d{3}\)$/.test(error) ? ` ${error.slice(-5)}` : ""}</p>}
             {payLink && !error && <a href={payLink} className="mt-3 block rounded-xl border border-violet-300/40 p-3 text-center text-sm font-semibold text-violet-100 underline"><T>{"Não abriu? Toque aqui para ir ao pagamento"}</T></a>}
-            <button type="button" disabled={busy || name.trim().length < 3 || doc.replace(/\D/g, "").length < 11 || !renewal} onClick={() => void pay()} className="mt-5 h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold disabled:opacity-50"><T>{busy ? "Abrindo pagamento..." : "Ir para o pagamento"}</T></button>
+            <button type="button" disabled={busy || name.trim().length < 3 || doc.replace(/\D/g, "").length < 11 || !renewal} onClick={() => void pay()} className="mt-5 h-12 w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 font-semibold disabled:opacity-50"><T>{busy ? "Abrindo pagamento..." : trialMode ? "Cadastrar cartão e começar o teste" : "Ir para o pagamento"}</T></button>
             </>)}
           </div>
         </div>
