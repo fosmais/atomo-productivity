@@ -487,3 +487,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Conferido em produção: coluna deleted_at, permissão por coluna e política UPDATE só do dono já existem; a tela não tinha edição. A "lixeira inconsistente" da issue não está na versão atual: excluir é definitivo e pede confirmação.
 - Correção: "Editar" em lançamentos (descrição, valor, tipo) e assinaturas (descrição, valor, periodicidade, vencimento), com recálculo do saldo. Excluir assinatura agora também pede confirmação.
 - Sem migração. Lixeira com restauração fica como decisão do dono.
+
+## 202. MIKA muda, renomeia e cancela compromissos pelo chat — PR (2026-12-22, NÃO publicado)
+- Pedido do dono: seguir com "Ainda por desenvolver". O chat do app só criava compromissos.
+- Rota de IA `agenda_change`: a agenda dos próximos 90 dias (até 60 itens) só é lida e enviada ao modelo quando a pessoa fala em mudar algo; códigos E1, E2... validados no servidor; na dúvida, a MIKA pergunta.
+- Cartão antes → depois com confirmação; nada é gravado antes do toque e a MIKA não diz que já mudou.
+- POST /api/mika/agenda-change: grava com a sessão da pessoa (RLS), recusa se o compromisso mudou em outro lugar, no passado ou em horário bloqueado; lembretes acompanham pelo servidor (o banco só aceita um lembrete por antecedência, recriar pelo navegador falharia).
+- Correção junto: salvar pelo cartão "Salvar tudo" agora atualiza a agenda aberta (myryra:events-updated).
+- Testes: 593 passando. Modelo real (gpt-4.1-mini), com trecho das instruções: "muda a manicure e cancela a visita" → 2 mudanças certas; "cancela a visita" com duas visitas → perguntou qual. Cartão conferido em 390 px.
+- Sem migração. Só no chat do app; Telegram ainda não. Achado: o gatilho cancel_reminders_on_event_delete não existe em produção; o envio já ignora compromissos apagados.

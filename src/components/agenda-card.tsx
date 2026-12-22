@@ -43,6 +43,7 @@ export default function AgendaCard({ items, onSaved }: { items: AgendaItem[]; on
       setRows(all => all.map(x => (x.id === r.id ? result : x)));
       if (isSaved(result)) done.push(result);
     }
+    if (done.some(r => r.kind === "event")) window.dispatchEvent(new Event("myryra:events-updated"));
     if (done.some(r => r.kind === "task")) window.dispatchEvent(new Event("myryra:tasks-updated"));
     busy.current = false; setWorking(false);
     if (done.length) {
