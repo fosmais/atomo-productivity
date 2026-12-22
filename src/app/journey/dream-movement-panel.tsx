@@ -2,7 +2,10 @@
 
 import { T, useT } from "@/components/i18n";
 import { useState } from "react";
+import { MAX_STEPS, MAX_SUGGESTED, MINUTE_OPTIONS, chunks, ordered, snapMinutes } from "@/lib/dreams/movement";
 import { brl, parseCents } from "@/lib/money/parse-cents";
+
+const PAGE = 5;
 
 type Plan = { missionId: string; costCents: number; smallAction: string | null; actionMinutes: number };
 type Step = { id: string; title: string; status: string; plan: Plan | null };
@@ -18,7 +21,7 @@ type Draft = { cost: string; action: string; minutes: number };
 const centsText = (c: number) => (c > 0 ? (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }) : "");
 
 function draftsFrom(steps: Step[]): Record<string, Draft> {
-  return Object.fromEntries(steps.map(s => [s.id, { cost: centsText(s.plan?.costCents ?? 0), action: s.plan?.smallAction ?? "", minutes: s.plan?.actionMinutes ?? 10 }]));
+  return Object.fromEntries(steps.map(s => [s.id, { cost: centsText(s.plan?.costCents ?? 0), action: s.plan?.smallAction ?? "", minutes: snapMinutes(s.plan?.actionMinutes ?? 10) }]));
 }
 
 /** Next round half hour, at least 30 minutes from now, as a value for <input type="datetime-local">. */
@@ -39,6 +42,7 @@ export default function DreamMovementPanel({ journeyId }: { journeyId: string })
   const [slotFor, setSlotFor] = useState<string | null>(null);
   const [slot, setSlot] = useState(defaultSlot);
   const [open, setOpen] = useState(false);
+  const [shown, setShown] = useState(PAGE);
 
   const url = `/api/journeys/${encodeURIComponent(journeyId)}/movement`;
 
@@ -63,10 +67,20 @@ export default function DreamMovementPanel({ journeyId }: { journeyId: string })
     if (isOpen && !state && busy !== "load") void load();
   }
 
+  const list = state ? ordered(state.steps) : [];
+  const visible = list.slice(0, shown);
+  const isDirty = (s: Step) => {
+    const d = drafts[s.id], was = draftsFrom([s])[s.id];
+    return !!d && (d.cost.trim() !== was.cost || d.action.trim() !== was.action || d.minutes !== was.minutes);
+  };
+  const dirty = (state?.steps ?? []).filter(isDirty);
+
   async function suggest() {
+    const missionIds = visible.filter(({ step }) => step.status !== "completed" && !drafts[step.id]?.action.trim()).map(({ step }) => step.id).slice(0, MAX_SUGGESTED);
+    if (!missionIds.length) { setMessage(tx("As etapas da tela já estão preenchidas. Toque em Mostrar mais para continuar.")); return; }
     setBusy("suggest"); setMessage(null);
     try {
-      const data = await call(`${url}/suggest`, { method: "POST", body: "{}" }) as { suggestions: Plan[] };
+      const data = await call(`${url}/suggest`, { method: "POST", body: JSON.stringify({ missionIds }) }) as { suggestions: Plan[] };
       setDrafts(old => {
         const next = { ...old };
         for (const s of data.suggestions) {
@@ -83,23 +97,28 @@ export default function DreamMovementPanel({ journeyId }: { journeyId: string })
   async function save() {
     if (!state) return;
     const steps = [];
-    for (const s of state.steps) {
+    for (const s of dirty) {
       const d = drafts[s.id];
-      if (!d) continue;
       const cost = d.cost.trim() ? parseCents(d.cost, true) : 0;
       if (cost === null) { setMessage(`${tx("Valor inválido em")} "${s.title}".`); return; }
       steps.push({ missionId: s.id, costCents: cost, smallAction: d.action.trim() || null, actionMinutes: d.minutes });
     }
-    if (!steps.length) return;
+    if (!steps.length) { setMessage(tx("Nada mudou desde o último salvamento.")); return; }
     setBusy("save"); setMessage(null);
-    try { apply(await call(url, { method: "PUT", body: JSON.stringify({ steps }) }) as State); setMessage(tx("Plano salvo.")); }
+    try {
+      let last: State | null = null;
+      // What was typed is only replaced after everything is saved.
+      for (const part of chunks(steps, MAX_STEPS)) { last = await call(url, { method: "PUT", body: JSON.stringify({ steps: part }) }) as State; if (last.steps) setState(last); }
+      if (last?.steps) apply(last);
+      setMessage(tx("Plano salvo."));
+    }
     catch (e) { setMessage(e instanceof Error ? e.message : "Falha."); }
     finally { setBusy(null); }
   }
 
   async function linkGoal() {
     setBusy("goal"); setMessage(null);
-    try { apply(await call(url, { method: "POST", body: JSON.stringify({ action: "goal" }) }) as State); setMessage(tx("Cofrinho do sonho atualizado. Ele aparece também em Hoje.")); }
+    try { apply(await call(url, { method: "POST", body: JSON.stringify({ action: "goal" }) }) as State); setMessage(tx("Cofrinho do sonho atualizado. Ele aparece também em Hoje.")); window.dispatchEvent(new Event("myryra:finance-updated")); }
     catch (e) { setMessage(e instanceof Error ? e.message : "Falha."); }
     finally { setBusy(null); }
   }
@@ -111,6 +130,8 @@ export default function DreamMovementPanel({ journeyId }: { journeyId: string })
     try {
       await call(url, { method: "POST", body: JSON.stringify({ action: "agenda", missionId, startsAt: at.toISOString() }) });
       setSlotFor(null);
+      window.dispatchEvent(new Event("myryra:events-updated"));
+      window.dispatchEvent(new Event("myryra:event-saved"));
       setMessage(`${tx("Pequena ação marcada para")} ${at.toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.`);
     } catch (e) { setMessage(e instanceof Error ? e.message : "Falha."); }
     finally { setBusy(null); }
@@ -140,19 +161,19 @@ export default function DreamMovementPanel({ journeyId }: { journeyId: string })
         </button>
 
         <ol className="mt-3 space-y-3">
-          {state.steps.map((s, i) => {
+          {visible.map(({ step: s, number }) => {
             const d = drafts[s.id] ?? { cost: "", action: "", minutes: 10 };
             const done = s.status === "completed";
             return (
               <li key={s.id} className={`rounded-xl border border-white/10 bg-white/5 p-3 ${done ? "opacity-60" : ""}`}>
-                <p className="text-sm text-white"><span className="mr-1 text-violet-300">{i + 1}.</span>{s.title}{done && <span className="ml-1 text-emerald-300">✓</span>}</p>
+                <p className="text-sm text-white"><span className="mr-1 text-violet-300">{number}.</span>{s.title}{done && <span className="ml-1 text-emerald-300">✓</span>}</p>
                 <div className="mt-2 flex items-center gap-2">
                   <label className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-white/15 bg-black/20 px-2">
                     <span className="text-xs text-slate-400">R$</span>
                     <input inputMode="decimal" aria-label={tx("Custo da etapa")} value={d.cost} placeholder="0" onChange={e => setDrafts(o => ({ ...o, [s.id]: { ...d, cost: e.target.value } }))} className="w-full min-w-0 bg-transparent py-1.5 text-sm text-white outline-none" />
                   </label>
                   <select aria-label={tx("Minutos")} value={d.minutes} onChange={e => setDrafts(o => ({ ...o, [s.id]: { ...d, minutes: Number(e.target.value) } }))} className="rounded-lg border border-white/15 bg-black/20 px-1 py-1.5 text-xs text-white">
-                    {[5, 10, 15, 30, 60].map(m => <option key={m} value={m}>{m} min</option>)}
+                    {MINUTE_OPTIONS.map(m => <option key={m} value={m}>{m} min</option>)}
                   </select>
                 </div>
                 {!done && <input aria-label={tx("Pequena ação")} value={d.action} maxLength={120} placeholder={tx("⚡ Pequena ação (ex.: Pesquisar 3 preços)")} onChange={e => setDrafts(o => ({ ...o, [s.id]: { ...d, action: e.target.value } }))} className="mt-2 w-full rounded-lg border border-white/15 bg-black/20 px-2 py-1.5 text-sm text-white outline-none placeholder:text-slate-500" />}
@@ -166,6 +187,7 @@ export default function DreamMovementPanel({ journeyId }: { journeyId: string })
             );
           })}
         </ol>
+        {list.length > shown && <button type="button" onClick={() => setShown(n => n + PAGE)} className="mt-3 min-h-10 w-full rounded-lg border border-white/15 px-3 text-xs font-semibold text-violet-100">{tx("Mostrar mais ({n} etapas)", { n: list.length - shown })}</button>}
 
         <button type="button" disabled={!!busy} onClick={() => void save()} className="mt-3 w-full rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
           <T>{busy === "save" ? "Salvando..." : "Salvar plano"}</T>
@@ -179,9 +201,10 @@ export default function DreamMovementPanel({ journeyId }: { journeyId: string })
             {state.weeklyCents !== null && <p className="mt-2 text-xs text-amber-200">{tx("Guardando")} {brl(state.weeklyCents)} {tx("por semana você chega até")} {new Date(`${state.targetDate}T12:00:00`).toLocaleDateString("pt-BR")}.</p>}
             {state.weeklyCents === null && !state.targetDate && <p className="mt-2 text-xs text-slate-400"><T>{"Defina um prazo na jornada para ver quanto guardar por semana."}</T></p>}
           </> : <p className="mt-1 text-xs text-slate-300"><T>{"Crie um cofrinho com o valor das etapas que faltam e acompanhe em Hoje."}</T></p>}
-          <button type="button" disabled={!!busy || state.summary.remainingCents <= 0} onClick={() => void linkGoal()} className="mt-3 w-full rounded-lg border border-amber-300/50 px-3 py-2 text-xs font-semibold text-amber-100 disabled:opacity-50">
+          <button type="button" disabled={!!busy || dirty.length > 0 || state.summary.remainingCents <= 0} onClick={() => void linkGoal()} className="mt-3 w-full rounded-lg border border-amber-300/50 px-3 py-2 text-xs font-semibold text-amber-100 disabled:opacity-50">
             <T>{goal ? "Atualizar meta do cofrinho" : "Criar cofrinho do sonho"}</T>
           </button>
+          {dirty.length > 0 && <p className="mt-2 text-xs text-slate-300"><T>{"Salve o plano antes de atualizar o cofrinho."}</T></p>}
         </div>
       </>}
 

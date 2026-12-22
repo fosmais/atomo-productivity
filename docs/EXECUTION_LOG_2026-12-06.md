@@ -518,3 +518,10 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 5. Nome único MIKA nas telas e nas instruções da IA; textos do piloto automático e de horários simplificados.
 - Suporte: o dono indicou support@myryra.com como administrador; a conta ainda não existe. Liberar em support_admins depois de criada e com verificação em duas etapas.
 - Android: o dono não tem projeto no Firebase; passo a passo enviado no chat.
+
+## 207. #236 publicado e revisão do #231 (Sonho em movimento) (2026-12-22)
+- #236 publicado com autorização do dono: dpl_DExRr1ZU9xfCmD4GdcxyV3KKtqGp (4fb357d). Rollback: dpl_B7JFeBozFskH8rvGGiM7STvBhYBL.
+- #231 atualizado com a versão atual (conflito só neste registro) e revisado. Achado em produção: 5 das 16 jornadas ativas têm mais de 30 etapas (máximo 94); o painel ignorava as demais e o total do cofrinho sairia menor, sem aviso.
+- Correções: todas as etapas entram no total; 5 por vez na tela, abertas primeiro; salva só o que mudou, em partes de até 30; a MIKA sugere para as etapas vazias da tela; cofrinho só atualiza com o plano salvo; tempo sugerido sempre existe no menu; horário ocupado e total acima do limite têm mensagem própria; agenda e cofrinho abertos se atualizam.
+- Testes: 611 passando; PGlite 15/15; tela exercitada em 390 px com 94 etapas.
+- Para publicar: aplicar 20261222090000_dream_movement.sql em produção ANTES do deploy (só cria duas tabelas).

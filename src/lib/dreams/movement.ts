@@ -2,7 +2,23 @@
 // No I/O here, so the rules can be unit-tested.
 
 export const MAX_STEP_CENTS = 10_000_000_000; // R$ 100 milhões, the database limit
-export const MAX_STEPS = 30;
+export const MAX_STEPS = 30;    // per save
+export const MAX_LOADED = 500;  // per journey: real ones already pass 90 steps, and every step counts in the total
+export const MAX_SUGGESTED = 15; // per request to MIKA
+export const MAX_GOAL_CENTS = 100_000_000_000; // savings goal limit in the database
+export const MINUTE_OPTIONS = [5, 10, 15, 30, 60] as const;
+
+/** The closest option of the screen's menu, so the time shown is always the time saved. */
+export const snapMinutes = (n: number): number => MINUTE_OPTIONS.reduce((best, m) => (Math.abs(m - n) < Math.abs(best - n) ? m : best), MINUTE_OPTIONS[0] as number);
+
+/** Open steps first (that is where the work is), finished ones after; each keeps its number in the journey. */
+export function ordered<S extends { status: string }>(steps: S[]): { step: S; number: number }[] {
+  const all = steps.map((step, i) => ({ step, number: i + 1 }));
+  return [...all.filter(x => x.step.status !== "completed"), ...all.filter(x => x.step.status === "completed")];
+}
+export function chunks<T>(list: T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+}
 
 export type StepPlan = { missionId: string; costCents: number; smallAction: string | null; actionMinutes: number };
 export type MovementMission = { id: string; title: string; status: string };

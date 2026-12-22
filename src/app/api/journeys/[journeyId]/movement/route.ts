@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { noStore, readSmallJson, requireUser, uuidPattern } from "@/lib/supabase/route-auth";
-import { MAX_STEPS, actionNotes, costOf, minutesOf, slotOf, smallActionOf, summarize, weeklySaving, type StepPlan } from "@/lib/dreams/movement";
+import { MAX_GOAL_CENTS, MAX_LOADED, MAX_STEPS, actionNotes, costOf, minutesOf, slotOf, smallActionOf, summarize, weeklySaving, type StepPlan } from "@/lib/dreams/movement";
 
 // "Sonho em movimento" for one journey.
 // GET   steps with their budget and small action, the linked savings goal and the weekly pace.
@@ -22,8 +22,8 @@ async function loadJourney(supabase: Supabase, journeyId: string, userId: string
 
 async function loadState(supabase: Supabase, journey: { id: string; target_date: string | null }) {
   const [missions, plans, money] = await Promise.all([
-    supabase.from("myryra_journey_missions").select("id,title,status").eq("journey_id", journey.id).order("created_at", { ascending: true }).order("id", { ascending: true }).limit(MAX_STEPS),
-    supabase.from("myryra_dream_step_plans").select("mission_id,cost_cents,small_action,action_minutes").eq("journey_id", journey.id).limit(200),
+    supabase.from("myryra_journey_missions").select("id,title,status").eq("journey_id", journey.id).order("created_at", { ascending: true }).order("id", { ascending: true }).limit(MAX_LOADED),
+    supabase.from("myryra_dream_step_plans").select("mission_id,cost_cents,small_action,action_minutes").eq("journey_id", journey.id).limit(MAX_LOADED),
     supabase.from("myryra_dream_money").select("finance_goal_id").eq("journey_id", journey.id).maybeSingle(),
   ]);
   if (missions.error || plans.error || money.error) throw new Error("load");
@@ -100,6 +100,7 @@ export async function POST(request: Request, context: Context) {
     try { state = await loadState(supabase, journey); } catch { return NextResponse.json({ error: "Falha ao carregar o plano." }, { status: 500, headers: noStore }); }
     const target = state.summary.remainingCents;
     if (target <= 0) return NextResponse.json({ error: "Coloque o custo de pelo menos uma etapa antes de criar o cofrinho." }, { status: 400, headers: noStore });
+    if (target > MAX_GOAL_CENTS) return NextResponse.json({ error: "O total passa do limite do cofrinho. Confira os valores das etapas." }, { status: 400, headers: noStore });
     if (state.goal) {
       const { error } = await supabase.from("myryra_finance_goals").update({ target_cents: Math.max(target, state.goal.savedCents) }).eq("id", state.goal.id).eq("user_id", user.id);
       if (error) return NextResponse.json({ error: "Não foi possível atualizar o cofrinho." }, { status: 500, headers: noStore });
@@ -124,6 +125,7 @@ export async function POST(request: Request, context: Context) {
     if (existing?.length) return NextResponse.json({ error: "Esta pequena ação já está na sua agenda." }, { status: 409, headers: noStore });
     const ends = new Date(startsAt.getTime() + Number(plan.action_minutes) * 60_000);
     const { error } = await supabase.from("events").insert({ user_id: user.id, title: `⚡ ${String(plan.small_action).slice(0, 110)}`, starts_at: startsAt.toISOString(), ends_at: ends.toISOString(), notes, event_type: "appointment", category: "personal", blocks_time: true });
+    if (error?.code === "23P01") return NextResponse.json({ error: "Você já tem um compromisso nesse horário. Escolha outro." }, { status: 409, headers: noStore });
     if (error) return NextResponse.json({ error: "Não foi possível pôr na agenda." }, { status: 500, headers: noStore });
     return NextResponse.json({ ok: true, startsAt: startsAt.toISOString() }, { headers: noStore });
   }

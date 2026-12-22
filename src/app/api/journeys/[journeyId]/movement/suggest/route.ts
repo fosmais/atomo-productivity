@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { aiLanguageRule, localeFromRequest } from "@/lib/i18n/locale";
-import { noStore, requireUser, uuidPattern } from "@/lib/supabase/route-auth";
+import { noStore, readSmallJson, requireUser, uuidPattern } from "@/lib/supabase/route-auth";
 import { checkConciergeRateLimit } from "@/lib/rate-limit";
-import { MAX_STEPS, roundEstimate, smallActionOf, minutesOf } from "@/lib/dreams/movement";
+import { MAX_LOADED, MAX_SUGGESTED, roundEstimate, smallActionOf, minutesOf, snapMinutes } from "@/lib/dreams/movement";
 
 export const maxDuration = 30;
 
@@ -39,11 +39,15 @@ export async function POST(request: Request, context: Context) {
   const auth = await requireUser();
   if ("response" in auth) return auth.response;
   const { supabase, user } = auth;
+  // The screen says which steps are still empty, so asking again moves on to the next ones.
+  const body = await readSmallJson(request, 4000);
+  if (body instanceof NextResponse) return body;
+  const wanted = new Set((Array.isArray(body.missionIds) ? body.missionIds : []).filter((id): id is string => typeof id === "string" && uuidPattern.test(id)).slice(0, MAX_SUGGESTED));
 
   const { data: journey } = await supabase.from("myryra_journeys").select("id,title,status").eq("id", journeyId).eq("owner_id", user.id).maybeSingle();
   if (!journey || journey.status === "deleted") return NextResponse.json({ error: "Jornada não encontrada." }, { status: 404, headers: noStore });
-  const { data: missions } = await supabase.from("myryra_journey_missions").select("id,title,status").eq("journey_id", journeyId).neq("status", "completed").order("created_at", { ascending: true }).order("id", { ascending: true }).limit(MAX_STEPS);
-  const open = (missions ?? []).slice(0, 15) as { id: string; title: string }[];
+  const { data: missions } = await supabase.from("myryra_journey_missions").select("id,title,status").eq("journey_id", journeyId).neq("status", "completed").order("created_at", { ascending: true }).order("id", { ascending: true }).limit(MAX_LOADED);
+  const open = (missions ?? []).filter(m => !wanted.size || wanted.has(m.id as string)).slice(0, MAX_SUGGESTED) as { id: string; title: string }[];
   if (!open.length) return NextResponse.json({ error: "Esta jornada não tem etapas abertas." }, { status: 400, headers: noStore });
 
   const limit = await checkConciergeRateLimit(user.id);
@@ -66,7 +70,7 @@ export async function POST(request: Request, context: Context) {
       const mission = typeof s.index === "number" ? open[s.index - 1] : undefined;
       if (!mission) continue;
       const reais = typeof s.cost_reais === "number" && Number.isFinite(s.cost_reais) ? s.cost_reais : 0;
-      suggestions.push({ missionId: mission.id, costCents: roundEstimate(Math.round(reais * 100)), smallAction: smallActionOf(s.small_action), actionMinutes: minutesOf(s.minutes) });
+      suggestions.push({ missionId: mission.id, costCents: roundEstimate(Math.round(reais * 100)), smallAction: smallActionOf(s.small_action), actionMinutes: snapMinutes(minutesOf(s.minutes)) });
     }
     if (!suggestions.length) return NextResponse.json({ error: "Não consegui sugerir agora. Tente de novo." }, { status: 503, headers: noStore });
     return NextResponse.json({ suggestions }, { headers: noStore });
