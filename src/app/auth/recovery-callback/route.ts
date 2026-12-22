@@ -6,7 +6,9 @@ export async function GET(request: NextRequest) {
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   if (!code && !tokenHash) {
-    return NextResponse.redirect(new URL("/login?error=recovery", url.origin));
+    // The link's session comes after "#", which only the browser sees (and keeps through this redirect).
+    // Without it, the page itself says that the link is no longer valid.
+    return NextResponse.redirect(new URL(url.searchParams.get("error") ? "/login?error=recovery" : "/auth/reset-password", url.origin));
   }
 
   const response = NextResponse.redirect(new URL("/auth/reset-password", url.origin));

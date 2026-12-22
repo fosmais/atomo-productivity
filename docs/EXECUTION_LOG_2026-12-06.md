@@ -534,3 +534,16 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Testes: npm test 612/0; scripts/test-household-sql.mjs todos ok com a nova migração; tela exercitada em 390 px.
 - Para publicar: aplicar 20261222230000_household_task_items.sql em PROD ANTES do deploy (só acrescenta; a versão no ar continua funcionando).
 - CI: alerta novo em es-toolkit (dependência indireta, usada pelos gráficos; GHSA-mc5p-3gj7-h877) resolvido atualizando só o package-lock. O app não usa a função afetada diretamente.
+
+## 211. Publicação #237 (Casa: lista de itens) (2026-12-22)
+- Autorizado: "Seguir" / "Favor publicar". Migração household_task_items aplicada em PROD (RLS ligada, anon sem acesso, escrita só por funções). Produção: dpl_DbW6ikxK63wDfejUbSV5Fgtd7F21 (d74f304). Rollback: dpl_AdNGYQLoyyc1EZczPDXM9RLqarF6.
+
+## 212. App Android: conta do Google sem senha e planos — PR (2026-12-22, NÃO publicado)
+- Relato do dono: no app não aparecem o Google nem a assinatura. É proposital (Google bloqueia login em WebView; vendas seguem a Google Play), mas a tela não explicava. Em PROD, 31 de 41 contas não têm senha.
+- Login do app: quadro "Criou sua conta com o Google?" com "Receber link para criar senha"; erro de senha orienta quem usa Google (app e site).
+- Defeito 1: o link de senha só abria no navegador que pediu (auth logs 21/12 13:21: bad_code_verifier). Pedido no app e aberto no Chrome falharia sempre. Agora o pedido usa um cliente sem PKCE; a sessão chega depois do "#", é lida em /auth/reset-password e some do endereço.
+- Defeito 2: depois do autenticador era preciso tocar em salvar outra vez; em 21/12 a senha do dono não foi gravada. Agora salva em seguida.
+- Planos no app: "Assinatura ainda não disponível no app" no lugar de "Em breve".
+- Testes: npm test 615/0; tela exercitada com servidor de login simulado (app → link em outro navegador → autenticador → senha gravada; link expirado; planos no app e no site).
+- NÃO verificado: entrega real do e-mail a quem não é da equipe do Supabase (seção 192/198). Conferir depois de publicar.
+- Atenção #178 (teste grátis): vai conflitar em pricing-cards.tsx e en.ts.
