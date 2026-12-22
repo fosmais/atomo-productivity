@@ -476,3 +476,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Causa: `api/support/mika` aceitava uma ação por resposta e não tinha o tipo compromisso; o texto da IA afirmava a gravação antes do toque no cartão.
 - Correção: rota `agenda` com até 10 itens validados, cartão "Salvar tudo" (horário e lembrete ajustáveis), resposta coerente com o que foi gravado, data única nunca vira rotina. Telegram/WhatsApp gravam um registro por item e listam o que falhou.
 - Testes: 579 passando, tipos sem erro. Build local não concluiu (rede bloqueia Google Fonts). Prévia compilou no Vercel. Conversa do chamado repetida no gpt-4.1-mini com as instruções novas (sem a base de conhecimento): 4 itens com hora e lembrete, nenhuma rotina. Pendente: toque real no cartão com conta logada.
+
+## 201. Avisos no celular que chegam de verdade — PR (2026-12-22, NÃO publicado)
+- Dado de produção (22/12): 40 contas, 0 aparelhos inscritos; 2 inscrições já feitas e 2 apagadas. Despachante sem falhas em 24 h (288 execuções).
+- Causa: o botão olhava só o navegador e dizia "Avisos ativos" mesmo com a inscrição apagada no servidor; nada religava. O passo da Você sumia só com a permissão. Fora do chat, nenhum convite ao salvar compromisso.
+- Correção: estado conferido no servidor; religa sozinho só para a mesma conta que ligou e nunca depois de desligar; troca de endereço tratada no sw.js; teste enviado na ativação; convite após salvar compromisso futuro (1x por semana, Telegram no app Android); textos em inglês; resultado anônimo nos logs como "[push]".
+- Sem migração de banco. Pendente: teste em aparelho real (Android/Chrome e iPhone) após publicar; a prévia não tem a chave privada de envio.
