@@ -496,3 +496,16 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Correção junto: salvar pelo cartão "Salvar tudo" agora atualiza a agenda aberta (myryra:events-updated).
 - Testes: 593 passando. Modelo real (gpt-4.1-mini), com trecho das instruções: "muda a manicure e cancela a visita" → 2 mudanças certas; "cancela a visita" com duas visitas → perguntou qual. Cartão conferido em 390 px.
 - Sem migração. Só no chat do app; Telegram ainda não. Achado: o gatilho cancel_reminders_on_event_delete não existe em produção; o envio já ignora compromissos apagados.
+
+## 204. Publicações de 22/12
+- #232 (vários compromissos), #233 (avisos), #234 (MIKA altera a agenda) e #235 (editar Finanças) publicadas com autorização do dono. Produção atual: dpl_B7JFeBozFskH8rvGGiM7STvBhYBL (a9d63ed). Rollback: dpl_AzLmjpNBjZ62UHzHhmdKxcTaGByi.
+- Pendente: teste do dono com conta logada e em aparelho real.
+
+## 205. Chamado de 4/11: os 5 pontos conferidos — PR (2026-12-22, NÃO publicado)
+1. Financeiro recusava valores: já resolvido (1.490,50 / 1490,50 / 1490.50 / 1490 / 10 aceitos).
+2. Captura: agora mostra cada linha que ficou de fora e o motivo; data inexistente (31/02/2027) gera aviso no cartão.
+3. Agenda: o banco já recusa bloqueios sobrepostos; a mensagem saía em inglês e agora explica o conflito. Disponibilidade já atualiza sozinha.
+4. "Próximo passo": atalho direto para informar a duração da tarefa.
+5. Nome único MIKA nas telas e nas instruções da IA; textos do piloto automático e de horários simplificados.
+- Suporte: o dono indicou support@myryra.com como administrador; a conta ainda não existe. Liberar em support_admins depois de criada e com verificação em duas etapas.
+- Android: o dono não tem projeto no Firebase; passo a passo enviado no chat.

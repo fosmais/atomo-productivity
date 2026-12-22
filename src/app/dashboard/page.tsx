@@ -174,8 +174,8 @@ async function DashboardContent() {
         description="Descubra os melhores horários para suas tarefas com base nas prioridades, durações e compromissos da sua agenda."
       >
         <div className="grid min-w-0 gap-3 md:grid-cols-2">
-        <FeatureAccordion id="autopilot" title="AutoPilot" description="Encontre horários para executar tarefas" userId={user.id}><AutoPilot /></FeatureAccordion>
-        <FeatureAccordion id="scheduling" title="Smart Scheduling" description="Sugestões inteligentes para sua agenda" userId={user.id}><SmartSchedulingPanel /></FeatureAccordion>
+        <FeatureAccordion id="autopilot" title="Piloto automático" description="Encontre horários para executar tarefas" userId={user.id}><AutoPilot /></FeatureAccordion>
+        <FeatureAccordion id="scheduling" title="Duração e melhores horários" description="Informe quanto tempo cada tarefa leva e veja quando fazer" userId={user.id}><SmartSchedulingPanel /></FeatureAccordion>
         </div>
       </VyraSection>
 </VyraModule>

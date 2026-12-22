@@ -9,7 +9,7 @@ const help: Record<string, { title: string; answer: string }> = {
   "vyra-planner": { title: "Planner", answer: "Abra Preferências de planejamento no início do Planner para configurar sua rotina. Depois, utilize as ferramentas de planejamento." },
   "vyra-tasks": { title: "Tarefas", answer: "Na tela Tarefas você acompanha suas atividades. Para importar tarefas CSV, vá a Preferências → Integrações de produtividade." },
   "vyra-calendar": { title: "Agenda", answer: "Na Agenda você visualiza compromissos. Para importar um calendário ICS ou configurar Google Calendar, abra Preferências → Integrações de produtividade." },
-  "vyra-scheduling": { title: "Smart Scheduling", answer: "O Smart Scheduling ajuda a encontrar horários no seu planejamento. Confira primeiro se sua Agenda está atualizada." },
+  "vyra-scheduling": { title: "Agendamentos", answer: "Esta área ajuda a encontrar horários no seu planejamento. Confira primeiro se sua Agenda está atualizada." },
   "vyra-performance": { title: "Performance", answer: "A tela Performance apresenta indicadores de produtividade com base nas atividades disponíveis na MYRYRA." },
   "billing-plans": { title: "Planos e assinaturas", answer: "Consulte as opções de planos e os recursos disponíveis na área de Planos da MYRYRA. Para solicitar alteração de plano ou esclarecer condições de assinatura, registre uma solicitação abaixo. Não informe dados completos de cartão." },
   "billing-payments": { title: "Pagamentos e cobranças", answer: "Para dúvidas sobre cobrança, pagamento não reconhecido, falha na confirmação ou renovação, informe o plano, a data e uma descrição do ocorrido. Não envie número de cartão, CVV, senhas ou dados bancários." },

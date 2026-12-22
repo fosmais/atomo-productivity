@@ -158,7 +158,7 @@ export default function AutoPilot() {
       });
       if (reservationError) {
         if (reservationError.code === "PGRST202" || reservationError.code === "42883") {
-          throw new Error("A reserva segura não está disponível neste ambiente. Verifique se as migrações do AutoPilot foram aplicadas.");
+          throw new Error("Não foi possível reservar agora. Tente de novo em alguns minutos.");
         }
         throw new Error(reservationError.message);
       }
@@ -173,22 +173,21 @@ export default function AutoPilot() {
 
   return (
     <section className="rounded-2xl border border-violet-500/30 bg-slate-900 p-5 text-white">
-      <FeatureHint label="MYRYRA · AUTOPILOT" title="Piloto automático da sua rotina" description="Sugere encaixes para tarefas na agenda, considerando disponibilidade e prioridades." tip="Revise a prévia e confirme antes de reservar um horário." />
+      <FeatureHint label="MYRYRA · AUTOPILOT" title="Piloto automático da sua rotina" description="Sugere horários para as suas tarefas, considerando o tempo livre e as prioridades." tip="Revise a prévia e confirme antes de reservar um horário." />
       <h3 className="mt-2 text-xl font-bold">Seu planejamento em piloto automático</h3>
       <p className="mt-2 text-sm text-slate-300">
-        Simule a distribuição de tarefas pelos próximos sete dias, considerando prioridades,
-        durações, disponibilidade e compromissos. Você pode confirmar cada horário individualmente; a agenda do Google não será modificada.
+        A MIKA encontra horários livres para as suas tarefas nos próximos 7 dias. Nada é reservado sem você confirmar, e a sua agenda do Google não muda.
       </p>
       <button type="button" onClick={() => void run()} disabled={busy}
         className="mt-4 rounded-lg bg-violet-600 px-4 py-2 font-semibold hover:bg-violet-500 disabled:opacity-50">
-        {busy ? "Calculando..." : "Gerar prévia do AutoPilot"}
+        {busy ? "Calculando..." : "Encontrar horários"}
       </button>
       {notice && <p role="status" className="mt-3 text-sm text-emerald-300">{notice}</p>}
       {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
       {preview && (
         <div className="mt-5 space-y-3">
           <p className="text-sm text-slate-300">
-            {preview.result.suggestions.length} encaixes · {preview.result.unscheduled.length} sem horário ·
+            {preview.result.suggestions.length} horários encontrados · {preview.result.unscheduled.length} sem horário ·
             {" "}{preview.missing} tarefas sem duração
           </p>
           {!preview.calendarConnected && (
@@ -198,7 +197,7 @@ export default function AutoPilot() {
           )}
           {preview.result.suggestions.length === 0 && (
             <p className="text-sm text-slate-400">
-              Nenhum encaixe encontrado. Confira as durações e janelas de planejamento.
+              Nenhum horário livre serviu. Confira a duração das tarefas e os seus horários de planejamento.
             </p>
           )}
           <ol className="space-y-2">
@@ -223,8 +222,7 @@ export default function AutoPilot() {
             </button>
           )}
           <p className="text-xs text-slate-400">
-            A confirmação cria um compromisso bloqueante apenas na MYRYRA. A confirmação usa uma transação no Supabase para impedir reservas simultâneas pelo AutoPilot. Compromissos externos ainda podem mudar entre a consulta e a confirmação.
-          </p>
+            Ao confirmar, o horário fica reservado na sua agenda da MYRYRA. Se outro compromisso ocupar o mesmo horário, a MIKA avisa.</p>
         </div>
       )}
     </section>

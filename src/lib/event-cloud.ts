@@ -149,6 +149,7 @@ export async function saveCloudEvent(
     category: event.category ?? "personal",
   }).select("id").single();
 
+  if (error?.code === "23P01") throw new Error("Esse horário já está reservado por outro compromisso que bloqueia a agenda. Escolha outro horário ou desmarque o bloqueio.");
   if (error) throw new Error(error.message);
   if (event.concierge && saved) {
     const services = [...new Set(event.concierge.services)];
