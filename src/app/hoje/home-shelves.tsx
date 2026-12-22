@@ -31,6 +31,7 @@ const enc = encodeURIComponent;
 const get = <R,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<R> : null).catch(() => null);
 
 const SHORTCUTS: Shortcut[] = [
+  { label: "Combinado", href: "/combinado", icon: "🤝" },
   { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" }, { label: "Juntos", href: "/juntos", icon: "💜" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
   { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" }, { label: "Casa", href: "/casa", icon: "🏠" },
   { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Cofrinho", href: "#cofrinho", icon: "🐷" },
@@ -180,6 +181,12 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
           <Link href="/journey#journey-create" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-500 px-4 text-sm font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"Novo sonho"}</T></Link>
         </section>
       ))}
+
+      <section aria-labelledby="home-deal" className="rounded-2xl border border-emerald-300/30 bg-emerald-500/[0.06] p-4">
+        <h2 id="home-deal" className="font-bold">🤝 <T>{"Chega de “vamos marcar”"}</T></h2>
+        <p className="mt-1 text-sm text-slate-300"><T>{"Mande um link no WhatsApp. Cada um diz quando pode, sem criar conta, e a MYRYRA acha a melhor data."}</T></p>
+        <Link href="/combinado" className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-emerald-500 px-4 font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"Combinar com o grupo"}</T></Link>
+      </section>
 
       <ShortcutRow items={SHORTCUTS} />
 

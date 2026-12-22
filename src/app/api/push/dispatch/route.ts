@@ -44,6 +44,8 @@ export async function POST(request: Request) {
   // Rotinas da MIKA: run even without push (e.g. "Montar minha semana" creates tasks); notices go out below.
   let routineNotices: RoutineNotice[] = [], routines = 0;
   try { const r = await runRoutines(admin, now.getTime()); routineNotices = r.notices; routines = r.ran; } catch { routines = -1; }
+  // "Tá combinado": apaga as respostas dos combinados vencidos (promessa feita a quem responde sem conta).
+  { const { error: purgeError } = await admin.rpc("myryra_deal_purge"); if (purgeError) console.error("[deals] purge_failed", { code: purgeError.code }); }
   // Channels: web push (app) and Telegram (people who linked the bot and did not pause reminders).
   const pushOn = pushConfigured(), telegramOn = telegramConfigured();
   if (!pushOn && !telegramOn) return NextResponse.json({ skipped: "not_configured", rescheduled, routines }, { headers });
