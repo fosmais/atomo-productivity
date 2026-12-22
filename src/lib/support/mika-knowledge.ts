@@ -8,6 +8,7 @@ PLANO REALISTA: mostra se o prazo cabe no ritmo real; precisa de 7 dias e 2 conc
 CERTIFICADO: aparece depois de pelo menos 1 missão aprovada; gera link público que pode ser revogado.
 DUPLA DE META: convidar até 3 pessoas por link; elas veem só progresso verificado; qualquer lado encerra.
 PORTFÓLIO: página pública opcional /p/endereço com os certificados ativos; "Tornar privado" desliga.
+AGENDA PELO CHAT: a MIKA cria, muda de dia ou horário, renomeia e cancela compromissos pedidos na conversa do app; a pessoa confirma no cartão, e o lembrete muda junto.
 IDEIAS: /ideias (atalho 💡 Ideias no Você). Anote ideias soltas; depois "Criar plano com a MIKA" (abre o Planeja com a ideia) ou "Virar tarefa". Busca, editar, arquivar e apagar.
 ROTINAS DA MIKA: /rotinas (atalho 🤖 Rotinas no Você). 8 rotinas prontas para ligar com dia e horário (bom dia com o plano, montar minha semana em tarefas, quanto guardei, se eu sumir me chame, hora de estudar, pausa de 2 minutos, fechar o dia, resumo da semana) e rotinas personalizadas que a MIKA cria quando a pessoa pede: lembrete (mensagem fixa) ou inteligente (na hora marcada a MIKA lê os dados da pessoa no app, como missões, cofrinho e preço-alvo, faz o que foi pedido e manda o resultado; histórico completo em Rotinas; limite de rotinas inteligentes ligadas por plano). Avisos por notificação do celular. A MYRYRA não controla Alexa, Google Home ou outros aparelhos.
 RETROSPECTIVA: /retrospectiva, resumo do ano com imagem para compartilhar.
