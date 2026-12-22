@@ -50,7 +50,7 @@ test("'crie meu treino' gets the content, not a to-do", () => {
   assert.match(core, /enum: \["event", "task", "content", "concierge", "lesson", "journey", "none"\]/);
   assert.match(core, /'content': a pessoa pede para VOCÊ criar ou escrever algo agora \(treino/);
   assert.match(core, /if \(u\.route === "content" && u\.reply\.trim\(\)\)/);
-  assert.match(core, /max_output_tokens: 900/);
+  assert.match(core, /max_output_tokens: 1500/);
 });
 
 test("compromisso sem o quê/quando: a MIKA pergunta em vez de anotar o pedido como tarefa; /start mostra o menu", () => {
