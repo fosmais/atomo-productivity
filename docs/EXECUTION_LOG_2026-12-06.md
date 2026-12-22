@@ -557,3 +557,6 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Testes: npm test 621/0; SQL 31 cenários; fluxo completo em navegador 390 px com rotas reais e Postgres local (dono + 5 aparelhos).
 - NÃO verificado: Supabase real, WhatsApp real, aviso ao dono. Texto de privacidade: falta revisão de advogado antes de abrir ao público (o teste com 5 grupos também coleta nomes: usar só com conhecidos avisados).
 - Para publicar: aplicar 20261223000000_deals.sql ANTES do deploy (só cria tabelas e funções novas).
+
+## 216. "Tá combinado" visível (2026-12-22)
+- O dono autorizou publicar em produção e deixar visível ("Pode fazer a publicação em prod, pode deixar visível"): cartão e primeiro atalho na Você. Avisado: o texto de privacidade ainda não passou por advogado.

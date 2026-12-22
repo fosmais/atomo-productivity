@@ -59,3 +59,9 @@ test("privacidade: condições de uma pessoa nunca saem para outra", () => {
   assert.doesNotMatch(sql, /grant select on public\.myryra_deal_replies|on public\.myryra_deal_replies for select/);
   assert.match(read("src/app/api/push/dispatch/route.ts"), /myryra_deal_purge/);
 });
+
+test("visível na Você: cartão e primeiro atalho", () => {
+  const home = read("src/app/hoje/home-shelves.tsx");
+  assert.match(home, /SHORTCUTS: Shortcut\[\] = \[\n  \{ label: "Combinado", href: "\/combinado", icon: "🤝" \}/);
+  assert.match(home, /aria-labelledby="home-deal"/);
+});
