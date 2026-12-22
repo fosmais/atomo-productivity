@@ -11,6 +11,14 @@ export async function POST(request: Request) {
   const body = await readSmallJson(request, 2048);
   if (body instanceof NextResponse) return body;
   const endpoint = typeof body.endpoint === "string" ? body.endpoint : "";
+  // "Is this device still registered for me?" (RLS: only the person's own rows). The browser alone cannot tell.
+  if (body.check === true) {
+    if (!endpoint) return NextResponse.json({ known: false, owner: auth.user.id }, { headers: noStore });
+    if (endpoint.length > 1000) return NextResponse.json({ error: "Este navegador não é compatível com os avisos." }, { status: 400, headers: noStore });
+    const { data, error } = await auth.supabase.from("myryra_push_subscriptions").select("id").eq("endpoint", endpoint).limit(1);
+    if (error) return NextResponse.json({ error: "Não foi possível conferir os avisos agora." }, { status: 503, headers: noStore });
+    return NextResponse.json({ known: Boolean(data?.length), owner: auth.user.id }, { headers: noStore });
+  }
   const keys = (body.keys && typeof body.keys === "object" ? body.keys : {}) as Record<string, unknown>;
   const p256dh = typeof keys.p256dh === "string" ? keys.p256dh : "";
   const authKey = typeof keys.auth === "string" ? keys.auth : "";
@@ -18,7 +26,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Este navegador não é compatível com os avisos." }, { status: 400, headers: noStore });
   const { error } = await auth.supabase.rpc("myryra_save_push_subscription", { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: authKey });
   if (error) return NextResponse.json({ error: "Não foi possível ativar os avisos agora." }, { status: 503, headers: noStore });
-  return NextResponse.json({ ok: true }, { headers: noStore });
+  return NextResponse.json({ ok: true, owner: auth.user.id }, { headers: noStore });
 }
 
 /** Turns notices off for this device (or all devices when no endpoint is sent). */

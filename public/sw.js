@@ -34,6 +34,15 @@ self.addEventListener("push", event => {
   }));
 });
 
+// The push service replaced this device's address: save the new one, or notices would stop silently.
+self.addEventListener("pushsubscriptionchange", event => {
+  event.waitUntil((async () => {
+    const key = event.oldSubscription && event.oldSubscription.options.applicationServerKey;
+    const sub = event.newSubscription || (key ? await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }) : null);
+    if (sub) await fetch("/api/push/subscribe", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub.toJSON()) });
+  })().catch(() => undefined)); // the app checks again when it is opened
+});
+
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   const path = event.notification.data && typeof event.notification.data.url === "string" && event.notification.data.url.startsWith("/") ? event.notification.data.url : "/hoje";

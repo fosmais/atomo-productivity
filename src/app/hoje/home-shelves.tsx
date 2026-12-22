@@ -1,5 +1,6 @@
 "use client";
 
+import { deviceState } from "@/lib/push/client";
 import { T, useT } from "@/components/i18n";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
@@ -76,8 +77,8 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
     const readSteps = () => {
       let mission = false, dismissed = false;
       try { mission = localStorage.getItem("myryra_first_mission") === "1"; dismissed = localStorage.getItem("myryra_onboarding_done") === "1"; } catch { /* ignore */ }
-      const push = typeof Notification !== "undefined" && Notification.permission === "granted";
-      if (alive) setSteps({ mission, push, dismissed });
+      // Allowed in the browser is not enough: the step is done when the server can reach this device.
+      void deviceState().catch(() => "off" as const).then(s => { if (alive) setSteps({ mission, push: s === "on", dismissed }); });
     };
     queueMicrotask(readSteps);
     if (!hasJourneys) queueMicrotask(() => { try { const v = localStorage.getItem(FIRST_DREAM_KEY); if (alive && v) setStoredDream(v); } catch { /* ignore */ } });

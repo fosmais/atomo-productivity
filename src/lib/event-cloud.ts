@@ -164,6 +164,8 @@ export async function saveCloudEvent(
       throw new Error("Não foi possível ativar o Concierge. Verifique a configuração e tente novamente.");
     }
   }
+  // A future commitment is when a reminder makes sense: <PushInvite /> listens.
+  if (typeof window !== "undefined" && start.getTime() > Date.now()) window.dispatchEvent(new Event("myryra:event-saved"));
   return saved.id;
 }
 
