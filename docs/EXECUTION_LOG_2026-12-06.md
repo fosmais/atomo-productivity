@@ -471,8 +471,8 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - 21/12 15h30: app de desenvolvedor "MYRYRA MIKA" (1700101045097506) criado no portfólio Myryra-Mika (caso de uso WhatsApp). Número na conta Myryra: phone number id 1486573407875855, "Não registrado" (registro liberado após aprovação do nome de exibição). Vercel produção: WHATSAPP_PHONE_NUMBER_ID e WHATSAPP_PUBLIC_NUMBER criados (recurso segue desligado até WHATSAPP_TOKEN, WHATSAPP_APP_SECRET e WHATSAPP_VERIFY_TOKEN existirem). Exclusão do número duplicado (1539265652603791, conta Myryra-Mika) parada na senha da Meta — feita pelo dono.
 - 21/12 20h38: dono excluiu a conta duplicada "Myryra-Mika". Resta só a conta do WhatsApp "Myryra" (+55 11 98451-7700), nome de exibição "Pendente" às 20h40.
 
-## 200. MIKA — vários compromissos na mesma mensagem (2026-12-21, em branch, NÃO publicado)
+## 200. MIKA — vários compromissos na mesma mensagem (2026-12-21/22, publicação autorizada pelo dono em 22/12)
 - Origem: chamado de 21/12 20h41. Três compromissos de 22/12 viraram só tarefas genéricas, sem hora nem lembrete, e a MIKA disse "Anotei"/"Criei" sem ter salvo.
 - Causa: `api/support/mika` aceitava uma ação por resposta e não tinha o tipo compromisso; o texto da IA afirmava a gravação antes do toque no cartão.
 - Correção: rota `agenda` com até 10 itens validados, cartão "Salvar tudo" (horário e lembrete ajustáveis), resposta coerente com o que foi gravado, data única nunca vira rotina. Telegram/WhatsApp gravam um registro por item e listam o que falhou.
-- Testes: 579 passando, tipos sem erro. Build local não concluiu (rede bloqueia Google Fonts). Pendente: conversa real com a IA e validação na prévia antes de produção.
+- Testes: 579 passando, tipos sem erro. Build local não concluiu (rede bloqueia Google Fonts). Prévia compilou no Vercel. Conversa do chamado repetida no gpt-4.1-mini com as instruções novas (sem a base de conhecimento): 4 itens com hora e lembrete, nenhuma rotina. Pendente: toque real no cartão com conta logada.
