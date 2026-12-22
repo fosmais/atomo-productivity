@@ -166,7 +166,7 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
               ) : checkoutOpen ? (
                 <button type="button" onClick={() => { setSelected(plan); setError(null); }} data-plan={plan.id} className={`mt-8 h-12 w-full rounded-xl text-sm font-semibold ${featured ? "bg-gradient-to-r from-violet-600 to-fuchsia-600" : "border border-violet-400/50 text-violet-100 hover:bg-violet-500/10"}`}>{t("Assinar {plan}", { plan: plan.name })}</button>
               ) : (
-                <button type="button" disabled aria-label={t("Assinatura {plan} em breve", { plan: plan.name })} className={`mt-8 h-12 w-full cursor-not-allowed rounded-xl text-sm font-semibold ${featured ? "bg-violet-500/40 text-white/80" : "border border-white/15 text-zinc-300"}`}><T>{"Em breve"}</T></button>
+                <button type="button" disabled aria-label={t(inAndroidApp ? "Assinatura {plan} ainda não disponível no app" : "Assinatura {plan} em breve", { plan: plan.name })} className={`mt-8 h-12 w-full cursor-not-allowed rounded-xl text-sm font-semibold ${featured ? "bg-violet-500/40 text-white/80" : "border border-white/15 text-zinc-300"}`}><T>{inAndroidApp ? "Assinatura ainda não disponível no app" : "Em breve"}</T></button>
               )}
             </section>
           );
