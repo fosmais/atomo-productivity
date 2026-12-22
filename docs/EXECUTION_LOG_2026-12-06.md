@@ -471,6 +471,15 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - 21/12 15h30: app de desenvolvedor "MYRYRA MIKA" (1700101045097506) criado no portfólio Myryra-Mika (caso de uso WhatsApp). Número na conta Myryra: phone number id 1486573407875855, "Não registrado" (registro liberado após aprovação do nome de exibição). Vercel produção: WHATSAPP_PHONE_NUMBER_ID e WHATSAPP_PUBLIC_NUMBER criados (recurso segue desligado até WHATSAPP_TOKEN, WHATSAPP_APP_SECRET e WHATSAPP_VERIFY_TOKEN existirem). Exclusão do número duplicado (1539265652603791, conta Myryra-Mika) parada na senha da Meta — feita pelo dono.
 - 21/12 20h38: dono excluiu a conta duplicada "Myryra-Mika". Resta só a conta do WhatsApp "Myryra" (+55 11 98451-7700), nome de exibição "Pendente" às 20h40.
 
+## 206. 🌟 Sonho em movimento — PR #231 (21/12, aguardando publicação)
+- Na jornada ativa, painel "🌟 Sonho em movimento": custo estimado de cada etapa, uma pequena ação (5–60 min) e "📅 Pôr na agenda" (evento "⚡ ação" na agenda, sem duplicar).
+- "✨ MIKA, sugira custos e pequenas ações": só preenche campos vazios; nada é salvo até tocar em "Salvar plano". Usa a cota diária da MIKA, store:false, idioma da pessoa.
+- Cofrinho do sonho: cria ou atualiza uma meta em myryra_finance_goals com o valor das etapas que faltam (aparece também em Hoje) e mostra quanto guardar por semana até o prazo da jornada.
+- Banco: migração 20261222090000_dream_movement.sql (myryra_dream_step_plans, myryra_dream_money), RLS só do dono, etapa precisa ser da própria jornada, cofrinho precisa ser próprio. PGlite: 15/15 (scripts/test-dream-movement-sql.mjs).
+- Testes: npm test 579/0 (+7 novos), tsc e eslint ok, tela conferida em 390px.
+- Para publicar: aplicar a migração em produção antes do deploy.
+
+
 ## 200. MIKA — vários compromissos na mesma mensagem (2026-12-21/22, publicação autorizada pelo dono em 22/12)
 - Origem: chamado de 21/12 20h41. Três compromissos de 22/12 viraram só tarefas genéricas, sem hora nem lembrete, e a MIKA disse "Anotei"/"Criei" sem ter salvo.
 - Causa: `api/support/mika` aceitava uma ação por resposta e não tinha o tipo compromisso; o texto da IA afirmava a gravação antes do toque no cartão.
@@ -509,3 +518,10 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 5. Nome único MIKA nas telas e nas instruções da IA; textos do piloto automático e de horários simplificados.
 - Suporte: o dono indicou support@myryra.com como administrador; a conta ainda não existe. Liberar em support_admins depois de criada e com verificação em duas etapas.
 - Android: o dono não tem projeto no Firebase; passo a passo enviado no chat.
+
+## 207. #236 publicado e revisão do #231 (Sonho em movimento) (2026-12-22)
+- #236 publicado com autorização do dono: dpl_DExRr1ZU9xfCmD4GdcxyV3KKtqGp (4fb357d). Rollback: dpl_B7JFeBozFskH8rvGGiM7STvBhYBL.
+- #231 atualizado com a versão atual (conflito só neste registro) e revisado. Achado em produção: 5 das 16 jornadas ativas têm mais de 30 etapas (máximo 94); o painel ignorava as demais e o total do cofrinho sairia menor, sem aviso.
+- Correções: todas as etapas entram no total; 5 por vez na tela, abertas primeiro; salva só o que mudou, em partes de até 30; a MIKA sugere para as etapas vazias da tela; cofrinho só atualiza com o plano salvo; tempo sugerido sempre existe no menu; horário ocupado e total acima do limite têm mensagem própria; agenda e cofrinho abertos se atualizam.
+- Testes: 611 passando; PGlite 15/15; tela exercitada em 390 px com 94 etapas.
+- Para publicar: aplicar 20261222090000_dream_movement.sql em produção ANTES do deploy (só cria duas tabelas).

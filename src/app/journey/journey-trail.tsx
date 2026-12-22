@@ -13,6 +13,7 @@ import Link from "next/link";
 import TaskConfirmation from "../dashboard/task-confirmation";
 import MikaReviewCalendar from "./mika-review-calendar";
 import JourneyAgendaPlanner from "./journey-agenda-planner";
+import DreamMovementPanel from "./dream-movement-panel";
 import JourneyCertificatePanel from "./journey-certificate-panel";
 import JourneyPacePanel from "./journey-pace-panel";
 import JourneyBuddyPanel from "./journey-buddy-panel";
@@ -663,6 +664,7 @@ export default function JourneyTrail() {
       </div>}
       {current && !finished && current.status === "active" && <JourneyPacePanel key={"pace-" + current.id + (current.target_date ?? "")} journeyId={current.id} title={current.title} onTargetDateChanged={date => setJourneys(old => old.map(j => j.id === current.id ? { ...j, target_date: date } : j))} />}
       {current && !finished && current.status === "active" && <JourneyAgendaPlanner key={current.id} journeyId={current.id} />}
+      {current && !finished && current.status === "active" && <DreamMovementPanel key={"move-" + current.id} journeyId={current.id} />}
       <CalendarFeedPanel />
       {current && done > 0 && <JourneyCertificatePanel key={"cert-" + current.id} journeyId={current.id} />}
       {current && current.status !== "archived" && <JourneyBuddyPanel key={"buddy-" + current.id} journeyId={current.id} />}
