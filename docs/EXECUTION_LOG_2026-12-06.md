@@ -482,3 +482,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Causa: o botão olhava só o navegador e dizia "Avisos ativos" mesmo com a inscrição apagada no servidor; nada religava. O passo da Você sumia só com a permissão. Fora do chat, nenhum convite ao salvar compromisso.
 - Correção: estado conferido no servidor; religa sozinho só para a mesma conta que ligou e nunca depois de desligar; troca de endereço tratada no sw.js; teste enviado na ativação; convite após salvar compromisso futuro (1x por semana, Telegram no app Android); textos em inglês; resultado anônimo nos logs como "[push]".
 - Sem migração de banco. Pendente: teste em aparelho real (Android/Chrome e iPhone) após publicar; a prévia não tem a chave privada de envio.
+
+## 202. MIKA muda, renomeia e cancela compromissos pelo chat — PR (2026-12-22, NÃO publicado)
+- Pedido do dono: seguir com "Ainda por desenvolver". O chat do app só criava compromissos.
+- Rota de IA `agenda_change`: a agenda dos próximos 90 dias (até 60 itens) só é lida e enviada ao modelo quando a pessoa fala em mudar algo; códigos E1, E2... validados no servidor; na dúvida, a MIKA pergunta.
+- Cartão antes → depois com confirmação; nada é gravado antes do toque e a MIKA não diz que já mudou.
+- POST /api/mika/agenda-change: grava com a sessão da pessoa (RLS), recusa se o compromisso mudou em outro lugar, no passado ou em horário bloqueado; lembretes acompanham pelo servidor (o banco só aceita um lembrete por antecedência, recriar pelo navegador falharia).
+- Correção junto: salvar pelo cartão "Salvar tudo" agora atualiza a agenda aberta (myryra:events-updated).
+- Testes: 593 passando. Modelo real (gpt-4.1-mini), com trecho das instruções: "muda a manicure e cancela a visita" → 2 mudanças certas; "cancela a visita" com duas visitas → perguntou qual. Cartão conferido em 390 px.
+- Sem migração. Só no chat do app; Telegram ainda não. Achado: o gatilho cancel_reminders_on_event_delete não existe em produção; o envio já ignora compromissos apagados.

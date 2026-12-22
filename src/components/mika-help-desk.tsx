@@ -2,6 +2,8 @@
 
 import { T, useLocale, useT } from "@/components/i18n";
 import AgendaCard from "@/components/agenda-card";
+import AgendaChangeCard from "@/components/agenda-change-card";
+import type { AgendaChange } from "@/lib/mika-chat/agenda-changes";
 import type { AgendaItem } from "@/lib/mika-chat/agenda-items";
 import PushToggle from "@/components/push-toggle";
 import RoutineTestButton from "@/components/routine-test-button";
@@ -23,6 +25,7 @@ type Handoff =
   | { route: "lesson"; topic: string }
   | { route: "task"; title: string; dueDate: string | null; priority: "Alta" | "Média" | "Normal" }
   | { route: "agenda"; items: AgendaItem[] }
+  | { route: "agenda_change"; changes: AgendaChange[] }
   | { route: "journey"; goal: string }
   | { route: "routine"; title: string; message: string; mode?: "lembrete" | "inteligente"; hour: number; weekday: number | null };
 type SelfService = { kind: "pay"; plan: Plan; charge: Charge } | { kind: "plan_status" | "cancel_renewal" | "refund"; plan: Plan };
@@ -233,6 +236,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
             {loading && <p className="mr-6 w-16 rounded-2xl bg-white/[0.06] px-3 py-2 text-slate-400" aria-label={t("MIKA digitando")}>•••</p>}
             {handoff && authed && (
               handoff.route === "concierge" ? <AskMika key={handoff.request} initial={handoff.request} compact autoAsk />
+              : handoff.route === "agenda_change" ? <AgendaChangeCard key={handoff.changes.map(c => `${c.id}${c.action}${c.date}${c.time}`).join("|")} changes={handoff.changes} onDone={text => setMessages(m => [...m, { role: "assistant", text }])} />
               : handoff.route === "agenda" ? <AgendaCard key={agendaKey(handoff.items)} items={handoff.items} onSaved={text => setMessages(m => [...m, { role: "assistant", text }])} />
               : <div className="rounded-2xl border border-violet-400/40 bg-violet-500/[0.08] p-3 text-sm">
                   {handoff.route === "lesson" && <><p className="text-xs font-semibold uppercase tracking-wider text-violet-200"><T>{"✎ Ensina"}</T></p><p className="mt-1 font-semibold">Aula: {handoff.topic}</p>
