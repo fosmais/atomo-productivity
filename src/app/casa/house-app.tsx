@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import PlanetTabs, { TabPanel, type PlanetTab } from "@/components/planet-tabs";
 import { T, useLocale, useT } from "@/components/i18n";
+import { HOUSE_LIMITS, splitItems } from "@/lib/household/rules";
 
 // Organização compartilhada ("Casa"): tasks of the house and family with who is responsible,
 // date, repetition and who already did what. Members only (RLS + functions in the database).
 type Member = { userId: string; name: string; role: "owner" | "member" };
-type Task = { id: string; title: string; assigneeId: string | null; dueOn: string | null; repeat: "none" | "daily" | "weekly" };
+type Item = { id: string; text: string; done: boolean; doneBy: string | null };
+type Task = { details: string | null; items: Item[]; id: string; title: string; assigneeId: string | null; dueOn: string | null; repeat: "none" | "daily" | "weekly" };
 type Log = { id: number; title: string; userId: string | null; doneAt: string };
 type House = { id: string; name: string; isOwner: boolean; members: Member[]; tasks: Task[]; log: Log[] };
 type Data = { me: string; houses: House[] };
@@ -48,6 +50,18 @@ export default function HouseApp({ firstName }: { firstName: string }) {
   }, []);
   useEffect(() => { let alive = true; queueMicrotask(() => { if (alive) void load(); }); return () => { alive = false; }; }, [load]);
 
+  // Coming back to the app (e.g. at the market): show what the others ticked meanwhile.
+  useEffect(() => {
+    const again = () => { if (document.visibilityState === "visible") void load(); };
+    document.addEventListener("visibilitychange", again);
+    return () => document.removeEventListener("visibilitychange", again);
+  }, [load]);
+
+  /** Small list actions: no global "busy", so items can be ticked one after another. Returns false on failure. */
+  const quiet = async (fn: () => Promise<unknown>) => {
+    try { await fn(); setMsg(null); await load(); return true; } catch (e) { if ((e as Error).message !== "login") { setMsg((e as Error).message); void load(); } return false; }
+  };
+
   async function run(fn: () => Promise<unknown>, ok?: string) {
     setBusy(true); setMsg(null);
     try { await fn(); await load(); if (ok) setMsg(ok); } catch (e) { if ((e as Error).message !== "login") setMsg((e as Error).message); } finally { setBusy(false); }
@@ -72,7 +86,7 @@ export default function HouseApp({ firstName }: { firstName: string }) {
       </div>
       {msg && <p role="status" className="rounded-xl border border-violet-300/30 bg-violet-500/10 p-3 text-sm text-violet-50">{t(msg)}</p>}
       <PlanetTabs tabs={TABS} label="Casa">
-        <TabPanel id="tarefas"><Tasks house={house} me={data.me} busy={busy} nameOf={nameOf} locale={locale} run={run} /></TabPanel>
+        <TabPanel id="tarefas"><Tasks house={house} me={data.me} busy={busy} nameOf={nameOf} locale={locale} run={run} quiet={quiet} /></TabPanel>
         <TabPanel id="pessoas"><People house={house} me={data.me} busy={busy} run={run} /></TabPanel>
         <TabPanel id="historico"><History house={house} me={data.me} nameOf={nameOf} locale={locale} /></TabPanel>
       </PlanetTabs>
@@ -111,10 +125,12 @@ function dueLabel(due: string | null, t: ReturnType<typeof useT>, locale: string
   return { text: new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(due + "T12:00:00Z")), cls: "text-slate-200 border-white/15" };
 }
 
-function Tasks({ house, me, busy, nameOf, locale, run }: { house: House; me: string; busy: boolean; nameOf: (id: string | null) => string; locale: string; run: (fn: () => Promise<unknown>, ok?: string) => Promise<void> }) {
+function Tasks({ house, me, busy, nameOf, locale, run, quiet }: { quiet: (fn: () => Promise<unknown>) => Promise<boolean>; house: House; me: string; busy: boolean; nameOf: (id: string | null) => string; locale: string; run: (fn: () => Promise<unknown>, ok?: string) => Promise<void> }) {
   const t = useT();
   const [filter, setFilter] = useState<"mine" | "all" | "nobody">("all");
   const [edit, setEdit] = useState<Task | "new" | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [unfinished, setUnfinished] = useState<string | null>(null);
   const list = useMemo(() => house.tasks.filter(x => filter === "all" ? true : filter === "mine" ? x.assigneeId === me : !x.assigneeId), [house.tasks, filter, me]);
   return (
     <section id="casa-tarefas" aria-label={t("Tarefas da casa")} className="space-y-3">
@@ -131,19 +147,42 @@ function Tasks({ house, me, busy, nameOf, locale, run }: { house: House; me: str
       <ul className="space-y-2">
         {list.map(task => {
           const due = dueLabel(task.dueOn, t, locale);
+          const left = task.items.filter(i => !i.done).length;
+          const expanded = open === task.id;
+          const finish = () => { setUnfinished(null); void run(() => call(`/api/household/tasks/${task.id}/done`, "POST"), task.repeat === "none" ? t("Feito! Foi para o histórico.") : t("Feito! Ela volta na próxima data.")); };
           return (
-            <li key={task.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#15132c] p-3">
-              <button type="button" disabled={busy} aria-label={t("Marcar como feita: {task}", { task: task.title })}
-                onClick={() => void run(() => call(`/api/household/tasks/${task.id}/done`, "POST"), task.repeat === "none" ? t("Feito! Foi para o histórico.") : t("Feito! Ela volta na próxima data."))}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-emerald-300/60 text-emerald-200 hover:bg-emerald-400/15 disabled:opacity-50">✓</button>
-              <button type="button" onClick={() => setEdit(task)} className="min-w-0 flex-1 text-left">
-                <span className="block text-sm font-semibold text-white">{task.title}</span>
-                <span className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
-                  <span className={`rounded-full border px-2 py-0.5 ${task.assigneeId === me ? "border-violet-300/50 text-violet-100" : "border-white/15 text-slate-300"}`}>👤 {task.assigneeId === me ? t("Você") : nameOf(task.assigneeId)}</span>
-                  {due && <span className={`rounded-full border px-2 py-0.5 ${due.cls}`}>📅 {due.text}</span>}
-                  {task.repeat !== "none" && <span className="rounded-full border border-white/15 px-2 py-0.5 text-slate-300">🔁 <T>{task.repeat === "daily" ? "Todo dia" : "Toda semana"}</T></span>}
-                </span>
-              </button>
+            <li key={task.id} className="rounded-xl border border-white/10 bg-[#15132c] p-3">
+              <div className="flex items-center gap-3">
+                <button type="button" disabled={busy} aria-label={t("Marcar como feita: {task}", { task: task.title })}
+                  onClick={() => { if (left) { setOpen(task.id); setUnfinished(task.id); } else finish(); }}
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-emerald-300/60 text-emerald-200 hover:bg-emerald-400/15 disabled:opacity-50">✓</button>
+                <button type="button" aria-expanded={expanded} onClick={() => { setUnfinished(null); setOpen(expanded ? null : task.id); }} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-white">{task.title}</span>
+                    {task.details && !expanded && <span className="mt-0.5 block truncate text-xs text-slate-300">{task.details}</span>}
+                    <span className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
+                      <span className={`rounded-full border px-2 py-0.5 ${task.assigneeId === me ? "border-violet-300/50 text-violet-100" : "border-white/15 text-slate-300"}`}>👤 {task.assigneeId === me ? t("Você") : nameOf(task.assigneeId)}</span>
+                      {due && <span className={`rounded-full border px-2 py-0.5 ${due.cls}`}>📅 {due.text}</span>}
+                      {task.repeat !== "none" && <span className="rounded-full border border-white/15 px-2 py-0.5 text-slate-300">🔁 <T>{task.repeat === "daily" ? "Todo dia" : "Toda semana"}</T></span>}
+                      {task.items.length > 0 && <span className="rounded-full border border-white/15 px-2 py-0.5 text-slate-300">📝 {t("{done} de {total} itens", { done: task.items.length - left, total: task.items.length })}</span>}
+                    </span>
+                  </span>
+                  <span aria-hidden="true" className="shrink-0 text-slate-400">{expanded ? "▴" : "▾"}</span>
+                </button>
+              </div>
+              {expanded && (
+                <div className="mt-3 border-t border-white/10 pt-3">
+                  {unfinished === task.id && left > 0 && (
+                    <div role="alert" className="mb-3 rounded-xl border border-amber-300/40 p-3 text-sm text-amber-100">
+                      {t(left === 1 ? "Falta {n} item da lista." : "Faltam {n} itens da lista.", { n: left })}
+                      <button type="button" disabled={busy} onClick={finish} className="ml-2 font-semibold underline"><T>{"Concluir mesmo assim"}</T></button>
+                    </div>
+                  )}
+                  {task.details && <p className="mb-3 whitespace-pre-wrap break-words text-sm text-slate-200">{task.details}</p>}
+                  <TaskItems task={task} me={me} nameOf={nameOf} quiet={quiet} />
+                  <button type="button" onClick={() => { setEdit(task); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="mt-3 min-h-10 rounded-xl border border-white/15 px-4 text-sm text-slate-200">✏️ <T>{"Editar tarefa"}</T></button>
+                </div>
+              )}
             </li>
           );
         })}
@@ -152,9 +191,58 @@ function Tasks({ house, me, busy, nameOf, locale, run }: { house: House; me: str
   );
 }
 
+/** The list of a task (groceries, what to take, steps): anyone in the house adds, ticks and removes. */
+function TaskItems({ task, me, nameOf, quiet }: { task: Task; me: string; nameOf: (id: string | null) => string; quiet: (fn: () => Promise<unknown>) => Promise<boolean> }) {
+  const t = useT();
+  const [text, setText] = useState("");
+  const [adding, setAdding] = useState(false);
+  // What was just tapped shows at once; the entry goes away when the server answers.
+  const [pending, setPending] = useState<Record<string, boolean | "gone">>({});
+  const act = async (id: string, next: boolean | "gone", fn: () => Promise<unknown>) => {
+    setPending(p => ({ ...p, [id]: next }));
+    await quiet(fn);
+    setPending(p => { const q = { ...p }; delete q[id]; return q; });
+  };
+  const add = async () => {
+    const items = splitItems(text);
+    if (!items.length || adding) return;
+    setAdding(true);
+    if (await quiet(() => call(`/api/household/tasks/${task.id}/items`, "POST", { items }))) setText("");
+    setAdding(false);
+  };
+  return (
+    <div>
+      <ul aria-label={t("Lista de itens")} className="space-y-1">
+        {task.items.filter(i => pending[i.id] !== "gone").map(i => {
+          const wait = i.id in pending;
+          const done = wait ? pending[i.id] === true : i.done;
+          return (
+            <li key={i.id} className="flex items-center gap-2">
+              <button type="button" role="checkbox" aria-checked={done} disabled={wait} onClick={() => void act(i.id, !done, () => call(`/api/household/items/${i.id}`, "PATCH", { done: !done }))} className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left text-sm">
+                <span aria-hidden="true" className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 text-xs ${done ? "border-emerald-300/60 bg-emerald-400/15 text-emerald-200" : "border-white/25"}`}>{done ? "✓" : ""}</span>
+                <span className={`min-w-0 break-words ${done ? "text-slate-400 line-through" : "text-white"}`}>{i.text}</span>
+                {done && !wait && i.doneBy && i.doneBy !== me && <span className="shrink-0 text-[11px] text-slate-400">{nameOf(i.doneBy)}</span>}
+              </button>
+              <button type="button" disabled={wait} aria-label={t("Tirar da lista: {item}", { item: i.text })} onClick={() => void act(i.id, "gone", () => call(`/api/household/items/${i.id}`, "DELETE"))} className="grid h-11 w-9 shrink-0 place-items-center text-slate-400">✕</button>
+            </li>
+          );
+        })}
+      </ul>
+      {task.items.length < HOUSE_LIMITS.items && (
+        <form className="mt-2 flex gap-2" onSubmit={e => { e.preventDefault(); void add(); }}>
+          <input className={field + " min-w-0 flex-1"} value={text} maxLength={1000} enterKeyHint="done" placeholder={t("Adicionar item: arroz, leite...")} aria-label={t("Adicionar item à lista")} onChange={e => setText(e.target.value)} />
+          <button type="submit" disabled={adding || !text.trim()} aria-label={t("Adicionar")} className="min-h-11 shrink-0 rounded-xl bg-violet-500 px-4 text-sm font-semibold disabled:opacity-50">＋</button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 function TaskForm({ house, task, busy, onSave, onDelete, onClose }: { house: House; task: Task | null; busy: boolean; onSave: (v: Record<string, unknown>) => void; onDelete: (id: string) => void; onClose: () => void }) {
   const t = useT();
   const [title, setTitle] = useState(task?.title ?? "");
+  const [details, setDetails] = useState(task?.details ?? "");
+  const [items, setItems] = useState("");
   const [assignee, setAssignee] = useState(task?.assigneeId ?? "");
   const [due, setDue] = useState(task?.dueOn ?? "");
   const [repeat, setRepeat] = useState<Task["repeat"]>(task?.repeat ?? "none");
@@ -163,6 +251,12 @@ function TaskForm({ house, task, busy, onSave, onDelete, onClose }: { house: Hou
     <div className="rounded-2xl border border-violet-400/30 bg-[#15132c] p-4">
       <p className="text-sm font-bold"><T>{task ? "Editar tarefa" : "Nova tarefa"}</T></p>
       <input className={field + " mt-2"} value={title} maxLength={120} autoFocus placeholder={t("Ex.: Lavar a louça do jantar")} aria-label={t("Tarefa")} onChange={e => setTitle(e.target.value)} />
+      <label className="mt-2 block text-xs text-slate-300"><T>{"Descrição (opcional)"}</T>
+        <textarea className={field + " mt-1 py-2"} rows={2} value={details} maxLength={HOUSE_LIMITS.detailsMax} placeholder={t("Ex.: no mercado da esquina, até as 18h")} onChange={e => setDetails(e.target.value)} />
+      </label>
+      {!task && <label className="mt-2 block text-xs text-slate-300"><T>{"Lista de itens (opcional): um por linha"}</T>
+        <textarea className={field + " mt-1 py-2"} rows={4} value={items} maxLength={8000} placeholder={t("Arroz\nLeite\nPão")} onChange={e => setItems(e.target.value)} />
+      </label>}
       <div className="mt-2 grid grid-cols-2 gap-2">
         <label className="text-xs text-slate-300"><T>{"Responsável"}</T>
           <select className={field + " mt-1"} value={assignee} onChange={e => setAssignee(e.target.value)}>
@@ -178,7 +272,7 @@ function TaskForm({ house, task, busy, onSave, onDelete, onClose }: { house: Hou
         </select>
       </label>
       <div className="mt-3 flex gap-2">
-        <button type="button" disabled={busy || !title.trim()} onClick={() => onSave({ taskId: task?.id, title, assigneeId: assignee || null, dueOn: due || null, repeat })} className="min-h-11 flex-1 rounded-xl bg-violet-500 text-sm font-semibold disabled:opacity-50"><T>{busy ? "Salvando..." : "Salvar"}</T></button>
+        <button type="button" disabled={busy || !title.trim()} onClick={() => onSave({ taskId: task?.id, title, details, items: task ? [] : splitItems(items), assigneeId: assignee || null, dueOn: due || null, repeat })} className="min-h-11 flex-1 rounded-xl bg-violet-500 text-sm font-semibold disabled:opacity-50"><T>{busy ? "Salvando..." : "Salvar"}</T></button>
         <button type="button" onClick={onClose} className="min-h-11 rounded-xl border border-white/15 px-4 text-sm text-slate-200"><T>{"Cancelar"}</T></button>
       </div>
       {task && (confirmDelete
