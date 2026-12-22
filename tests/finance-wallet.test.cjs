@@ -130,7 +130,8 @@ test("wallet prevents mutations while financial data is stale", () => {
   ]) {
     assert.ok(section(start, end).includes("if (saving || balanceSaving || loading || error) return;"));
   }
-  assert.equal((source.match(/disabled=\{saving \|\| balanceSaving \|\| loading \|\| Boolean\(error\)\}/g) ?? []).length, 3);
+  assert.equal((source.match(/disabled=\{saving \|\| balanceSaving \|\| loading \|\| Boolean\(error\)\}/g) ?? []).length, 4); // add, opening balance, edit, delete
+  assert.ok(section("const editEntry = async", "const deleteEntry = async").includes("if (saving || balanceSaving || loading || error) return"));
 });
 
 test("wallet verifies persisted entry matches request before updating local history", () => {

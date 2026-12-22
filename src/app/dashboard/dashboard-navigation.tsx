@@ -8,7 +8,7 @@ const sections: { id: Section; label: string }[] = [
   { id: "overview", label: "Visão geral" },
   { id: "calendar", label: "Agenda" },
   { id: "pipeline", label: "Pipeline" },
-  { id: "ai", label: "Myka AI" },
+  { id: "ai", label: "MIKA" },
 ];
 
 export default function DashboardNavigation() {

@@ -21,9 +21,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Por segurança, entre novamente na sua conta e repita a exclusão.", code: "REAUTH_REQUIRED" }, { status: 403, headers: noStore });
 
   const admin = createSupabaseAdmin();
-  const { data: paid } = await admin.from("billing_subscriptions").select("status,provider,current_period_end")
+  const { data: paid } = await admin.from("billing_subscriptions").select("status,provider,current_period_end,cancel_at_period_end")
     .eq("user_id", user.id).eq("provider", "asaas").in("status", ["active", "trialing", "past_due"]).maybeSingle();
-  if (paid) return NextResponse.json({ error: "Você tem uma assinatura paga ativa. Cancele em Planos antes de excluir a conta.", code: "ACTIVE_SUBSCRIPTION" }, { status: 409, headers: noStore });
+  // A trial already canceled has no charge ahead (Asaas removed it), so it does not hold the account.
+  if (paid && !(paid.status === "trialing" && paid.cancel_at_period_end)) return NextResponse.json({ error: "Você tem uma assinatura paga ativa. Cancele em Planos antes de excluir a conta.", code: "ACTIVE_SUBSCRIPTION" }, { status: 409, headers: noStore });
 
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {

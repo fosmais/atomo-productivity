@@ -2,6 +2,7 @@ import "server-only";
 import OpenAI from "openai";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { EDUCATIONAL_MISSION } from "@/lib/journey/mission-assessment";
+import { feasibleLead, parseAgendaItems, startMs, type AgendaItem } from "@/lib/mika-chat/agenda-items";
 import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, type ChannelName } from "@/lib/whatsapp/brain";
 
 /**
@@ -137,8 +138,10 @@ const ai = () => new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 20000
 const nullableString = { anyOf: [{ type: "string" }, { type: "null" }] };
 
 const UNDERSTAND = {
-  type: "object", additionalProperties: false, required: ["route", "reply", "title", "date", "time", "location", "route_text"],
+  type: "object", additionalProperties: false, required: ["route", "reply", "title", "date", "time", "location", "route_text", "items"],
   properties: {
+    items: { type: "array", items: { type: "object", additionalProperties: false, required: ["kind", "title", "date", "time", "location", "remind_minutes"],
+      properties: { kind: { type: "string", enum: ["event", "task"] }, title: { type: "string" }, date: nullableString, time: nullableString, location: nullableString, remind_minutes: { anyOf: [{ type: "integer" }, { type: "null" }] } } } },
     route: { type: "string", enum: ["event", "task", "content", "concierge", "lesson", "journey", "none"] },
     reply: { type: "string" }, title: { type: "string" }, date: nullableString, time: nullableString, location: nullableString, route_text: { type: "string" },
   },
@@ -152,9 +155,13 @@ const RULES = [
   "Nunca diga que reservou, pagou ou marcou com terceiros. Não peça senha, documento ou cartão. Sem conselho médico, jurídico ou financeiro.",
 ].join("\n");
 
-type Understood = { route: string; reply: string; title: string; date: string | null; time: string | null; location: string | null; route_text: string };
+const MANY_RULE = "items: se a mensagem tiver MAIS DE UM compromisso ou tarefa, use route 'event' e preencha items com um objeto para CADA um, sem juntar nem omitir (kind 'event' com dia e horário, 'task' sem horário; remind_minutes 5, 10, 15, 30, 60 ou 1440, com folga para o deslocamento dito mais 15 min). Preparo pedido antes de um compromisso é um item próprio, cerca de 1 hora antes de sair. Com um item só, ou em outras rotas, items = [].";
+
+type Understood = { route: string; reply: string; title: string; date: string | null; time: string | null; location: string | null; route_text: string; items?: unknown };
 
 async function act(ch: Channel, admin: Admin, ownerId: string, u: Understood, original: string) {
+  const items = u.route === "event" || u.route === "task" ? parseAgendaItems(u.items) : [];
+  if (items.length > 1) return createMany(ch, admin, ownerId, items);
   if (u.route === "event" && u.title && u.date && u.time) return createEvent(ch, admin, ownerId, u.title, u.date, u.time, u.location);
   // A compromisso without day or time is not a task: ask for what is missing instead of noting the request itself.
   if (u.route === "event") {
@@ -179,7 +186,7 @@ async function understand(ch: Channel, admin: Admin, ownerId: string, text: stri
   if (!process.env.OPENAI_API_KEY) return helpFor(ch.name);
   try {
     const r = await ai().responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 900, instructions: `${RULES}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
+      model: "gpt-4.1-mini", max_output_tokens: 1500, instructions: `${RULES}\n${MANY_RULE}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
       text: { format: { type: "json_schema", name: "mika_chat", strict: true, schema: UNDERSTAND as unknown as Record<string, unknown> } },
     });
     return await act(ch, admin, ownerId, JSON.parse(r.output_text) as Understood, text);
@@ -239,6 +246,34 @@ async function createEvent(ch: Channel, admin: Admin, ownerId: string, title: st
     location: location?.slice(0, 200) || null, notes: `Criado pela MIKA no ${ch.name}`, event_type: "appointment", blocks_time: false, category: "personal" });
   if (error) return "Não consegui colocar na agenda agora. Tente de novo em instantes.";
   return `📅 Agendado: ${clean}, ${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}${location ? ` · ${location}` : ""}.\nEstá na sua agenda MYRYRA (Organiza → Agenda). Se algo estiver errado, ajuste por lá.`;
+}
+
+/** Several items in one message: one row each, and the reply lists only what the database confirmed. */
+async function createMany(ch: Channel, admin: Admin, ownerId: string, items: AgendaItem[]) {
+  const saved: string[] = [], failed: string[] = [];
+  for (const i of items) {
+    const when = i.date ? `${i.date.slice(8, 10)}/${i.date.slice(5, 7)}${i.time ? ` às ${i.time}` : ""}` : "sem data";
+    if (i.kind === "task") {
+      const ok = (await createTask(admin, ownerId, i.date ? `${i.title} ${i.date.slice(8, 10)}/${i.date.slice(5, 7)}` : i.title, ch.name)).startsWith("✅");
+      (ok ? saved : failed).push(`✅ ${i.title} · ${when}`);
+      continue;
+    }
+    const start = startMs(i.date!, i.time!);
+    if (start <= Date.now()) { failed.push(`${i.title} · ${when} (esse horário já passou)`); continue; }
+    const { data: event, error } = await admin.from("events").insert({ user_id: ownerId, title: i.title, starts_at: new Date(start).toISOString(), ends_at: new Date(start + 3_600_000).toISOString(),
+      location: i.location, notes: `Criado pela MIKA no ${ch.name}`, event_type: "appointment", blocks_time: false, category: "personal" }).select("id").single();
+    if (error || !event) { failed.push(`${i.title} · ${when}`); continue; }
+    const lead = feasibleLead(start, i.remindMinutes, Date.now());
+    const { error: reminderError } = lead === null ? { error: true } : await admin.from("event_reminders").insert({ user_id: ownerId, event_id: event.id, minutes_before: lead, remind_at: new Date(start - lead * 60_000).toISOString(), channel: "in_app", status: "pending" });
+    saved.push(`📅 ${i.title} · ${when}${reminderError || lead === null ? " (sem lembrete)" : ` · 🔔 ${lead === 1440 ? "1 dia" : lead === 60 ? "1 h" : `${lead} min`} antes`}`);
+  }
+  const { data: link } = await admin.from(ch.tables.links).select("reminders").eq("owner_id", ownerId).maybeSingle();
+  return [
+    saved.length ? `Salvei ${saved.length} de ${items.length}:\n${saved.join("\n")}` : "Não consegui salvar nenhum item agora.",
+    failed.length ? `⚠️ Não salvei:\n${failed.join("\n")}` : "",
+    link?.reminders === false ? "🔕 Seus lembretes estão pausados aqui. Para receber, escreva: ativar lembretes" : "",
+    saved.length ? "Para ajustar: Organiza, no app." : "",
+  ].filter(Boolean).join("\n\n");
 }
 
 const PROOF_SCHEMA = {

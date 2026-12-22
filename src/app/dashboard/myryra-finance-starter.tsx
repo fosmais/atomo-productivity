@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useVyraNavigation } from "./vyra-module-context";
+import FinanceEditForm from "./finance-edit-form";
+import type { FinanceEdit } from "@/lib/finance/edit";
 
 function parseBRL(input: string): number | null {
   let value = input.trim().replace(/R\$/gi, "").replace(/\s/g, "");
@@ -43,6 +45,7 @@ export default function MyryraFinanceStarter() {
   const [balanceError, setBalanceError] = useState("");
   const [entryError, setEntryError] = useState("");
   const [deleteError, setDeleteError] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [refreshAttempt, setRefreshAttempt] = useState(0);
   useEffect(() => {
     let mounted = true;
@@ -166,6 +169,28 @@ export default function MyryraFinanceStarter() {
     finally { setBalanceSaving(false); }
   };
 
+  const editEntry = async (item: Entry, edit: FinanceEdit): Promise<string> => {
+    if (saving || balanceSaving || loading || error) return "Aguarde a atualização do histórico e tente de novo.";
+    const next: Entry = { ...item, description: edit.name, amount_cents: edit.cents, kind: edit.choice as Entry["kind"] };
+    if (calculateBalanceCents(openingBalanceCents, entries.map(e => (e.id === item.id ? next : e))) === null) return "Esse valor deixa o saldo fora do limite seguro.";
+    setSaving(true);
+    try {
+      const client = createClient();
+      const { data: auth, error: authError } = await client.auth.getUser();
+      if (authError || !auth.user) return "Sessão expirada. Entre de novo.";
+      const { data, error: updateError } = await client.from("myryra_finance_entries")
+        .update({ description: next.description, amount_cents: next.amount_cents, kind: next.kind })
+        .eq("id", item.id).eq("user_id", auth.user.id).select("id,amount_cents").maybeSingle();
+      if (updateError) return "Não foi possível salvar agora. Tente de novo.";
+      if (!data || Number(data.amount_cents) !== next.amount_cents) return "Esse lançamento não existe mais. Atualize a tela.";
+      setEntries(previous => previous.map(e => (e.id === item.id ? next : e)));
+      setEditingId(null);
+      window.dispatchEvent(new Event("myryra:finance-updated"));
+      return "";
+    } catch { return "Não foi possível salvar agora. Tente de novo."; }
+    finally { setSaving(false); }
+  };
+
   const deleteEntry = async (id: string) => {
     if (saving || balanceSaving || loading || error) return;
     const target = entries.find(item => item.id === id);
@@ -245,7 +270,7 @@ export default function MyryraFinanceStarter() {
       </form>
       <div className="rounded-2xl border border-white/15 bg-slate-900/75 p-4 sm:p-5">
         <h3 className="mb-3 font-semibold text-white">Seus lançamentos</h3>
-        {entries.length === 0 ? <p className="text-sm text-slate-400">{loading ? "Carregando lançamentos..." : "Nenhum lançamento cadastrado."}</p> : <ul className="space-y-2">{entries.slice(0, 200).map(item => <li key={item.id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 py-2 text-sm"><span className="min-w-0 flex-1 break-words text-slate-200">{item.description}</span><span className={item.kind === "income" ? "shrink-0 text-emerald-300" : "shrink-0 text-rose-300"}>{item.kind === "income" ? "+" : "−"} {currency(item.amount_cents / 100)}</span><button type="button" disabled={saving || balanceSaving || loading || Boolean(error)} onClick={() => void deleteEntry(item.id)} className="text-slate-400 underline hover:text-white disabled:cursor-not-allowed disabled:opacity-50">Excluir</button></li>)}</ul>}
+        {entries.length === 0 ? <p className="text-sm text-slate-400">{loading ? "Carregando lançamentos..." : "Nenhum lançamento cadastrado."}</p> : <ul className="space-y-2">{entries.slice(0, 200).map(item => editingId === item.id ? <li key={item.id} className="border-b border-white/10 py-2"><FinanceEditForm name={item.description} cents={item.amount_cents} choice={item.kind} choices={[["expense", "Despesa"], ["income", "Receita"]]} choiceLabel="Tipo" onSave={edit => editEntry(item, edit)} onCancel={() => setEditingId(null)} /></li> : <li key={item.id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 py-2 text-sm"><span className="min-w-0 flex-1 break-words text-slate-200">{item.description}</span><span className={item.kind === "income" ? "shrink-0 text-emerald-300" : "shrink-0 text-rose-300"}>{item.kind === "income" ? "+" : "−"} {currency(item.amount_cents / 100)}</span><button type="button" disabled={saving || balanceSaving || loading || Boolean(error)} onClick={() => setEditingId(item.id)} aria-label={`Editar ${item.description}`} className="min-h-9 text-slate-400 underline hover:text-white disabled:cursor-not-allowed disabled:opacity-50">Editar</button><button type="button" disabled={saving || balanceSaving || loading || Boolean(error)} onClick={() => void deleteEntry(item.id)} className="text-slate-400 underline hover:text-white disabled:cursor-not-allowed disabled:opacity-50">Excluir</button></li>)}</ul>}
       </div>
       {deleteError && <p role="alert" className="text-sm text-rose-300">{deleteError}</p>}
       {error && <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-rose-300"><span>{error}</span><button type="button" onClick={() => { setLoading(true); setRefreshAttempt(previous => previous + 1); }} className="rounded-lg border border-rose-300/40 px-3 py-2 font-medium hover:bg-rose-300/10">Tentar novamente</button></div>}

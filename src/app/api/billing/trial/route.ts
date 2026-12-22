@@ -2,7 +2,7 @@ import { isAndroidAppRequest } from "@/lib/android-app";
 import { NextResponse } from "next/server";
 import { checkoutEnabled } from "@/lib/billing/asaas";
 import { normalizeCpfCnpj } from "@/lib/billing/document";
-import { startTrial, trialEnabled, trialStatus, TRIAL_DAYS, trialChargeDate } from "@/lib/billing/trial";
+import { linkTrialSubscription, startTrial, trialEnabled, trialStatus, TRIAL_DAYS, trialChargeDate } from "@/lib/billing/trial";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import { noStore, readSmallJson, requireUser } from "@/lib/supabase/route-auth";
 
@@ -12,6 +12,8 @@ export async function GET() {
   if ("response" in auth) return auth.response;
   if (!trialEnabled() || !checkoutEnabled()) return NextResponse.json({ eligible: false, reason: "disabled" }, { headers: noStore });
   try {
+    // Card registered but the person closed the tab before coming back: link it now.
+    await linkTrialSubscription(auth.user.id).catch(() => false);
     return NextResponse.json({ ...(await trialStatus(auth.user.id)), days: TRIAL_DAYS, chargeOnIfStartedToday: trialChargeDate() }, { headers: noStore });
   } catch {
     return NextResponse.json({ eligible: false, reason: "disabled" }, { headers: noStore });
@@ -41,6 +43,7 @@ export async function POST(request: Request) {
     return NextResponse.json(await startTrial({ userId: auth.user.id, email: auth.user.email, name, cpfCnpj, plan, cycle }), { headers: noStore });
   } catch (error) {
     const code = (error as { code?: string }).code;
+    if (code === "TRIAL_STARTED") return NextResponse.json({ error: "Seu teste grátis já começou. Atualize a página para ver.", code }, { status: 409, headers: noStore });
     if (code === "TRIAL_USED") return NextResponse.json({ error: "O teste grátis já foi usado nesta conta ou com este CPF/CNPJ. Você ainda pode assinar normalmente.", code }, { status: 409, headers: noStore });
     if (code === "ALREADY_ACTIVE" || code === "ALREADY_PAID") return NextResponse.json({ error: "O teste grátis é para quem ainda não assinou. Você pode assinar normalmente.", code }, { status: 409, headers: noStore });
     console.error("[billing-trial] failed", { reason: error instanceof Error ? error.message.slice(0, 120) : "unknown" });

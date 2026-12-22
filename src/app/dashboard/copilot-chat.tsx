@@ -219,7 +219,7 @@ async function startVoice() {
         });
 
         if (!response.ok) {
-          throw new Error("Nao foi possivel carregar o historico da Myka.");
+          throw new Error("Não foi possível carregar o histórico da MIKA.");
         }
 
         const data: unknown = await response.json();
@@ -232,7 +232,7 @@ async function startVoice() {
             typeof data.conversationId !== "string"
           )
         ) {
-          throw new Error("Historico da Myka invalido.");
+          throw new Error("Histórico da MIKA inválido.");
         }
 
         const restored: ChatMessage[] = data.messages
@@ -542,7 +542,7 @@ async function startVoice() {
       setDailyLimitReached(false);
       setDailyResetAt(null);
       if (!isRecord(data) || typeof data.reply !== "string") {
-        throw new Error("Resposta inválida da Myka.");
+        throw new Error("Resposta inválida da MIKA.");
       }
 
       if (
@@ -614,7 +614,7 @@ setConversationId(data.conversationId);
       setError(
         err instanceof Error
           ? err.message
-          : "Erro ao conversar com a Myka."
+          : "Erro ao conversar com a MIKA."
       );
     } finally {
       setLoading(false);
@@ -639,7 +639,7 @@ setConversationId(data.conversationId);
     <section className="min-w-0 rounded-2xl border border-violet-400/20 bg-gradient-to-b from-slate-900 to-slate-950 p-3 text-white shadow-xl shadow-violet-950/20 sm:p-7">
       <div className="mb-5">
         <p className="text-xs font-semibold uppercase tracking-[.2em] text-cyan-300">
-          Myka AI
+          MIKA
         </p>
 
         <h2 className="text-2xl font-bold">
@@ -689,7 +689,7 @@ setConversationId(data.conversationId);
               }
             >
               <p className="mb-1 text-xs font-semibold">
-                {message.role === "user" ? "Você" : "Myka"}
+                {message.role === "user" ? "Você" : "MIKA"}
               </p>
 
               <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm leading-relaxed">
@@ -702,7 +702,7 @@ setConversationId(data.conversationId);
   message.proposedTasks.length > 0 && (
     <div className="mt-3 space-y-3">
       <p className="text-sm font-semibold text-cyan-300">
-        {message.proposedTasks.length} tarefa(s) identificada(s) pela Myka
+        {message.proposedTasks.length} tarefa(s) identificada(s) pela MIKA
       </p>
 
       {message.proposedTasks.map((task, taskIndex) => (
@@ -914,7 +914,7 @@ setConversationId(data.conversationId);
 
         {loading && (
           <p className="animate-pulse text-sm font-medium text-cyan-300 motion-reduce:animate-none">
-            Myka está analisando suas tarefas...
+            MIKA está analisando suas tarefas...
           </p>
         )}
 
@@ -950,8 +950,8 @@ setConversationId(data.conversationId);
           value={input}
           onChange={(event) => setInput(event.target.value)}
           maxLength={1500}
-          placeholder="Pergunte algo à Myka..."
-          aria-label="Mensagem para a Myka"
+          placeholder="Pergunte algo à MIKA..."
+          aria-label="Mensagem para a MIKA"
           className="min-w-0 w-full flex-1 rounded-xl border border-white/10 bg-slate-800/80 px-3 py-3 text-base text-white outline-none transition focus:border-violet-400/60 focus:ring-2 focus:ring-violet-500/20 sm:px-4"
         />
 

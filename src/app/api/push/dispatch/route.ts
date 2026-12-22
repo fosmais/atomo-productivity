@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { remindTrialsEnding } from "@/lib/billing/trial";
 import { planPriceCents } from "@/lib/billing/plans";
 import { timingSafeEqual } from "node:crypto";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
@@ -45,6 +46,8 @@ export async function POST(request: Request) {
   // Rotinas da MIKA: run even without push (e.g. "Montar minha semana" creates tasks); notices go out below.
   let routineNotices: RoutineNotice[] = [], routines = 0;
   try { const r = await runRoutines(admin, now.getTime()); routineNotices = r.notices; routines = r.ran; } catch { routines = -1; }
+  // Teste grátis: e-mail 2 dias antes da 1ª cobrança, para todos (o aviso no app só chega a quem ligou).
+  await remindTrialsEnding(admin, now.getTime()).catch(() => console.error("[billing-trial] reminder_failed"));
   // Channels: web push (app) and Telegram (people who linked the bot and did not pause reminders).
   const pushOn = pushConfigured(), telegramOn = telegramConfigured();
   if (!pushOn && !telegramOn) return NextResponse.json({ skipped: "not_configured", rescheduled, routines }, { headers });
@@ -238,13 +241,12 @@ export async function POST(request: Request) {
   // Teste grátis: 2 dias antes da primeira cobrança, às 10h (São Paulo), um aviso claro com valor e data.
   if (localNow.getUTCHours() === 10) {
     const lastFreeDay = new Date(localNow.getTime() + 86_400_000).toISOString().slice(0, 10); // charge is the day after this
-    const { data: trials } = await admin.from("myryra_billing_trials").select("user_id,plan_id,cycle,asaas_subscription_id").eq("trial_ends_on", lastFreeDay).is("reminded_at", null).not("asaas_subscription_id", "is", null).in("user_id", owners).limit(2000);
+    const { data: trials } = await admin.from("myryra_billing_trials").select("user_id,plan_id,cycle,asaas_subscription_id").eq("trial_ends_on", lastFreeDay).not("asaas_subscription_id", "is", null).in("user_id", owners).limit(2000);
     for (const t of trials ?? []) {
       const { data: link } = await admin.from("asaas_subscription_links").select("canceled_at").eq("asaas_subscription_id", t.asaas_subscription_id).maybeSingle();
       if (!link || link.canceled_at) continue;
       const value = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(planPriceCents(t.plan_id as "pro" | "premium", t.cycle as "MONTHLY" | "YEARLY") / 100);
       notices.push({ owner: t.user_id as string, kind: "trial", ref: `trial:${lastFreeDay}`, title: "Seu teste grátis termina em 2 dias", body: `Depois de amanhã acontece a primeira cobrança de ${value} no cartão. Para não ser cobrado, cancele em Planos até amanhã.`, tag: "trial-ending", url: "/planos#minha-assinatura" });
-      await admin.from("myryra_billing_trials").update({ reminded_at: new Date().toISOString() }).eq("user_id", t.user_id);
     }
   }
 

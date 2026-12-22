@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { linkTrialForCustomer, trialEnabled } from "@/lib/billing/trial";
+import { linkTrialForCustomer } from "@/lib/billing/trial";
 import { NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { asaasBaseUrl } from "@/lib/billing/asaas";
@@ -90,6 +90,17 @@ export async function POST(request: Request) {
     }
   }
 
+  // 7-day trial: the checkout created a card subscription; link it (everything re-read from Asaas). Its first charge is
+  // created right away, so PAYMENT_CREATED is enough even if subscription/checkout events are not turned on at Asaas.
+  // Runs before the activation below, which needs the link.
+  if (/^(SUBSCRIPTION_CREATED|CHECKOUT_PAID|PAYMENT_(CREATED|CONFIRMED|RECEIVED))$/.test(eventType)) {
+    const holder = event.payment ?? event.subscription ?? event.checkout;
+    const customer = holder && typeof holder === "object" && !Array.isArray(holder) ? (holder as Record<string, unknown>).customer : null;
+    if (typeof customer === "string") {
+      try { await linkTrialForCustomer(customer); } catch { console.error("[asaas-webhook] trial_link_failed"); }
+    }
+  }
+
   // Paid access: only after re-reading the payment from Asaas (never trusting the payload),
   // matching the server-created subscription link, and an idempotent activation per payment.
   if ((eventType === "PAYMENT_CONFIRMED" || eventType === "PAYMENT_RECEIVED") && process.env.BILLING_CHECKOUT_ENABLED === "true") {
@@ -104,15 +115,6 @@ export async function POST(request: Request) {
         // Inbox keeps the event as pending for the retry path; Asaas also retries on its side if we fail later.
         console.error("[asaas-webhook] activation_failed", { eventType });
       }
-    }
-  }
-
-  // 7-day trial: the checkout created a card subscription; link it (everything re-read from Asaas).
-  if ((eventType === "SUBSCRIPTION_CREATED" || eventType === "CHECKOUT_PAID") && trialEnabled()) {
-    const holder = event.subscription ?? event.checkout;
-    const customer = holder && typeof holder === "object" && !Array.isArray(holder) ? (holder as Record<string, unknown>).customer : null;
-    if (typeof customer === "string") {
-      try { await linkTrialForCustomer(customer); } catch { console.error("[asaas-webhook] trial_link_failed"); }
     }
   }
 

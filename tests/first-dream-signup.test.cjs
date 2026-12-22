@@ -5,15 +5,14 @@ const read = p => fs.readFileSync(p, "utf8");
 
 // Roteiro 2/7: o sonho é perguntado no cadastro e a conta já nasce com o plano.
 
-test("cadastro pergunta o sonho (catálogo + 'Outro' com as próprias palavras), opcional", () => {
+test("cadastro curto (21/12): a pergunta do sonho fica na tela Você; sonho vindo de página de sonho aparece em uma linha", () => {
   const login = read("src/app/login/page.tsx");
-  assert.match(login, /\{!mfaFactorId && isSignup && \(\n\s+<fieldset/);
-  assert.match(login, /Qual é o seu sonho\?/);
-  assert.match(login, /\(opcional\)/);
-  assert.match(login, /DREAMS\.map\(d => \(\{ id: d\.slug/);
-  assert.match(login, /id: "other"/);
-  assert.match(login, /maxLength=\{FIRST_DREAM_MAX\}/);
-  assert.match(login, /aria-pressed=\{dreamChoice === o\.id\}/);
+  assert.doesNotMatch(login, /<fieldset/);
+  assert.match(login, /isSignup && dreamChoice && \(\(\) =>/);
+  assert.match(login, /"Trocar depois"/);
+  const home = read("src/app/hoje/home-shelves.tsx");
+  assert.match(home, /"Qual é o seu sonho\?"/);
+  assert.match(home, /DREAMS\.map\(d =>/);
 });
 
 test("o sonho viaja com a conta (metadata) e, no Google, pelo next permitido ou localStorage", () => {

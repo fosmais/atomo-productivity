@@ -1,5 +1,6 @@
 "use client";
 
+import { isNativeAndroidShell } from "@/lib/android-app";
 import { LanguageSwitch, T, useT } from "@/components/i18n";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import Link from "next/link";
@@ -13,7 +14,7 @@ import MikaHelpDesk from "@/components/mika-help-desk";
 import TurnstileCaptcha from "./turnstile-captcha";
 import HcaptchaCaptcha from "./hcaptcha-captcha";
 import { DREAMS } from "@/lib/dreams/catalog";
-import { FIRST_DREAM_KEY, FIRST_DREAM_MAX, dreamFromReturnPath, firstDreamHref, normalizeFirstDream } from "@/lib/dreams/first-dream";
+import { FIRST_DREAM_KEY, dreamFromReturnPath, firstDreamHref, normalizeFirstDream } from "@/lib/dreams/first-dream";
 
 export default function LoginPage() {
   const t = useT();
@@ -32,14 +33,16 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [inApp, setInApp] = useState(false);
+  // Inside the MYRYRA Android app Google blocks its sign-in, so only e-mail and password are offered.
+  const [nativeApp, setNativeApp] = useState(false);
+  useEffect(() => { queueMicrotask(() => setNativeApp(isNativeAndroidShell())); }, []);
   const [isError, setIsError] = useState(false);
   const [mfaFactorId, setMfaFactorId] = useState("");
   const [mfaCode, setMfaCode] = useState("");
   const [mfaFactors, setMfaFactors] = useState<{ id: string; name: string }[]>([]);
   // Primeiro sonho no cadastro: a catalog slug, "other" (own words) or "" (decide later).
   const [dreamChoice, setDreamChoice] = useState("");
-  const [dreamText, setDreamText] = useState("");
-  const firstDream = dreamChoice === "other" ? normalizeFirstDream(dreamText) : normalizeFirstDream(dreamChoice);
+  const firstDream = normalizeFirstDream(dreamChoice);
   const keepFirstDream = () => { try { if (firstDream) localStorage.setItem(FIRST_DREAM_KEY, firstDream); } catch { /* storage unavailable */ } };
 
   useEffect(() => {
@@ -117,7 +120,6 @@ export default function LoginPage() {
           throw new Error(`Para criar sua conta, use uma senha com pelo menos ${passwordMin} caracteres.`);
         }
         if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
-        if (dreamChoice === "other" && !firstDream) throw new Error("Escreva o seu sonho em poucas palavras (mínimo de 3 letras) ou escolha um da lista.");
         keepFirstDream();
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -218,16 +220,28 @@ export default function LoginPage() {
     setMessage("");
     setIsError(false);
     try {
-      if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
+      if (captchaEnabled && !captchaToken) {
+        // The check sits below the password field: explain and take the person there instead of a generic failure.
+        setIsError(true);
+        setMessage("Para receber o link, marque a verificação \"Não sou um robô\" abaixo e toque de novo em \"Esqueci minha senha\".");
+        setLoading(false);
+        requestAnimationFrame(() => document.getElementById("login-captcha")?.scrollIntoView({ block: "center", behavior: "smooth" }));
+        return;
+      }
       const result = await createClient().auth.resetPasswordForEmail(email.trim(), {
         redirectTo: "https://www.myryra.com/auth/recovery-callback",
         ...(captchaEnabled ? { captchaToken } : {}),
       });
       if (result.error) throw result.error;
-      setMessage("Se este e-mail estiver cadastrado, você receberá instruções para redefinir sua senha.");
-    } catch {
+      setMessage("Se este e-mail estiver cadastrado, você receberá em instantes um link para criar uma nova senha. Confira também o spam.");
+    } catch (error) {
       setIsError(true);
-      setMessage("Não foi possível solicitar a recuperação. Tente novamente.");
+      const raw = error instanceof Error ? error.message : "";
+      setMessage(/rate limit|security purposes|seconds/i.test(raw)
+        ? "Um link já foi pedido há pouco. Aguarde um minuto e tente de novo — e confira sua caixa de entrada e o spam."
+        : /captcha/i.test(raw)
+          ? "A verificação \"Não sou um robô\" expirou. Marque de novo e toque em \"Esqueci minha senha\"."
+          : "Não foi possível solicitar a recuperação. Tente novamente em instantes.");
     } finally {
       if (captchaEnabled) { setCaptchaToken(""); setCaptchaReset((n) => n + 1); }
       setLoading(false);
@@ -313,27 +327,19 @@ export default function LoginPage() {
               </div>
             )}
 
-            {!mfaFactorId && isSignup && (
-              <fieldset className="mt-5 min-w-0 rounded-2xl border border-orange-300/30 bg-orange-400/[0.07] p-3">
-                <legend className="px-1 text-sm font-semibold text-orange-100"><T>{"Qual é o seu sonho?"}</T> <span className="font-normal text-slate-400"><T>{"(opcional)"}</T></span></legend>
-                <p className="text-xs text-slate-300"><T>{"Escolha um: quando você entrar, a MIKA já monta o plano e a primeira missão."}</T></p>
-                <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t("Sonhos")}>
-                  {[...DREAMS.map(d => ({ id: d.slug, label: `${d.emoji} ${t(d.label)}` })), { id: "other", label: `✍️ ${t("Outro")}` }].map(o => (
-                    <button key={o.id} type="button" disabled={loading} aria-pressed={dreamChoice === o.id}
-                      onClick={() => { setDreamChoice(dreamChoice === o.id ? "" : o.id); if (o.id === "other") requestAnimationFrame(() => document.getElementById("first-dream")?.focus()); }}
-                      className={`min-h-9 whitespace-nowrap rounded-full border px-2.5 text-[13px] font-medium transition ${dreamChoice === o.id ? "border-orange-300 bg-orange-400/25 text-white" : "border-white/15 bg-white/[0.04] text-slate-200 hover:border-orange-300/60"}`}>
-                      {o.label}
-                    </button>
-                  ))}
-                </div>
-                {dreamChoice === "other" && (
-                  <input id="first-dream" type="text" maxLength={FIRST_DREAM_MAX} disabled={loading} value={dreamText} onChange={e => setDreamText(e.target.value)}
-                    aria-label={t("Seu sonho, com as suas palavras")} placeholder={t("Ex.: abrir uma ONG, aprender piano")} className={inputClass + " mt-2"} />
-                )}
-              </fieldset>
-            )}
+            {/* The dream question lives on Você after sign-up (short sign-up form). A dream picked on a
+                "Sonhos do Brasil" page still travels with the account, shown here as one line. */}
+            {!mfaFactorId && isSignup && dreamChoice && (() => {
+              const picked = DREAMS.find(d => d.slug === dreamChoice);
+              return picked ? (
+                <p className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-orange-300/30 bg-orange-400/[0.07] px-3 py-2 text-sm text-orange-50">
+                  <span className="min-w-0"><T>{"Seu sonho"}</T>: {picked.emoji} {t(picked.label)}</span>
+                  <button type="button" disabled={loading} onClick={() => setDreamChoice("")} className="shrink-0 text-xs text-orange-200 underline"><T>{"Trocar depois"}</T></button>
+                </p>
+              ) : null;
+            })()}
 
-            {!mfaFactorId && googleEnabled && (
+            {!mfaFactorId && googleEnabled && !nativeApp && (
               <div className="mt-5">
                 {inApp && <p role="note" className="rounded-xl border border-amber-300/40 bg-amber-400/10 p-3 text-xs text-amber-100"><T>{"Você abriu pelo WhatsApp, Instagram ou outro app. O Google pode bloquear o login aqui: toque em"}</T> <strong>⋯</strong> <T>{"e escolha"}</T> <strong><T>{"Abrir no navegador"}</T></strong> <T>{"(Safari ou Chrome), ou entre com e-mail e senha."}</T></p>}
                 <button type="button" disabled={loading} onClick={() => void signInWithGoogle()} className="flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-white text-[15px] font-semibold text-slate-900 shadow-sm transition hover:bg-slate-100 disabled:opacity-50">
@@ -373,7 +379,7 @@ export default function LoginPage() {
                 </div>
 
                 {captchaEnabled && (
-                  <div className="space-y-2">
+                  <div id="login-captcha" className="space-y-2">
                     <p className={`text-xs font-medium ${captchaToken ? "text-emerald-300" : "text-slate-400"}`} role="status">
                       {captchaToken ? "✓ Verificação de segurança concluída." : "Confirme que você não é um robô:"}
                     </p>

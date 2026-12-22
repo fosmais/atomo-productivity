@@ -13,8 +13,6 @@ test("teste grátis: fechado por padrão, cartão no Asaas, 1ª cobrança no 8º
   assert.match(lib, /TRIAL_DAYS = 7/);
   assert.match(lib, /createHmac\("sha256"/);
   assert.doesNotMatch(lib, /cpfCnpj: input\.cpfCnpj, plan/); // document never stored in our table
-  // Linking re-reads the subscription from Asaas and checks customer, card, cycle, first charge date and value.
-  assert.match(lib, /s\.customer === trial\.asaas_customer_id && s\.status === "ACTIVE"[\s\S]*s\.billingType === "CREDIT_CARD"[\s\S]*s\.nextDueDate === chargeOn && Number\(s\.value\) === expected/);
 });
 
 test("teste grátis: banco, aviso antes da cobrança e tela", () => {

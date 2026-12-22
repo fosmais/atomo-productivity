@@ -376,3 +376,178 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Migração billing_trial aplicada em PROD (aprovada pelo dono no plano "Favor seguir"): tabela myryra_billing_trials (RLS ligado, sem acesso de anon/authenticated, 0 linhas) e função myryra_billing_start_trial (só service_role). Regra de tipos do push_log intacta. Sem efeito enquanto BILLING_TRIAL_ENABLED não estiver ligado em produção.
 - Teste no sandbox: a prévia do branch (Asaas sandbox, teste ligado só nela) está protegida pelo login da Vercel e usa o banco de HML; o passo do cartão de teste na página do Asaas precisa ser feito pelo dono. Roteiro entregue ao dono. #178 NÃO juntado/publicado até o teste.
 - (#178, 21/12) Dois defeitos corrigidos antes do teste no sandbox: (1) asaasApi não permitia /checkouts (o teste grátis não abriria); (2) a consulta GET /subscriptions?customer=…&limit=… (vínculo do teste) era recusada por ter parâmetros. Agora /checkouts está na lista e só essa consulta exata com parâmetros é aceita. Teste em tests/billing-trial.test.cjs.
+## 180. Você: clima e saudação atualizam ao voltar ao app — PR (2026-12-21)
+- Pergunta do dono (print às 6h17): "Essa mensagem da chuva ela não atualiza?".
+- Diagnóstico: o servidor já calcula só o que vem pela frente (da hora atual até 22h; a partir das 20h, amanhã) com previsão de até 30 min (Open-Meteo). Mas a tela Você buscava os dados só ao abrir; com o app aberto em segundo plano (PWA/TWA), o aviso e o "Bom dia" ficavam parados.
+- Correção: a Você relê saudação, clima, próximo passo e os 7 dias quando volta à tela depois de 10+ min (visibilitychange/focus) e a cada 30 min enquanto visível; limpeza correta dos ouvintes.
+- Teste tests/home-refresh.test.cjs; npm test, tsc, eslint (0 erros). Sem migração.
+## 181. "Ir para o pagamento" sem reação — diagnóstico e correção — PR (2026-12-21)
+- Relato do dono (print 6h20, Premium mensal): "Eu clico e não vai para lugar nenhum".
+- Apurado: nenhum registro novo em billing_asaas_checkout_attempts, asaas_provisioning_operations, asaas_subscription_links ou asaas_customer_links nas últimas horas e nenhum erro de runtime → o pedido foi recusado antes de chegar ao Asaas (checagens iniciais da rota), e essas recusas não deixavam rastro. CPF do print passa na validação; não é o app Android (o cookie do app esconderia o botão).
+- Correção: a rota /api/billing/checkout registra toda recusa com status e motivo (android_app, checkout_disabled, plan_cycle, name, document, renewal_terms, auth, legal_acceptance, email, already_active), sem dados pessoais. A tela mostra o erro em destaque com o código, rola até ele, tem tempo-limite de 25 s, volta para /planos depois do login (antes ia para /dashboard) e oferece "Não abriu? Toque aqui para ir ao pagamento" se o navegador não sair para o Asaas; o modal passa a rolar em telas pequenas.
+- Achado para o #178: asaasApi só permite customers/subscriptions/payments; /checkouts (usado pelo teste grátis) não está na lista → o teste grátis falharia. Corrigir no #178.
+- Teste tests/checkout-diagnostics.test.cjs; npm test, tsc, eslint (0 erros).
+
+## 182. Publicação #224 (2026-12-21)
+- Autorizado: "Subir a correção 224". #224 juntada (bfcae80). Produção: dpl_tcfrnv5gwGiz6pWzt4v28coC1Q8X READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_AAenv57jbBy27oTjUJcqJET1RCDE.
+
+## 183. Publicação #225 (2026-12-21)
+- Autorizado: "Subir". #225 juntada (eca14cf). Produção: dpl_EtFe6hDsQczYLZE3FzwxsCPrWdca READY e promovido; www.myryra.com aponta para ele. Erros de runtime: nenhum.
+- Anterior para rollback: dpl_tcfrnv5gwGiz6pWzt4v28coC1Q8X.
+- Próximo: dono tenta o pagamento de novo; o motivo da recusa aparece na tela e nos logs ("[billing-checkout] refused").
+
+## 184. Organização compartilhada ("Casa") — PR (2026-12-21)
+- Pedido do dono: desenvolver "🤝 Organização compartilhada" (dividir responsabilidades da casa e da família, com responsáveis e acompanhamento) antes de "🌟 Sonho em movimento".
+- Banco (supabase/migrations/20261221090000_household.sql): casas, pessoas, convites (link de uso único, 7 dias), tarefas (responsável, data, repetição diária/semanal) e histórico. RLS ligado em todas; leitura só para quem participa da casa; nenhuma escrita direta (só funções security definer com checagem de participação). Limites: 3 casas por pessoa, 8 pessoas por casa, 300 tarefas abertas. Tarefa que repete volta na próxima data a partir de hoje (atraso não acumula). Quem criou a casa sai por último; ao sair, as tarefas da pessoa ficam sem responsável; a última saída apaga a casa.
+- Testado em Postgres local (PGlite) com 26 cenários: scripts/test-household-sql.mjs — todos passaram.
+- API: /api/household (GET/POST), /api/household/[houseId]/invite, /members/[userId], /tasks, /api/household/tasks/[taskId](/done), /api/household/invite/[token] (prévia e entrada). Todas com login + MFA.
+- Tela /casa (no Organiza): abas Tarefas (filtros Todas/Minhas/Sem responsável, nova/editar/apagar, marcar como feita), Pessoas (placar da semana, convite com Compartilhar e WhatsApp, remover/sair) e Histórico; /casa/convite/<token> para entrar com o nome que a casa vai ver. Atalhos "🏠 Casa" na Você e no Organiza. /casa, o convite e /planos entram na lista de volta depois do login (corrige também o #225, que voltava para a Você).
+- Sem custo de IA. Textos em inglês. Testes tests/household.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
+- Para publicar: aplicar a migração em PROD antes do deploy (a prévia usa o banco de HML, sem as tabelas). NÃO publicado.
+
+## 185. Publicação #226 — Casa compartilhada (2026-12-21)
+- Autorizado: "Seguir e publicar". Migração household aplicada em PROD (5 tabelas com RLS; authenticated só lê; anon nada; escrita só por funções) e conferida. #226 juntada (dadc3e8). Produção: dpl_6i4gpbj5CGxstyAfomHKbNquh9Gt READY e promovido. www.myryra.com/casa/convite/<token> abre e pede login para quem não está logado.
+- Anterior para rollback: dpl_EtFe6hDsQczYLZE3FzwxsCPrWdca.
+
+## 186. "Primeiro passo juntos" — PR (2026-12-21)
+- Pedido do dono (texto completo na conversa de 21/12): a MIKA transforma um desejo adiado num passo desta semana e a pessoa convida alguém pelo WhatsApp; quem recebe participa pelo link, sem conta; celebração para os dois ao concluir. Aprovado com "Seguir e publicar".
+- Banco (20261221120000_together_first_step.sql): myryra_together_steps e myryra_together_replies com RLS (dono só lê o que é dele); respostas sem conta só pelo servidor (função só para service_role); link de 32 hex que vence em 30 dias (+14 dias de celebração depois de concluído); até 30 respostas por passo e 5 por minuto; um aceite; até 5 passos abertos por pessoa. Testado em Postgres local: scripts/test-together-sql.mjs (19 cenários, todos ok).
+- Privacidade: o desabafo original (wish) fica só na conta; o convite e o link mostram só o passo e, se a pessoa deixar marcado, o objetivo (frase curta positiva) e a data. Mensagens com links são recusadas.
+- MIKA (/api/together/suggest): segurança antes de tudo (crise → ajuda humana), depois a cota diária, depois a IA (gpt-4.1-mini, store:false) com objetivo ≤60, passo que cabe na semana e uma frase de incentivo.
+- Telas: /juntos (criar, convite pronto para WhatsApp no formato pedido pelo dono, acompanhar respostas, esconder mensagem, "Concluí o passo" com a celebração "Eu comecei. E você fez parte disso." e "Contar para <nome> pelo WhatsApp"); /junto/<token> público (aceitar, mensagem, combinar um momento com .ics/Google Agenda, celebração quando concluído). O dono recebe aviso no app e no Telegram (se ligado). Atalho "💜 Juntos" na Você.
+- Teste tests/together-first-step.test.cjs; npm test, tsc, eslint (0 erros). Visual conferido no celular (390 px).
+- Para publicar: aplicar a migração em PROD antes do deploy. NÃO publicado.
+
+## 187. Publicação #227 — Primeiro passo juntos (2026-12-21)
+- Autorizado pelo dono ("Seguir", "Posso"). Migração together_first_step aplicada em PROD e conferida: RLS ligado nas 2 tabelas; anon sem acesso; authenticated só lê; myryra_together_reply só service_role; create/owner para authenticated.
+- #227 juntada (b38eb39). Produção: dpl_3LjkRF33ryYNGoU2SiLKYwjE48bP READY e promovido. www.myryra.com/junto/<token inexistente> mostra "Este link não está mais disponível"; sem erros de runtime.
+- Anterior para rollback: dpl_6i4gpbj5CGxstyAfomHKbNquh9Gt.
+
+## 188. App Android versão 3 — o site completo no app — PR (2026-12-21)
+- Pedido do dono: "Segue com a versão" (versão 3 com o site completo, recomendada porque o app nativo só tinha login, Você, Agenda e MIKA professora; as capturas da loja vêm do site).
+- apps/mobile: App.tsx vira uma WebView do site (src/lib/site-shell.ts: decideNavigation, siteStartUrl, BEFORE_LOAD_SCRIPT); 1.1.0 / versionCode 3; testes tests/site-shell.test.mts (9) + typecheck + expo install --check.
+- Site: isNativeAndroidShell() (src/lib/android-app.ts); login sem Google dentro do app; push-toggle explica Telegram; tests/android-app-v3.test.cjs; tests/android-play-build.test.cjs aceita a versão do eas.json. npm test 569/0.
+- Depois de juntar: rodar o workflow "MYRYRA Android production AAB" (build EAS) e o dono envia o .aab à Play Console.
+
+## 189. Versão 3 do app juntada e build no EAS (2026-12-21)
+- #228 juntada (054f077), CI verde (inclui expo-validation). Workflow "MYRYRA Android production AAB" run 50801522962 ok → build EAS bde4f031-0a06-42bf-a943-044cc1117a4f (production, app-bundle, 1.1.0, versionCode 3).
+- Site em produção ainda não atualizado (prévia dpl_9Nfc75kfKPJzCoJkT6ceR1uTG31p pronta): a publicação aguarda confirmação do dono. Sem ela o app v3 funciona, só mostra o botão do Google (que não conclui no app).
+
+## 190. Recuperação de senha e "Assinar" sem login — PR (2026-12-21)
+- Relato do dono (prints 9h32–9h35): "Esqueci minha senha" mostrava "Não foi possível solicitar a recuperação"; em /planos, "Ir para o pagamento" levava para outra tela.
+- Causa 1: com o captcha ligado, o pedido parava no navegador quando a verificação "I am human" (abaixo da senha) não estava marcada, e a mensagem era genérica. Nenhum /recover chegou ao Supabase nas últimas 24 h (auth logs). Correção: mensagem explicando e rolagem até a verificação; limite de envio e captcha vencido com mensagens próprias.
+- Causa 2: logs de produção mostram [billing-checkout] refused {status:401, reason:'auth'} às 12:30 e 12:33 UTC: a conta não estava logada (logout às 12:29, login com senha inválida depois). A tela mandava ao login só depois do nome e CPF. Correção: /planos detecta 401/403 ao abrir e o modal pede "Entrar e continuar" (volta para /planos) antes de pedir dados; 401/403 no pagamento mostra o mesmo bloco.
+- Testes: tests/password-reset-and-checkout-login.test.cjs; checkout-diagnostics ajustado. npm test 571/0; tsc ok; eslint 0 erros.
+
+## 191. Publicação #229 + parte do site da versão 3 do app (2026-12-21)
+- Autorizado: "Publicar". #229 juntada (265193f); inclui #228 (054f077). Produção: dpl_5PY4eHZHDe9RfvvB561SHtuxggFF READY e promovido.
+- Conferido em www.myryra.com sem login: "Assinar Premium" mostra "Entre na sua conta para assinar" antes de pedir dados; "Esqueci minha senha" sem a verificação mostra a mensagem nova. Sem erros de runtime.
+- Anterior para rollback: dpl_3LjkRF33ryYNGoU2SiLKYwjE48bP.
+
+## 192. E-mail de recuperação não chega — causa: SMTP padrão do Supabase (2026-12-21)
+- Auth logs 13:02 UTC: /recover 200 e mail.send (recovery) de noreply@mail.app.supabase.io. O pedido funciona; o e-mail sai pelo servidor de testes do Supabase, que só entrega para membros da equipe do projeto e tem limite baixo por hora. O mesmo vale para confirmação de cadastro.
+- Correção (dono, no painel do Supabase): Authentication → Emails → SMTP Settings com o Resend (já usado no projeto: RESEND_API_KEY no Vercel): host smtp.resend.com, porta 465, usuário resend, senha = chave do Resend, remetente noreply@myryra.com, nome MYRYRA. Domínio myryra.com precisa estar verificado no Resend.
+- Saída imediata para o dono: "Continuar com Google" no navegador com o mesmo Gmail.
+
+## 194. Publicação #230 (2026-12-21)
+- Autorizado: "sim". #230 juntada (09667fb). Produção: dpl_2C85eYZra1PQZEr1zEBuLb2hAQ4e READY e promovido. Cadastro em www.myryra.com sem o quadro de sonhos; sem erros de runtime.
+- Anterior para rollback: dpl_5PY4eHZHDe9RfvvB561SHtuxggFF.
+
+## 195. Google Play — versão 3 no teste interno (2026-12-21)
+- O dono pediu para terminar a publicação ("pode assumir o controle"). Play Console no navegador do app Claude (conta já logada). Configuração do app: 11 de 12 tarefas ok; falta só a etapa Review da ficha (declaração de imagens com IA — decisão do dono pendente).
+- .aab do EAS bde4f031 (1.1.0, versionCode 3, com.myryra.app, 48,9 MB) enviado pelo dono; notas pt-BR; aviso único: sem arquivo de desofuscação (opcional). "Save and publish" no teste interno às 10h55: "Available to internal testers", 16,1 MB na instalação, 12.728 celulares compatíveis.
+- Próximos: dono testa no celular; declaração de IA; produção (Brasil) e envio para revisão com OK do dono.
+
+## 196. Google Play — enviado para revisão de produção (2026-12-21)
+- Autorizado: "vamos seguir". Ficha da loja: parágrafo PLANOS removido (app não vende planos), adicionados Primeiro passo juntos e Casa; declaração de IA: ícone e imagem de destaque rotulados como feitos com IA (capturas não). Produção: país Brasil; versão 3 (1.1.0) do teste interno (mesmo bundle), notas pt-BR.
+- Visão geral de publicação: 11 mudanças enviadas ("Changes in review"); verificações rápidas do Google em andamento (até 14 min). Publicação gerenciada desligada: aprovado = publicado. Revisão do Google em geral até 7 dias.
+
+## 197. MIKA no WhatsApp — situação na Meta e número (2026-12-21)
+- Suporte para Empresas da Meta: portfólio Myryra.app (id 1870220897428889) restrito desde 09/12 por "automação fora das regras", análise "Em análise" (atualizada em 21/12; resposta típica < 4 dias). Conta de anúncios Myryra App (120247827590320088) restrita desde 12/12, sem pedido de análise (não bloqueia o WhatsApp). Recomendação: não mexer no portfólio durante a análise.
+- Número da MIKA definido pelo dono: (11) 98451-7700 (chip dedicado). (11) 94812-6660 segue no app WhatsApp Business para atendimento humano.
+- Após a liberação: criar a WABA no portfólio, cadastrar o número, token permanente (usuário do sistema), webhook do MYRYRA, envs WHATSAPP_* no Vercel e teste ponta a ponta.
+
+## 198. Paddle — domínio reenviado para verificação (2026-12-21)
+- E-mail do Paddle: não conseguiram verificar myryra.com (site fora do ar/sem HTTPS/bloqueio por login ou robôs). Conferido: myryra.com redireciona 308 para www.myryra.com, HTTPS válido, sem firewall customizado no Vercel; acesso automático lê a página inteira com links de Termos, Privacidade e Reembolso.
+- Domínio reenviado no painel do Paddle (Get started → Verify your account) às 11h28: "myryra.com — In review". Dono confirmou que o login de e-mail pelo Resend foi configurado no Supabase (ainda sem envio novo nos logs para conferir).
+
+## 199. MIKA no WhatsApp — número cadastrado no portfólio Myryra-Mika (2026-12-21)
+- Meta manteve a restrição do portfólio Myryra.app (análise concluída em 21/12, "Não removemos as restrições"); WhatsApp Manager dele indisponível. Conta de anúncios Myryra App desabilitada em definitivo.
+- Portfólio Myryra-Mika (1237308805917398, criado em 12/12, "No advertising issues"): dono ativou 2FA na conta pessoal e preencheu os dados (MYRYRA TECNOLOGIA LTDA, endereço, site). Termos da WhatsApp Business Platform e da Cloud API aceitos com OK do dono. Número +55 11 98451-7700 liberado (estava em uso) e verificado por SMS.
+- Ficaram duas contas do WhatsApp com o número: "Myryra" (1211197468236632) e "Myryra-Mika" (1838005053991523), ambas "Pendente". Próximos: manter uma, app/usuário do sistema e token, registrar o número na Cloud API, webhook, envs WHATSAPP_* e teste. Sem muitas alterações no mesmo dia.
+- Decisão do dono (21/12 15h19): manter a conta do WhatsApp "Myryra" (1211197468236632); a duplicada "Myryra-Mika" (1838005053991523) será removida na próxima sessão.
+- 21/12 15h30: app de desenvolvedor "MYRYRA MIKA" (1700101045097506) criado no portfólio Myryra-Mika (caso de uso WhatsApp). Número na conta Myryra: phone number id 1486573407875855, "Não registrado" (registro liberado após aprovação do nome de exibição). Vercel produção: WHATSAPP_PHONE_NUMBER_ID e WHATSAPP_PUBLIC_NUMBER criados (recurso segue desligado até WHATSAPP_TOKEN, WHATSAPP_APP_SECRET e WHATSAPP_VERIFY_TOKEN existirem). Exclusão do número duplicado (1539265652603791, conta Myryra-Mika) parada na senha da Meta — feita pelo dono.
+- 21/12 20h38: dono excluiu a conta duplicada "Myryra-Mika". Resta só a conta do WhatsApp "Myryra" (+55 11 98451-7700), nome de exibição "Pendente" às 20h40.
+
+## 206. 🌟 Sonho em movimento — PR #231 (21/12, aguardando publicação)
+- Na jornada ativa, painel "🌟 Sonho em movimento": custo estimado de cada etapa, uma pequena ação (5–60 min) e "📅 Pôr na agenda" (evento "⚡ ação" na agenda, sem duplicar).
+- "✨ MIKA, sugira custos e pequenas ações": só preenche campos vazios; nada é salvo até tocar em "Salvar plano". Usa a cota diária da MIKA, store:false, idioma da pessoa.
+- Cofrinho do sonho: cria ou atualiza uma meta em myryra_finance_goals com o valor das etapas que faltam (aparece também em Hoje) e mostra quanto guardar por semana até o prazo da jornada.
+- Banco: migração 20261222090000_dream_movement.sql (myryra_dream_step_plans, myryra_dream_money), RLS só do dono, etapa precisa ser da própria jornada, cofrinho precisa ser próprio. PGlite: 15/15 (scripts/test-dream-movement-sql.mjs).
+- Testes: npm test 579/0 (+7 novos), tsc e eslint ok, tela conferida em 390px.
+- Para publicar: aplicar a migração em produção antes do deploy.
+
+
+## 200. MIKA — vários compromissos na mesma mensagem (2026-12-21/22, publicação autorizada pelo dono em 22/12)
+- Origem: chamado de 21/12 20h41. Três compromissos de 22/12 viraram só tarefas genéricas, sem hora nem lembrete, e a MIKA disse "Anotei"/"Criei" sem ter salvo.
+- Causa: `api/support/mika` aceitava uma ação por resposta e não tinha o tipo compromisso; o texto da IA afirmava a gravação antes do toque no cartão.
+- Correção: rota `agenda` com até 10 itens validados, cartão "Salvar tudo" (horário e lembrete ajustáveis), resposta coerente com o que foi gravado, data única nunca vira rotina. Telegram/WhatsApp gravam um registro por item e listam o que falhou.
+- Testes: 579 passando, tipos sem erro. Build local não concluiu (rede bloqueia Google Fonts). Prévia compilou no Vercel. Conversa do chamado repetida no gpt-4.1-mini com as instruções novas (sem a base de conhecimento): 4 itens com hora e lembrete, nenhuma rotina. Pendente: toque real no cartão com conta logada.
+
+## 201. Avisos no celular que chegam de verdade — PR (2026-12-22, NÃO publicado)
+- Dado de produção (22/12): 40 contas, 0 aparelhos inscritos; 2 inscrições já feitas e 2 apagadas. Despachante sem falhas em 24 h (288 execuções).
+- Causa: o botão olhava só o navegador e dizia "Avisos ativos" mesmo com a inscrição apagada no servidor; nada religava. O passo da Você sumia só com a permissão. Fora do chat, nenhum convite ao salvar compromisso.
+- Correção: estado conferido no servidor; religa sozinho só para a mesma conta que ligou e nunca depois de desligar; troca de endereço tratada no sw.js; teste enviado na ativação; convite após salvar compromisso futuro (1x por semana, Telegram no app Android); textos em inglês; resultado anônimo nos logs como "[push]".
+- Sem migração de banco. Pendente: teste em aparelho real (Android/Chrome e iPhone) após publicar; a prévia não tem a chave privada de envio.
+
+## 203. Finanças: editar lançamentos e assinaturas (issue #7) — PR (2026-12-22, NÃO publicado)
+- Conferido em produção: coluna deleted_at, permissão por coluna e política UPDATE só do dono já existem; a tela não tinha edição. A "lixeira inconsistente" da issue não está na versão atual: excluir é definitivo e pede confirmação.
+- Correção: "Editar" em lançamentos (descrição, valor, tipo) e assinaturas (descrição, valor, periodicidade, vencimento), com recálculo do saldo. Excluir assinatura agora também pede confirmação.
+- Sem migração. Lixeira com restauração fica como decisão do dono.
+
+## 202. MIKA muda, renomeia e cancela compromissos pelo chat — PR (2026-12-22, NÃO publicado)
+- Pedido do dono: seguir com "Ainda por desenvolver". O chat do app só criava compromissos.
+- Rota de IA `agenda_change`: a agenda dos próximos 90 dias (até 60 itens) só é lida e enviada ao modelo quando a pessoa fala em mudar algo; códigos E1, E2... validados no servidor; na dúvida, a MIKA pergunta.
+- Cartão antes → depois com confirmação; nada é gravado antes do toque e a MIKA não diz que já mudou.
+- POST /api/mika/agenda-change: grava com a sessão da pessoa (RLS), recusa se o compromisso mudou em outro lugar, no passado ou em horário bloqueado; lembretes acompanham pelo servidor (o banco só aceita um lembrete por antecedência, recriar pelo navegador falharia).
+- Correção junto: salvar pelo cartão "Salvar tudo" agora atualiza a agenda aberta (myryra:events-updated).
+- Testes: 593 passando. Modelo real (gpt-4.1-mini), com trecho das instruções: "muda a manicure e cancela a visita" → 2 mudanças certas; "cancela a visita" com duas visitas → perguntou qual. Cartão conferido em 390 px.
+- Sem migração. Só no chat do app; Telegram ainda não. Achado: o gatilho cancel_reminders_on_event_delete não existe em produção; o envio já ignora compromissos apagados.
+
+## 204. Publicações de 22/12
+- #232 (vários compromissos), #233 (avisos), #234 (MIKA altera a agenda) e #235 (editar Finanças) publicadas com autorização do dono. Produção atual: dpl_B7JFeBozFskH8rvGGiM7STvBhYBL (a9d63ed). Rollback: dpl_AzLmjpNBjZ62UHzHhmdKxcTaGByi.
+- Pendente: teste do dono com conta logada e em aparelho real.
+
+## 205. Chamado de 4/11: os 5 pontos conferidos — PR (2026-12-22, NÃO publicado)
+1. Financeiro recusava valores: já resolvido (1.490,50 / 1490,50 / 1490.50 / 1490 / 10 aceitos).
+2. Captura: agora mostra cada linha que ficou de fora e o motivo; data inexistente (31/02/2027) gera aviso no cartão.
+3. Agenda: o banco já recusa bloqueios sobrepostos; a mensagem saía em inglês e agora explica o conflito. Disponibilidade já atualiza sozinha.
+4. "Próximo passo": atalho direto para informar a duração da tarefa.
+5. Nome único MIKA nas telas e nas instruções da IA; textos do piloto automático e de horários simplificados.
+- Suporte: o dono indicou support@myryra.com como administrador; a conta ainda não existe. Liberar em support_admins depois de criada e com verificação em duas etapas.
+- Android: o dono não tem projeto no Firebase; passo a passo enviado no chat.
+
+## 207. #236 publicado e revisão do #231 (Sonho em movimento) (2026-12-22)
+- #236 publicado com autorização do dono: dpl_DExRr1ZU9xfCmD4GdcxyV3KKtqGp (4fb357d). Rollback: dpl_B7JFeBozFskH8rvGGiM7STvBhYBL.
+- #231 atualizado com a versão atual (conflito só neste registro) e revisado. Achado em produção: 5 das 16 jornadas ativas têm mais de 30 etapas (máximo 94); o painel ignorava as demais e o total do cofrinho sairia menor, sem aviso.
+- Correções: todas as etapas entram no total; 5 por vez na tela, abertas primeiro; salva só o que mudou, em partes de até 30; a MIKA sugere para as etapas vazias da tela; cofrinho só atualiza com o plano salvo; tempo sugerido sempre existe no menu; horário ocupado e total acima do limite têm mensagem própria; agenda e cofrinho abertos se atualizam.
+- Testes: 611 passando; PGlite 15/15; tela exercitada em 390 px com 94 etapas.
+- Para publicar: aplicar 20261222090000_dream_movement.sql em produção ANTES do deploy (só cria duas tabelas).
+
+## 208. Publicação #231 (Sonho em movimento) e avisos no celular (2026-12-22)
+- #231 publicado com autorização do dono: migração dream_movement aplicada em PROD; dpl_AdNGYQLoyyc1EZczPDXM9RLqarF6 (848f310). Rollback: dpl_DExRr1ZU9xfCmD4GdcxyV3KKtqGp.
+- Primeiro aparelho com avisos ativos em produção (22/12 14h01, Chrome do dono); teste disparado pelo servidor. Falta o dono confirmar que apareceu na tela.
+- WhatsApp: Evolution API descartada por enquanto (canal não oficial arrisca o número; canal oficial depende da mesma aprovação). Nome de exibição: último status conferido "Pendente" (21/12 20h40).
+
+## 209. #178 (teste grátis de 7 dias) — atualizado e revisado (2026-12-22, NÃO publicado, desligado)
+- Conflitos resolvidos sobre 848f310 (preços: mantidos login antes dos dados, tempo-limite, erro visível e link reserva).
+- Defeitos corrigidos na revisão:
+  1. Quem estava em teste não via o botão de cancelar (só aparecia para status "active").
+  2. O vínculo exigia nextDueDate = 8º dia, mas o Asaas cria a cobrança 40 dias antes e avança esse campo: agora vale a data da 1ª cobrança criada.
+  3. O vínculo pelo webhook dependia de SUBSCRIPTION_CREATED/CHECKOUT_PAID; em PROD só chegaram eventos PAYMENT_*. Agora PAYMENT_CREATED/CONFIRMED/RECEIVED também vinculam, antes da ativação.
+  4. Duas abas podiam virar duas assinaturas: a página anterior é cancelada no Asaas antes de abrir outra; assinatura antiga não paga é cancelada quando o teste começa.
+  5. O aviso de 2 dias antes só chegava a quem tem avisos/Telegram: agora vai por e-mail para todos (Resend), com nova tentativa se falhar.
+  6. Teste cancelado impedia excluir a conta; o teste só liga se as regras de plano (BILLING_ENTITLEMENTS_ENABLED) estiverem ligadas; ao voltar do Asaas a tela confirma sozinha.
+- Testes: npm test 621/0 (7 novos executam o fluxo com Asaas e banco simulados), tsc e eslint sem erros; tela exercitada em 390 px (abrir teste e cancelar).
+- NÃO verificado: Asaas de verdade. Falta o teste no sandbox com o dono (cartão de teste). Antes: BILLING_ENTITLEMENTS_ENABLED=true na prévia deste branch (hoje false). A documentação é ambígua sobre o campo customer em /checkouts: conferir no sandbox.

@@ -4,8 +4,9 @@ import FeatureHint from "./feature-hint";
 import { useEffect, useRef, useState } from "react";
 import { saveCloudPlan } from "@/lib/plan-cloud";
 import { saveCloudEvent } from "@/lib/event-cloud";
+import { SKIP_REASON, parseDrafts, type SkippedLine } from "@/lib/capture/quick-drafts";
 
-type Draft = { id: string; title: string; priority: "Alta" | "Média" | "Normal"; selected: boolean; dueDate: string | null };
+type Draft = { id: string; title: string; priority: "Alta" | "Média" | "Normal"; selected: boolean; dueDate: string | null; badDate: string | null };
 
 function localDate(offsetDays: number): string {
   const date = new Date();
@@ -16,46 +17,13 @@ function localDate(offsetDays: number): string {
   return `${year}-${month}-${day}`;
 }
 
-function extractDate(title: string): { title: string; dueDate: string | null } {
-  const relative = /(^|[\s,;])(hoje|amanhã|amanha)(?=$|[\s,;.!?])/i.exec(title);
-  if (relative) {
-    return { title: title.replace(relative[0], relative[1] || "").replace(/\s+/g, " ").trim().replace(/[,.]$/, ""), dueDate: localDate(/^hoje$/i.test(relative[2]) ? 0 : 1) };
-  }
-  const explicit = /\b(\d{2})\/(\d{2})\/(\d{4})\b/.exec(title);
-  if (explicit) {
-    const candidate = `${explicit[3]}-${explicit[2]}-${explicit[1]}`;
-    const date = new Date(candidate + "T00:00:00Z");
-    if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === candidate) {
-      return { title: title.replace(explicit[0], "").replace(/\s+/g, " ").trim().replace(/[,.]$/, ""), dueDate: candidate };
-    }
-  }
-  return { title, dueDate: null };
-}
-
-function parseDrafts(text: string): Draft[] {
-  const seen = new Set<string>();
-  const drafts: Draft[] = [];
-  for (const part of text.split(/[\n;]+/)) {
-    const rawTitle = part.trim().replace(/^(?:[-•*]\s+|\d+[.)]\s+)/, "").trim();
-    if (!rawTitle) continue;
-    const extracted = extractDate(rawTitle);
-    const title = extracted.title.trim();
-    if (!title || title.length > 200 || !/[\p{L}\p{N}]/u.test(title)) continue;
-    const key = `${title.toLocaleLowerCase("pt-BR")}|${extracted.dueDate ?? ""}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    drafts.push({ id: crypto.randomUUID(), title, dueDate: extracted.dueDate, priority: "Normal", selected: true });
-    if (drafts.length === 10) break;
-  }
-  return drafts;
-}
-
 export default function QuickCapture() {
   const [input, setInput] = useState("");
   const [captureType, setCaptureType] = useState<"task" | "event">("task");
   const [eventStart, setEventStart] = useState("");
   const [eventEnd, setEventEnd] = useState("");
   const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [skipped, setSkipped] = useState<SkippedLine[]>([]);
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const [error, setError] = useState("");
@@ -96,12 +64,13 @@ export default function QuickCapture() {
   function prepare() {
     setError("");
     setSuccess("");
-    const parsed = parseDrafts(input);
-    if (!parsed.length) {
+    const parsed = parseDrafts(input, localDate);
+    setSkipped(parsed.skipped);
+    if (!parsed.drafts.length) {
       setError("Escreva uma tarefa por linha ou separe por ponto e vírgula (máximo de 200 caracteres por tarefa).");
       return;
     }
-    setDrafts(parsed);
+    setDrafts(parsed.drafts.map(draft => ({ ...draft, id: crypto.randomUUID(), priority: "Normal", selected: true })));
   }
 
   async function confirm() {
@@ -126,6 +95,7 @@ export default function QuickCapture() {
       window.dispatchEvent(new Event("myryra:tasks-updated"));
       setSuccess(`${selected.length} tarefa(s) salva(s) e adicionada(s) à lista.`);
       setDrafts([]);
+      setSkipped([]);
       setInput("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível salvar as tarefas.");
@@ -159,6 +129,13 @@ export default function QuickCapture() {
       {captureType === "task" && drafts.length > 0 && (
         <div className="mt-4 space-y-3">
           <p className="text-sm font-medium text-violet-200">Confira e escolha o que salvar:</p>
+          {skipped.length > 0 && (
+            <div role="alert" className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-100">
+              <p className="font-medium">{skipped.length === 1 ? "1 linha ficou de fora:" : `${skipped.length} linhas ficaram de fora:`}</p>
+              <ul className="mt-1 list-disc pl-5">{skipped.slice(0, 20).map(item => <li key={item.line} className="break-words">Linha {item.line}: “{item.text}” ({SKIP_REASON[item.reason]})</li>)}</ul>
+              {skipped.some(item => item.reason === "limit") && <p className="mt-1 text-xs">Salve estas e cole as que faltam em seguida.</p>}
+            </div>
+          )}
           {drafts.map((draft) => (
             <div key={draft.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-700 p-3">
               <input aria-label={`Selecionar ${draft.title}`} type="checkbox" checked={draft.selected}
@@ -166,12 +143,13 @@ export default function QuickCapture() {
               <input aria-label="Editar título da tarefa" value={draft.title} maxLength={200}
                 onChange={(event) => setDrafts((items) => items.map((item) => item.id === draft.id ? { ...item, title: event.target.value } : item))}
                 className="min-w-0 basis-full flex-1 rounded-lg sm:basis-auto border border-slate-700 bg-slate-950 p-2 text-sm" />
-              <label className="text-xs text-slate-300">Prazo <input aria-label={`Prazo de ${draft.title}`} type="date" value={draft.dueDate ?? ""} onChange={event => setDrafts(items => items.map(item => item.id === draft.id ? { ...item, dueDate: event.target.value || null } : item))} className="ml-2 rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm text-white" /></label>
+              <label className="text-xs text-slate-300">Prazo <input aria-label={`Prazo de ${draft.title}`} type="date" value={draft.dueDate ?? ""} onChange={event => setDrafts(items => items.map(item => item.id === draft.id ? { ...item, dueDate: event.target.value || null, badDate: null } : item))} className="ml-2 rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm text-white" /></label>
               <select aria-label={`Prioridade de ${draft.title}`} value={draft.priority}
                 onChange={(event) => setDrafts((items) => items.map((item) => item.id === draft.id ? { ...item, priority: event.target.value as Draft["priority"] } : item))}
                 className="max-w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm">
                 <option value="Normal">Normal</option><option value="Média">Média</option><option value="Alta">Alta</option>
               </select>
+              {draft.badDate && <p role="alert" className="basis-full text-xs text-amber-200">A data {draft.badDate} não existe. Escolha o prazo ou deixe sem data.</p>}
             </div>
           ))}
           <button type="button" disabled={saving || !drafts.some((draft) => draft.selected)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { deviceState } from "@/lib/push/client";
 import { T, useT } from "@/components/i18n";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
@@ -30,8 +31,8 @@ const enc = encodeURIComponent;
 const get = <R,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<R> : null).catch(() => null);
 
 const SHORTCUTS: Shortcut[] = [
-  { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
-  { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" },
+  { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" }, { label: "Juntos", href: "/juntos", icon: "💜" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
+  { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" }, { label: "Casa", href: "/casa", icon: "🏠" },
   { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Cofrinho", href: "#cofrinho", icon: "🐷" },
   { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "Ideias", href: "/ideias", icon: "💡" }, { label: "Meus gostos", href: "/meus-gostos", icon: "💜" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
   { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" }, { label: "Planos", href: "/planos", icon: "💎" },
@@ -54,17 +55,30 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
   const [piggyOpen, setPiggyOpen] = useState(false);
   useEffect(() => {
     let alive = true;
-    const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(new Date()));
-    queueMicrotask(() => { if (alive) setHello(hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite"); });
-    void get<Today>("/api/mika/today").then(j => { if (alive && j) setToday(j); });
-    void get<Day>("/api/mika/concierge-day").then(j => { if (alive && j) setDay(j); });
-    if (hasJourneys) void get<MomentumData>("/api/mika/momentum").then(j => { if (alive && j) setMomentum(j); });
-    if (hasJourneys) void get<Week>("/api/mika/week").then(j => { if (alive && j) { setWeek(j); if (j.proved > 0) { try { localStorage.setItem("myryra_first_mission", "1"); } catch { /* ignore */ } } } });
+    // Greeting, weather, next step and the 7 days are re-read when the person comes back to the app
+    // (it often stays open in the background) and every 30 minutes while visible, so "chuva às 14h"
+    // never lingers after 14h and "Bom dia" turns into "Boa tarde".
+    let lastLoad = 0;
+    const refresh = () => {
+      lastLoad = Date.now();
+      const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(new Date()));
+      queueMicrotask(() => { if (alive) setHello(hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite"); });
+      void get<Today>("/api/mika/today").then(j => { if (alive && j) setToday(j); });
+      void get<Day>("/api/mika/concierge-day").then(j => { if (alive && j) setDay(j); });
+      if (hasJourneys) void get<MomentumData>("/api/mika/momentum").then(j => { if (alive && j) setMomentum(j); });
+      if (hasJourneys) void get<Week>("/api/mika/week").then(j => { if (alive && j) { setWeek(j); if (j.proved > 0) { try { localStorage.setItem("myryra_first_mission", "1"); } catch { /* ignore */ } } } });
+    };
+    refresh();
+    const STALE_MS = 10 * 60_000;
+    const onVisible = () => { if (document.visibilityState === "visible" && Date.now() - lastLoad >= STALE_MS) refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 30 * 60_000);
     const readSteps = () => {
       let mission = false, dismissed = false;
       try { mission = localStorage.getItem("myryra_first_mission") === "1"; dismissed = localStorage.getItem("myryra_onboarding_done") === "1"; } catch { /* ignore */ }
-      const push = typeof Notification !== "undefined" && Notification.permission === "granted";
-      if (alive) setSteps({ mission, push, dismissed });
+      // Allowed in the browser is not enough: the step is done when the server can reach this device.
+      void deviceState().catch(() => "off" as const).then(s => { if (alive) setSteps({ mission, push: s === "on", dismissed }); });
     };
     queueMicrotask(readSteps);
     if (!hasJourneys) queueMicrotask(() => { try { const v = localStorage.getItem(FIRST_DREAM_KEY); if (alive && v) setStoredDream(v); } catch { /* ignore */ } });
@@ -79,7 +93,11 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
     };
     queueMicrotask(openHash);
     window.addEventListener("hashchange", openHash);
-    return () => { alive = false; window.removeEventListener("myryra:celebrate", onCelebrate); window.removeEventListener("hashchange", openHash); };
+    return () => {
+      alive = false; window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible); window.removeEventListener("focus", onVisible);
+      window.removeEventListener("myryra:celebrate", onCelebrate); window.removeEventListener("hashchange", openHash);
+    };
   }, [hasJourneys]);
 
   const openMika = () => window.dispatchEvent(new CustomEvent("myryra:open-mika", { detail: "" }));
