@@ -471,7 +471,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - 21/12 15h30: app de desenvolvedor "MYRYRA MIKA" (1700101045097506) criado no portfólio Myryra-Mika (caso de uso WhatsApp). Número na conta Myryra: phone number id 1486573407875855, "Não registrado" (registro liberado após aprovação do nome de exibição). Vercel produção: WHATSAPP_PHONE_NUMBER_ID e WHATSAPP_PUBLIC_NUMBER criados (recurso segue desligado até WHATSAPP_TOKEN, WHATSAPP_APP_SECRET e WHATSAPP_VERIFY_TOKEN existirem). Exclusão do número duplicado (1539265652603791, conta Myryra-Mika) parada na senha da Meta — feita pelo dono.
 - 21/12 20h38: dono excluiu a conta duplicada "Myryra-Mika". Resta só a conta do WhatsApp "Myryra" (+55 11 98451-7700), nome de exibição "Pendente" às 20h40.
 
-## §200 — 🌟 Sonho em movimento (21/12, PR aberto, aguardando publicação)
+## 206. 🌟 Sonho em movimento — PR #231 (21/12, aguardando publicação)
 - Na jornada ativa, painel "🌟 Sonho em movimento": custo estimado de cada etapa, uma pequena ação (5–60 min) e "📅 Pôr na agenda" (evento "⚡ ação" na agenda, sem duplicar).
 - "✨ MIKA, sugira custos e pequenas ações": só preenche campos vazios; nada é salvo até tocar em "Salvar plano". Usa a cota diária da MIKA, store:false, idioma da pessoa.
 - Cofrinho do sonho: cria ou atualiza uma meta em myryra_finance_goals com o valor das etapas que faltam (aparece também em Hoje) e mostra quanto guardar por semana até o prazo da jornada.
@@ -479,3 +479,42 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Testes: npm test 579/0 (+7 novos), tsc e eslint ok, tela conferida em 390px.
 - Para publicar: aplicar a migração em produção antes do deploy.
 
+
+## 200. MIKA — vários compromissos na mesma mensagem (2026-12-21/22, publicação autorizada pelo dono em 22/12)
+- Origem: chamado de 21/12 20h41. Três compromissos de 22/12 viraram só tarefas genéricas, sem hora nem lembrete, e a MIKA disse "Anotei"/"Criei" sem ter salvo.
+- Causa: `api/support/mika` aceitava uma ação por resposta e não tinha o tipo compromisso; o texto da IA afirmava a gravação antes do toque no cartão.
+- Correção: rota `agenda` com até 10 itens validados, cartão "Salvar tudo" (horário e lembrete ajustáveis), resposta coerente com o que foi gravado, data única nunca vira rotina. Telegram/WhatsApp gravam um registro por item e listam o que falhou.
+- Testes: 579 passando, tipos sem erro. Build local não concluiu (rede bloqueia Google Fonts). Prévia compilou no Vercel. Conversa do chamado repetida no gpt-4.1-mini com as instruções novas (sem a base de conhecimento): 4 itens com hora e lembrete, nenhuma rotina. Pendente: toque real no cartão com conta logada.
+
+## 201. Avisos no celular que chegam de verdade — PR (2026-12-22, NÃO publicado)
+- Dado de produção (22/12): 40 contas, 0 aparelhos inscritos; 2 inscrições já feitas e 2 apagadas. Despachante sem falhas em 24 h (288 execuções).
+- Causa: o botão olhava só o navegador e dizia "Avisos ativos" mesmo com a inscrição apagada no servidor; nada religava. O passo da Você sumia só com a permissão. Fora do chat, nenhum convite ao salvar compromisso.
+- Correção: estado conferido no servidor; religa sozinho só para a mesma conta que ligou e nunca depois de desligar; troca de endereço tratada no sw.js; teste enviado na ativação; convite após salvar compromisso futuro (1x por semana, Telegram no app Android); textos em inglês; resultado anônimo nos logs como "[push]".
+- Sem migração de banco. Pendente: teste em aparelho real (Android/Chrome e iPhone) após publicar; a prévia não tem a chave privada de envio.
+
+## 203. Finanças: editar lançamentos e assinaturas (issue #7) — PR (2026-12-22, NÃO publicado)
+- Conferido em produção: coluna deleted_at, permissão por coluna e política UPDATE só do dono já existem; a tela não tinha edição. A "lixeira inconsistente" da issue não está na versão atual: excluir é definitivo e pede confirmação.
+- Correção: "Editar" em lançamentos (descrição, valor, tipo) e assinaturas (descrição, valor, periodicidade, vencimento), com recálculo do saldo. Excluir assinatura agora também pede confirmação.
+- Sem migração. Lixeira com restauração fica como decisão do dono.
+
+## 202. MIKA muda, renomeia e cancela compromissos pelo chat — PR (2026-12-22, NÃO publicado)
+- Pedido do dono: seguir com "Ainda por desenvolver". O chat do app só criava compromissos.
+- Rota de IA `agenda_change`: a agenda dos próximos 90 dias (até 60 itens) só é lida e enviada ao modelo quando a pessoa fala em mudar algo; códigos E1, E2... validados no servidor; na dúvida, a MIKA pergunta.
+- Cartão antes → depois com confirmação; nada é gravado antes do toque e a MIKA não diz que já mudou.
+- POST /api/mika/agenda-change: grava com a sessão da pessoa (RLS), recusa se o compromisso mudou em outro lugar, no passado ou em horário bloqueado; lembretes acompanham pelo servidor (o banco só aceita um lembrete por antecedência, recriar pelo navegador falharia).
+- Correção junto: salvar pelo cartão "Salvar tudo" agora atualiza a agenda aberta (myryra:events-updated).
+- Testes: 593 passando. Modelo real (gpt-4.1-mini), com trecho das instruções: "muda a manicure e cancela a visita" → 2 mudanças certas; "cancela a visita" com duas visitas → perguntou qual. Cartão conferido em 390 px.
+- Sem migração. Só no chat do app; Telegram ainda não. Achado: o gatilho cancel_reminders_on_event_delete não existe em produção; o envio já ignora compromissos apagados.
+
+## 204. Publicações de 22/12
+- #232 (vários compromissos), #233 (avisos), #234 (MIKA altera a agenda) e #235 (editar Finanças) publicadas com autorização do dono. Produção atual: dpl_B7JFeBozFskH8rvGGiM7STvBhYBL (a9d63ed). Rollback: dpl_AzLmjpNBjZ62UHzHhmdKxcTaGByi.
+- Pendente: teste do dono com conta logada e em aparelho real.
+
+## 205. Chamado de 4/11: os 5 pontos conferidos — PR (2026-12-22, NÃO publicado)
+1. Financeiro recusava valores: já resolvido (1.490,50 / 1490,50 / 1490.50 / 1490 / 10 aceitos).
+2. Captura: agora mostra cada linha que ficou de fora e o motivo; data inexistente (31/02/2027) gera aviso no cartão.
+3. Agenda: o banco já recusa bloqueios sobrepostos; a mensagem saía em inglês e agora explica o conflito. Disponibilidade já atualiza sozinha.
+4. "Próximo passo": atalho direto para informar a duração da tarefa.
+5. Nome único MIKA nas telas e nas instruções da IA; textos do piloto automático e de horários simplificados.
+- Suporte: o dono indicou support@myryra.com como administrador; a conta ainda não existe. Liberar em support_admins depois de criada e com verificação em duas etapas.
+- Android: o dono não tem projeto no Firebase; passo a passo enviado no chat.

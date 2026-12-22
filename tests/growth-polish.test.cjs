@@ -12,7 +12,7 @@ test("6: Organiza opens with what needs attention", () => {
 test("7: new people see three first steps on Você", () => {
   const home = read("src/app/hoje/home-shelves.tsx");
   assert.ok(home.includes("Seus primeiros passos"));
-  assert.ok(home.includes('Notification.permission === "granted"'));
+  assert.ok(home.includes('push: s === "on"')); // done only when the server can reach the device
 });
 
 test("8: browser errors and failing APIs are reported without personal data", () => {
