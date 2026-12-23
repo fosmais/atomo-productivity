@@ -83,3 +83,20 @@ test("combinado aberto: página pública, conta só para enviar, criado uma vez 
   assert.match(app, /updateUser\(\{ data: \{ pending_deal: null \} \}\)/);
   assert.match(login, /pending_deal: deal/);
 });
+
+test("contagens do Combinado: só passos conhecidos, sem dado pessoal, com leitura para o dono", () => {
+  const { sumDealSteps, dealAdvice } = load("src/lib/owner/deals.ts");
+  const z = sumDealSteps([]);
+  assert.match(dealAdvice(z), /Falta divulgar/);
+  assert.match(dealAdvice(sumDealSteps([{ step: "open", n: 9 }])), /não escrevem/);
+  assert.match(dealAdvice(sumDealSteps([{ step: "open", n: 9 }, { step: "draft", n: 4 }])), /criar a conta/);
+  assert.match(dealAdvice({ ...z, created: 1 }), /ainda não foi aberto/);
+  assert.match(dealAdvice({ ...z, created: 1, guest_open: 3 }), /ninguém responde/);
+  assert.match(dealAdvice({ ...z, created: 1, guest_open: 3, reply: 2 }), /nenhuma data/);
+  assert.match(dealAdvice({ ...z, created: 5, guest_open: 9, reply: 8, closed: 3, again: 2 }), /Meta batida/);
+  assert.equal(sumDealSteps([{ step: "open", n: 2 }, { step: "open", n: 3 }, { step: "toString", n: 7 }]).open, 5);
+  const route = read("src/app/api/telemetry/combinado/route.ts");
+  assert.match(route, /new Set\(\["open", "draft", "guest_open"\]\)/);
+  assert.doesNotMatch(route, /x-forwarded-for|user-agent|getUser/);
+  assert.ok(read("src/app/dono/page.tsx").indexOf("notFound()") < read("src/app/dono/page.tsx").indexOf('from("myryra_deal_counts")'));
+});

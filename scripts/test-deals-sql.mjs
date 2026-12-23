@@ -1,4 +1,4 @@
-// Testa a migração do "Tá combinado" num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-deals-sql.mjs supabase/migrations/20261223000000_deals.sql
+// Testa a migração do "Tá combinado" num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-deals-sql.mjs supabase/migrations/20261223000000_deals.sql supabase/migrations/20261223200000_deal_counts.sql
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 const db = new PGlite();
@@ -12,7 +12,7 @@ create schema extensions; create function extensions.gen_random_bytes(n int) ret
 grant usage on schema extensions to authenticated, service_role; grant execute on function extensions.gen_random_bytes(int) to authenticated, service_role;
 grant usage on schema public to authenticated, anon, service_role;
 `);
-await db.exec(fs.readFileSync(process.argv[2], "utf8"));
+for (const f of process.argv.slice(2)) await db.exec(fs.readFileSync(f, "utf8"));
 const as = async (role, u, sql, params = []) => { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${u ?? ""}', false); set role ${role};`); try { return (await db.query(sql, params)).rows; } finally { await db.exec("reset role"); } };
 const check = (l, c) => { console.log(c ? "ok" : "FAIL", l); if (!c) process.exitCode = 1; };
 const err = async (l, p, code) => { try { await p; check(l + " (sem erro!)", false); } catch (e) { check(`${l} [${e.code}]`, !code || e.code === code); } };
@@ -73,4 +73,14 @@ await as("authenticated", A, "select public.myryra_deal_owner($1,'cancel',null)"
 check("cancelar apaga as respostas", (await db.query("select count(*)::int n from public.myryra_deal_replies")).rows[0].n === 0);
 for (let i = 0; i < 5; i++) await create(A);
 await err("máximo de 5 abertos", create(A), "23514");
+// contagens do Painel do dono
+const n = async () => Object.fromEntries((await db.query("select step, n from public.myryra_deal_counts")).rows.map(r => [r.step, r.n]));
+const n0 = await n();
+check("conta criados, respostas, fechados e quem voltou", n0.created >= 6 && n0.reply >= 1 && n0.closed >= 1 && n0.again >= 5);
+for (const r of ["authenticated", "anon"]) { await err(`${r} não lê contagens`, as(r, A, "select * from public.myryra_deal_counts"), "42501"); await err(`${r} não soma`, as(r, A, "select public.myryra_deal_count('open')"), "42501"); }
+await S("select public.myryra_deal_count('open')"); await S("select public.myryra_deal_count('open')");
+check("servidor soma no mesmo dia", (await n()).open === 2); await err("passo desconhecido", S("select public.myryra_deal_count('x')"), "23514");
+check("sem dado pessoal na tabela", (await db.query("select string_agg(column_name, ',' order by column_name) c from information_schema.columns where table_name='myryra_deal_counts'")).rows[0].c === "day,n,step");
+await db.exec("reset role; alter table public.myryra_deal_counts rename to x_counts");
+check("contagem quebrada não impede criar", (await create(B)).length === 1);
 console.log(process.exitCode ? "SOME FAILED" : "ALL PASSED");
