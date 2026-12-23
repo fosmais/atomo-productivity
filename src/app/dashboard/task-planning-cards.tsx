@@ -40,7 +40,7 @@ export default function TaskPlanningCards({ tasks, today, intelligence, focus }:
     }, 80);
     return () => { active = false; window.clearTimeout(timer); };
   }, [activeModule, quickAction]);
-  // Organiza › Início shortcuts open a specific view (Meu dia, Foco, Planejar).
+  // Organiza › Início shortcuts open a specific view (Tarefas, Meu dia).
   useEffect(() => {
     const onView = (e: Event) => { const v = (e as CustomEvent<string>).detail; if (sections.some(x => x.id === v)) setActive(v as View); };
     window.addEventListener("myryra:planner-view", onView);

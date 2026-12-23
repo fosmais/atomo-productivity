@@ -10,7 +10,7 @@ type Tile = { label: string; icon: string; go: () => void };
 export default function OrganizaHome() {
   const { navigateTo, navigateToQuickAction } = useVyraNavigation();
   const router = useRouter();
-  const view = (v: "tasks" | "today" | "intelligence" | "focus") => () => {
+  const view = (v: "tasks" | "today") => () => {
     navigateTo("vyra-tasks");
     window.setTimeout(() => window.dispatchEvent(new CustomEvent("myryra:planner-view", { detail: v })), 50);
   };
@@ -20,8 +20,6 @@ export default function OrganizaHome() {
     { label: "Nova ideia", icon: "＋", go: () => navigateToQuickAction?.("capture") },
     { label: "Agenda", icon: "📅", go: () => navigateTo("vyra-calendar") },
     { label: "Casa", icon: "🏠", go: () => router.push("/casa") },
-    { label: "Foco", icon: "◎", go: view("focus") },
-    { label: "Planejar", icon: "✧", go: view("intelligence") },
     { label: "No celular", icon: "📲", go: () => { navigateTo("vyra-calendar"); window.setTimeout(() => document.getElementById("calendar-feed-title")?.scrollIntoView({ behavior: "smooth", block: "center" }), 150); } },
     { label: "Conta", icon: "⚙️", go: () => navigateTo("vyra-settings") },
   ];

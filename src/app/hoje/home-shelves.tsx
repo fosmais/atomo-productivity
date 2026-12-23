@@ -30,14 +30,16 @@ const hhmm = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: tz, h
 const enc = encodeURIComponent;
 const get = <R,>(url: string) => fetch(url, { cache: "no-store" }).then(r => r.ok ? r.json() as Promise<R> : null).catch(() => null);
 
+// Tela enxuta (22/12/2026): só o que as pessoas usam fica à vista; o resto continua em "Ver mais".
 const SHORTCUTS: Shortcut[] = [
-  { label: "Combinado", href: "/combinado", icon: "🤝" },
-  { label: "Planeja", href: "/journey", icon: "◈" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" }, { label: "Juntos", href: "/juntos", icon: "💜" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
-  { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" }, { label: "Casa", href: "/casa", icon: "🏠" },
-  { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Cofrinho", href: "#cofrinho", icon: "🐷" },
-  { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "Ideias", href: "/ideias", icon: "💡" }, { label: "Meus gostos", href: "/meus-gostos", icon: "💜" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
-  { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" }, { label: "Planos", href: "/planos", icon: "💎" },
-  { label: "No celular", href: "/dashboard#calendar-feed", icon: "📲" }, { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" },
+  { label: "Combinado", href: "/combinado", icon: "🤝" }, { label: "Casa", href: "/casa", icon: "🏠" }, { label: "Sonhos", href: "/journey", icon: "✨" },
+  { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" },
+];
+const MORE_SHORTCUTS: Shortcut[] = [
+  { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" }, { label: "Ensina", href: "/mika-professora", icon: "✎" }, { label: "Resolve", href: "/resolve", icon: "⚡" },
+  { label: "No celular", href: "/dashboard#calendar-feed", icon: "📲" }, { label: "Juntos", href: "/juntos", icon: "💜" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" },
+  { label: "Planos", href: "/planos", icon: "💎" }, { label: "Convidar", href: "/convidar", icon: "🎁" }, { label: "Meus gostos", href: "/meus-gostos", icon: "🍽️" },
+  { label: "Cofrinho", href: "#cofrinho", icon: "🐷" }, { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "Ideias", href: "/ideias", icon: "💡" }, { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" },
 ];
 
 /** Você, "formato Amazon": compact top, shortcut tiles, and sideways shelves instead of one long column. */
@@ -54,6 +56,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
   const [pickOther, setPickOther] = useState(false);
   // Cofrinho lives behind its shortcut only (no copy inside "Mais da MIKA"): opened by #cofrinho.
   const [piggyOpen, setPiggyOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   useEffect(() => {
     let alive = true;
     // Greeting, weather, next step and the 7 days are re-read when the person comes back to the app
@@ -133,7 +136,6 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
         <button type="button" onClick={openMika} className="mt-3 flex min-h-11 w-full items-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] px-3 text-left text-sm text-slate-400 hover:border-violet-400/50">
           <span aria-hidden="true" className="text-violet-300">✦</span> <T>{"Peça à MIKA: jantar, aula, tarefa, viagem..."}</T>
         </button>
-        <CompanionEntry />
       </header>
 
       {!hasJourneys && (
@@ -188,7 +190,21 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
         <Link href="/combinado" className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-emerald-500 px-4 font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"Combinar com o grupo"}</T></Link>
       </section>
 
-      <ShortcutRow items={SHORTCUTS} />
+      <div>
+        <nav aria-label={t("Atalhos")} className="grid grid-cols-6 gap-1">
+          {SHORTCUTS.map(s => (
+            <Link key={s.href} href={s.href} className="flex min-w-0 flex-col items-center rounded-xl py-1 hover:bg-white/[0.05]">
+              <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-xl">{s.icon}</span>
+              <span className="mt-1 text-center text-[11px] text-slate-200">{t(s.label)}</span>
+            </Link>
+          ))}
+          <button type="button" aria-expanded={moreOpen} aria-controls="mais-atalhos" onClick={() => setMoreOpen(o => !o)} className="flex min-w-0 flex-col items-center rounded-xl py-1 hover:bg-white/[0.05]">
+            <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-dashed border-white/20 text-xl text-slate-300">{moreOpen ? "−" : "＋"}</span>
+            <span className="mt-1 text-center text-[11px] text-slate-200">{t(moreOpen ? "Ver menos" : "Ver mais")}</span>
+          </button>
+        </nav>
+        {moreOpen && <div id="mais-atalhos" className="mt-3"><ShortcutRow items={MORE_SHORTCUTS} label="Mais atalhos" /></div>}
+      </div>
 
       {piggyOpen && (
         <div className="relative">
@@ -268,6 +284,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
           <span aria-hidden="true" className="text-slate-400 transition group-open:rotate-180">⌄</span>
         </summary>
         <div className="mt-4 space-y-6">
+      <CompanionEntry />
       {hasJourneys && <BestTimeCard />}
 
       {day && day.prepare.length > 0 && (

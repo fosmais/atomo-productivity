@@ -27,3 +27,14 @@ test("Você page: capture, Telegram and colors live inside the folded area", () 
   const page = read("src/app/hoje/page.tsx");
   assert.match(page, /more=\{<>[\s\S]*<CaptureBar \/>[\s\S]*<ThemePicker compact \/>/);
 });
+
+test("tela enxuta: 5 atalhos à vista e nada perdido em 'Ver mais'", () => {
+  const home = read("src/app/hoje/home-shelves.tsx");
+  const list = (name) => { const s = home.slice(home.indexOf(`const ${name}: Shortcut[]`)); return [...s.slice(0, s.indexOf("];")).matchAll(/label: "([^"]+)"/g)].map(m => m[1]); };
+  assert.deepEqual(list("SHORTCUTS"), ["Combinado", "Casa", "Sonhos", "Agenda", "Tarefas"]);
+  assert.deepEqual(list("MORE_SHORTCUTS").sort(), ["Cofrinho", "Conta", "Convidar", "Ensina", "Ideias", "Juntos", "Meus gostos", "No celular", "Painel da vida", "Planos", "Resolve", "Retrospectiva", "Rotinas"]);
+  assert.match(home, /aria-expanded=\{moreOpen\}/);
+  assert.ok(home.indexOf("<CompanionEntry />") > home.indexOf('<details id="mais"'));
+  const org = read("src/app/dashboard/organiza-home.tsx");
+  assert.ok(!org.includes('label: "Foco"') && !org.includes('label: "Planejar"'));
+});
