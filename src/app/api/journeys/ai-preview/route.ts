@@ -7,6 +7,9 @@ import { generateSuggestedJourney } from "@/lib/journey/generate-suggested-journ
 import { storeJourneySnapshot } from "@/lib/journey/journey-snapshot-store";
 import { checkConciergeRateLimit } from "@/lib/rate-limit";
 
+// Up to two attempts (36 s + 18 s) before the screen falls back to the automatic draft.
+export const maxDuration = 60;
+
 /**
  * Opt-in AI preview endpoint. Never persists a confirmed journey.
  * Confirmation must use the owner-scoped snapshot ID, not client missions.
@@ -67,15 +70,12 @@ export async function POST(request: Request) {
   if (data.cadence === "monthly") {
     return NextResponse.json({ error: "O plano mensal usa o modelo automático da MIKA." }, { status: 400 });
   }
-  if (base.weeks > 12) {
-    return NextResponse.json({ error: "A prévia por IA aceita jornadas de até 12 semanas." }, { status: 400 });
-  }
   try {
     let draft;
     try {
       // Opt-in: what the person told the MIKA (Companheira) helps fit the plan to their life.
       const remembered = await memoryContext(supabase, user).catch(() => "");
-      draft = await generateSuggestedJourney(base, [typeof data.context === "string" ? data.context : "", remembered].filter(Boolean).join("\n"), aiLanguageRule(localeFromRequest(request)));
+      draft = await generateSuggestedJourney(base, [typeof data.context === "string" ? data.context : "", remembered].filter(Boolean).join("\n"), aiLanguageRule(localeFromRequest(request)), (data.weeklyAvailabilityDays as number | undefined) ?? 3);
     } catch (cause) {
       console.error("[journey-ai-preview] generation_failed", { category: cause instanceof Error ? cause.name : "unknown" });
       return NextResponse.json({ error: "Não foi possível preparar a sugestão da MIKA. Tente novamente." }, { status: 503 });

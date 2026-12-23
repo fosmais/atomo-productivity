@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const source = fs.readFileSync(
-  path.join(__dirname, "../src/app/api/journeys/[journeyId]/replan-preview/route.ts"),
+  path.join(__dirname, "../src/lib/journey/replan-titles.ts"),
   "utf8",
 );
 

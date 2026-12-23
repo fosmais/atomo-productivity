@@ -6,6 +6,8 @@ import { useT } from "@/components/i18n";
 type SavedJourneySummary = { id: string; title: string; status: string; target_date: string | null };
 import { createJourneyDraft, type JourneyDraft } from "@/lib/journey/create-journey-draft";
 import { dreamBySlug, MONEY_DREAMS } from "@/lib/dreams/catalog";
+import { stepTitle } from "@/lib/journey/step-title";
+import { isStudyGoal } from "@/lib/journey/study-links";
 import TimeMachineCard from "./time-machine-card";
 import QuickPiggy from "@/components/quick-piggy";
 
@@ -252,14 +254,8 @@ export default function MikaJourneyPlanner() {
     setBusy(true);
     setMessage("");
     if (confirm && !confirmationKeyRef.current) confirmationKeyRef.current = crypto.randomUUID();
-    // The AI preview plans up to 12 weeks. For longer goals (e.g. a trip next year) the
-    // button must still work: use the complete automatic plan and say why.
-    let aiForThis = useAI;
-    let longGoal = false;
-    if (!confirm && useAI) {
-      try { longGoal = createJourneyDraft({ title, ...(targetDate ? { targetDate } : {}), weeklyAvailabilityDays: days, ...(monthly ? { cadence: "monthly" as const } : {}) }).weeks > 12; } catch { longGoal = false; }
-      if (longGoal || monthly) aiForThis = false;
-    }
+    // The AI writes weekly plans of any length (up to a year); "1x por mês" keeps the automatic model.
+    const aiForThis = useAI && !monthly;
     try {
       const response = await fetch(confirm ? "/api/journeys/confirm" : aiForThis ? "/api/journeys/ai-preview" : "/api/journeys/draft", {
         method: "POST",
@@ -335,7 +331,6 @@ export default function MikaJourneyPlanner() {
         setSnapshotId(typeof payload.snapshotId === "string" ? payload.snapshotId : null);
         setSaved(false);
         if (monthly) setMessage("Plano mensal: um bloco de missões por mês (com a parcela do cofrinho quando for um sonho de dinheiro). Revise e salve.");
-        else if (longGoal) setMessage("Como a data-alvo passa de 12 semanas, a MIKA montou o plano completo no modelo automático. Revise e salve; depois você pode ajustar as missões.");
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Ocorreu um erro.");
@@ -415,17 +410,26 @@ export default function MikaJourneyPlanner() {
           <div className="mt-5 flex items-center gap-2">
             {step > 0 && <button type="button" onClick={() => setStep(step - 1)} disabled={busy} className="min-h-12 rounded-xl border border-white/20 px-4 text-sm">← {tx("Voltar")}</button>}
             <button type="submit" disabled={busy || (step === 0 && !title.trim())} className="min-h-12 flex-1 rounded-xl bg-violet-600 px-4 font-semibold disabled:opacity-50">
-              {busy ? tx("Preparando...") : step < 2 ? `${tx("Próximo")} →` : `✨ ${tx("Montar meu plano")}`}
+              {busy ? tx("A MIKA está escrevendo seu plano...") : step < 2 ? `${tx("Próximo")} →` : `✨ ${tx("Montar meu plano")}`}
             </button>
           </div>
         </form>
       )}
       {draft && !saved && <div className="mt-4 space-y-3 rounded-xl border border-white/15 p-3">
-        <p className="font-semibold">{draft.title} · {draft.weeks} semana(s)</p>
+        <p className="font-semibold">{draft.title} · {draft.weeks === 1 ? tx("1 semana") : tx("{n} semanas", { n: draft.weeks })}</p>
         <p className="text-xs text-slate-300">{snapshotId ? "Proposta personalizada pela MIKA. Prévia válida por 15 minutos; revise antes de confirmar." : "Proposta inicial automática, ainda não personalizada por IA. Revise antes de confirmar."}</p>
-        <ol className="max-h-64 list-decimal space-y-1 overflow-auto pl-5 text-sm">
-          {draft.missions.map((mission) => <li key={mission.id}>Semana {mission.week}: {mission.title}</li>)}
-        </ol>
+        {draft.note && <p className="rounded-lg border border-amber-300/30 bg-amber-400/10 p-3 text-sm text-amber-50">💬 {draft.note}</p>}
+        <div className="max-h-96 space-y-3 overflow-auto pr-1 text-sm">
+          {[...new Set(draft.missions.map(m => m.week))].map(week => (
+            <div key={week}>
+              <p className="text-xs font-bold uppercase tracking-wider text-violet-200">{monthly ? tx("Mês {n}", { n: Math.floor((week - 1) / 4) + 1 }) : tx("Semana {n}", { n: week })}</p>
+              <ul className="mt-1 space-y-1.5">
+                {draft.missions.filter(m => m.week === week).map(m => <li key={m.id} className="flex gap-2"><span aria-hidden="true" className="text-violet-300">◆</span><span className="min-w-0">{stepTitle(m.title)}</span></li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {isStudyGoal(draft.title) && <p className="text-xs text-emerald-200">📚 {tx("Cada missão vem com aula da MIKA, vídeos e material para ler.")}</p>}
         <TimeMachineCard daysPerWeek={days} monthly={monthly} targetDate={targetDate} />
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={busy} onClick={() => void submit(true)}

@@ -13,10 +13,10 @@ test("detecta navegador dentro de apps (WhatsApp, Instagram, Facebook, WebView)"
   assert.equal(isInAppBrowser("Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"), false);
 });
 
-test("Criar prévia funciona para metas com mais de 12 semanas (cai no plano automático)", () => {
+test("Criar prévia funciona para metas com mais de 12 semanas (a MIKA escreve o plano; se falhar, plano automático)", () => {
   const planner = read("src/app/dashboard/mika-journey-planner.tsx");
-  assert.match(planner, /\.weeks > 12;/);
+  assert.doesNotMatch(planner, /weeks > 12/);
+  assert.doesNotMatch(read("src/app/api/journeys/ai-preview/route.ts"), /weeks > 12/);
   assert.match(planner, /aiForThis \? "\/api\/journeys\/ai-preview" : "\/api\/journeys\/draft"/);
   assert.match(planner, /response\.status === 400\)/);
-  assert.match(planner, /passa de 12 semanas/);
 });
