@@ -25,7 +25,7 @@ export function dbError(code: string | undefined): { status: number; error: stri
   switch (code) {
     case "23514": return { status: 409, error: "Limite atingido: até 3 casas por pessoa, 8 pessoas por casa e 300 tarefas abertas." };
     case "54000": return { status: 409, error: "Esta lista chegou ao limite de 100 itens." };
-    case "23505": return { status: 409, error: "Este convite já foi usado. Peça um novo link." };
+    case "55000": return { status: 409, error: "A casa já tem 8 pessoas, que é o máximo." };
     case "P0002": return { status: 404, error: "Não encontrado, ou você não participa desta casa." };
     case "42501": return { status: 403, error: "Só quem criou a casa pode remover outras pessoas." };
     case "22023": return { status: 400, error: "Confira os dados: nome, tarefa e responsável precisam ser válidos." };

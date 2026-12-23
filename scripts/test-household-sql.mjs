@@ -1,4 +1,4 @@
-// Testa a migração da Casa compartilhada num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-household-sql.mjs supabase/migrations/20261221090000_household.sql supabase/migrations/20261222230000_household_task_items.sql
+// Testa a migração da Casa compartilhada num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-household-sql.mjs supabase/migrations/20261221090000_household.sql supabase/migrations/20261222230000_household_task_items.sql supabase/migrations/20261223010000_household_group_invite.sql
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 const db = new PGlite();
@@ -31,7 +31,34 @@ const prev = await as(B, "select * from public.myryra_household_invite_preview($
 check("prévia: nome e quem convidou", prev[0]?.house_name === "Casa Santos" && prev[0]?.invited_by === "Felipe" && prev[0]?.status === "open");
 await as(B, "select public.myryra_household_join($1, 'Samantha')", [tok]);
 check("B entrou e vê 2 pessoas", (await as(B, "select * from public.myryra_household_members")).length === 2);
-await expectErr("C não usa convite já usado", as(C, "select public.myryra_household_join($1, 'Carla')", [tok]), "23505");
+check("pedir de novo devolve o mesmo link", (await as(A, "select public.myryra_household_invite($1) t", [H]))[0].t === tok);
+check("prévia de quem já entrou", (await as(B, "select status from public.myryra_household_invite_preview($1)", [tok]))[0].status === "member");
+// um link para o grupo todo, até 8 pessoas
+const people = [...Array(7)].map((_, i) => `00000000-0000-4000-8000-0000000001${10 + i}`);
+await db.exec(`insert into auth.users values ${people.map(p => `('${p}')`).join()}`);
+const join = (u, t, n = "Pessoa") => as(u, "select public.myryra_household_join($1, $2) x", [t, n]);
+const status = async (u, t) => (await as(u, "select status from public.myryra_household_invite_preview($1)", [t]))[0]?.status;
+for (const p of people.slice(0, 6)) await join(p, tok);
+check("o mesmo link serviu para 7 pessoas", (await as(A, "select * from public.myryra_household_members")).length === 8);
+check("prévia: casa cheia", (await status(people[6], tok)) === "full");
+await expectErr("a nona pessoa não entra", join(people[6], tok), "55000");
+await expectErr("casa cheia não gera link", as(A, "select public.myryra_household_invite($1)", [H]), "55000");
+await as(A, "select public.myryra_household_remove($1, $2)", [H, people[0]]);
+check("remover alguém desativa o link", (await status(people[0], tok)) === "revoked");
+await expectErr("removido não volta pelo mesmo link", join(people[0], tok), "P0002");
+const tokA = (await as(A, "select public.myryra_household_invite($1) t", [H]))[0].t, tokB = (await as(B, "select public.myryra_household_invite($1) t", [H]))[0].t;
+check("depois de desativado, o link é novo", tokA !== tok && tokA !== tokB);
+await expectErr("quem não é da casa não desativa", as(C, "select public.myryra_household_invite_revoke($1)", [H]), "P0002");
+check("anon não desativa", await as(null, "select public.myryra_household_invite_revoke($1)", [H]).then(() => false, () => true));
+await as(B, "select public.myryra_household_invite_revoke($1)", [H]);
+check("participante desativa só o próprio", (await status(C, tokB)) === "revoked" && (await status(C, tokA)) === "open");
+const tokB2 = (await as(B, "select public.myryra_household_invite($1) t", [H]))[0].t;
+await as(A, "select public.myryra_household_invite_revoke($1)", [H]);
+check("quem criou a casa desativa todos", (await status(C, tokA)) === "revoked" && (await status(C, tokB2)) === "revoked");
+const tokX = (await as(A, "select public.myryra_household_invite($1) t", [H]))[0].t;
+await db.query("update public.myryra_household_invites set expires_at = now() - interval '1 minute' where token=$1", [tokX]);
+check("vencido", (await status(C, tokX)) === "expired"); await expectErr("vencido não entra", join(C, tokX), "P0002");
+for (const p of people.slice(1, 6)) await as(p, "select public.myryra_household_remove($1, $2)", [H, p]);
 check("B entra de novo sem erro (idempotente)", (await as(B, "select public.myryra_household_join($1, 'Samantha') x", [tok]))[0].x === H);
 // tarefas
 await expectErr("responsável precisa ser da casa", as(A, "select public.myryra_household_task_save($1, null, 'Lavar louça', $2, null, 'none')", [H, C]), "22023");

@@ -58,3 +58,14 @@ test("tarefa da casa: descrição e lista de itens que todos marcam", () => {
   for (const s of ["Descrição (opcional)", "Lista de itens (opcional): um por linha", "Concluir mesmo assim"]) assert.ok(ui.includes(s), s);
   assert.match(read("src/app/globals.css"), /-webkit-touch-callout: none/);
 });
+
+test("convite: um link para o grupo todo, que dá para desativar", () => {
+  const sql = read("supabase/migrations/20261223010000_household_group_invite.sql");
+  assert.doesNotMatch(sql, /Invite already used/);
+  assert.match(sql, /if p_user <> v_user then\n {4}update public\.myryra_household_invites set revoked_at = now\(\)/);
+  assert.match(sql, /revoke execute on function public\.myryra_household_invite_revoke\(uuid\) from public, anon;/);
+  assert.match(read("src/app/api/household/[houseId]/invite/route.ts"), /export async function DELETE[\s\S]*await requireUser\(\)/);
+  const ui = read("src/app/casa/house-app.tsx");
+  assert.ok(ui.includes("Um link só para o grupo todo") && ui.includes("Desativar este link"));
+  assert.ok(!read("src/app/casa/convite/[token]/invite-client.tsx").includes("já foi usado"));
+});
