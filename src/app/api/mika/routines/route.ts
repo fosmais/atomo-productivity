@@ -68,7 +68,7 @@ export async function POST(request: Request) {
   if (smart && input.enabled) {
     // Smart routines cost one AI call per run: always capped, by plan when plan limits are on.
     let cap = SMART_DEFAULT_LIMIT;
-    try { const ent = await getUserEntitlements(user.id); cap = planLimitsEnforced() || ent.planId === "premium" ? SMART_LIMITS[ent.planId] : SMART_DEFAULT_LIMIT; }
+    try { const ent = await getUserEntitlements(user.id); cap = planLimitsEnforced() || ent.planId !== "free" ? SMART_LIMITS[ent.planId] : SMART_DEFAULT_LIMIT; }
     catch { return NextResponse.json({ error: "Não foi possível verificar seu plano agora." }, { status: 503, headers: noStore }); }
     let q = admin.from("myryra_routines").select("id", { count: "exact", head: true }).eq("owner_id", user.id).eq("enabled", true).eq("mode", "inteligente");
     if (existing) q = q.neq("id", existing);
