@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DEAL, brl, centsOf, closedText, ddmm, dealLink, inviteText, remindText, whatsapp, whenPt } from "@/lib/deals/rules";
 import { calendarLinks } from "@/lib/deals/calendar";
+import { dropDealDraft, peekDealDraft, type DealDraft } from "@/lib/deals/draft";
+import { createClient } from "@/lib/supabase/client";
 
 type Deal = {
   id: string; token: string; from: string; title: string; place: string | null; options: string[]; minPeople: number; costCents: number | null; replyBy: string; status: "open" | "closed"; chosen: number | null;
@@ -10,8 +12,8 @@ type Deal = {
   people: { id: string; name: string; brings: string | null; included: boolean }[];
 };
 const field = "min-h-12 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 text-base text-white placeholder:text-slate-400 focus:border-emerald-300 focus:outline-none";
-const main = "flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-500 px-3 text-center font-semibold text-emerald-950 disabled:opacity-50";
-const soft = "flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-300/40 px-3 text-center text-sm font-semibold text-emerald-100 disabled:opacity-50";
+export const main = "flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-500 px-3 py-2 text-center leading-tight font-semibold text-emerald-950 disabled:opacity-50";
+export const soft = "flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-300/40 px-3 text-center text-sm font-semibold text-emerald-100 disabled:opacity-50";
 
 async function call(url: string, method: string, body?: unknown) {
   const r = await fetch(url, { method, cache: "no-store", headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
@@ -21,13 +23,16 @@ async function call(url: string, method: string, body?: unknown) {
   return j;
 }
 
-export default function DealsApp({ firstName }: { firstName: string }) {
+export default function DealsApp({ firstName, waiting = null }: { firstName: string; waiting?: DealDraft | null }) {
   const [deals, setDeals] = useState<Deal[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [creating, setCreating] = useState(false);
   const [fresh, setFresh] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  // Written before signing in: created once here, then the person only sends the link.
+  const [initial, setInitial] = useState<DealDraft | null>(null);
+  const taken = useRef(false);
   const load = useCallback(async () => {
     try { setDeals((await call("/api/deals", "GET") as { deals: Deal[] }).deals); setFailed(false); } catch (e) { if ((e as Error).message !== "login") setFailed(true); }
   }, []);
@@ -42,10 +47,30 @@ export default function DealsApp({ firstName }: { firstName: string }) {
     try { await fn(); } catch (e) { if ((e as Error).message !== "login") setMsg((e as Error).message); }
     await load(); setBusy(false);
   };
-  if (!deals) return <p role="status" className="rounded-2xl border border-white/10 p-4 text-sm text-slate-300">{failed ? "Os combinados não carregaram. Tente de novo em instantes." : "Carregando..."}</p>;
+  useEffect(() => {
+    if (taken.current) return;
+    taken.current = true;
+    const draft = peekDealDraft() ?? waiting;
+    if (!draft) return;
+    queueMicrotask(async () => {
+      dropDealDraft();
+      setBusy(true);
+      // Leaves the account before creating; if it can't leave, only fills the form, so it is never created twice.
+      const cleared = !waiting || !(await createClient().auth.updateUser({ data: { pending_deal: null } }).catch(() => ({ error: true }))).error;
+      try {
+        if (!cleared) throw new Error("Confira e toque em “Criar e convidar”.");
+        const { savedAt: _savedAt, ...body } = draft;
+        void _savedAt;
+        const r = await call("/api/deals", "POST", body) as { token: string };
+        setFresh(r.token);
+      } catch (e) { if ((e as Error).message !== "login") { setMsg((e as Error).message); setInitial(draft); setCreating(true); } }
+      await load(); setBusy(false);
+    });
+  }, [load, waiting]);
+  if (!deals || (busy && !creating && !deals.length)) return <p role="status" className="rounded-2xl border border-white/10 p-4 text-sm text-slate-300">{failed ? "Os combinados não carregaram. Tente de novo em instantes." : "Carregando..."}</p>;
   const alert = msg && <p role="alert" className="rounded-xl border border-amber-300/40 p-3 text-sm text-amber-100">{msg}</p>;
-  if (creating || !deals.length) return <div className="space-y-3">{alert}<NewDeal firstName={firstName} busy={busy} onCancel={deals.length ? () => setCreating(false) : undefined}
-    onCreate={v => run(async () => { const r = await call("/api/deals", "POST", v) as { token: string }; setFresh(r.token); setCreating(false); window.scrollTo({ top: 0 }); })} /></div>;
+  if (creating || !deals.length) return <div className="space-y-3">{alert}<NewDeal key={initial?.savedAt ?? "new"} firstName={firstName} initial={initial} busy={busy} onCancel={deals.length ? () => setCreating(false) : undefined}
+    onCreate={v => run(async () => { const r = await call("/api/deals", "POST", v) as { token: string }; setFresh(r.token); setCreating(false); setInitial(null); window.scrollTo({ top: 0 }); })} /></div>;
   return (
     <div className="space-y-3">
       {alert}
@@ -112,15 +137,16 @@ function DealCard({ deal: d, fresh, busy, act }: { deal: Deal; fresh: boolean; b
   );
 }
 
-function NewDeal({ firstName, busy, onCreate, onCancel }: { firstName: string; busy: boolean; onCreate: (v: Record<string, unknown>) => void; onCancel?: () => void }) {
-  const [title, setTitle] = useState("");
-  const [from, setFrom] = useState(firstName);
-  const [place, setPlace] = useState("");
-  const [note, setNote] = useState("");
-  const [dates, setDates] = useState([{ d: "", h: "12:00" }]);
-  const [min, setMin] = useState(4);
-  const [cost, setCost] = useState("");
-  const [replyBy, setReplyBy] = useState("");
+export type NewDealValues = Omit<DealDraft, "savedAt">;
+export function NewDeal({ firstName, initial = null, busy, submitLabel = "Criar e convidar", onCreate, onCancel }: { firstName: string; initial?: DealDraft | null; busy: boolean; submitLabel?: string; onCreate: (v: NewDealValues) => void; onCancel?: () => void }) {
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [from, setFrom] = useState(initial?.from ?? firstName);
+  const [place, setPlace] = useState(initial?.place ?? "");
+  const [note, setNote] = useState(initial?.note ?? "");
+  const [dates, setDates] = useState(initial ? initial.options.map(o => ({ d: o.slice(0, 10), h: o.slice(11, 16) })) : [{ d: "", h: "12:00" }]);
+  const [min, setMin] = useState(initial?.minPeople ?? 4);
+  const [cost, setCost] = useState(initial?.costCents ? (initial.costCents / 100).toFixed(2).replace(".", ",") : "");
+  const [replyBy, setReplyBy] = useState(initial?.replyBy ?? "");
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const filled = dates.filter(x => x.d && x.h), last = filled.map(x => x.d).sort().at(-1);
   const missing = title.trim().length < 3 ? "Diga o que vocês vão fazer." : !filled.length ? "Escolha ao menos uma data." : !from.trim() ? "Diga seu nome." : !replyBy ? "Escolha até quando o grupo pode responder." : last && replyBy > last ? "O prazo precisa vir antes da última data." : cost.trim() && centsOf(cost) === null ? "Confira o valor por pessoa." : null;
@@ -149,7 +175,7 @@ function NewDeal({ firstName, busy, onCreate, onCancel }: { firstName: string; b
         <label className="mt-3 block text-sm">Valor por pessoa<input inputMode="decimal" className={field + " mt-1"} value={cost} maxLength={12} placeholder="R$" onChange={e => setCost(e.target.value)} /></label>
         <label className="mt-3 block text-sm">Recado para o grupo<textarea rows={2} className={field + " mt-1 py-2"} value={note} maxLength={DEAL.noteMax} onChange={e => setNote(e.target.value)} /></label>
       </details>
-      <button type="submit" disabled={busy || !!missing} className={main + " mt-3"}>{busy ? "Criando..." : "Criar e convidar"}</button>
+      <button type="submit" disabled={busy || !!missing} className={main + " mt-3"}>{busy ? "Criando..." : submitLabel}</button>
       {missing && !busy && <p className="mt-2 text-center text-xs text-slate-400">{missing}</p>}
       {onCancel && <button type="button" onClick={onCancel} className="mt-2 min-h-11 w-full text-sm text-slate-300 underline">Voltar</button>}
     </form>

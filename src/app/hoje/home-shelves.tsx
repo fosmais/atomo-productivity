@@ -4,6 +4,7 @@ import { deviceState } from "@/lib/push/client";
 import { T, useT } from "@/components/i18n";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { peekDealDraft } from "@/lib/deals/draft";
 import { Shelf, ShelfCard, ShortcutRow, type Shortcut } from "@/components/shelf";
 import PushToggle from "@/components/push-toggle";
 import QuickTripActions from "@/components/quick-trip-actions";
@@ -47,7 +48,7 @@ const OWN_SHORTCUTS: Record<OwnArea, Shortcut> = {
 };
 
 /** Você, "formato Amazon": compact top, shortcut tiles, and sideways shelves instead of one long column. */
-export default function HomeShelves({ firstName, firstDream = null, hasJourneys, ownAreas = [], more }: { firstName: string; firstDream?: string | null; hasJourneys: boolean; ownAreas?: OwnArea[]; more?: ReactNode }) {
+export default function HomeShelves({ firstName, firstDream = null, hasJourneys, ownAreas = [], dealWaiting = null, more }: { firstName: string; firstDream?: string | null; hasJourneys: boolean; ownAreas?: OwnArea[]; dealWaiting?: string | null; more?: ReactNode }) {
   const t = useT();
   const [today, setToday] = useState<Today | null>(null);
   const [day, setDay] = useState<Day | null>(null);
@@ -61,6 +62,10 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
   // Cofrinho lives behind its shortcut only (no copy inside "Mais da MIKA"): opened by #cofrinho.
   const [piggyOpen, setPiggyOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  // Written before signing in and not sent yet (this browser, or with the account).
+  const [localDeal, setLocalDeal] = useState<string | null>(null);
+  useEffect(() => { queueMicrotask(() => setLocalDeal(peekDealDraft()?.title ?? null)); }, []);
+  const waitingDeal = localDeal ?? dealWaiting;
   useEffect(() => {
     let alive = true;
     // Greeting, weather, next step and the 7 days are re-read when the person comes back to the app
@@ -188,11 +193,17 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
         </section>
       ))}
 
-      <section aria-labelledby="home-deal" className="rounded-2xl border border-emerald-300/30 bg-emerald-500/[0.06] p-4">
+      {waitingDeal ? (
+        <section aria-labelledby="home-deal" className="rounded-2xl border border-emerald-300/60 bg-emerald-500/[0.14] p-4">
+          <h2 id="home-deal" className="font-bold">🤝 {waitingDeal}</h2>
+          <p className="mt-1 text-sm text-slate-200"><T>{"Seu combinado está pronto. Só falta mandar o link no grupo."}</T></p>
+          <Link href="/combinado" className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-emerald-500 px-4 font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"Enviar para o grupo"}</T></Link>
+        </section>
+      ) : <section aria-labelledby="home-deal" className="rounded-2xl border border-emerald-300/30 bg-emerald-500/[0.06] p-4">
         <h2 id="home-deal" className="font-bold">🤝 <T>{"Chega de “vamos marcar”"}</T></h2>
         <p className="mt-1 text-sm text-slate-300"><T>{"Mande um link no WhatsApp. Cada um diz quando pode, sem criar conta, e a MYRYRA acha a melhor data."}</T></p>
         <Link href="/combinado" className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-emerald-500 px-4 font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"Combinar com o grupo"}</T></Link>
-      </section>
+      </section>}
 
       <div>
         <nav aria-label={t("Atalhos")} className="grid grid-cols-6 gap-1">

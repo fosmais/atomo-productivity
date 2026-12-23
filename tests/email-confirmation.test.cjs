@@ -10,16 +10,21 @@ function route(auth) {
   let out;
   const NextResponse = { redirect: (u) => (out = res(u)) };
   const client = { auth, from: () => ({ select: () => ({ eq: () => ({ neq: async () => ({ count: 0, error: null }) }) }) }) };
-  const req = (n) => n === "next/server" ? { NextResponse } : n === "@supabase/ssr" ? { createServerClient: () => client } : { firstDreamHref: (d) => (d ? `/journey?sonho=${d}` : null) };
+  const req = (n) => n === "next/server" ? { NextResponse } : n === "@/lib/deals/draft" ? { readDealDraft: (d) => d ?? null } : n === "@supabase/ssr" ? { createServerClient: () => client } : { firstDreamHref: (d) => (d ? `/journey?sonho=${d}` : null) };
   new Function("module", "exports", "require", "process", ts.transpileModule(read("src/app/auth/confirm/route.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(mod, mod.exports, req, { env: {} });
   return async (q) => { const r = await mod.exports.GET({ url: "https://www.myryra.com/auth/confirm" + q, cookies: { getAll: () => [], set() {} } }); return r.to.replace("https://www.myryra.com", ""); };
 }
+const withDeal = async () => ({ data: { user: { id: "u", user_metadata: { pending_deal: { title: "Churras" }, first_dream: "italia" } } }, error: null });
 const ok = (d) => async () => ({ data: { user: { id: "u", user_metadata: d ? { first_dream: d } : {} } }, error: null });
 const fail = async () => ({ data: {}, error: new Error("code verifier") });
 
 test("link do e-mail de cadastro (?code=) entra na conta", async () => {
   assert.equal(await route({ exchangeCodeForSession: ok() })("?code=abc"), "/hoje");
   assert.equal(await route({ exchangeCodeForSession: ok("italia") })("?code=abc"), "/journey?sonho=italia");
+});
+test("quem escreveu um combinado antes da conta volta para enviar", async () => {
+  assert.equal(await route({ exchangeCodeForSession: withDeal })("?code=abc"), "/combinado");
+  assert.equal(await route({ verifyOtp: withDeal })("?token_hash=x&type=recovery"), "/auth/reset-password");
 });
 test("aberto em outro navegador: avisa que o e-mail foi confirmado", async () => {
   assert.equal(await route({ exchangeCodeForSession: fail })("?code=abc"), "/login?confirm=done");

@@ -65,3 +65,21 @@ test("visível na Você: cartão e primeiro atalho", () => {
   assert.match(home, /SHORTCUTS: Shortcut\[\] = \[\n  \{ label: "Combinado", href: "\/combinado", icon: "🤝" \}/);
   assert.match(home, /aria-labelledby="home-deal"/);
 });
+
+test("rascunho antes do login: forma conferida, vence em 7 dias e não aceita lixo", () => {
+  const m = { exports: {} };
+  new Function("require", "module", "exports", ts.transpileModule(read("src/lib/deals/draft.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(() => R, m, m.exports);
+  const { readDealDraft } = m.exports, d = { title: "Churras", from: "Felipe", place: "", note: "", minPeople: 4, costCents: null, replyBy: "2027-01-05", options: ["2027-01-16T13:00:00-03:00"], savedAt: NOW };
+  assert.deepEqual(readDealDraft(JSON.stringify(d), NOW + 1000), d);
+  assert.deepEqual(readDealDraft({ ...d, extra: 1 }, NOW), d);
+  for (const bad of [null, "", "{", [], { ...d, title: "" }, { ...d, options: [] }, { ...d, options: [1] }, { ...d, savedAt: NOW - 8 * 86_400_000 }, { ...d, savedAt: undefined }, { ...d, note: "x".repeat(281) }]) assert.equal(readDealDraft(bad, NOW), null);
+});
+
+test("combinado aberto: página pública, conta só para enviar, criado uma vez só", () => {
+  const page = read("src/app/combinado/page.tsx"), app = read("src/app/combinado/deals-app.tsx"), login = read("src/app/login/page.tsx");
+  assert.match(page, /if \(error \|\| !user\) return <OpenCombinado \/>;/);
+  assert.match(page, /nextLevel === "aal2"[^\n]*redirect\("\/login\?next=%2Fcombinado"\)/);
+  assert.ok(app.indexOf("dropDealDraft();") < app.indexOf('call("/api/deals", "POST", body)'));
+  assert.match(app, /updateUser\(\{ data: \{ pending_deal: null \} \}\)/);
+  assert.match(login, /pending_deal: deal/);
+});
