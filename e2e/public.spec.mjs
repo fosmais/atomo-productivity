@@ -72,5 +72,5 @@ test("Tá combinado antes do login: escreve, fica salvo e só então pede a cont
   await expect(page.getByText("Churrasco da turma")).toBeVisible();
   await page.getByRole("link", { name: "Criar conta grátis e enviar" }).click();
   await expect(page).toHaveURL(/\/login\?mode=signup&next=%2Fcombinado$/);
-  await expect(page.getByText("Churrasco da turma")).toBeVisible();
+  await expect(page.getByText("Churrasco da turma: está salvo")).toBeVisible();
 });
