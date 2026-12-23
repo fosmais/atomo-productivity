@@ -58,6 +58,8 @@ test("privacidade: condições de uma pessoa nunca saem para outra", () => {
   const sql = read("supabase/migrations/20261223000000_deals.sql");
   assert.doesNotMatch(sql, /grant select on public\.myryra_deal_replies|on public\.myryra_deal_replies for select/);
   assert.match(read("src/app/api/push/dispatch/route.ts"), /myryra_deal_purge/);
+  assert.match(read("supabase/migrations/20261223210000_deal_purge_all.sql"), /delete from public\.myryra_deals d where d\.expires_at < now\(\) or d\.status = 'canceled'/);
+  for (const call of pub.match(/tellOwner\([^\n]*/g) ?? []) assert.doesNotMatch(call, /\bname\b/);
 });
 
 test("visível na Você: cartão e primeiro atalho", () => {

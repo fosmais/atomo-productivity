@@ -628,3 +628,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Guarda só dia, passo e número (sem nome, conta, IP ou aparelho). Triggers contam criados/respostas/fechados; falha na contagem nunca impede o uso.
 - Migração 20261223200000_deal_counts.sql ANTES do deploy. Testes: 640 unitários, SQL local e navegador.
 - Pendência achada: a Política de Privacidade publicada não cita o Tá combinado (nome, datas e condições dos convidados).
+
+## 232. Publicação #247 (contagens do Tá combinado) (2026-12-23)
+- Produção: dpl_GujHE8RCVMvVweUPrNodz2feq8tL (93d1bce). Rollback: dpl_DXvjPqAinC2nPNsiPwL51EdxHqzW. Migração aplicada antes.
+
+## 233. Tá combinado: convite some no prazo e aviso sem nome — PR (2026-12-23, NÃO publicado)
+- Achado ao escrever a proposta de privacidade: só as respostas eram apagadas; o convite (nome de quem criou, título, local, recado) ficava até a conta ser excluída. Agora o combinado inteiro é apagado no mesmo prazo, e o cancelado na limpeza seguinte (5 min).
+- O aviso no celular/Telegram diz "Alguém respondeu", sem o nome, porque o aviso continua no aparelho depois que a resposta é apagada. Os nomes continuam na tela do organizador.
+- myryra_deal_makers guarda só que a conta já criou um combinado, para "quem criou outro" continuar certo depois da limpeza.
+- Migração 20261223210000_deal_purge_all.sql ANTES do deploy. Textos do site não mudam: aguardam o advogado.
