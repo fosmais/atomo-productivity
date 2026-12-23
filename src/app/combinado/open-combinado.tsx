@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { brl, ddmm, whenPt } from "@/lib/deals/rules";
+import { countDealStep } from "@/lib/deals/count";
 import { keepDealDraft, peekDealDraft, type DealDraft } from "@/lib/deals/draft";
 import { NewDeal, main, soft } from "./deals-app";
 
@@ -10,6 +11,7 @@ import { NewDeal, main, soft } from "./deals-app";
 export default function OpenCombinado() {
   const [draft, setDraft] = useState<DealDraft | null>(null);
   const [ready, setReady] = useState(false);
+  useEffect(() => { countDealStep("open"); }, []);
   useEffect(() => { queueMicrotask(() => { const d = peekDealDraft(); if (d) { setDraft(d); setReady(true); } }); }, []);
   return (
     <main className="min-h-dvh bg-[#070b1a] px-4 pb-24 text-white">
@@ -35,7 +37,7 @@ export default function OpenCombinado() {
           <>
             <h1 className="mt-2 text-3xl font-extrabold leading-tight">O “vamos marcar” <span className="text-emerald-300">que acontece.</span></h1>
             <p className="mb-4 mt-2 text-slate-200">Escolha as datas e mande um link no grupo. Cada um diz quando pode, sem criar conta, e a MYRYRA acha a melhor data. Grátis.</p>
-            <NewDeal key={draft?.savedAt ?? "new"} firstName="" initial={draft} busy={false} submitLabel="Continuar" onCreate={v => { const d = { ...v, savedAt: Date.now() }; keepDealDraft(d); setDraft(d); setReady(true); window.scrollTo({ top: 0 }); }} />
+            <NewDeal key={draft?.savedAt ?? "new"} firstName="" initial={draft} busy={false} submitLabel="Continuar" onCreate={v => { const d = { ...v, savedAt: Date.now() }; keepDealDraft(d); countDealStep("draft"); setDraft(d); setReady(true); window.scrollTo({ top: 0 }); }} />
             <p className="mt-3 text-center text-xs text-slate-400">🔒 Isto fica só no seu celular até você criar a conta. <Link href="/privacidade" className="underline">Privacidade</Link></p>
           </>
         )}

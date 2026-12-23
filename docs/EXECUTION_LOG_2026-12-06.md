@@ -619,3 +619,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Depois de entrar, o combinado é criado uma vez e a pessoa só manda o link. Se não der, o formulário volta preenchido. Na Você, um cartão avisa que falta enviar.
 - Página inicial abre com "O 'vamos marcar' que acontece"; "Seu sonho, com data marcada" vem logo depois.
 - Testes: 639 unitários; fluxo completo em navegador com conta simulada (mesmo navegador e outro navegador, sem duplicar). Sem mudança no banco. Texto de privacidade do Combinado segue sem revisão de advogado.
+
+## 230. Publicação #246 (Combinado antes do login) (2026-12-23)
+- Produção: dpl_DXvjPqAinC2nPNsiPwL51EdxHqzW (c27ff9f). Rollback: dpl_A6CPf8yVVN7jc45nk8BPxcVhJs7M. Páginas conferidas no site; sem erros. Às 17h40: 0 combinados, 0 contas novas.
+
+## 231. Contagens do Tá combinado no Painel do dono — PR (2026-12-23, NÃO publicado)
+- /dono mostra, nos últimos 30 dias: abriram a página, escreveram, criados, convidados que abriram, respostas, datas fechadas e quem criou outro, com uma frase dizendo onde olhar e a meta (3 e 2 até 10/01).
+- Guarda só dia, passo e número (sem nome, conta, IP ou aparelho). Triggers contam criados/respostas/fechados; falha na contagem nunca impede o uso.
+- Migração 20261223200000_deal_counts.sql ANTES do deploy. Testes: 640 unitários, SQL local e navegador.
+- Pendência achada: a Política de Privacidade publicada não cita o Tá combinado (nome, datas e condições dos convidados).

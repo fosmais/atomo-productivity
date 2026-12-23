@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { brl, ddmm, whenPt } from "@/lib/deals/rules";
+import { countDealStep } from "@/lib/deals/count";
 import { calendarLinks } from "@/lib/deals/calendar";
 
 type View = {
@@ -37,6 +38,7 @@ export default function DealClient({ params }: { params: Promise<{ token: string
     const v = r.ok ? await r.json().catch(() => null) as View | null : null;
     if (!v) { setState(s => s === "ready" ? s : "offline"); return; }
     setView(v); setState("ready"); setReplyKey(v.me ? k : null);
+    if (!k && v.status === "open") countDealStep("guest_open");
     if (v.me) { setName(v.me.name); setChoices(v.me.choices); setCostOk(v.me.costOk); setMin(v.me.minPeople ? String(v.me.minPeople) : ""); setBrings(v.me.brings ?? ""); }
   }, [token]);
   useEffect(() => {

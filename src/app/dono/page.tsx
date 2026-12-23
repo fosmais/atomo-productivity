@@ -7,6 +7,7 @@ import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { hasUnlimitedAccess } from "@/lib/billing/owner-access";
 import { PAGE_WIDTH } from "@/components/planet-header";
 import TelegramSetup from "./telegram-setup";
+import { DEAL_GOAL, daysAgo, dealAdvice, sumDealSteps } from "@/lib/owner/deals";
 import { biggestDrop, mrrCents, pct, sumWeeks, type Funnel } from "@/lib/owner/funnel";
 
 export const metadata: Metadata = { title: "Painel do dono | MYRYRA", robots: { index: false, follow: false } };
@@ -33,7 +34,11 @@ async function Content() {
   if (assurance.error || (assurance.data.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2")) redirect("/login");
   // Only owner accounts (MYRYRA_OWNER_EMAILS); everyone else sees a plain 404.
   if (!(await hasUnlimitedAccess(user.id))) notFound();
-  const { data, error: rpcError } = await createSupabaseAdmin().rpc("myryra_owner_funnel", { p_weeks: 8 });
+  const admin = createSupabaseAdmin();
+  const [{ data, error: rpcError }, counts] = await Promise.all([
+    admin.rpc("myryra_owner_funnel", { p_weeks: 8 }),
+    admin.from("myryra_deal_counts").select("step,n").gte("day", daysAgo(30)),
+  ]);
   if (rpcError || !data) return <p className="rounded-2xl border border-amber-300/40 p-4 text-sm text-amber-100">Não foi possível carregar o funil agora.</p>;
   const f = data as Funnel;
   const all = sumWeeks(f.weeks);
@@ -45,6 +50,19 @@ async function Content() {
         <h1 className="mt-1 text-2xl font-bold">Como as pessoas usam o MYRYRA</h1>
         <p className="text-xs text-slate-400">Somente contagens, sem dados pessoais · últimas 8 semanas · atualizado {new Date(f.generated_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>
       </header>
+      <section className="space-y-3 rounded-2xl border border-emerald-300/30 bg-emerald-500/[0.06] p-4">
+        <h2 className="font-semibold">🤝 Tá combinado (últimos 30 dias)</h2>
+        {counts.error || !counts.data ? <p className="text-sm text-amber-100">As contagens não carregaram agora.</p> : (() => {
+          const s = sumDealSteps(counts.data);
+          return <>
+            <p className="rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-50">{dealAdvice(s)}</p>
+            <dl className="divide-y divide-white/10 text-sm">
+              {([["Abriram a página, sem conta", s.open], ["Escreveram um combinado, sem conta", s.draft], ["Combinados criados", s.created], ["Convidados que abriram o link", s.guest_open], ["Respostas", s.reply], ["Datas fechadas", s.closed], ["Criados por quem já tinha outro", s.again]] as const).map(([k, v]) => <div key={k} className="flex justify-between py-2"><dt className="text-slate-300">{k}</dt><dd className="font-bold">{v}</dd></div>)}
+            </dl>
+            <p className="text-xs text-slate-300">Meta até {DEAL_GOAL.until}: {Math.min(s.closed, DEAL_GOAL.closed)} de {DEAL_GOAL.closed} datas fechadas e {Math.min(s.again, DEAL_GOAL.again)} de {DEAL_GOAL.again} criados por quem voltou. Os seus testes também entram na conta.</p>
+          </>;
+        })()}
+      </section>
       <TelegramSetup />
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["Contas", String(f.totals.users)], ["Ativos em 7 dias", String(f.totals.active_7d)], ["Assinantes", String(f.totals.paying_pro + f.totals.paying_premium)], ["Receita mensal est.", brl(mrrCents(f.totals))]].map(([k, v]) => (
