@@ -1,3 +1,4 @@
+import { readDealDraft } from "@/lib/deals/draft";
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -62,6 +63,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(
       new URL("/login?error=confirm", url.origin)
     );
+  }
+
+  // A combinado written before the account goes first: the person came to send it to a group.
+  if (type !== "recovery" && readDealDraft(data.user?.user_metadata?.pending_deal)) {
+    response.headers.set("Location", new URL("/combinado", url.origin).toString());
+    return response;
   }
 
   // Primeiro sonho no cadastro: confirming a new account opens the planner with the dream

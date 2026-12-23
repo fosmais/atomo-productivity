@@ -5,6 +5,7 @@ import { LanguageSwitch, T, useT } from "@/components/i18n";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { peekDealDraft, type DealDraft } from "@/lib/deals/draft";
 import { HOME_PATH, safeReturnPath } from "@/lib/auth/safe-return";
 import { friendlyAuthError } from "@/lib/auth/auth-errors";
 import { sendPasswordLink } from "@/lib/auth/password-link";
@@ -47,6 +48,8 @@ export default function LoginPage() {
   // Primeiro sonho no cadastro: a catalog slug, "other" (own words) or "" (decide later).
   const [dreamChoice, setDreamChoice] = useState("");
   const firstDream = normalizeFirstDream(dreamChoice);
+  // A combinado written before the account: shown here, and it travels with e-mail sign-ups.
+  const [deal, setDeal] = useState<DealDraft | null>(null);
   const keepFirstDream = () => { try { if (firstDream) localStorage.setItem(FIRST_DREAM_KEY, firstDream); } catch { /* storage unavailable */ } };
 
   useEffect(() => {
@@ -65,6 +68,7 @@ export default function LoginPage() {
       if (params.get("session") === "expired") { setIsError(false); setMessage("Sua sessão expirou. Entre novamente para continuar com segurança."); }
       const safe = safeReturnPath(requestedReturn);
       if (safe) setReturnTo(safe);
+      if (safe === "/combinado") setDeal(peekDealDraft());
       const landingDream = dreamFromReturnPath(safe);
       if (landingDream) setDreamChoice(landingDream);
       if (params.get("mfa") === "required") { setMessage("Acesso Google concluído. Aguarde a verificação do autenticador para finalizar o login."); setIsError(false); }
@@ -144,7 +148,7 @@ export default function LoginPage() {
           options: {
             emailRedirectTo: "https://www.myryra.com/auth/confirm",
             // The dream travels with the account, so the confirmation link (on any device) opens the plan.
-            ...(firstDream ? { data: { first_dream: firstDream } } : {}),
+            ...(firstDream || deal ? { data: { ...(firstDream ? { first_dream: firstDream } : {}), ...(deal ? { pending_deal: deal } : {}) } } : {}),
             ...(captchaEnabled ? { captchaToken } : {}),
           },
         });
@@ -153,7 +157,7 @@ export default function LoginPage() {
 
         if (data.session) {
           // When email confirmation is disabled, Supabase signs the user in immediately.
-          router.replace(firstDreamHref(firstDream) ?? HOME_PATH);
+          router.replace(deal ? "/combinado" : firstDreamHref(firstDream) ?? HOME_PATH);
           router.refresh();
           return;
         }
@@ -410,6 +414,8 @@ export default function LoginPage() {
                 </p>
               ) : null;
             })()}
+
+            {!mfaFactorId && deal && <p className="mt-5 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-50">🤝 <strong>{deal.title}</strong>: <T>{"está salvo. Depois de entrar, é só mandar o link no grupo."}</T></p>}
 
             {!mfaFactorId && googleEnabled && !nativeApp && (
               <div className="mt-5">

@@ -7,6 +7,7 @@ const BASE = "https://www.myryra.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${BASE}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${BASE}/combinado`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/sonhos`, changeFrequency: "monthly", priority: 0.9 },
     ...DREAMS.map(d => ({ url: `${BASE}/sonhos/${d.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: `${BASE}/planos`, changeFrequency: "monthly", priority: 0.7 },

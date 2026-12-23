@@ -17,10 +17,10 @@ test("cadastro curto (21/12): a pergunta do sonho fica na tela Você; sonho vind
 
 test("o sonho viaja com a conta (metadata) e, no Google, pelo next permitido ou localStorage", () => {
   const login = read("src/app/login/page.tsx");
-  assert.match(login, /data: \{ first_dream: firstDream \}/);
+  assert.match(login, /firstDream \? \{ first_dream: firstDream \} : \{\}/);
   assert.match(login, /localStorage\.setItem\(FIRST_DREAM_KEY, firstDream\)/);
   assert.match(login, /if \(next === HOME_PATH && href && safeReturnPath\(href\)\) next = href;/);
-  assert.match(login, /router\.replace\(firstDreamHref\(firstDream\) \?\? HOME_PATH\)/);
+  assert.match(login, /firstDreamHref\(firstDream\) \?\? HOME_PATH\)/);
   // landing pages /sonhos/<slug> chegam com o sonho já marcado
   assert.match(login, /dreamFromReturnPath\(safe\)/);
 });

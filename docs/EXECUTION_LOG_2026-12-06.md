@@ -610,3 +610,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 
 ## 227. Ver mais com 5 atalhos (2026-12-23, junto do PR #245)
 - Decisão do dono: saem Ensina e Resolve (já na barra de baixo), No celular (já em Organiza) e Juntos (sem uso; confunde com o Combinado). Ficam Conta, Planos, Painel da vida, Rotinas e Convidar. Páginas continuam.
+
+## 228. Publicação #245 (confirmação de e-mail e Ver mais) (2026-12-23)
+- Produção: dpl_A6CPf8yVVN7jc45nk8BPxcVhJs7M (396f1b0). Rollback: dpl_GJVQwqrG8pdtWyZqDfmf3Z621yU1. Avisos conferidos no site; falta um cadastro real de ponta a ponta. Plano com conteúdo confirmado em PROD (14 missões com aviso, 22/12 23h50).
+
+## 229. Tá combinado antes do login e nova abertura — PR (2026-12-23, NÃO publicado)
+- /combinado aberto: a pessoa escreve primeiro; a conta grátis só é pedida para enviar. O rascunho fica no navegador (7 dias) e, no cadastro por e-mail, viaja com a conta (user_metadata.pending_deal, apagado antes de criar), porque o link do e-mail costuma abrir fora do Instagram.
+- Depois de entrar, o combinado é criado uma vez e a pessoa só manda o link. Se não der, o formulário volta preenchido. Na Você, um cartão avisa que falta enviar.
+- Página inicial abre com "O 'vamos marcar' que acontece"; "Seu sonho, com data marcada" vem logo depois.
+- Testes: 639 unitários; fluxo completo em navegador com conta simulada (mesmo navegador e outro navegador, sem duplicar). Sem mudança no banco. Texto de privacidade do Combinado segue sem revisão de advogado.
