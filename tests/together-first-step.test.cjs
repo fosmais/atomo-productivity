@@ -44,6 +44,5 @@ test("telas e atalhos: /juntos (login) e /junto/<token> (público); dono é avis
   assert.match(read("src/app/junto/[token]/junto-client.tsx"), /Topo acompanhar/);
   assert.match(read("src/app/junto/[token]/junto-client.tsx"), /BEGIN:VCALENDAR/);
   assert.match(read("src/app/api/junto/[token]/route.ts"), /await pushToPerson\(String\(s\.owner_id\)/);
-  assert.match(read("src/app/hoje/home-shelves.tsx"), /\{ label: "Juntos", href: "\/juntos", icon: "💜" \}/);
   assert.match(read("src/lib/auth/safe-return.ts"), /value === "\/juntos"/);
 });

@@ -599,3 +599,14 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Assinante Pro passa a ter as 5 rotinas inteligentes prometidas mesmo com os limites desligados.
 - Ver mais: saem Cofrinho, Ideias, Meus gostos e Retrospectiva; os três primeiros continuam para quem já tem dados. Páginas e links continuam.
 - MIKA do atendimento com os mesmos planos. Etapa 2 (ligar limites) só depois do teste com os grupos.
+
+## 225. Publicação #244 (planos e menu, etapa 1) (2026-12-23)
+- Produção: dpl_GJVQwqrG8pdtWyZqDfmf3Z621yU1 (64d2844). Rollback: dpl_EhKyuLUFUbu8tcmLncuokZnGF8xS. Sem erros.
+
+## 226. Confirmação de e-mail dizia que falhou — PR (2026-12-23, NÃO publicado)
+- Relato: o link do e-mail de cadastro "não autenticou a conta". Registros: o primeiro toque confirmou a conta; os seguintes deram "One-time token not found"; a pessoa entrou com senha 51 s depois.
+- Causa: o e-mail padrão do Supabase volta para /auth/confirm com ?code=, e a página só lia token_hash. Todo cadastro por e-mail via o aviso de erro mesmo com a conta confirmada.
+- Agora: ?code= entra direto (mesmo navegador) ou avisa "E-mail confirmado!" (outro navegador); link usado explica o que fazer; botão para receber novo link. Sem mudança no banco nem no Supabase.
+
+## 227. Ver mais com 5 atalhos (2026-12-23, junto do PR #245)
+- Decisão do dono: saem Ensina e Resolve (já na barra de baixo), No celular (já em Organiza) e Juntos (sem uso; confunde com o Combinado). Ficam Conta, Planos, Painel da vida, Rotinas e Convidar. Páginas continuam.

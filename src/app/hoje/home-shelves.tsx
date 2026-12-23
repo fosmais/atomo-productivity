@@ -35,10 +35,10 @@ const SHORTCUTS: Shortcut[] = [
   { label: "Combinado", href: "/combinado", icon: "🤝" }, { label: "Casa", href: "/casa", icon: "🏠" }, { label: "Sonhos", href: "/journey", icon: "✨" },
   { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" },
 ];
+// Ensina and Resolve are in the bottom bar and "No celular" is in Organiza, so they aren't repeated here.
 const MORE_SHORTCUTS: Shortcut[] = [
-  { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" }, { label: "Planos", href: "/planos", icon: "💎" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
-  { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Juntos", href: "/juntos", icon: "💜" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" },
-  { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "No celular", href: "/dashboard#calendar-feed", icon: "📲" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
+  { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" }, { label: "Planos", href: "/planos", icon: "💎" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" },
+  { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
 ];
 /** Almost nobody used these: out of the menu, but whoever already has something there keeps the shortcut. */
 export type OwnArea = "gostos" | "cofrinho" | "ideias";

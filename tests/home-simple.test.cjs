@@ -32,8 +32,11 @@ test("tela enxuta: 5 atalhos à vista e nada perdido em 'Ver mais'", () => {
   const home = read("src/app/hoje/home-shelves.tsx");
   const list = (name) => { const s = home.slice(home.indexOf(`const ${name}: Shortcut[]`)); return [...s.slice(0, s.indexOf("];")).matchAll(/label: "([^"]+)"/g)].map(m => m[1]); };
   assert.deepEqual(list("SHORTCUTS"), ["Combinado", "Casa", "Sonhos", "Agenda", "Tarefas"]);
-  assert.deepEqual(list("MORE_SHORTCUTS").sort(), ["Conta", "Convidar", "Ensina", "Juntos", "No celular", "Painel da vida", "Planos", "Resolve", "Rotinas"]);
+  assert.deepEqual(list("MORE_SHORTCUTS").sort(), ["Conta", "Convidar", "Painel da vida", "Planos", "Rotinas"]);
   assert.match(home, /aria-expanded=\{moreOpen\}/);
+  // o que saiu daqui continua na barra de baixo e em Organiza
+  assert.match(read("src/lib/universe/planets.ts"), /\/mika-professora[\s\S]*\/resolve/);
+  assert.match(read("src/app/dashboard/organiza-home.tsx"), /label: "No celular"/);
   assert.ok(home.indexOf("<CompanionEntry />") > home.indexOf('<details id="mais"'));
   const org = read("src/app/dashboard/organiza-home.tsx");
   assert.ok(!org.includes('label: "Foco"') && !org.includes('label: "Planejar"'));
