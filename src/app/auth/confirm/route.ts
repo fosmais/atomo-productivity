@@ -19,10 +19,18 @@ function isEmailOtpType(value: string): value is EmailOtpType {
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const tokenHash = url.searchParams.get("token_hash");
-  const type = url.searchParams.get("type");
+  // The sign-up e-mail goes through Supabase's own address, which confirms the account and comes back here with
+  // "?code=" (or "?error=" when the link was already used). Only "token_hash" used to be read, so every person who
+  // confirmed by e-mail was told that it had failed.
+  const code = url.searchParams.get("code");
+  const type = url.searchParams.get("type") ?? (code ? "signup" : null);
+  if (!code && !tokenHash && !url.searchParams.get("error")) {
+    // A new link asked on the login page returns after "#", which only the browser sees: that page reads it.
+    return NextResponse.redirect(new URL("/login?confirm=check", url.origin));
+  }
 
   if (
-    !tokenHash ||
+    (!code && !tokenHash) ||
     !type ||
     !isEmailOtpType(type)
   ) {
@@ -42,11 +50,14 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  const { data, error } = await supabase.auth.verifyOtp({
-    token_hash: tokenHash,
-    type,
-  });
+  const { data, error } = code
+    ? await supabase.auth.exchangeCodeForSession(code)
+    : await supabase.auth.verifyOtp({ token_hash: tokenHash!, type });
 
+  if (error && code) {
+    // Opened in another browser or app: the e-mail is already confirmed, only the automatic sign-in isn't possible.
+    return NextResponse.redirect(new URL("/login?confirm=done", url.origin));
+  }
   if (error) {
     return NextResponse.redirect(
       new URL("/login?error=confirm", url.origin)

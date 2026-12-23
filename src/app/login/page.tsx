@@ -35,6 +35,8 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [inApp, setInApp] = useState(false);
+  // Shows "send the confirmation link again" when the person's link failed or the account isn't confirmed yet.
+  const [needsConfirm, setNeedsConfirm] = useState(false);
   // Inside the MYRYRA Android app Google blocks its sign-in, so only e-mail and password are offered.
   const [nativeApp, setNativeApp] = useState(false);
   useEffect(() => { queueMicrotask(() => setNativeApp(isNativeAndroidShell())); }, []);
@@ -76,7 +78,20 @@ export default function LoginPage() {
           : "Não foi possível concluir o acesso com Google. Toque em \"Continuar com Google\" de novo; se repetir, entre com e-mail e senha.");
       } else if (errorCode === "confirm") {
         setIsError(true);
-        setMessage("Não foi possível confirmar o link. Solicite um novo e-mail.");
+        setNeedsConfirm(true);
+        setMessage("Este link já foi usado ou venceu. Se você já tocou nele antes, sua conta deve estar confirmada: entre com e-mail e senha.");
+      }
+      const confirm = params.get("confirm");
+      if (confirm === "done" || confirm === "check") {
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const ok = confirm === "done" || (Boolean(hash.get("access_token")) && !hash.get("error"));
+        // Never leave the session of the link in the address bar.
+        window.history.replaceState(null, "", "/login");
+        setIsError(!ok);
+        setNeedsConfirm(!ok);
+        setMessage(ok
+          ? "✅ E-mail confirmado! Agora entre com seu e-mail e senha."
+          : "Este link já foi usado ou venceu. Se você já tocou nele antes, sua conta deve estar confirmada: entre com e-mail e senha.");
       }
     });
     async function resumeMfa() {
@@ -176,6 +191,7 @@ export default function LoginPage() {
     } catch (error) {
       setIsError(true);
       const raw = error instanceof Error ? error.message : "";
+      if (/email not confirmed|email_not_confirmed/i.test(raw)) setNeedsConfirm(true);
       // Accounts created with Google have no password: say what to do instead of only "wrong password".
       setMessage(mode === "login" && googleEnabled && /invalid login credentials|invalid_credentials/i.test(raw)
         ? nativeApp
@@ -261,6 +277,43 @@ export default function LoginPage() {
         : /captcha/i.test(raw)
           ? "A verificação \"Não sou um robô\" expirou. Marque de novo e toque em \"Esqueci minha senha\"."
           : "Não foi possível solicitar a recuperação. Tente novamente em instantes.");
+    } finally {
+      if (captchaEnabled) { setCaptchaToken(""); setCaptchaReset((n) => n + 1); }
+      setLoading(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    if (loading) return;
+    const goToCheck = () => requestAnimationFrame(() => document.getElementById("login-captcha")?.scrollIntoView({ block: "center", behavior: "smooth" }));
+    if (!email.trim()) {
+      setIsError(true);
+      setMessage("Escreva seu e-mail no campo E-mail e toque de novo em \"Enviar novo link de confirmação\".");
+      document.getElementById("email")?.focus();
+      return;
+    }
+    if (captchaEnabled && !captchaToken) {
+      setIsError(true);
+      setMessage("Marque a verificação \"Não sou um robô\" e toque de novo em \"Enviar novo link de confirmação\".");
+      goToCheck();
+      return;
+    }
+    setLoading(true);
+    setMessage("");
+    setIsError(false);
+    try {
+      const { error } = await createClient().auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: "https://www.myryra.com/auth/confirm", ...(captchaEnabled ? { captchaToken } : {}) },
+      });
+      if (error) throw error;
+      setNeedsConfirm(false);
+      setMessage("Se esta conta ainda precisar de confirmação, um novo link chega em instantes. Confira também o spam. Use sempre o e-mail mais recente.");
+    } catch (error) {
+      setIsError(true);
+      const raw = error instanceof Error ? error.message : "";
+      setMessage(/security purposes|seconds/i.test(raw) ? "Um link já foi pedido há pouco. Aguarde um minuto e tente de novo — e confira sua caixa de entrada e o spam." : friendlyAuthError(raw));
     } finally {
       if (captchaEnabled) { setCaptchaToken(""); setCaptchaReset((n) => n + 1); }
       setLoading(false);
@@ -424,6 +477,7 @@ export default function LoginPage() {
             {message && (
               <p role={isError ? "alert" : "status"} className={`mt-4 rounded-xl px-4 py-3 text-sm ${isError ? "border border-rose-400/30 bg-rose-500/10 text-rose-200" : "border border-amber-400/30 bg-amber-500/10 text-amber-100"}`}>{t(message)}</p>
             )}
+            {needsConfirm && !mfaFactorId && <button type="button" disabled={loading} onClick={() => void resendConfirmation()} className="mt-3 min-h-11 w-full rounded-xl border border-violet-400/50 px-3 text-sm font-semibold text-violet-100 hover:bg-violet-500/10 disabled:opacity-50"><T>{"Enviar novo link de confirmação"}</T></button>}
 
 
             <p className="mt-6 border-t border-white/10 pt-5 text-center text-xs leading-5 text-slate-500">
