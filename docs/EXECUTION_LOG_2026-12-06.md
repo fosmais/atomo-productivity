@@ -607,3 +607,6 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Relato: o link do e-mail de cadastro "não autenticou a conta". Registros: o primeiro toque confirmou a conta; os seguintes deram "One-time token not found"; a pessoa entrou com senha 51 s depois.
 - Causa: o e-mail padrão do Supabase volta para /auth/confirm com ?code=, e a página só lia token_hash. Todo cadastro por e-mail via o aviso de erro mesmo com a conta confirmada.
 - Agora: ?code= entra direto (mesmo navegador) ou avisa "E-mail confirmado!" (outro navegador); link usado explica o que fazer; botão para receber novo link. Sem mudança no banco nem no Supabase.
+
+## 227. Ver mais com 5 atalhos (2026-12-23, junto do PR #245)
+- Decisão do dono: saem Ensina e Resolve (já na barra de baixo), No celular (já em Organiza) e Juntos (sem uso; confunde com o Combinado). Ficam Conta, Planos, Painel da vida, Rotinas e Convidar. Páginas continuam.
