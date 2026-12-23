@@ -305,7 +305,7 @@ function People({ house, me, busy, run }: { house: House; me: string; busy: bool
               <span className="text-xs text-slate-300">{m.role === "owner" ? t("Criou a casa") : t("Participa")} · {t(score(m.userId) === 1 ? "{n} feita na semana" : "{n} feitas na semana", { n: score(m.userId) })}</span></span>
             {/* who created the house leaves last (the database enforces it too) */}
             {((m.userId === me && !(house.isOwner && house.members.length > 1)) || (house.isOwner && m.userId !== me)) && (confirm === m.userId
-              ? <button type="button" disabled={busy} onClick={() => void run(() => call(`/api/household/${house.id}/members/${m.userId}`, "DELETE"), m.userId === me ? t("Você saiu da casa.") : t("Pessoa removida."))} className="text-xs font-semibold text-rose-200 underline"><T>{"Confirmar"}</T></button>
+              ? <button type="button" disabled={busy} onClick={() => void run(() => call(`/api/household/${house.id}/members/${m.userId}`, "DELETE").then(() => setLink(null)), m.userId === me ? t("Você saiu da casa.") : t("Pessoa removida."))} className="text-xs font-semibold text-rose-200 underline"><T>{"Confirmar"}</T></button>
               : <button type="button" onClick={() => setConfirm(m.userId)} className="text-xs text-slate-400 underline"><T>{m.userId === me ? "Sair" : "Remover"}</T></button>)}
           </li>
         ))}
@@ -313,7 +313,7 @@ function People({ house, me, busy, run }: { house: House; me: string; busy: bool
       {house.members.length < 8 && (
         <div className="rounded-2xl border border-emerald-300/30 bg-emerald-500/[0.06] p-4">
           <p className="text-sm font-bold"><T>{"Chamar alguém para a casa"}</T></p>
-          <p className="mt-1 text-xs text-slate-300"><T>{"O link vale por 7 dias e para uma pessoa. Ela precisa ter (ou criar) uma conta grátis."}</T></p>
+          <p className="mt-1 text-xs text-slate-300"><T>{"Um link só para o grupo todo: vale por 7 dias e até a casa ter 8 pessoas. Cada uma entra com a própria conta grátis."}</T></p>
           {!link ? (
             <button type="button" disabled={busy} onClick={() => void run(async () => { const r = await call(`/api/household/${house.id}/invite`, "POST") as { link: string }; setLink(r.link); })} className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-500 text-sm font-bold text-emerald-950 disabled:opacity-50"><T>{"Criar link de convite"}</T></button>
           ) : (
@@ -323,6 +323,7 @@ function People({ house, me, busy, run }: { house: House; me: string; busy: bool
                 <button type="button" onClick={() => void share()} className="min-h-11 rounded-xl bg-emerald-500 text-sm font-bold text-emerald-950"><T>{"Compartilhar"}</T></button>
                 <a href={`https://wa.me/?text=${encodeURIComponent(t("Entra na nossa casa na MYRYRA para dividirmos as tarefas: {link}", { link }))}`} target="_blank" rel="noopener noreferrer" className="grid min-h-11 place-items-center rounded-xl border border-emerald-300/40 text-sm font-semibold text-emerald-100">WhatsApp</a>
               </div>
+              <button type="button" disabled={busy} onClick={() => void run(async () => { await call(`/api/household/${house.id}/invite`, "DELETE"); setLink(null); }, t("Link desativado. Quem já entrou continua na casa."))} className="min-h-11 w-full text-xs text-slate-300 underline disabled:opacity-50"><T>{"Desativar este link"}</T></button>
             </div>
           )}
         </div>

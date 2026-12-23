@@ -560,3 +560,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 
 ## 216. "Tá combinado" visível (2026-12-22)
 - O dono autorizou publicar em produção e deixar visível ("Pode fazer a publicação em prod, pode deixar visível"): cartão e primeiro atalho na Você. Avisado: o texto de privacidade ainda não passou por advogado.
+
+## 217. Publicação #240 (Tá combinado) (2026-12-22)
+- Migração deals aplicada em PROD (RLS conferida). Produção: dpl_Cx4opSt5szoPnJSah8TUhNc5Vb74 (eda3d6f). Rollback: dpl_A25eVXQBQ5C4xW6yTyWXQxKttV28. Limpeza automática chamada com 200; sem erros.
+
+## 218. Casa: um link de convite para o grupo todo (2026-12-22)
+- Relato do dono: a família abriu o mesmo link no grupo e só a primeira pessoa entrou ("Este convite já foi usado"). Pedido: liberar o link.
+- Agora o link vale para quem couber (até 8 pessoas), por 7 dias; pedir de novo devolve o mesmo; "Desativar este link" (quem criou a casa desativa todos, os demais só o próprio); remover alguém desativa os links. Mensagens próprias para casa cheia, link desativado e vencido.
+- Links já enviados e no prazo passam a valer para o grupo assim que a migração 20261223010000_household_group_invite.sql entra (a tela no ar já entende).
+- Para publicar: migração ANTES do deploy (acrescenta uma coluna e troca funções).
