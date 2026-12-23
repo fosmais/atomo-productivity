@@ -577,3 +577,15 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Uso em PROD (40 contas sem a equipe, pessoas que usaram ao menos uma vez): jornada 11, conversa 9, tarefas 9, agenda 8, professora 4, casa 3; zero em rotinas, vigia de preços, ideias, cofrinho, foco, conquistas, certificados, perfil público e companhia.
 - Você: 5 atalhos (Combinado, Casa, Sonhos, Agenda, Tarefas) + "Ver mais" com os outros 13. "Só conversar com a MIKA" vai para "Mais da MIKA". Organiza › Início perde Foco e Planejar (seguem dentro de Tarefas).
 - Nada foi apagado: páginas, dados e links antigos continuam. Só interface, sem mudança no banco.
+
+## 221. Publicação #242 (Você enxuta) (2026-12-22)
+- Produção: dpl_Chm6ycrnnotWptEvUDn9KPiUiM8w (cb8130a). Rollback: dpl_7YkMoiAYF5QDSKFQZVHbegKhHoZ5. Sem erros.
+
+## 222. Plano com conteúdo de verdade — PR (2026-12-22, NÃO publicado)
+- Relato de usuário (foto, 23h09): pediu a certificação EX200 da Red Hat e recebeu 4 passos vazios ("liste os recursos", "crie um cronograma"), sem material de estudo.
+- Causa: a instrução obrigava 2 missões por semana (ação e revisão), não pedia conteúdo, ignorava os dias disponíveis; metas acima de 12 semanas nem usavam IA.
+- Agora: missões por semana seguem os dias (até 7, no máximo 48 no plano; 1 por semana acima de 24 semanas), tema + exercício, simulado no fim, aviso honesto de prazo; "liste/monte cronograma" é recusado no servidor. gpt-4.1 com reserva gpt-4.1-mini; plano completo custa cerca de US$ 0,005 a 0,012. IA vale para qualquer prazo semanal; o mensal segue automático.
+- Metas de estudo: cada missão tem Aula com a MIKA, Vídeos (busca no YouTube) e Para ler (busca no Google). Buscas montadas pelo app; a IA não escreve links.
+- Defeito achado: todas as missões eram gravadas no mesmo instante e a tela ordena por created_at (20 jornadas em PROD). Migração 20261223020000_journey_mission_order.sql (só o INSERT de duas funções). Jornadas antigas não mudam.
+- Replanejar não troca mais o plano da MIKA pelo modelo genérico.
+- NÃO verificado: chamada real com a chave da OpenAI de PROD e tempo de resposta (qualidade avaliada pelo AI Gateway com o mesmo modelo). Os objetivos da prova não são consultados na fonte oficial; a tela pede para conferir.

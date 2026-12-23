@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { hasCurrentLegalAcceptance } from "@/lib/privacy/legal-acceptance";
 import { createJourneyDraft } from "@/lib/journey/create-journey-draft";
+import { replanMissions } from "@/lib/journey/replan-titles";
 
 type Context = { params: Promise<{ journeyId: string }> };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -50,10 +51,7 @@ export async function POST(request: Request, context: Context) {
   // Keeps the "1x por mês" rhythm of a monthly journey (its missions start with "Mês N:").
   const cadence = (missions ?? []).some(m => /^Mês \d+:/.test(m.title)) ? "monthly" as const : "weekly" as const;
   const draft = createJourneyDraft({ title: journey.title, targetDate: journey.target_date ?? undefined, cadence }, now);
-  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .trim().replace(/\s+/g, " ").toLowerCase();
-  const completed = new Set((missions ?? []).filter(m => m.status === "completed").map(m => normalize(m.title)));
-  const titles = draft.missions.filter(m => !completed.has(normalize(m.title))).map(m => m.title);
+  const titles = replanMissions(missions ?? [], draft).map(m => m.title);
   if (titles.length < 1) return NextResponse.json({ error: "Nenhuma nova missão a aplicar." }, { status: 409 });
 
   const { data, error } = await supabase.rpc("myryra_apply_journey_replan_atomic", {

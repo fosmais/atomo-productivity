@@ -2,6 +2,7 @@
 
 import { T, useT } from "@/components/i18n";import AutopilotToggle from "./autopilot-toggle";
 import { detectLifeHappened } from "@/lib/journey/life-happened";
+import { isStudyGoal, studyLinks } from "@/lib/journey/study-links";
 import JourneyStudy from "./journey-study";
 import CalendarFeedPanel from "./calendar-feed-panel";
 import { educationalLessonFor } from "@/lib/journey/lesson-topics";
@@ -574,6 +575,11 @@ export default function JourneyTrail() {
                     <span className={"mt-3 inline-flex rounded-full px-3 py-1 text-[11px] font-bold " + (completed ? "bg-emerald-400/20 text-emerald-200" : next ? "bg-amber-300/20 text-amber-200" : "bg-white/10 text-violet-200")}><T>{completed ? "✓ Conquista realizada" : next ? "✦ Sua próxima missão" : "◇ Aguardando sua vez"}</T></span>
                   </button>
                   </div>
+                  {!completed && current && isStudyGoal(current.title) && <div className={"flex flex-wrap gap-1.5 " + (i % 2 ? "justify-end" : "justify-start")} role="group" aria-label={tx("Material desta missão")}>
+                    {studyLinks(current.title, m.title).map(l => l.external
+                      ? <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 rounded-full border border-white/20 bg-slate-900/90 px-2.5 text-[11px] font-semibold text-slate-100">{l.icon} {tx(l.label)}</a>
+                      : <a key={l.label} href={l.href} className="inline-flex min-h-10 items-center gap-1 rounded-full bg-emerald-500 px-2.5 text-[11px] font-semibold text-emerald-950">{l.icon} {tx(l.label)}</a>)}
+                  </div>}
                   {educationalLessonFor(m.title) && <div className="mx-auto w-[92%] rounded-xl border border-violet-300/25 bg-slate-900/80 p-3 sm:w-[85%]">
                     <button type="button" onClick={() => void openOfficialLesson(m) } aria-expanded={openLesson === m.id} className="w-full text-left text-xs font-semibold text-amber-200"><T>{openLesson === m.id ? "▾ Fechar treinamento" : "▸ Estudar com a MIKA · Aula e exercício"}</T></button>
                     {openLesson === m.id && (() => { const lesson = educationalLessonFor(m.title)!; return <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-200"><p className="font-bold text-white">{lesson.heading}</p><p>{lesson.explanation}</p><p className="rounded-lg bg-violet-800/25 p-3">{lesson.example}</p><p className="font-semibold text-amber-100">Sua prática: {officialExercises[m.id] ?? (exerciseLoading === m.id ? "Carregando exercício oficial..." : exerciseLoadError[m.id] || "Abra a aula para consultar o exercício.")}</p>
