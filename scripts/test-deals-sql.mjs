@@ -1,4 +1,4 @@
-// Testa a migração do "Tá combinado" num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-deals-sql.mjs supabase/migrations/20261223000000_deals.sql supabase/migrations/20261223200000_deal_counts.sql
+// Testa a migração do "Tá combinado" num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-deals-sql.mjs supabase/migrations/20261223000000_deals.sql supabase/migrations/20261223200000_deal_counts.sql supabase/migrations/20261223210000_deal_purge_all.sql
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 const db = new PGlite();
@@ -68,15 +68,22 @@ await db.exec("update public.myryra_deal_replies set created_at = now() - interv
 await err("no máximo 20 pessoas", reply(c1, "P19", [1]), "54000");
 await db.query("update public.myryra_deals set expires_at = now() - interval '1 day' where token=$1", [c1]);
 await err("vencido não aceita resposta", reply(c1, "Tarde", [1]), "P0002");
-check("limpeza apaga só as respostas vencidas", (await S("select public.myryra_deal_purge() n"))[0].n === 19 && (await db.query("select count(*)::int n from public.myryra_deal_replies")).rows[0].n === 2);
+const left = async () => (await db.query("select (select count(*) from public.myryra_deals)::int d, (select count(*) from public.myryra_deal_replies)::int r")).rows[0];
+const again = async () => (await db.query("select coalesce(sum(n),0)::int n from public.myryra_deal_counts where step='again'")).rows[0].n;
+check("primeiro de cada pessoa não conta como 'outro'", (await again()) === 0);
+check("limpeza apaga o vencido inteiro e só ele", (await S("select public.myryra_deal_purge() n"))[0].n === 1 && (await left()).d === 1 && (await left()).r === 2);
 await as("authenticated", A, "select public.myryra_deal_owner($1,'cancel',null)", [d0.id]);
-check("cancelar apaga as respostas", (await db.query("select count(*)::int n from public.myryra_deal_replies")).rows[0].n === 0);
+check("cancelar apaga as respostas na hora", (await left()).r === 0);
+check("a limpeza seguinte apaga o cancelado", (await S("select public.myryra_deal_purge() n"))[0].n === 1 && (await left()).d === 0);
+await create(B); check("criar outro depois da limpeza ainda conta", (await again()) === 1);
+check("aberto no prazo fica", (await S("select public.myryra_deal_purge() n"))[0].n === 0 && (await left()).d === 1);
+for (const r of ["authenticated", "anon"]) { await err(`${r} não lê quem já criou`, as(r, A, "select * from public.myryra_deal_makers"), "42501"); await err(`${r} não roda a limpeza`, as(r, A, "select public.myryra_deal_purge()"), "42501"); }
 for (let i = 0; i < 5; i++) await create(A);
 await err("máximo de 5 abertos", create(A), "23514");
 // contagens do Painel do dono
 const n = async () => Object.fromEntries((await db.query("select step, n from public.myryra_deal_counts")).rows.map(r => [r.step, r.n]));
 const n0 = await n();
-check("conta criados, respostas, fechados e quem voltou", n0.created >= 6 && n0.reply >= 1 && n0.closed >= 1 && n0.again >= 5);
+check("conta criados, respostas, fechados e quem voltou", n0.created >= 6 && n0.reply >= 1 && n0.closed >= 1 && n0.again === 6);
 for (const r of ["authenticated", "anon"]) { await err(`${r} não lê contagens`, as(r, A, "select * from public.myryra_deal_counts"), "42501"); await err(`${r} não soma`, as(r, A, "select public.myryra_deal_count('open')"), "42501"); }
 await S("select public.myryra_deal_count('open')"); await S("select public.myryra_deal_count('open')");
 check("servidor soma no mesmo dia", (await n()).open === 2); await err("passo desconhecido", S("select public.myryra_deal_count('x')"), "23514");
@@ -84,3 +91,5 @@ check("sem dado pessoal na tabela", (await db.query("select string_agg(column_na
 await db.exec("reset role; alter table public.myryra_deal_counts rename to x_counts");
 check("contagem quebrada não impede criar", (await create(B)).length === 1);
 console.log(process.exitCode ? "SOME FAILED" : "ALL PASSED");
+
+await db.query("delete from auth.users where id=$1", [B]); check("excluir a conta apaga a marca e os combinados", (await db.query("select 1 from public.myryra_deal_makers where owner_id=$1", [B])).rows.length === 0 && (await db.query("select 1 from public.myryra_deals where owner_id=$1", [B])).rows.length === 0);

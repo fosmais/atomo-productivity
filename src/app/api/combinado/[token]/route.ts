@@ -53,10 +53,10 @@ export async function POST(request: Request, context: Context) {
   const { data, error } = await createSupabaseAdmin().rpc("myryra_deal_reply", { p_token: token, p_secret: secret, p_name: name, p_choices: choices, p_cost_ok: body.costOk !== false, p_min: min, p_brings: brings });
   if (error || typeof data !== "string") return fail(error?.code);
 
-  // Tell the owner who answered, never what the conditions were; and once, that it can be closed.
+  // Tell the owner that someone answered, without the name: a notice stays on the phone after the answer is deleted.
   const now = d.status === "open" ? await best().catch(() => null) : null;
   if (now && !before) await tellOwner(String(d.owner_id), String(d.id), `🎉 Já dá para fechar: ${d.title}`, `${now.people} pessoas podem ${whenPt(d.options[now.option - 1])}.`);
-  else if (!secret) await tellOwner(String(d.owner_id), String(d.id), `${name} respondeu: ${d.title}`, "Veja como está o combinado.");
+  else if (!secret) await tellOwner(String(d.owner_id), String(d.id), `Alguém respondeu: ${d.title}`, "Veja como está o combinado.");
   return NextResponse.json({ key: data }, { headers });
 }
 
