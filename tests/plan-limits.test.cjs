@@ -32,6 +32,6 @@ test("journey creation, reactivation, buddies and document plans check the plan"
 test("plans page states that MYRYRA serves any goal", () => {
   const page = read("src/app/planos/page.tsx");
   assert.match(page, /qualquer meta/);
-  assert.match(page, /Jornadas ativas ao mesmo tempo/);
+  assert.match(page, /Sonhos ativos ao mesmo tempo/);
   assert.doesNotMatch(page, /Modo Concurso: o edital vira/);
 });

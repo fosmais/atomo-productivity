@@ -36,14 +36,18 @@ const SHORTCUTS: Shortcut[] = [
   { label: "Agenda", href: "/dashboard#vyra-calendar", icon: "📅" }, { label: "Tarefas", href: "/dashboard#vyra-tasks", icon: "✅" },
 ];
 const MORE_SHORTCUTS: Shortcut[] = [
-  { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" }, { label: "Ensina", href: "/mika-professora", icon: "✎" }, { label: "Resolve", href: "/resolve", icon: "⚡" },
-  { label: "No celular", href: "/dashboard#calendar-feed", icon: "📲" }, { label: "Juntos", href: "/juntos", icon: "💜" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" },
-  { label: "Planos", href: "/planos", icon: "💎" }, { label: "Convidar", href: "/convidar", icon: "🎁" }, { label: "Meus gostos", href: "/meus-gostos", icon: "🍽️" },
-  { label: "Cofrinho", href: "#cofrinho", icon: "🐷" }, { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "Ideias", href: "/ideias", icon: "💡" }, { label: "Retrospectiva", href: "/retrospectiva", icon: "🏆" },
+  { label: "Conta", href: "/dashboard#vyra-settings", icon: "⚙️" }, { label: "Planos", href: "/planos", icon: "💎" }, { label: "Ensina", href: "/mika-professora", icon: "✎" },
+  { label: "Resolve", href: "/resolve", icon: "⚡" }, { label: "Juntos", href: "/juntos", icon: "💜" }, { label: "Painel da vida", href: "/journey#life-panel", icon: "◎" },
+  { label: "Rotinas", href: "/rotinas", icon: "🤖" }, { label: "No celular", href: "/dashboard#calendar-feed", icon: "📲" }, { label: "Convidar", href: "/convidar", icon: "🎁" },
 ];
+/** Almost nobody used these: out of the menu, but whoever already has something there keeps the shortcut. */
+export type OwnArea = "gostos" | "cofrinho" | "ideias";
+const OWN_SHORTCUTS: Record<OwnArea, Shortcut> = {
+  gostos: { label: "Meus gostos", href: "/meus-gostos", icon: "🍽️" }, cofrinho: { label: "Cofrinho", href: "#cofrinho", icon: "🐷" }, ideias: { label: "Ideias", href: "/ideias", icon: "💡" },
+};
 
 /** Você, "formato Amazon": compact top, shortcut tiles, and sideways shelves instead of one long column. */
-export default function HomeShelves({ firstName, firstDream = null, hasJourneys, more }: { firstName: string; firstDream?: string | null; hasJourneys: boolean; more?: ReactNode }) {
+export default function HomeShelves({ firstName, firstDream = null, hasJourneys, ownAreas = [], more }: { firstName: string; firstDream?: string | null; hasJourneys: boolean; ownAreas?: OwnArea[]; more?: ReactNode }) {
   const t = useT();
   const [today, setToday] = useState<Today | null>(null);
   const [day, setDay] = useState<Day | null>(null);
@@ -203,7 +207,7 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
             <span className="mt-1 text-center text-[11px] text-slate-200">{t(moreOpen ? "Ver menos" : "Ver mais")}</span>
           </button>
         </nav>
-        {moreOpen && <div id="mais-atalhos" className="mt-3"><ShortcutRow items={MORE_SHORTCUTS} label="Mais atalhos" /></div>}
+        {moreOpen && <div id="mais-atalhos" className="mt-3"><ShortcutRow items={[...MORE_SHORTCUTS, ...ownAreas.map(a => OWN_SHORTCUTS[a])]} label="Mais atalhos" /></div>}
       </div>
 
       {piggyOpen && (

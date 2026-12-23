@@ -589,3 +589,13 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Defeito achado: todas as missões eram gravadas no mesmo instante e a tela ordena por created_at (20 jornadas em PROD). Migração 20261223020000_journey_mission_order.sql (só o INSERT de duas funções). Jornadas antigas não mudam.
 - Replanejar não troca mais o plano da MIKA pelo modelo genérico.
 - NÃO verificado: chamada real com a chave da OpenAI de PROD e tempo de resposta (qualidade avaliada pelo AI Gateway com o mesmo modelo). Os objetivos da prova não são consultados na fonte oficial; a tela pede para conferir.
+
+## 223. Publicação #243 (plano com conteúdo) (2026-12-22)
+- Migração journey_mission_order aplicada em PROD. Produção: dpl_EhKyuLUFUbu8tcmLncuokZnGF8xS (ad13978). Rollback: dpl_Chm6ycrnnotWptEvUDn9KPiUiM8w. Sem erros; falta ver um plano gerado em PROD.
+
+## 224. Planos e menu, etapa 1 — PR (2026-12-22, NÃO publicado)
+- Decisão do dono: Tá combinado é grátis (traz gente); os planos pagos ficam com mais sonhos (Pro) e mais MIKA (Premium). Preços iguais.
+- /planos: Combinado e Casa no Free; selo "Mais escolhido" (não era verdade) vira "Recomendado"; saem "Insights avançados" (sem código), "MIKA no WhatsApp (em breve)", certificado, portfólio e Retrospectiva. "Atendimento prioritário" fica, a confirmar com o dono.
+- Assinante Pro passa a ter as 5 rotinas inteligentes prometidas mesmo com os limites desligados.
+- Ver mais: saem Cofrinho, Ideias, Meus gostos e Retrospectiva; os três primeiros continuam para quem já tem dados. Páginas e links continuam.
+- MIKA do atendimento com os mesmos planos. Etapa 2 (ligar limites) só depois do teste com os grupos.

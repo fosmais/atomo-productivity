@@ -7,40 +7,42 @@ import { BILLING_PLANS } from "@/lib/billing/plans";
 import MikaHelpDesk from "@/components/mika-help-desk";
 
 // Presentation only. Entitlements still come from BILLING_PLANS + verified subscription on the server.
+// Free brings people together, Pro is more dreams, Premium is the MIKA doing more. Only what exists today is listed
+// ("em breve" items and the unused areas left this page on 22/12/2026).
 const details = {
   free: {
-    tagline: "Para tirar seu primeiro sonho do papel.",
-    highlights: ["1 jornada ativa por vez", "Missões, agenda e aulas da MIKA", "Progresso verificado e certificado", "Portfólio público e Retrospectiva", "Dupla de meta com 1 pessoa"],
+    tagline: "Para combinar com a turma e tirar o primeiro sonho do papel.",
+    highlights: ["Tá combinado: ache a data do grupo pelo WhatsApp", "Casa: tarefas divididas entre até 8 pessoas", "Agenda e tarefas", "1 sonho ativo, com missões e aulas da MIKA", "Dupla de meta com 1 pessoa"],
   },
   pro: {
     tagline: "Para quem tem vários sonhos em andamento.",
-    highlights: ["Tudo do Free", "Até 5 jornadas ativas ao mesmo tempo", "10x mais conversa com a MIKA", "Plano montado a partir de documento (ex.: edital)", "Dupla de meta com até 3 pessoas"],
+    highlights: ["Tudo do Free", "Até 5 sonhos ativos ao mesmo tempo", "10x mais conversa com a MIKA", "Plano montado a partir de documento (ex.: edital)", "Dupla de meta com até 3 pessoas"],
   },
   premium: {
-    tagline: "Para quem quer a MIKA ao lado o tempo todo.",
-    highlights: ["Tudo do Pro", "Simulador de Futuros: veja quando cada sonho chega em cada ritmo", "Jornadas ilimitadas", "25x mais conversa com a MIKA", "MIKA no WhatsApp (em breve)", "Atendimento prioritário"],
+    tagline: "Para quem quer a MIKA fazendo mais por você.",
+    highlights: ["Tudo do Pro", "Simulador de Futuros: veja quando cada sonho chega em cada ritmo", "Sonhos ativos ilimitados", "25x mais conversa com a MIKA", "Até 10 rotinas inteligentes: a MIKA faz sozinha e avisa você", "Atendimento prioritário"],
   },
 } as const;
 
 const compare: Array<[string, string | boolean, string | boolean, string | boolean]> = [
-  ["Jornadas ativas ao mesmo tempo", "1", "Até 5", "Ilimitadas"],
-  ["Interações com a MIKA por dia", "10", "100", "250"],
-  ["Missões, agenda e aulas da MIKA", true, true, true],
-  ["Progresso verificado e certificado", true, true, true],
-  ["Portfólio público e Retrospectiva", true, true, true],
-  ["Painel da vida (progresso, Life Cost e Life Balance)", true, true, true],
-  ["Simulador de Futuros", false, false, true],
-  ["Pessoas na dupla de meta (por jornada)", "1", "Até 3", "Até 3"],
+  ["Tá combinado (grupos de até 20 pessoas)", true, true, true],
+  ["Casa com até 8 pessoas", true, true, true],
+  ["Agenda e tarefas", true, true, true],
+  ["Missões e aulas da MIKA", true, true, true],
+  ["Sonhos ativos ao mesmo tempo", "1", "Até 5", "Ilimitados"],
+  ["Conversas com a MIKA por dia", "10", "100", "250"],
+  ["Pessoas na dupla de meta (por sonho)", "1", "Até 3", "Até 3"],
   ["Plano a partir de documento (ex.: edital)", false, true, true],
-  ["Insights avançados de evolução", false, false, true],
-  ["MIKA no WhatsApp", false, false, "Em breve"],
+  ["Rotinas inteligentes ligadas", "1", "Até 5", "Até 10"],
+  ["Simulador de Futuros", false, false, true],
   ["Atendimento", "Padrão", "Padrão", "Prioritário"],
 ];
 
 const faq: Array<[string, string]> = [
+  ["O Tá combinado é grátis mesmo?", "Sim, para quem cria e para quem responde. Os convidados não precisam de conta. Você pode ter até 5 combinados abertos ao mesmo tempo."],
   ["Preciso de cartão para usar o Free?", "Não. O plano Free é gratuito, sem cartão e sem prazo de validade."],
   ["A MYRYRA serve para qualquer meta?", "Sim. Concurso, faculdade, um idioma, abrir uma ONG ou um negócio, correr uma maratona, escrever um livro: a MIKA monta o plano para o seu sonho, seja ele qual for. Os planos pagos mudam quanto a MIKA faz por você, não o tipo de meta."],
-  ["O que acontece se eu cancelar com mais jornadas do que o Free permite?", "Nada se perde. Suas jornadas e seu progresso continuam salvos; você mantém 1 ativa e pode pausar ou retomar as outras quando quiser."],
+  ["O que acontece se eu cancelar com mais sonhos do que o Free permite?", "Nada se perde. Seus sonhos e seu progresso continuam salvos; você mantém 1 ativo e pode pausar ou retomar os outros quando quiser."],
   ["Quais formas de pagamento são aceitas?", "Pix, cartão de crédito e boleto, na página segura do Asaas, nosso intermediador de pagamentos. A MYRYRA não recebe os dados do seu cartão."],
   ["Como funciona o plano anual?", "Você paga 10 meses e usa 12 (2 meses grátis). A renovação é anual e você pode cancelar a qualquer momento; o acesso continua até o fim do período pago."],
   ["Posso cancelar quando quiser?", "Sim. O cancelamento vale para o próximo ciclo, sem multa. Pelo Código de Defesa do Consumidor, você também pode desistir em até 7 dias após a compra, com reembolso integral."],

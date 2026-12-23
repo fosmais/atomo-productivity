@@ -18,7 +18,7 @@ test("legal v2 pages exist and links point to them", () => {
 
 test("pricing page never offers paid checkout and keeps entitlements untouched", () => {
   const page = read("src/app/planos/page.tsx");
-  assert.match(page, /Em breve/);
+  assert.match(read("src/app/planos/pricing-cards.tsx"), /Em breve/);
   assert.match(page, /ainda não há contratação nem cobrança/);
   assert.doesNotMatch(page, /\/api\/billing\/checkout/);
   assert.match(read("src/lib/billing/plans.ts"), /monthlyPriceCents: 2990/);

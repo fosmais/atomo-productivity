@@ -32,9 +32,23 @@ test("tela enxuta: 5 atalhos à vista e nada perdido em 'Ver mais'", () => {
   const home = read("src/app/hoje/home-shelves.tsx");
   const list = (name) => { const s = home.slice(home.indexOf(`const ${name}: Shortcut[]`)); return [...s.slice(0, s.indexOf("];")).matchAll(/label: "([^"]+)"/g)].map(m => m[1]); };
   assert.deepEqual(list("SHORTCUTS"), ["Combinado", "Casa", "Sonhos", "Agenda", "Tarefas"]);
-  assert.deepEqual(list("MORE_SHORTCUTS").sort(), ["Cofrinho", "Conta", "Convidar", "Ensina", "Ideias", "Juntos", "Meus gostos", "No celular", "Painel da vida", "Planos", "Resolve", "Retrospectiva", "Rotinas"]);
+  assert.deepEqual(list("MORE_SHORTCUTS").sort(), ["Conta", "Convidar", "Ensina", "Juntos", "No celular", "Painel da vida", "Planos", "Resolve", "Rotinas"]);
   assert.match(home, /aria-expanded=\{moreOpen\}/);
   assert.ok(home.indexOf("<CompanionEntry />") > home.indexOf('<details id="mais"'));
   const org = read("src/app/dashboard/organiza-home.tsx");
   assert.ok(!org.includes('label: "Foco"') && !org.includes('label: "Planejar"'));
+});
+
+test("áreas fora do menu continuam para quem já tem algo nelas", () => {
+  const home = read("src/app/hoje/home-shelves.tsx"), page = read("src/app/hoje/page.tsx");
+  assert.match(home, /\[\.\.\.MORE_SHORTCUTS, \.\.\.ownAreas\.map\(a => OWN_SHORTCUTS\[a\]\)\]/);
+  for (const t of ["myryra_user_tastes", "myryra_dream_money", "myryra_ideas"]) assert.ok(page.includes(`has("${t}")`), t);
+});
+
+test("planos: só promete o que existe", () => {
+  const page = read("src/app/planos/page.tsx"), cards = read("src/app/planos/pricing-cards.tsx");
+  for (const gone of ["em breve)", "Insights avançados", "MIKA no WhatsApp", "certificado"]) assert.ok(!page.includes(gone), gone);
+  assert.ok(!cards.includes("Mais escolhido") && cards.includes("Recomendado"));
+  assert.match(read("src/lib/routines/templates.ts"), /SMART_LIMITS = \{ free: 1, pro: 5, premium: 10 \}/);
+  assert.match(read("src/app/api/mika/routines/route.ts"), /ent\.planId !== "free" \? SMART_LIMITS/);
 });

@@ -146,12 +146,12 @@ export default function PricingCards({ plans, details, checkoutOpen: checkoutEna
           const cur = international ? "USD" : "BRL";
           return (
             <section key={plan.id} id={plan.id} className={`scroll-mt-24 relative flex flex-col rounded-3xl border p-7 ${featured ? "border-violet-400 bg-gradient-to-b from-violet-900/50 to-[#120a2e] shadow-2xl shadow-violet-900/40 md:-mt-3 md:pb-10" : "border-white/10 bg-white/[0.03]"}`}>
-              {featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-violet-500 px-3 py-1 text-xs font-semibold"><T>{"Mais escolhido"}</T></span>}
+              {featured && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-violet-500 px-3 py-1 text-xs font-semibold"><T>{"Recomendado"}</T></span>}
               <h2 className="text-xl font-semibold">{plan.name}</h2>
               <p className="mt-1 min-h-10 text-sm text-zinc-400">{t(details[plan.id].tagline)}</p>
               <p className="mt-6"><span className="text-4xl font-bold">{money(price, cur)}</span><span className="text-sm text-zinc-400"> <T>{yearly ? "/ano" : "/mês"}</T></span></p>
               <p className="mt-1 min-h-4 text-xs text-emerald-200">{yearly ? t("equivale a {price}/mês", { price: money(Math.round(price / 12), cur) }) : ""}</p>
-              <p className="mt-1 text-xs text-violet-200">{plan.aiMessagesPerDay} interações com a MIKA por dia</p>
+              <p className="mt-1 text-xs text-violet-200">{t("{n} conversas com a MIKA por dia", { n: plan.aiMessagesPerDay })}</p>
               <ul className="mt-6 flex-1 space-y-3 text-sm">
                 {details[plan.id].highlights.map(item => <li key={item} className="flex gap-2"><span aria-hidden="true" className="text-emerald-300">✓</span><span className="text-zinc-200">{t(item)}</span></li>)}
               </ul>
