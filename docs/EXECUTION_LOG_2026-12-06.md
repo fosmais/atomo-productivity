@@ -569,3 +569,11 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Agora o link vale para quem couber (até 8 pessoas), por 7 dias; pedir de novo devolve o mesmo; "Desativar este link" (quem criou a casa desativa todos, os demais só o próprio); remover alguém desativa os links. Mensagens próprias para casa cheia, link desativado e vencido.
 - Links já enviados e no prazo passam a valer para o grupo assim que a migração 20261223010000_household_group_invite.sql entra (a tela no ar já entende).
 - Para publicar: migração ANTES do deploy (acrescenta uma coluna e troca funções).
+
+## 219. Publicação #241 (Casa: link do grupo) (2026-12-22)
+- Migração household_group_invite aplicada em PROD. Produção: dpl_7YkMoiAYF5QDSKFQZVHbegKhHoZ5 (d8ba91b). Rollback: dpl_Cx4opSt5szoPnJSah8TUhNc5Vb74. Paraibuna passou de 3 para 4 pessoas depois da correção.
+
+## 220. Tela Você enxuta — PR (2026-12-22, NÃO publicado)
+- Uso em PROD (40 contas sem a equipe, pessoas que usaram ao menos uma vez): jornada 11, conversa 9, tarefas 9, agenda 8, professora 4, casa 3; zero em rotinas, vigia de preços, ideias, cofrinho, foco, conquistas, certificados, perfil público e companhia.
+- Você: 5 atalhos (Combinado, Casa, Sonhos, Agenda, Tarefas) + "Ver mais" com os outros 13. "Só conversar com a MIKA" vai para "Mais da MIKA". Organiza › Início perde Foco e Planejar (seguem dentro de Tarefas).
+- Nada foi apagado: páginas, dados e links antigos continuam. Só interface, sem mudança no banco.
