@@ -38,6 +38,8 @@ export default function InstallAppBanner() {
     let hidden = false;
     try { hidden = sessionStorage.getItem(SESSION_KEY) === "1"; } catch { /* private mode */ }
     if (!p || hidden || runningAsApp() || HIDDEN_PATHS.some(r => r.test(window.location.pathname))) return;
+    // The home page already links to Google Play: two different "install" options would confuse people.
+    if (p === "android" && window.location.pathname === "/") return;
     queueMicrotask(() => setPlatform(p));
     // Installed but opened in the browser tab: Chrome can tell us, so the suggestion does not nag.
     const nav = navigator as Navigator & { getInstalledRelatedApps?: () => Promise<unknown[]> };

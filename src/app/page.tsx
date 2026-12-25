@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import PlayStoreLink from "@/components/play-store-link";
 
 export const metadata: Metadata = {
   title: "MYRYRA | Seu sonho, com data marcada.",
@@ -57,6 +58,7 @@ export default function Home() {
             <a href="#sonho" className="flex min-h-12 items-center rounded-xl border border-violet-400/40 px-6 py-3 font-semibold text-violet-100 hover:bg-violet-500/10">Planejar um sonho</a>
           </div>
           <p className="text-sm text-violet-200/80">Grátis para todo o grupo.</p>
+          <PlayStoreLink />
         </div>
         <div className="mx-auto w-full max-w-sm rounded-3xl bg-white p-6 text-[#2A1258]" role="img" aria-label="Exemplo: Churrasco da turma, sábado 16 de janeiro às 13h, 8 de 9 pessoas podem ir">
           <p className="text-sm text-[#6B5A8C]">🍖 Exemplo: churrasco da turma</p>
