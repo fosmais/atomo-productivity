@@ -637,3 +637,10 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - O aviso no celular/Telegram diz "Alguém respondeu", sem o nome, porque o aviso continua no aparelho depois que a resposta é apagada. Os nomes continuam na tela do organizador.
 - myryra_deal_makers guarda só que a conta já criou um combinado, para "quem criou outro" continuar certo depois da limpeza.
 - Migração 20261223210000_deal_purge_all.sql ANTES do deploy. Textos do site não mudam: aguardam o advogado.
+
+## 234. Publicação #248 (2026-12-23) e app na Google Play (2026-12-24)
+- #248 em produção: dpl_EjzzwQj2QQ6fZtzcCrkpVn4oUUVU (b0f01d7). Rollback: dpl_GujHE8RCVMvVweUPrNodz2feq8tL. Migração aplicada antes.
+- App visível na Google Play em 24/12/2026 (com.myryra.app), conferido na página pública.
+
+## 235. Página inicial: "Disponível na Google Play" — PR (2026-12-25, NÃO publicado)
+- Botão na abertura da página inicial, escondido dentro do app Android. Em celular Android, o aviso "Instalar" (atalho do navegador) não aparece na página inicial, para não haver dois jeitos de instalar.
