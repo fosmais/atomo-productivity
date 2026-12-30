@@ -41,6 +41,10 @@ export function isVagueEventRequest(text: string): boolean {
 
 export const ASK_EVENT = "📅 Claro! Me diga *o que é, o dia e o horário* numa mensagem só, por exemplo: *dentista quinta às 15h* ou *reunião com a Ana amanhã às 9h30*. Se preferir, mande um áudio ou a foto do convite.";
 
+/** WhatsApp is for the person's own agenda, tasks and missions, not a general-purpose assistant (Meta treats and charges those differently). */
+export const FOCUS_RULE = "Neste canal você cuida SOMENTE da agenda, das tarefas, das missões e das provas da pessoa, e encaminha aulas, sonhos, passeios e viagens para o app. Se ela pedir para criar ou escrever algo (receita, treino, texto, tradução, lista de ideias) ou fizer uma pergunta de conhecimento geral, use route 'content' com reply vazio: NÃO responda ao pedido. Cumprimentos, agradecimentos e dúvidas sobre a MYRYRA continuam em 'none'.";
+export const FOCUS_REPLY = "Aqui no WhatsApp eu cuido da sua agenda, das suas tarefas e das suas missões. 💜 Para receitas, treinos, textos e outras perguntas, fale comigo no app: https://www.myryra.com/hoje";
+
 export type ChannelName = "WhatsApp" | "Telegram";
 
 /** Reminders go out by app notification and Telegram (api/push/dispatch). WhatsApp only accepts approved, paid templates outside the 24h window, so nothing is sent there. */

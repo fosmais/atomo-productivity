@@ -1,12 +1,15 @@
 import { NextResponse, after } from "next/server";
-import { downloadMedia, parseInbound, sendText, validSignature, whatsappConfigured } from "@/lib/whatsapp/cloud";
+import { downloadMedia, parseInbound, validSignature, whatsappConfigured } from "@/lib/whatsapp/cloud";
+import { monthOpen, sendCounted } from "@/lib/whatsapp/quota";
 import { handleChatMessage, type Channel } from "@/lib/mika-chat/core";
 
 const WHATSAPP: Channel = {
   name: "WhatsApp",
   tables: { links: "myryra_whatsapp_links", codes: "myryra_whatsapp_link_codes", messages: "myryra_whatsapp_messages", idCol: "wa_id", msgIdCol: "wa_message_id" },
-  send: sendText,
+  send: sendCounted,
   download: downloadMedia,
+  gate: monthOpen,
+  focused: true,
 };
 
 /** Meta's one-time webhook check. */
