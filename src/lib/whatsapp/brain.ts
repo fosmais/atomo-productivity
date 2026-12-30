@@ -43,11 +43,17 @@ export const ASK_EVENT = "📅 Claro! Me diga *o que é, o dia e o horário* num
 
 export type ChannelName = "WhatsApp" | "Telegram";
 
+/** Reminders go out by app notification and Telegram (api/push/dispatch). WhatsApp only accepts approved, paid templates outside the 24h window, so nothing is sent there. */
+export const remindersInChat = (channel: ChannelName) => channel === "Telegram";
+export const REMINDERS_IN_APP = "🔔 Os lembretes ainda não chegam pelo WhatsApp: eles vêm pelas notificações do app ou pelo Telegram. Para ligar ou desligar: https://www.myryra.com/hoje#avisos";
+
 export function helpFor(channel: ChannelName) {
   return [
     `Oi! Eu sou a MIKA ✦ Aqui no ${channel} você pode:`,
     "• *hoje*: ver suas missões, aulas e compromissos",
-    "• lembretes: agenda às 7h, aviso antes dos compromissos e um toque quando as tarefas ficam paradas (*parar lembretes* / *ativar lembretes*)",
+    remindersInChat(channel)
+      ? "• lembretes: agenda às 7h, aviso antes dos compromissos e um toque quando as tarefas ficam paradas (*parar lembretes* / *ativar lembretes*)"
+      : "• lembretes: chegam pelo app ou pelo Telegram, não por aqui. Ligue em https://www.myryra.com/hoje#avisos",
     "• *anotar pagar o IPVA amanhã*: criar uma tarefa",
     "• mandar um áudio ou a foto de um convite: eu agendo",
     "• pedir um jantar, uma viagem ou uma aula: eu preparo e te mando o link",

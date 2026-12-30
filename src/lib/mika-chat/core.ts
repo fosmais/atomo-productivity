@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { EDUCATIONAL_MISSION } from "@/lib/journey/mission-assessment";
 import { feasibleLead, parseAgendaItems, startMs, type AgendaItem } from "@/lib/mika-chat/agenda-items";
-import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, type ChannelName } from "@/lib/whatsapp/brain";
+import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, REMINDERS_IN_APP, remindersInChat, type ChannelName } from "@/lib/whatsapp/brain";
 
 /**
  * MIKA in a chat app (WhatsApp, Telegram): one brain, one set of rules.
@@ -79,6 +79,7 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
     return;
   }
   if (quick?.kind === "reminders") {
+    if (!remindersInChat(ch.name)) { await sendText(m.from, REMINDERS_IN_APP); return; }
     const { error } = await admin.from(ch.tables.links).update({ reminders: quick.on }).eq("owner_id", ownerId);
     await sendText(m.from, error ? "Não consegui mudar seus lembretes agora. Tente de novo em instantes."
       : quick.on ? "🔔 Lembretes ligados! Te mando a agenda às 7h, aviso antes dos compromissos e dou um toque quando as tarefas ficarem paradas."
@@ -271,7 +272,7 @@ async function createMany(ch: Channel, admin: Admin, ownerId: string, items: Age
   return [
     saved.length ? `Salvei ${saved.length} de ${items.length}:\n${saved.join("\n")}` : "Não consegui salvar nenhum item agora.",
     failed.length ? `⚠️ Não salvei:\n${failed.join("\n")}` : "",
-    link?.reminders === false ? "🔕 Seus lembretes estão pausados aqui. Para receber, escreva: ativar lembretes" : "",
+    !remindersInChat(ch.name) ? (saved.some(s => s.includes("🔔")) ? REMINDERS_IN_APP : "") : link?.reminders === false ? "🔕 Seus lembretes estão pausados aqui. Para receber, escreva: ativar lembretes" : "",
     saved.length ? "Para ajustar: Organiza, no app." : "",
   ].filter(Boolean).join("\n\n");
 }
