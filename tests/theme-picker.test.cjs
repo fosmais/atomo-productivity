@@ -25,3 +25,19 @@ test("every hard-coded dark background follows the palette (light theme gets a p
   }
   assert.match(css, /html\[data-theme="areia"\]\{[^}]*--color-blue-950:#eff6ff/);
 });
+
+test("todo fundo escuro usado nas telas existe nas três paletas (rode scripts/gen-themes.py)", () => {
+  const { readFileSync, readdirSync } = require("node:fs");
+  const css = readFileSync("src/app/themes.generated.css", "utf8");
+  const missing = new Set();
+  for (const f of readdirSync("src", { recursive: true })) {
+    if (!/\.tsx?$/.test(f)) continue;
+    for (const [, hex] of readFileSync(`src/${f}`, "utf8").matchAll(/(?:bg|from|via|to)-\[(#[0-9a-fA-F]{3,8})\]/g)) {
+      const h = hex.slice(1), full = h.length === 3 ? [...h].map(c => c + c).join("") : h.slice(0, 6);
+      const [r, g, b] = [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16) / 255);
+      if (0.2126 * r + 0.7152 * g + 0.0722 * b >= 0.22) continue;
+      for (const t of ["grafite", "verde", "areia"]) if (!css.includes(`html[data-theme="${t}"] [class*="bg-[${hex}]"]`)) missing.add(`${t} ${hex} ${f}`);
+    }
+  }
+  assert.deepEqual([...missing], []);
+});
