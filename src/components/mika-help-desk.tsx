@@ -2,6 +2,8 @@
 
 import { T, useLocale, useT } from "@/components/i18n";
 import AgendaCard from "@/components/agenda-card";
+import ReminderCard from "@/components/reminder-card";
+import { saysYes, type Reminder } from "@/lib/mika-chat/reminder";
 import AgendaChangeCard from "@/components/agenda-change-card";
 import type { AgendaChange } from "@/lib/mika-chat/agenda-changes";
 import type { AgendaItem } from "@/lib/mika-chat/agenda-items";
@@ -25,6 +27,7 @@ type Handoff =
   | { route: "lesson"; topic: string }
   | { route: "task"; title: string; dueDate: string | null; priority: "Alta" | "Média" | "Normal" }
   | { route: "agenda"; items: AgendaItem[] }
+  | { route: "reminder"; reminder: Reminder }
   | { route: "agenda_change"; changes: AgendaChange[] }
   | { route: "journey"; goal: string }
   | { route: "routine"; title: string; message: string; mode?: "lembrete" | "inteligente"; hour: number; weekday: number | null };
@@ -48,6 +51,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
   const [firstName, setFirstName] = useState("");
   const [messages, setMessages] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
+  const [confirm, setConfirm] = useState(0);
   const [loading, setLoading] = useState(false);
   const [ticket, setTicket] = useState<TicketDraft | null>(null);
   const [sending, setSending] = useState(false);
@@ -116,8 +120,10 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
 
   async function ask(question: string) {
     if (loading) return;
+    // "Sim" with a reminder on the screen is the confirmation itself.
+    if (handoff?.route === "reminder" && saysYes(question)) { setMessages(m => [...m, { role: "user", text: question }]); setConfirm(n => n + 1); return; }
     const next: Msg[] = [...messages, { role: "user", text: question }];
-    setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState(""); setHandoff(null); setHandoffState(""); setRoutineId(null); setQuick([]);
+    setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState(""); setHandoff(null); setConfirm(0); setHandoffState(""); setRoutineId(null); setQuick([]);
     let svc: SelfService | null = null;
     let route: Handoff | null = null;
     let reply = fallbackHelpAnswer(question).answer;
@@ -236,6 +242,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
             {loading && <p className="mr-6 w-16 rounded-2xl bg-white/[0.06] px-3 py-2 text-slate-400" aria-label={t("MIKA digitando")}>•••</p>}
             {handoff && authed && (
               handoff.route === "concierge" ? <AskMika key={handoff.request} initial={handoff.request} compact autoAsk />
+              : handoff.route === "reminder" ? <ReminderCard key={`${handoff.reminder.title}${handoff.reminder.at}`} reminder={handoff.reminder} confirm={confirm} onSaved={text => setMessages(m => [...m, { role: "assistant", text }])} />
               : handoff.route === "agenda_change" ? <AgendaChangeCard key={handoff.changes.map(c => `${c.id}${c.action}${c.date}${c.time}`).join("|")} changes={handoff.changes} onDone={text => setMessages(m => [...m, { role: "assistant", text }])} />
               : handoff.route === "agenda" ? <AgendaCard key={agendaKey(handoff.items)} items={handoff.items} onSaved={text => setMessages(m => [...m, { role: "assistant", text }])} />
               : <div className="rounded-2xl border border-violet-400/40 bg-violet-500/[0.08] p-3 text-sm">
