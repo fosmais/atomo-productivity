@@ -74,3 +74,22 @@ export const claimsReady = (answer: string) => CLAIMS_READY.test(answer);
 export const reminderAnswer = (english: boolean) => english
   ? "Check the reminder below and tap \"Set reminder\" (or answer yes). It only counts after that."
   : "Confira o lembrete abaixo e toque em \"Marcar lembrete\" (ou responda sim). Só vale depois disso.";
+
+/** "Me lembre ..." in a message; "30 min antes" belongs to a commitment, not to a loose reminder. */
+export const asksReminder = (s: string) => ASKS.test(plain(s)) && !/\b(antes|before)\b/.test(plain(s));
+
+/** WhatsApp/Telegram: "me lembre daqui a 5 minutos de beber água" → title and minutes, without the AI. */
+export function chatReminder(raw: string): { title: string; minutes: number } | null {
+  const text = raw.normalize("NFC").replace(/\s+/g, " ").trim();
+  const minutes = askedRelative([{ role: "user", text }]);
+  const m = RELATIVE.exec(plain(text));
+  if (minutes === null || !m) return null;
+  // Accents are removed one to one, so the positions still match the original text.
+  const rest = `${text.slice(0, m.index)} ${text.slice(m.index + m[0].length)}`
+    .replace(/^(?:(?:oi|ol[áa]|mika|por favor)[,! ]+)*/i, "")
+    .replace(/(?:^|\s)(?:(?:pode|voc[êe] pode|quero que (?:voc[êe] )?)\s+)?(?:me\s+)?(?:lembr(?:e|a|ar|es)|avis(?:e|a|ar))(?:-me)?(?=\s|$|[,.!?:])/i, " ")
+    .replace(/\s(?:por favor|por e-?mail|no (?:meu )?(?:celular|telegram|whatsapp)|aqui)(?=\s|$|[,.!?])/gi, " ")
+    .replace(/\s+/g, " ").replace(/^[\s,.:;!?-]+|[\s,.:;!?-]+$/g, "")
+    .replace(/^(?:(?:de|que|para|pra|sobre|eu|tenho que|preciso)\s+)+/i, "").replace(/^(?:de|que|para|pra)$/i, "").trim().slice(0, 120);
+  return { title: rest.length >= 2 ? rest[0].toUpperCase() + rest.slice(1) : "Lembrete", minutes };
+}

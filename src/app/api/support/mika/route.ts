@@ -2,6 +2,8 @@ import OpenAI from "openai";
 import { aiLanguageRule, localeFromRequest } from "@/lib/i18n/locale";
 import { MIKA_AGENDA_RULE, claimsSaved, nothingSavedAnswer, parseAgendaItems, preparedAnswer, type AgendaItem } from "@/lib/mika-chat/agenda-items";
 import { changeAnswer, changeNotFound, changeRule, claimsChanged, parseChanges, wantsChange, type AgendaChange, type AgendaEvent } from "@/lib/mika-chat/agenda-changes";
+import { agendaRange, asksAgenda } from "@/lib/mika-chat/agenda-query";
+import { agendaView } from "@/lib/mika-chat/agenda-view";
 import { REMINDER_RULE, claimsReady, reminderAnswer, toReminder, type Reminder } from "@/lib/mika-chat/reminder";
 import { parseCustomRoutine } from "@/lib/routines/templates";
 import { NextResponse } from "next/server";
@@ -39,6 +41,11 @@ export async function POST(request: Request) {
       ticket: ticketNeeded ? { subject: subject || last.slice(0, 80), summary: summary || turns.filter(t => t.role === "user").map(t => t.text).join("\n").slice(0, 1200) } : null,
     }, { headers: noStore });
   };
+
+  // A question about the person's own agenda is answered with what is saved, never by the model.
+  if (asksAgenda(last)) return NextResponse.json({
+    answer: (await agendaView(auth.supabase, auth.user.id, agendaRange(last, Date.now()))).replace(/\*/g, ""), needsTicket: false, category: "general", selfService: null, handoff: null, quickReplies: [], ticket: null,
+  }, { headers: noStore });
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return draft(fallback.category, fallback.answer, fallback.needsTicket);

@@ -3,6 +3,9 @@ import OpenAI from "openai";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { EDUCATIONAL_MISSION } from "@/lib/journey/mission-assessment";
 import { feasibleLead, parseAgendaItems, startMs, type AgendaItem } from "@/lib/mika-chat/agenda-items";
+import { agendaRange, asksAgenda } from "@/lib/mika-chat/agenda-query";
+import { agendaView } from "@/lib/mika-chat/agenda-view";
+import { asksReminder, chatReminder } from "@/lib/mika-chat/reminder";
 import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, FOCUS_REPLY, FOCUS_RULE, REMINDERS_IN_APP, remindersInChat, type ChannelName } from "@/lib/whatsapp/brain";
 
 /**
@@ -98,9 +101,14 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
       : "🔕 Lembretes pausados aqui. Para voltar, escreva: ativar lembretes");
     return;
   }
+  // Relative times are computed here: the reminder goes out at the right minute, whatever the AI would say.
+  const soon = chatReminder(text);
+  if (soon) { await sendText(m.from, echo + await createReminder(ch, admin, ownerId, soon.title, Date.now() + soon.minutes * 60_000)); return; }
+  // Before "ask_event": "quero ver minha agenda" asks to see, not to create.
+  if (quick?.kind !== "today" && asksAgenda(text)) { await sendText(m.from, echo + await agendaView(admin, ownerId, agendaRange(text, Date.now()))); return; }
   if (quick?.kind === "ask_event") { await sendText(m.from, echo + ASK_EVENT); return; }
   if (quick?.kind === "today") { await sendText(m.from, echo + await todaySummary(admin, ownerId)); return; }
-  if (quick?.kind === "task") { await sendText(m.from, echo + await createTask(admin, ownerId, quick.title, ch.name)); return; }
+  if (quick?.kind === "task" && !(asksReminder(text) && TIMED.test(text))) { await sendText(m.from, echo + await createTask(admin, ownerId, quick.title, ch.name)); return; }
   if (PROOF.test(text)) { await sendText(m.from, echo + await missionProof(admin, ownerId, text, null)); return; }
   await sendText(m.from, echo + await understand(ch, admin, ownerId, checkinContext(m.replyTo, text)));
 }
@@ -144,9 +152,10 @@ async function createTask(admin: Admin, ownerId: string, text: string, channel: 
   return error ? "Não consegui anotar agora. Tente de novo em instantes." : `✅ Anotado${due ? ` para ${due.slice(8, 10)}/${due.slice(5, 7)}` : ""}: ${title}\nEstá em Organiza → Tarefas.`;
 }
 
+const TIMED = /\b\d{1,2}\s*(?:h\b|h\d{2}|:\d{2}|horas?\b)|\bmeio[- ]dia\b/i;
 const PROOF = /^(prova|provei|miss[aã]o feita|fiz a miss[aã]o|conclu[ií] a miss[aã]o)\b/i;
 const SP = "-03:00";
-const todaySP = () => new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
+const todaySP = () => { const d = new Date(Date.now() - 3 * 3_600_000); return `${d.toISOString().slice(0, 10)}, ${new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" }).format(d)}, agora são ${d.toISOString().slice(11, 16)}`; };
 const ai = () => new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 20000, maxRetries: 0 });
 const nullableString = { anyOf: [{ type: "string" }, { type: "null" }] };
 
@@ -155,13 +164,14 @@ const UNDERSTAND = {
   properties: {
     items: { type: "array", items: { type: "object", additionalProperties: false, required: ["kind", "title", "date", "time", "location", "remind_minutes"],
       properties: { kind: { type: "string", enum: ["event", "task"] }, title: { type: "string" }, date: nullableString, time: nullableString, location: nullableString, remind_minutes: { anyOf: [{ type: "integer" }, { type: "null" }] } } } },
-    route: { type: "string", enum: ["event", "task", "content", "concierge", "lesson", "journey", "none"] },
+    route: { type: "string", enum: ["event", "task", "view", "content", "concierge", "lesson", "journey", "none"] },
     reply: { type: "string" }, title: { type: "string" }, date: nullableString, time: nullableString, location: nullableString, route_text: { type: "string" },
   },
 } as const;
 const RULES = [
   "Você é a MIKA, assistente da MYRYRA, num chat de mensagens, em português do Brasil, calorosa e breve (até 2 frases em reply, exceto em 'content').",
   "route 'event': compromisso com dia E horário (consulta, reunião, festa, aula marcada). 'task': algo que a PESSOA precisa lembrar de fazer (anotar, lembrar, pagar, comprar), com ou sem data, sem horário marcado. 'content': a pessoa pede para VOCÊ criar ou escrever algo agora (treino, receita, cardápio, lista de compras, roteiro do dia, mensagem, ideias, resumo): NÃO é tarefa; escreva o conteúdo completo em reply, pronto para usar, em tópicos curtos, até 1200 caracteres, adaptado ao pedido; se for exercício, inclua aquecimento e uma frase curta de segurança (respeitar limites, parar se sentir dor). 'concierge': sair, comer, hotel, viagem. 'lesson': aprender algo. 'journey': sonho/meta longa. 'none': o resto.",
+  "route 'view': a pessoa PERGUNTA o que já tem na agenda ou nas tarefas (quais compromissos, o que tenho amanhã, estou livre sexta, que horas é minha consulta): date com o dia perguntado ou null. Nunca use 'event' para uma pergunta, e nunca invente compromissos em reply.",
   "Se a mensagem começa com [Contexto: a MIKA perguntou ...], é a resposta ao check-in do sonho: use route 'none' com reply acolhedora, curta, que responda ao que a pessoa contou e proponha um próximo passo pequeno de hoje (a não ser que ela peça claramente para anotar ou agendar algo).",
   "Se a pessoa pede para marcar, agendar ou abrir um compromisso sem dizer o que é, o dia ou o horário, use route 'event' com date/time null (nunca 'task'); o title é o nome do compromisso (ex.: 'Dentista'), não o pedido.",
   "date AAAA-MM-DD (resolva 'amanhã', 'quinta' etc. a partir de hoje), time HH:MM 24h, ou null. title curto e claro. location só se dita. route_text: o pedido resumido para abrir no app.",
@@ -175,6 +185,11 @@ type Understood = { route: string; reply: string; title: string; date: string | 
 async function act(ch: Channel, admin: Admin, ownerId: string, u: Understood, original: string) {
   const items = u.route === "event" || u.route === "task" ? parseAgendaItems(u.items) : [];
   if (items.length > 1) return createMany(ch, admin, ownerId, items);
+  if (u.route === "view") return agendaView(admin, ownerId, agendaRange(original, Date.now(), u.date));
+  if (u.route === "event" && u.title && u.date && u.time && asksReminder(original)) {
+    const at = startMs(u.date, u.time);
+    if (Number.isFinite(at) && at > Date.now()) return createReminder(ch, admin, ownerId, u.title, at);
+  }
   if (u.route === "event" && u.title && u.date && u.time) return createEvent(ch, admin, ownerId, u.title, u.date, u.time, u.location);
   // A compromisso without day or time is not a task: ask for what is missing instead of noting the request itself.
   if (u.route === "event") {
@@ -262,6 +277,17 @@ async function createEvent(ch: Channel, admin: Admin, ownerId: string, title: st
     location: location?.slice(0, 200) || null, notes: `Criado pela MIKA no ${ch.name}`, event_type: "appointment", blocks_time: false, category: "personal" });
   if (error) return "Não consegui colocar na agenda agora. Tente de novo em instantes.";
   return `📅 Agendado: ${clean}, ${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}${location ? ` · ${location}` : ""}.\nEstá na sua agenda MYRYRA (Organiza → Agenda). Se algo estiver errado, ajuste por lá.`;
+}
+
+/** One loose reminder, at its own time. On Telegram it arrives here; WhatsApp cannot be written to later, so it goes by e-mail. */
+async function createReminder(ch: Channel, admin: Admin, ownerId: string, title: string, at: number) {
+  const { data: link } = await admin.from(ch.tables.links).select("reminders").eq("owner_id", ownerId).maybeSingle();
+  const here = remindersInChat(ch.name) && link?.reminders === true;
+  const start = Math.ceil(at / 60_000) * 60_000;
+  const { data, error } = await admin.rpc("myryra_step_create", { p_owner: ownerId, p_title: title.slice(0, 120), p_at: new Date(start).toISOString(), p_email: !here });
+  if (error || typeof data !== "string") return error?.message === "DAILY_LIMIT" ? "Você já marcou bastante coisa hoje. Use a agenda do app para o resto: https://www.myryra.com/dashboard" : "Não consegui marcar esse lembrete agora. Tente de novo em instantes.";
+  const d = new Date(start - 3 * 3_600_000).toISOString();
+  return `🔔 Lembrete marcado: *${title.slice(0, 120)}*, ${d.slice(8, 10)}/${d.slice(5, 7)} às ${d.slice(11, 16)}.\n${here ? "Te aviso aqui no Telegram" : "Te aviso no e-mail da sua conta"} (pode chegar até 5 minutos depois).`;
 }
 
 /** Several items in one message: one row each, and the reply lists only what the database confirmed. */

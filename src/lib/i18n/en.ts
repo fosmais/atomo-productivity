@@ -1772,6 +1772,7 @@ export const EN: Record<string, string> = {
   "e": "and",
   "O que lembrar": "What to remember",
   "Avisar no e-mail da minha conta": "Notify me at my account's e-mail",
+  "Chega no seu e-mail e no Telegram da MIKA, se estiver conectado. Pode demorar até 5 minutos depois da hora.": "It goes to your e-mail and to MIKA on Telegram, if connected. It may take up to 5 minutes after the time.",
   "Lembrete marcado ✓": "Reminder set ✓",
   "Marcar lembrete": "Set reminder",
   "Marcado para {when}: {title}.": "Set for {when}: {title}.",

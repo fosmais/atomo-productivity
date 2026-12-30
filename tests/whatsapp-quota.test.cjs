@@ -19,16 +19,18 @@ function loadCore({ linked, unlinkedToday = 1, ai }) {
       if (k === "then") return undefined;
       if (k === "insert") return row => { if (!name.endsWith("_messages")) calls.writes.push([name, row]); return Object.assign(Promise.resolve({ error: null }), { select: () => ({ single: async () => ({ data: { id: "x" }, error: null }) }) }); };
       if (k === "select") return (_c, o) => { q.head = !!o?.head; return p; };
-      if (k === "maybeSingle") return async () => ({ data: name.endsWith("_links") && linked ? { owner_id: "o" } : name === "plans" ? { id: "p" } : null });
+      if (k === "maybeSingle") return async () => ({ data: name.endsWith("_links") && linked ? { owner_id: "o", reminders: true } : name === "plans" ? { id: "p" } : null });
       if (k === "gte") return () => Promise.resolve({ count: unlinkedToday });
       return () => p;
     } });
     return p;
   };
   const fakes = {
-    "server-only": {}, "@/lib/supabase/admin": { createSupabaseAdmin: () => ({ from: table }) },
+    "server-only": {}, "@/lib/supabase/admin": { createSupabaseAdmin: () => ({ from: table, rpc: async (fn, a) => { calls.writes.push([fn, a]); return { data: "step", error: null }; } }) },
     openai: { __esModule: true, default: class { responses = { create: async a => { calls.ai.push(a); return { output_text: JSON.stringify(ai) }; } }; } },
-    "@/lib/journey/mission-assessment": { EDUCATIONAL_MISSION: /x/ }, "@/lib/mika-chat/agenda-items": { parseAgendaItems: () => [], feasibleLead: () => null, startMs: () => 0 },
+    "@/lib/journey/mission-assessment": { EDUCATIONAL_MISSION: /x/ }, "@/lib/mika-chat/agenda-items": { parseAgendaItems: () => [], feasibleLead: () => null, startMs: (d, t) => Date.parse(`${d}T${t}:00-03:00`) },
+    "@/lib/mika-chat/agenda-query": require("../src/lib/mika-chat/agenda-query.ts"), "@/lib/mika-chat/reminder": require("../src/lib/mika-chat/reminder.ts"),
+    "@/lib/mika-chat/agenda-view": { agendaView: async (_db, owner, range) => `AGENDA ${owner} ${range.label}` },
     "@/lib/whatsapp/brain": brain,
   };
   const out = ts.transpileModule(read("src/lib/mika-chat/core.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
@@ -90,4 +92,34 @@ test("someone without an account cannot spend the month", async () => {
   assert.equal((await say(loadCore({ linked: false, unlinkedToday: 3 }), { gate }, "oi")).length, 1);
   assert.equal((await say(loadCore({ linked: false, unlinkedToday: 4 }), { gate }, "oi")).length, 0);
   assert.equal((await say(loadCore({ linked: false, unlinkedToday: 9 }), { name: "Telegram" }, "oi")).length, 1); // free channel: unchanged
+});
+
+test("asking the agenda reads it: no AI, nothing created, in both channels", async () => {
+  for (const channel of [{ name: "Telegram" }, { focused: true }]) {
+    const core = loadCore({ linked: true, ai: reply("event", "") });
+    assert.match((await say(core, channel, "Quais são os meus compromissos para hoje ?"))[0], /^AGENDA o hoje, /);
+    assert.deepEqual([core.calls.ai, core.calls.writes], [[], []]);
+  }
+  const core = loadCore({ linked: true, ai: { ...reply("view", ""), date: "2027-01-15" } });
+  assert.equal((await say(core, { name: "Telegram" }, "que dia mesmo é o dentista"))[0], "AGENDA o 15/01");
+});
+
+test("'me lembre daqui a 5 minutos': real reminder; here on Telegram, by e-mail on WhatsApp", async () => {
+  for (const [channel, email, where] of [[{ name: "Telegram" }, false, /aqui no Telegram/], [{ focused: true }, true, /no e-mail da sua conta/]]) {
+    const core = loadCore({ linked: true, ai: reply("task", "") }), before = Date.now();
+    const [answer] = await say(core, channel, "Me lembre daqui a 5 minutos de beber água");
+    assert.match(answer, /Lembrete marcado: \*Beber água\*/); assert.match(answer, where);
+    const [[fn, a]] = core.calls.writes;
+    assert.equal(fn, "myryra_step_create"); assert.equal(a.p_title, "Beber água"); assert.equal(a.p_email, email); assert.equal(a.p_owner, "o");
+    const wait = Date.parse(a.p_at) - before; assert.ok(wait >= 5 * 60_000 && wait <= 6 * 60_000 + 1000, String(wait));
+    assert.deepEqual(core.calls.ai, []);
+  }
+});
+
+test("'lembrar às 9h de ...' with a time is a reminder at that time, and the AI knows the hour", async () => {
+  const date = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  const core = loadCore({ linked: true, ai: { ...reply("event", ""), title: "Ligar para o João", date, time: "09:00" } });
+  assert.match((await say(core, { name: "Telegram" }, "lembrar às 9h de ligar para o João"))[0], /Lembrete marcado: \*Ligar para o João\*.* às 09:00/);
+  assert.equal(core.calls.writes[0][1].p_at, `${date}T12:00:00.000Z`);
+  assert.match(core.calls.ai[0].instructions, /agora são \d{2}:\d{2}/);
 });
