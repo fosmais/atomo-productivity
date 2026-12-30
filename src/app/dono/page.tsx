@@ -36,15 +36,17 @@ async function Content() {
   // Only owner accounts (MYRYRA_OWNER_EMAILS); everyone else sees a plain 404.
   if (!(await hasUnlimitedAccess(user.id))) notFound();
   const admin = createSupabaseAdmin();
-  const [{ data, error: rpcError }, counts, wa] = await Promise.all([
+  const [{ data, error: rpcError }, counts, wa, firstDay] = await Promise.all([
     admin.rpc("myryra_owner_funnel", { p_weeks: 8 }),
     admin.from("myryra_deal_counts").select("step,n").gte("day", daysAgo(30)),
     admin.from("myryra_whatsapp_usage").select("sent").eq("month", monthStart()).maybeSingle(),
+    admin.rpc("myryra_owner_first_day", { p_since: `${daysAgo(30)}T03:00:00Z` }),
   ]);
   if (rpcError || !data) return <p className="rounded-2xl border border-amber-300/40 p-4 text-sm text-amber-100">Não foi possível carregar o funil agora.</p>;
   const f = data as Funnel;
   const all = sumWeeks(f.weeks);
   const drop = biggestDrop(all);
+  const fd = firstDay.data as { signups: number; marked: number; reached: number; done: number } | null;
   const waLimit = monthlyLimit(process.env.WHATSAPP_MONTHLY_LIMIT), waSent = wa.data?.sent ?? 0;
   return (
     <div className="space-y-5">
@@ -53,6 +55,15 @@ async function Content() {
         <h1 className="mt-1 text-2xl font-bold">Como as pessoas usam o MYRYRA</h1>
         <p className="text-xs text-slate-400">Somente contagens, sem dados pessoais · últimas 8 semanas · atualizado {new Date(f.generated_at).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>
       </header>
+      <section className="space-y-3 rounded-2xl border border-orange-300/30 bg-orange-400/[0.06] p-4">
+        <h2 className="font-semibold">🌱 Primeiro dia (cadastros dos últimos 30 dias)</h2>
+        {firstDay.error || !fd ? <p className="text-sm text-amber-100">A contagem não carregou agora.</p> : <>
+          <Bar label="Marcaram algo em 24 horas" n={fd.marked} d={fd.signups} />
+          <Bar label="Receberam um aviso" n={fd.reached} d={fd.signups} />
+          <Bar label="Tocaram em Já fiz" n={fd.done} d={fd.signups} />
+          <p className="text-xs text-slate-300">Meta: metade dos cadastros marcando algo no primeiro dia. Inclui os seus testes.</p>
+        </>}
+      </section>
       <section className="space-y-3 rounded-2xl border border-emerald-300/30 bg-emerald-500/[0.06] p-4">
         <h2 className="font-semibold">🤝 Tá combinado (últimos 30 dias)</h2>
         {counts.error || !counts.data ? <p className="text-sm text-amber-100">As contagens não carregaram agora.</p> : (() => {
