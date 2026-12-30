@@ -48,7 +48,7 @@ const OWN_SHORTCUTS: Record<OwnArea, Shortcut> = {
 };
 
 /** Você, "formato Amazon": compact top, shortcut tiles, and sideways shelves instead of one long column. */
-export default function HomeShelves({ firstName, firstDream = null, hasJourneys, ownAreas = [], dealWaiting = null, more }: { firstName: string; firstDream?: string | null; hasJourneys: boolean; ownAreas?: OwnArea[]; dealWaiting?: string | null; more?: ReactNode }) {
+export default function HomeShelves({ firstName, firstDream = null, hasJourneys, ownAreas = [], dealWaiting = null, step = null, dreamLater = false, more }: { firstName: string; firstDream?: string | null; hasJourneys: boolean; ownAreas?: OwnArea[]; dealWaiting?: string | null; step?: ReactNode; dreamLater?: boolean; more?: ReactNode }) {
   const t = useT();
   const [today, setToday] = useState<Today | null>(null);
   const [day, setDay] = useState<Day | null>(null);
@@ -147,7 +147,9 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
         </button>
       </header>
 
-      {!hasJourneys && (
+      {step}
+
+      {!hasJourneys && !dreamLater && (
         <section aria-labelledby="first-minute" className="rounded-2xl border border-orange-300/40 bg-gradient-to-br from-orange-400/[0.12] to-fuchsia-500/[0.08] p-4">
           <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-orange-200"><T>{"Seu primeiro minuto"}</T></p>
           {myDream && myDreamHref && !pickOther ? (<>

@@ -6,7 +6,7 @@ const read = p => fs.readFileSync(path.join(__dirname, "..", p), "utf8");
 
 test("primeiro minuto: quem ainda não tem jornada escolhe um sonho na Você", () => {
   const home = read("src/app/hoje/home-shelves.tsx");
-  assert.match(home, /\{!hasJourneys && \(\n\s+<section aria-labelledby="first-minute"/);
+  assert.match(home, /\{!hasJourneys && !dreamLater && \(\n\s+<section aria-labelledby="first-minute"/);
   assert.match(home, /href=\{`\/journey\?dream=\$\{d\.slug\}`\}/);
   assert.match(home, /\{hasJourneys && steps && !steps\.dismissed/);
 });

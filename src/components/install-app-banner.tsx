@@ -63,7 +63,7 @@ export default function InstallAppBanner() {
   };
 
   return (
-    <aside aria-label={tx("Instalar o app MYRYRA")} className="sticky top-0 z-40 border-b border-violet-400/30 bg-[#160f2e]/95 px-3 py-2 text-white backdrop-blur">
+    <aside data-install-banner aria-label={tx("Instalar o app MYRYRA")} className="sticky top-0 z-40 border-b border-violet-400/30 bg-[#160f2e]/95 px-3 py-2 text-white backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/app-icon-192.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-xl" />

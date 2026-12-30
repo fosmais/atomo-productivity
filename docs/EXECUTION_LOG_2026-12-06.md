@@ -677,3 +677,14 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Limite: 950 respostas por mês + 50 reservadas para o aviso (uma vez por pessoa). E-mail aos donos aos 800 e no limite. WHATSAPP_MONTHLY_LIMIT muda o limite quando houver pagamento. Com o mês fechado, nada vai para a IA nem é salvo.
 - Quem não tem conta recebe no máximo 3 respostas por dia. Contagem no Painel do dono.
 - Migração 20261230190000_whatsapp_monthly_quota.sql ANTES do deploy. Teste SQL: scripts/test-whatsapp-quota-sql.mjs.
+
+## 242. Publicação #254 (foco e limite no WhatsApp) (2026-12-30)
+- Autorizado pelo dono. A migração expirou sem confirmação na 1ª tentativa e foi aplicada na 2ª, antes do deploy. Produção: dpl_CoQsnd4GT8updUDZ9VbvyWcLr5Y4 (615573f). Rollback: dpl_Ac7vqtLBWdJqhAKwi4SAuxaf4nRP.
+- Testes reais do dono: tarefa e compromisso criados, receita recusada com o caminho para o app, ajuda nova. Contador em 11 de 950.
+
+## 243. Primeiro resultado no mesmo dia — PR (2026-12-30, NÃO publicado)
+- Motivo: 24 de 43 contas nunca criaram nada (o total inclui testes do dono) e nenhum aparelho tinha aviso ligado. O app Android ainda não recebe aviso; o e-mail chega em qualquer celular.
+- Conta vazia vê uma pergunta por vez: o que não pode esquecer, quando e onde lembrar (e-mail já marcado), pronto. "Só conhecer o app" leva à tela normal. Quem já tem algo criado não vê mudança.
+- Na hora marcada: aviso no celular, Telegram e/ou e-mail, com página de Já fiz, Em 1 hora e Amanhã, que abre pelo link assinado sem entrar na conta. Todo e-mail permite desligar esse lembrete.
+- O envio usa a rotina de avisos existente; pode chegar alguns minutos depois da hora. Painel do dono mostra quantos marcaram e concluíram; meta: metade dos cadastros novos.
+- Migração 20261230220000_first_steps.sql ANTES do deploy. Teste SQL: scripts/test-first-steps-sql.mjs.
