@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import { aiLanguageRule, localeFromRequest } from "@/lib/i18n/locale";
 import { MIKA_AGENDA_RULE, claimsSaved, nothingSavedAnswer, parseAgendaItems, preparedAnswer, type AgendaItem } from "@/lib/mika-chat/agenda-items";
 import { changeAnswer, changeNotFound, changeRule, claimsChanged, parseChanges, wantsChange, type AgendaChange, type AgendaEvent } from "@/lib/mika-chat/agenda-changes";
-import { agendaRange, asksAgenda } from "@/lib/mika-chat/agenda-query";
+import { agendaRange, asksAgenda, onlyPeriod } from "@/lib/mika-chat/agenda-query";
 import { agendaView } from "@/lib/mika-chat/agenda-view";
 import { REMINDER_RULE, claimsReady, reminderAnswer, toReminder, type Reminder } from "@/lib/mika-chat/reminder";
 import { parseCustomRoutine } from "@/lib/routines/templates";
@@ -43,7 +43,9 @@ export async function POST(request: Request) {
   };
 
   // A question about the person's own agenda is answered with what is saved, never by the model.
-  if (asksAgenda(last)) return NextResponse.json({
+  const before = turns.length > 1 ? turns[turns.length - 2] : null;
+  const followUp = before?.role === "assistant" && /^(?:Sua agenda \(|Você não tem nada marcado \()/.test(before.text) && onlyPeriod(last);
+  if (asksAgenda(last) || followUp) return NextResponse.json({
     answer: (await agendaView(auth.supabase, auth.user.id, agendaRange(last, Date.now()))).replace(/\*/g, ""), needsTicket: false, category: "general", selfService: null, handoff: null, quickReplies: [], ticket: null,
   }, { headers: noStore });
 

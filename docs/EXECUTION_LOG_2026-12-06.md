@@ -707,3 +707,13 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Telegram, WhatsApp e chat do app: perguntas sobre a agenda leem compromissos, tarefas com data e aulas, sem passar pela IA. Falha de leitura nunca vira "nada marcado".
 - Telegram e WhatsApp: "me lembre daqui a N minutos/horas" e "me lembre às 15h de ..." criam lembrete avulso. No Telegram o aviso chega ali; pelo WhatsApp vai por e-mail. A IA passa a saber a hora.
 - Cartão de lembrete no app Android: uma frase só, sem pedir para ligar avisos que o app não recebe. Sem banco.
+
+## 248. Publicação #257 (agenda e lembretes nos mensageiros) (2026-12-30)
+- Autorizado pelo dono. Produção: dpl_EHudUC4UynZFMrEe3k1iYyjLpYJT (bea663f). Rollback: dpl_9vGJCWdJczZBHKN5ERTCvVJ9LfbZ. Sem banco.
+- Teste real no Telegram: hoje, amanhã e esta semana responderam certo.
+
+## 249. MIKA completa o compromisso com a hora — PR (2026-12-30, NÃO publicado)
+- Achado no Telegram: depois de "Que horas é Dentista no dia 02/01?", a resposta "05h" foi tratada como assunto novo; "E no ano de 2027?" não abriu a agenda; "Sim" gerou conversa vazia.
+- A política publicada diz que a conversa não é guardada, então nenhuma mensagem é armazenada: o compromisso sem hora vira tarefa do dia na hora, e a mensagem seguinte com só dia/hora (até 15 min) a transforma em compromisso ou corrige o compromisso recém-criado.
+- Horas de 1h a 6h sem "da manhã": agenda como dito e mostra como corrigir para a tarde.
+- Agenda por mês e ano. "Sim" solto e hora solta pedem o pedido inteiro. Sem banco.
