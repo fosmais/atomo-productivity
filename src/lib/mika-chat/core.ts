@@ -186,7 +186,7 @@ async function understand(ch: Channel, admin: Admin, ownerId: string, text: stri
   if (!process.env.OPENAI_API_KEY) return helpFor(ch.name);
   try {
     const r = await ai().responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 1500, instructions: `${RULES}\n${MANY_RULE}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 1500, instructions: `${RULES}\n${MANY_RULE}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
       text: { format: { type: "json_schema", name: "mika_chat", strict: true, schema: UNDERSTAND as unknown as Record<string, unknown> } },
     });
     return await act(ch, admin, ownerId, JSON.parse(r.output_text) as Understood, text);
@@ -221,7 +221,7 @@ async function fromImage(ch: Channel, admin: Admin, ownerId: string, mediaId: st
   if (PROOF.test(caption)) return missionProof(admin, ownerId, caption, media);
   try {
     const r = await ai().responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 400,
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 400,
       instructions: `${RULES}\nVocê recebeu uma FOTO. route 'event' se ela mostra um evento com data e horário (convite, ingresso, panfleto, cartão de retorno médico); 'task' se mostra algo a fazer (lista, recado); 'proof' se a pessoa mostra algo que fez para uma meta; 'none' se não der para entender. Leia só o que está visível; não invente data ou horário. Hoje é ${todaySP()}.`,
       input: [{ role: "user", content: [
         { type: "input_text", text: caption ? `Legenda: ${caption}` : "Sem legenda." },
@@ -296,7 +296,7 @@ async function missionProof(admin: Admin, ownerId: string, text: string, media: 
     const content: Array<Record<string, unknown>> = [{ type: "input_text", text: `Missões em aberto:\n${list}\n\nProva enviada: ${text.slice(0, 800) || "(só a foto)"}` }];
     if (media) content.push({ type: "input_image", image_url: `data:${media.mime};base64,${media.bytes.toString("base64")}`, detail: "low" });
     const r = await ai().responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 300,
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 300,
       instructions: "Você é a MIKA. Escolha a missão (índice) a que a prova se refere; -1 se nenhuma. accepted=true só se a prova mostra de forma plausível que a missão foi feita; seja justa, sem exigir perfeição, mas recuse prova vazia ou sem relação. feedback: 1 a 2 frases carinhosas em português, dizendo o que ficou bom ou o que falta.",
       input: [{ role: "user", content }] as never,
       text: { format: { type: "json_schema", name: "mika_mission_proof", strict: true, schema: PROOF_SCHEMA as unknown as Record<string, unknown> } },

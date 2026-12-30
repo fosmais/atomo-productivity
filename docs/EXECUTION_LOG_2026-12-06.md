@@ -644,3 +644,15 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 
 ## 235. Página inicial: "Disponível na Google Play" — PR (2026-12-25, NÃO publicado)
 - Botão na abertura da página inicial, escondido dentro do app Android. Em celular Android, o aviso "Instalar" (atalho do navegador) não aparece na página inicial, para não haver dois jeitos de instalar.
+
+## 236. MIKA no WhatsApp: no ar (2026-12-30)
+- Causa do bloqueio do registro: faltava a "conta de mensagens" (novo modelo da Meta). Criada a "Myryra" (1221942143693212) no portfólio Myryra-Mika; número (11) 98451-7700 registrado e "Conectado", qualidade alta.
+- Usuário do sistema "MIKA" (admin) com acesso ao app MYRYRA MIKA, à conta de mensagens (total) e à conta do WhatsApp (mensagens). Chaves WHATSAPP_TOKEN, WHATSAPP_APP_SECRET e WHATSAPP_VERIFY_TOKEN criadas pelo dono no Vercel.
+- Produção: dpl_AD6AUznx18taiE9JfvyE7D69w36g (mesmo commit 0b5bae1, só para ler as chaves). Rollback: dpl_GMHPtT5cLDujDUYZomjeyRr6vk3m. Webhook verificado e assinado; app publicado na Meta. 3 mensagens recebidas e 1 conta conectada às 13h08.
+- Não entrar com esse número no app do WhatsApp: pode tirá-lo da API. Pendente: verificação da empresa na Meta.
+
+## 237. Política de Privacidade com WhatsApp e Telegram — PR (2026-12-30, NÃO publicado)
+- Texto aprovado pelo dono: dados tratados, IA (nesses canais a MIKA registra na hora), Meta e Telegram como destinatários, registros técnicos por até 90 dias.
+- Para cumprir o texto: limpeza diária dos registros com mais de 90 dias e store:false nas 3 chamadas de IA do chat.
+- Ordem para publicar: migração 20261230160000_chat_log_retention.sql, deploy, depois database/legal/publish_privacy_2026-12-30.sql (a partir daí todos veem o aceite).
+- Pendências achadas, fora deste PR: store:false também falta em mika/companion, support/email-inbound e routines/smart; a política não cita o Tá combinado (aguarda o advogado) nem o Paddle.
