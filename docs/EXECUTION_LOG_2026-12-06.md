@@ -667,3 +667,13 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Achado na conversa real do dono: a ajuda da MIKA no WhatsApp prometia agenda às 7h e avisos, mas api/push/dispatch só envia pelo app e pelo Telegram. Agora a ajuda, "ativar/parar lembretes" e o "Salvar vários" dizem que os lembretes vêm pelo app ou Telegram, com link para /hoje#avisos. Telegram não muda.
 - store:false em mika/companion, support/email-inbound e routines/smart; teste cobre todas as chamadas responses.create.
 - Sem banco e sem novo aceite. Futuro: lembretes no WhatsApp pedem modelos aprovados pela Meta e forma de pagamento.
+
+## 240. Publicação #253 (2026-12-30)
+- Autorizado pelo dono. CI verde. Produção: dpl_Ac7vqtLBWdJqhAKwi4SAuxaf4nRP (b4d7867). Rollback: dpl_FjpyfmF6Epwm3UpfheKv1Vaymq5f. Sem erros de runtime. #252 fechada (registro já incluído).
+
+## 241. MIKA no WhatsApp: foco e limite do mês — PR (2026-12-30, NÃO publicado)
+- Motivo: desde 01/10/2026 a Meta cobra as respostas (R$ 0,035 no Brasil) depois de 1.000 por mês, e cobra bem mais (US$ 0,0625, sem franquia) de quem ela considera "AI Provider" de assistente geral. A página oficial prevê interromper as respostas de contas sem forma de pagamento.
+- Foco: no WhatsApp a MIKA cuida de agenda, tarefas, missões e provas; receitas, treinos, textos e perguntas gerais vão para o app. Telegram não muda.
+- Limite: 950 respostas por mês + 50 reservadas para o aviso (uma vez por pessoa). E-mail aos donos aos 800 e no limite. WHATSAPP_MONTHLY_LIMIT muda o limite quando houver pagamento. Com o mês fechado, nada vai para a IA nem é salvo.
+- Quem não tem conta recebe no máximo 3 respostas por dia. Contagem no Painel do dono.
+- Migração 20261230190000_whatsapp_monthly_quota.sql ANTES do deploy. Teste SQL: scripts/test-whatsapp-quota-sql.mjs.

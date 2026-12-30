@@ -8,6 +8,7 @@ import { hasUnlimitedAccess } from "@/lib/billing/owner-access";
 import { PAGE_WIDTH } from "@/components/planet-header";
 import TelegramSetup from "./telegram-setup";
 import { DEAL_GOAL, daysAgo, dealAdvice, sumDealSteps } from "@/lib/owner/deals";
+import { DEFAULT_LIMIT, monthStart, monthlyLimit } from "@/lib/whatsapp/quota-rules";
 import { biggestDrop, mrrCents, pct, sumWeeks, type Funnel } from "@/lib/owner/funnel";
 
 export const metadata: Metadata = { title: "Painel do dono | MYRYRA", robots: { index: false, follow: false } };
@@ -35,14 +36,16 @@ async function Content() {
   // Only owner accounts (MYRYRA_OWNER_EMAILS); everyone else sees a plain 404.
   if (!(await hasUnlimitedAccess(user.id))) notFound();
   const admin = createSupabaseAdmin();
-  const [{ data, error: rpcError }, counts] = await Promise.all([
+  const [{ data, error: rpcError }, counts, wa] = await Promise.all([
     admin.rpc("myryra_owner_funnel", { p_weeks: 8 }),
     admin.from("myryra_deal_counts").select("step,n").gte("day", daysAgo(30)),
+    admin.from("myryra_whatsapp_usage").select("sent").eq("month", monthStart()).maybeSingle(),
   ]);
   if (rpcError || !data) return <p className="rounded-2xl border border-amber-300/40 p-4 text-sm text-amber-100">Não foi possível carregar o funil agora.</p>;
   const f = data as Funnel;
   const all = sumWeeks(f.weeks);
   const drop = biggestDrop(all);
+  const waLimit = monthlyLimit(process.env.WHATSAPP_MONTHLY_LIMIT), waSent = wa.data?.sent ?? 0;
   return (
     <div className="space-y-5">
       <header>
@@ -62,6 +65,15 @@ async function Content() {
             <p className="text-xs text-slate-300">Meta até {DEAL_GOAL.until}: {Math.min(s.closed, DEAL_GOAL.closed)} de {DEAL_GOAL.closed} datas fechadas e {Math.min(s.again, DEAL_GOAL.again)} de {DEAL_GOAL.again} criados por quem voltou. Os seus testes também entram na conta.</p>
           </>;
         })()}
+      </section>
+      <section className="space-y-3 rounded-2xl border border-emerald-300/30 bg-emerald-500/[0.06] p-4">
+        <h2 className="font-semibold">💬 MIKA no WhatsApp (este mês)</h2>
+        {wa.error ? <p className="text-sm text-amber-100">A contagem não carregou agora.</p> : <>
+          <Bar label={`Respostas enviadas, de ${waLimit}`} n={waSent} d={waLimit} />
+          <p className="text-xs text-slate-300">{waSent >= waLimit
+            ? "Limite atingido: a MIKA parou de responder no WhatsApp até o dia 1º e aponta para o app."
+            : waLimit === DEFAULT_LIMIT ? "A Meta inclui 1.000 respostas por mês. A MIKA para antes disso, e você recebe um e-mail aos 800." : "Limite definido em WHATSAPP_MONTHLY_LIMIT. Você recebe um e-mail aos 80%."}</p>
+        </>}
       </section>
       <TelegramSetup />
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">

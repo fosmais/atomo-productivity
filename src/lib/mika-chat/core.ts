@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { EDUCATIONAL_MISSION } from "@/lib/journey/mission-assessment";
 import { feasibleLead, parseAgendaItems, startMs, type AgendaItem } from "@/lib/mika-chat/agenda-items";
-import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, REMINDERS_IN_APP, remindersInChat, type ChannelName } from "@/lib/whatsapp/brain";
+import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, FOCUS_REPLY, FOCUS_RULE, REMINDERS_IN_APP, remindersInChat, type ChannelName } from "@/lib/whatsapp/brain";
 
 /**
  * MIKA in a chat app (WhatsApp, Telegram): one brain, one set of rules.
@@ -15,9 +15,14 @@ export type Channel = {
   tables: { links: string; codes: string; messages: string; idCol: string; msgIdCol: string };
   send: (to: string, body: string) => Promise<boolean>;
   download: (mediaId: string) => Promise<{ bytes: Buffer; mime: string } | null>;
+  /** Paid channels: false when the month's limit was reached (the gate itself warns the person). */
+  gate?: (from: string) => Promise<boolean>;
+  /** Only agenda, tasks and missions here; anything else goes to the app. */
+  focused?: boolean;
 };
 
 const DAILY_CAP = 40;
+const UNLINKED_REPLIES = 3; // per day, unlinked sender on a paid channel
 const LINK_TRIES_PER_SENDER = 12; // per hour, unlinked sender: ~1 in 80k chance per hour of guessing a live code
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 
@@ -29,6 +34,7 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
   // Idempotency: the platform may deliver the same message more than once.
   const { error: dup } = await admin.from(ch.tables.messages).insert({ [ch.tables.msgIdCol]: m.id, [ch.tables.idCol]: m.from, owner_id: link?.owner_id ?? null });
   if (dup) return;
+  if (ch.gate && !(await ch.gate(m.from))) return;
 
   if (!link) {
     const code = m.text.replace(/\s+/g, " ").match(LINK_CODE)?.[1];
@@ -50,6 +56,12 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
       }
       await sendText(m.from, `Esse código expirou ou não existe. No app, abra Você → ${ch.name} e gere um novo.`);
       return;
+    }
+    // Paid channel: strangers cannot spend the month's replies.
+    if (ch.gate) {
+      const { count: today } = await admin.from(ch.tables.messages).select(ch.tables.msgIdCol, { count: "exact", head: true })
+        .eq(ch.tables.idCol, m.from).is("owner_id", null).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
+      if ((today ?? 0) > UNLINKED_REPLIES) return;
     }
     await sendText(m.from, `Oi! Eu sou a MIKA, da MYRYRA ✦ Para conversar comigo aqui, abra o app em myryra.com → Você → *Conectar ${ch.name}* e toque no botão que aparecer.`);
     return;
@@ -171,6 +183,9 @@ async function act(ch: Channel, admin: Admin, ownerId: string, u: Understood, or
     return `🕒 Que horas é *${what.slice(0, 80)}* no dia ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}? Responda tudo junto, por exemplo: *${what.slice(0, 40)} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)} às 15h*.`;
   }
   if (u.route === "task") return createTask(admin, ownerId, u.date ? `${u.title || original} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}` : (u.title || original), ch.name);
+  if (u.route === "content" && ch.focused) {
+    return /treino|exerc|corr|academia|muscula|caminhad/i.test(original) ? `${FOCUS_REPLY}\n\n🎯 Quer um plano com missões semanais? ${linkFor("journey", u.route_text || original)}` : FOCUS_REPLY;
+  }
   if (u.route === "content" && u.reply.trim()) {
     const tip = /treino|exerc|corr|academia|muscula|caminhad/i.test(original) ? `\n\n🎯 Quer transformar isso numa rotina com missões semanais? ${linkFor("journey", u.route_text || original)}` : "";
     return `${u.reply.slice(0, 3200)}${tip}\n\nSe quiser guardar, responda: anotar ${(u.title || "isso").slice(0, 60)}`;
@@ -187,7 +202,7 @@ async function understand(ch: Channel, admin: Admin, ownerId: string, text: stri
   if (!process.env.OPENAI_API_KEY) return helpFor(ch.name);
   try {
     const r = await ai().responses.create({
-      model: "gpt-4.1-mini", store: false, max_output_tokens: 1500, instructions: `${RULES}\n${MANY_RULE}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 1500, instructions: `${RULES}\n${ch.focused ? `${FOCUS_RULE}\n` : ""}${MANY_RULE}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
       text: { format: { type: "json_schema", name: "mika_chat", strict: true, schema: UNDERSTAND as unknown as Record<string, unknown> } },
     });
     return await act(ch, admin, ownerId, JSON.parse(r.output_text) as Understood, text);
