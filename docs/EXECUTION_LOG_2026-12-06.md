@@ -688,3 +688,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Na hora marcada: aviso no celular, Telegram e/ou e-mail, com página de Já fiz, Em 1 hora e Amanhã, que abre pelo link assinado sem entrar na conta. Todo e-mail permite desligar esse lembrete.
 - O envio usa a rotina de avisos existente; pode chegar alguns minutos depois da hora. Painel do dono mostra quantos marcaram e concluíram; meta: metade dos cadastros novos.
 - Migração 20261230220000_first_steps.sql ANTES do deploy. Teste SQL: scripts/test-first-steps-sql.mjs.
+
+## 244. Publicação #255 (primeiro resultado no mesmo dia) (2026-12-30)
+- Autorizado pelo dono. A migração first_steps expirou sem confirmação na 1ª tentativa e foi aplicada na 2ª, antes do deploy. Produção: dpl_2yp7a5vyYwdhWh5ndRqteaJQoif8 (ca7bcea). Rollback: dpl_CoQsnd4GT8updUDZ9VbvyWcLr5Y4.
+- Sem erros de runtime; a rotina de avisos rodou com a versão nova. Pendente: teste de um lembrete real por e-mail.
+
+## 245. MIKA no chat do app: lembrete de verdade — PR (2026-12-30, NÃO publicado)
+- Achado no teste do dono: "me lembre daqui a 5 minutos" recebeu "preparado", mas nada foi salvo. Causas: a IA só sabia o dia, não a hora; a trava contra promessa falsa não reconhecia "preparado"; o chat não conhecia o lembrete por e-mail.
+- Agora: cartão com título, hora e e-mail marcado, salvo por /api/steps. "Sim" confirma o cartão. Tempo relativo é calculado no código, não pela IA. Sem cartão, a MIKA diz que nada foi salvo.
+- Sem banco. WhatsApp e Telegram não mudam neste PR.
