@@ -656,3 +656,14 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Para cumprir o texto: limpeza diária dos registros com mais de 90 dias e store:false nas 3 chamadas de IA do chat.
 - Ordem para publicar: migração 20261230160000_chat_log_retention.sql, deploy, depois database/legal/publish_privacy_2026-12-30.sql (a partir daí todos veem o aceite).
 - Pendências achadas, fora deste PR: store:false também falta em mika/companion, support/email-inbound e routines/smart; a política não cita o Tá combinado (aguarda o advogado) nem o Paddle.
+
+## 238. Publicação #250 (Política de Privacidade 2026-12-30) (2026-12-30)
+- Autorizado pelo dono ("Sim", 14h09), sem esperar o CI do GitHub, preso na fila por mais de 1 hora. Conferido fora dele: tsc, lint, audit, 644 testes, build e E2E público (31 ok, 8 pulados sem conta de teste, 1 falha).
+- Falha do E2E é anterior a este PR: a primeira visita a /sonhos/<inexistente> responde 200 em vez de 404 (igual em 0b5bae1).
+- Migração chat_log_retention aplicada antes. Produção: dpl_FjpyfmF6Epwm3UpfheKv1Vaymq5f (8e1893e). Rollback: dpl_AD6AUznx18taiE9JfvyE7D69w36g. Página conferida no site; sem erros de runtime.
+- publish_privacy_2026-12-30.sql executado depois do deploy: novo aceite ativo. Pendente: conferir a tela de aceite com conta logada.
+
+## 239. WhatsApp sem promessa de lembrete e IA sem armazenamento — PR (2026-12-30, NÃO publicado)
+- Achado na conversa real do dono: a ajuda da MIKA no WhatsApp prometia agenda às 7h e avisos, mas api/push/dispatch só envia pelo app e pelo Telegram. Agora a ajuda, "ativar/parar lembretes" e o "Salvar vários" dizem que os lembretes vêm pelo app ou Telegram, com link para /hoje#avisos. Telegram não muda.
+- store:false em mika/companion, support/email-inbound e routines/smart; teste cobre todas as chamadas responses.create.
+- Sem banco e sem novo aceite. Futuro: lembretes no WhatsApp pedem modelos aprovados pela Meta e forma de pagamento.

@@ -109,7 +109,7 @@ export async function POST(request: Request) {
 
   try {
     const res = await ai.responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 350,
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 350,
       instructions: `${COMPANION_RULES}${langRule ? "\n\n" + langRule : ""}\n\nContexto da pessoa (não repita literalmente):\n${context}`,
       input: [...(history ?? []).reverse().filter(h => h.content).map(h => ({ role: h.role as "user" | "assistant", content: String(h.content).slice(0, 1500) })), { role: "user" as const, content: text }],
       text: { format: { type: "json_schema", name: "mika_companion", strict: true, schema: { type: "object", additionalProperties: false, required: ["reply", "remember", "open"], properties: { reply: { type: "string" }, remember: { anyOf: [{ type: "string" }, { type: "null" }] }, open: { anyOf: [{ type: "string", enum: Object.keys(COMPANION_SHORTCUTS) }, { type: "null" }] } } } } },
