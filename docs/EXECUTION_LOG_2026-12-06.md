@@ -697,3 +697,13 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Achado no teste do dono: "me lembre daqui a 5 minutos" recebeu "preparado", mas nada foi salvo. Causas: a IA só sabia o dia, não a hora; a trava contra promessa falsa não reconhecia "preparado"; o chat não conhecia o lembrete por e-mail.
 - Agora: cartão com título, hora e e-mail marcado, salvo por /api/steps. "Sim" confirma o cartão. Tempo relativo é calculado no código, não pela IA. Sem cartão, a MIKA diz que nada foi salvo.
 - Sem banco. WhatsApp e Telegram não mudam neste PR.
+
+## 246. Publicação #256 (lembrete de verdade no chat) (2026-12-30)
+- Autorizado pelo dono. Produção: dpl_9vGJCWdJczZBHKN5ERTCvVJ9LfbZ (9997de8). Rollback: dpl_2yp7a5vyYwdhWh5ndRqteaJQoif8. Sem banco.
+- Teste real do dono: lembrete marcado para 20:17, aceito pelo serviço de e-mail às 20:20. Pendente: confirmar a chegada na caixa de entrada.
+
+## 247. MIKA responde sobre a agenda e marca lembretes nos mensageiros — PR (2026-12-30, NÃO publicado)
+- Achado no Telegram: "Quais são os meus compromissos para hoje?" recebeu o pedido de dados para criar um. Não havia caminho para consultar a agenda, fora a palavra "hoje" sozinha.
+- Telegram, WhatsApp e chat do app: perguntas sobre a agenda leem compromissos, tarefas com data e aulas, sem passar pela IA. Falha de leitura nunca vira "nada marcado".
+- Telegram e WhatsApp: "me lembre daqui a N minutos/horas" e "me lembre às 15h de ..." criam lembrete avulso. No Telegram o aviso chega ali; pelo WhatsApp vai por e-mail. A IA passa a saber a hora.
+- Cartão de lembrete no app Android: uma frase só, sem pedir para ligar avisos que o app não recebe. Sem banco.

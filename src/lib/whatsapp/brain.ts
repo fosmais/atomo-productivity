@@ -54,7 +54,8 @@ export const REMINDERS_IN_APP = "🔔 Os lembretes ainda não chegam pelo WhatsA
 export function helpFor(channel: ChannelName) {
   return [
     `Oi! Eu sou a MIKA ✦ Aqui no ${channel} você pode:`,
-    "• *hoje*: ver suas missões, aulas e compromissos",
+    "• *hoje* ou *o que tenho amanhã?*: ver suas missões, aulas e compromissos",
+    `• *me lembre daqui a 1 hora de ligar*: te aviso na hora${remindersInChat(channel) ? "" : ", no seu e-mail"}`,
     remindersInChat(channel)
       ? "• lembretes: agenda às 7h, aviso antes dos compromissos e um toque quando as tarefas ficam paradas (*parar lembretes* / *ativar lembretes*)"
       : "• lembretes: chegam pelo app ou pelo Telegram, não por aqui. Ligue em https://www.myryra.com/hoje#avisos",
