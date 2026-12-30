@@ -11,7 +11,8 @@ const br = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const WEEK = ["domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"];
 const WEEK_LABEL = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
-const DAY_WORD = "hoje|amanha|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia \\d{1,2}|\\d{1,2}/\\d{1,2}";
+const MONTHS = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const DAY_WORD = `mes|ano|20\\d{2}|${MONTHS.join("|")}|hoje|amanha|semana|segunda|terca|quarta|quinta|sexta|sabado|domingo|dia \\d{1,2}|\\d{1,2}/\\d{1,2}`;
 const THING = /\b(compromissos?|agenda|tarefas?|eventos?|reuniao|reunioes|consultas?|lembretes?|marcad[oa]s?|programad[oa]s?|agendad[oa]s?)\b/;
 const MINE = new RegExp(`\\b(meus?|minhas?|tenho|temos|marcad[oa]s?|programad[oa]s?|agendad[oa]s?|${DAY_WORD})\\b`);
 const OPENING = /^(?:(?:oi|ola|mika|e|entao|por favor|bom dia|boa tarde|boa noite)[,!. ]+)*(?:quais?|que|o que|quantos|quantas|quando|mostr\w*|me mostr\w*|me (?:diga|diz|fala|fale|passa|passe|manda|mande)|ver|vej[ao]|list\w*|(?:quero|queria|gostaria de|posso|pode|preciso) (?:ver|saber|consultar|me mostrar)|consultar|como (?:esta|ta|ficou|e)|tem|tenho|ha)\b/;
@@ -19,6 +20,10 @@ const CREATES = /\b(marcar|marque|marca|agendar|agende|cri(?:a|ar|e)|coloc\w*|ad
 const ABOUT_APP = /\b(plano|planos|limite|funciona\w*|preco|custa|significa|serve|como (?:faco|uso|usar|criar))\b/;
 const SHORT = new RegExp(`^(?:a |minha |meus |minhas |os |as )*(?:agenda|compromissos|tarefas)(?: (?:de|do|da|para|pra|desta|dessa|nesta|na|no|a))*(?: (?:${DAY_WORD})(?:[- ]feira)?(?: que vem)?)?[?.! ]*$`);
 const FREE = new RegExp(`\\b(?:o que|oque|algo|alguma coisa|nada)\\b.*\\b(?:tenho|temos|tem)\\b.*\\b(?:${DAY_WORD})\\b|\\b(?:tenho|temos|tem)\\b.*\\b(?:algo|alguma coisa|algum|alguma)\\b.*\\b(?:${DAY_WORD})\\b|\\b(?:estou|to|tou) livre\\b.*\\b(?:${DAY_WORD})\\b`);
+
+const PERIOD_ONLY = new RegExp(`^(?:(?:e|mas|o|a|no|na|em|de|do|da|para|pra|est[ea]|ess[ea]|n?est[ea]|n?ess[ea]|depois|fim|final|proxim[oa]|que|vem|feira|inteiro|todo)[ -]+)*(?:${DAY_WORD})(?:[ -](?:de|do|que|vem|feira|semana|inteir[oa]|tod[oa]|amanha|20\\d{2}))*[?.! ]*$`);
+/** "E amanhã?", "E no ano de 2027?": only a period, the follow-up of an agenda question. */
+export const onlyPeriod = (text: string) => PERIOD_ONLY.test(plain(text));
 
 /** True only for questions about what is already there. */
 export function asksAgenda(text: string): boolean {
@@ -41,6 +46,18 @@ export function agendaRange(text: string, nowMs: number, date: string | null = n
   if (/\bfim de semana\b|\bfinal de semana\b/.test(t)) return { from: day(today === 0 ? 0 : 6 - today), to: day(toSunday), label: "fim de semana" };
   if (/\bsemana que vem\b|\bproxima semana\b/.test(t)) return { from: day(toSunday + 1), to: day(toSunday + 7), label: `semana que vem, ${br(day(toSunday + 1))} a ${br(day(toSunday + 7))}` };
   if (/\bsemana\b/.test(t)) return { from: day(0), to: day(toSunday), label: `esta semana, até ${br(day(toSunday))}` };
+  const year = Number(day(0).slice(0, 4)), month = Number(day(0).slice(5, 7));
+  const said = /\b(20\d{2})\b/.exec(t), named = MONTHS.findIndex(n => new RegExp(`\\b${n}\\b`).test(t)) + 1;
+  const whole = (y: number, m: number) => {
+    const p = `${y}-${String(m).padStart(2, "0")}`, end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10), from = `${p}-01`;
+    return { from: from < day(0) && end >= day(0) ? day(0) : from, to: end, label: `${["janeiro", "fevereiro", "março"][m - 1] ?? MONTHS[m - 1]} de ${y}` };
+  };
+  if (named && !/\b\d{1,2} de\b/.test(t)) return whole(said ? Number(said[1]) : named < month ? year + 1 : year, named);
+  if (/\bmes\b/.test(t)) return /\bque vem\b|\bproximo\b/.test(t) ? whole(month === 12 ? year + 1 : year, month % 12 + 1) : whole(year, month);
+  if (said || /\bano\b/.test(t)) {
+    const y = said ? Number(said[1]) : /\bque vem\b|\bproximo\b/.test(t) ? year + 1 : year;
+    return { from: y === year ? day(0) : `${y}-01-01`, to: `${y}-12-31`, label: String(y) };
+  }
   const w = WEEK.findIndex(n => new RegExp(`\\b${n}\\b`).test(t));
   if (w >= 0) return one(day((w - today + 7) % 7), WEEK_LABEL[w]);
   const m = /\b(\d{1,2})\/(\d{1,2})\b/.exec(t) ?? /\bdia (\d{1,2})\b/.exec(t);

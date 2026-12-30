@@ -3,9 +3,10 @@ import OpenAI from "openai";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { EDUCATIONAL_MISSION } from "@/lib/journey/mission-assessment";
 import { feasibleLead, parseAgendaItems, startMs, type AgendaItem } from "@/lib/mika-chat/agenda-items";
-import { agendaRange, asksAgenda } from "@/lib/mika-chat/agenda-query";
+import { agendaRange, asksAgenda, onlyPeriod } from "@/lib/mika-chat/agenda-query";
 import { agendaView } from "@/lib/mika-chat/agenda-view";
 import { asksReminder, chatReminder } from "@/lib/mika-chat/reminder";
+import { NEED_ALL, bareAnswer, maybeAfternoon, whenReply } from "@/lib/mika-chat/when-reply";
 import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, FOCUS_REPLY, FOCUS_RULE, REMINDERS_IN_APP, remindersInChat, type ChannelName } from "@/lib/whatsapp/brain";
 
 /**
@@ -104,8 +105,16 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
   // Relative times are computed here: the reminder goes out at the right minute, whatever the AI would say.
   const soon = chatReminder(text);
   if (soon) { await sendText(m.from, echo + await createReminder(ch, admin, ownerId, soon.title, Date.now() + soon.minutes * 60_000)); return; }
+  // "05h" after "Que horas é?": finishes what was just noted, without keeping the conversation.
+  const when = m.replyTo && checkinContext(m.replyTo, text) !== text ? null : whenReply(text, s => agendaRange(s, Date.now()));
+  if (when && quick?.kind !== "today") {
+    const done = await finishDraft(ch, admin, ownerId, when, text);
+    if (done) { await sendText(m.from, echo + done); return; }
+    if (when.time) { await sendText(m.from, echo + `O que é ${when.date ? "nesse dia " : ""}às ${when.time}? ${NEED_ALL}`); return; }
+  }
+  if (!m.replyTo && bareAnswer(text)) { await sendText(m.from, echo + NEED_ALL); return; }
   // Before "ask_event": "quero ver minha agenda" asks to see, not to create.
-  if (quick?.kind !== "today" && asksAgenda(text)) { await sendText(m.from, echo + await agendaView(admin, ownerId, agendaRange(text, Date.now()))); return; }
+  if (quick?.kind !== "today" && (asksAgenda(text) || onlyPeriod(text))) { await sendText(m.from, echo + await agendaView(admin, ownerId, agendaRange(text, Date.now()))); return; }
   if (quick?.kind === "ask_event") { await sendText(m.from, echo + ASK_EVENT); return; }
   if (quick?.kind === "today") { await sendText(m.from, echo + await todaySummary(admin, ownerId)); return; }
   if (quick?.kind === "task" && !(asksReminder(text) && TIMED.test(text))) { await sendText(m.from, echo + await createTask(admin, ownerId, quick.title, ch.name)); return; }
@@ -141,10 +150,43 @@ async function todaySummary(admin: Admin, ownerId: string) {
   return lines.join("\n");
 }
 
-async function createTask(admin: Admin, ownerId: string, text: string, channel: ChannelName) {
+const askTime = (what: string, date: string) => `✅ Anotei *${what.slice(0, 80)}* para ${date.slice(8, 10)}/${date.slice(5, 7)}. Que horas é? Responda só o horário, por exemplo: *15h*. Sem horário, fica como tarefa desse dia.`;
+const DRAFT_MS = 15 * 60_000;
+
+/** The task or commitment the person just created here, completed or corrected by a message that is only a day/hour. */
+async function finishDraft(ch: Channel, admin: Admin, ownerId: string, w: { date: string | null; time: string | null }, original: string): Promise<string | null> {
+  const since = new Date(Date.now() - DRAFT_MS).toISOString();
+  const { data: plan } = await admin.from("plans").select("id").eq("user_id", ownerId).eq("title", `Tarefas do ${ch.name}`).maybeSingle();
+  const [tasks, events] = await Promise.all([
+    plan ? admin.from("tasks").select("id,title,due_date,created_at").eq("user_id", ownerId).eq("plan_id", plan.id).eq("completed", false).is("deleted_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(1) : null,
+    admin.from("events").select("id,title,starts_at,ends_at,created_at").eq("user_id", ownerId).eq("notes", `Criado pela MIKA no ${ch.name}`).is("deleted_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(2),
+  ]);
+  const task = tasks?.data?.[0], event = events.data?.length === 1 ? events.data[0] : null;
+  if (event && (!task || event.created_at > task.created_at)) {
+    const old = new Date(Date.parse(event.starts_at) - 3 * 3_600_000).toISOString();
+    const { data: reminders } = await admin.from("event_reminders").select("id").eq("event_id", event.id).limit(1);
+    if (reminders?.length) return null; // its reminder has its own time: changed in the app
+    const start = startMs(w.date ?? old.slice(0, 10), w.time ?? old.slice(11, 16));
+    if (!Number.isFinite(start) || start <= Date.now()) return "Esse horário já passou. Me diga outro. 🙂";
+    const { error } = await admin.from("events").update({ starts_at: new Date(start).toISOString(), ends_at: new Date(start + Math.max(0, Date.parse(event.ends_at) - Date.parse(event.starts_at))).toISOString() }).eq("id", event.id).eq("user_id", ownerId);
+    const d = new Date(start - 3 * 3_600_000).toISOString();
+    return error ? "Não consegui mudar o horário agora. Tente de novo em instantes." : `📅 Mudei: *${event.title}*, ${d.slice(8, 10)}/${d.slice(5, 7)} às ${d.slice(11, 16)}.`;
+  }
+  if (!task) return null;
+  const title = String(task.title).replace(/\s+(?:(?:para|pra|no|na|dia)\s+)*(?:hoje|amanh[ãa]|\d{1,2}\/\d{1,2})\s*$/i, "").trim() || String(task.title);
+  const date = w.date ?? (task.due_date as string | null);
+  if (!w.time) {
+    const { error } = await admin.from("tasks").update({ due_date: date }).eq("id", task.id).eq("user_id", ownerId);
+    return error || !date ? "Não consegui mudar o dia agora. Tente de novo em instantes." : askTime(title, date);
+  }
+  if (!date) return `Que dia é *${title.slice(0, 80)}*? Responda o dia e a hora, por exemplo: *amanhã às ${w.time}*.`;
+  return createEvent(ch, admin, ownerId, title, date, w.time, null, original, task.id as string);
+}
+
+async function createTask(admin: Admin, ownerId: string, text: string, channel: ChannelName, day: string | null = null) {
   const title = text.replace(/\s+/g, " ").trim().slice(0, 200);
   if (!/[\p{L}\p{N}]/u.test(title)) return "Me diga o que anotar, por exemplo: *anotar pagar o IPVA amanhã*.";
-  const due = dueFromText(title, Date.now());
+  const due = day ?? dueFromText(title, Date.now());
   let { data: plan } = await admin.from("plans").select("id").eq("user_id", ownerId).eq("title", `Tarefas do ${channel}`).maybeSingle();
   if (!plan) ({ data: plan } = await admin.from("plans").insert({ user_id: ownerId, title: `Tarefas do ${channel}` }).select("id").single());
   if (!plan) return "Não consegui anotar agora. Tente de novo em instantes.";
@@ -175,6 +217,7 @@ const RULES = [
   "Se a mensagem começa com [Contexto: a MIKA perguntou ...], é a resposta ao check-in do sonho: use route 'none' com reply acolhedora, curta, que responda ao que a pessoa contou e proponha um próximo passo pequeno de hoje (a não ser que ela peça claramente para anotar ou agendar algo).",
   "Se a pessoa pede para marcar, agendar ou abrir um compromisso sem dizer o que é, o dia ou o horário, use route 'event' com date/time null (nunca 'task'); o title é o nome do compromisso (ex.: 'Dentista'), não o pedido.",
   "date AAAA-MM-DD (resolva 'amanhã', 'quinta' etc. a partir de hoje), time HH:MM 24h, ou null. title curto e claro. location só se dita. route_text: o pedido resumido para abrir no app.",
+  "Você NÃO vê as mensagens anteriores: nunca faça uma pergunta que dependa da próxima resposta ('quer que eu organize?', 'posso agendar?'). Quando faltar algo, diga em uma frase o que a pessoa pode escrever, tudo numa mensagem só.",
   "Nunca diga que reservou, pagou ou marcou com terceiros. Não peça senha, documento ou cartão. Sem conselho médico, jurídico ou financeiro.",
 ].join("\n");
 
@@ -190,12 +233,14 @@ async function act(ch: Channel, admin: Admin, ownerId: string, u: Understood, or
     const at = startMs(u.date, u.time);
     if (Number.isFinite(at) && at > Date.now()) return createReminder(ch, admin, ownerId, u.title, at);
   }
-  if (u.route === "event" && u.title && u.date && u.time) return createEvent(ch, admin, ownerId, u.title, u.date, u.time, u.location);
+  if (u.route === "event" && u.title && u.date && u.time) return createEvent(ch, admin, ownerId, u.title, u.date, u.time, u.location, original);
   // A compromisso without day or time is not a task: ask for what is missing instead of noting the request itself.
   if (u.route === "event") {
     const what = (u.title || "").trim();
     if (!what || !u.date) return ASK_EVENT;
-    return `🕒 Que horas é *${what.slice(0, 80)}* no dia ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}? Responda tudo junto, por exemplo: *${what.slice(0, 40)} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)} às 15h*.`;
+    // Noted right away as a task of that day: the next message can be just the hour, and nothing is lost without it.
+    const noted = await createTask(admin, ownerId, what, ch.name, u.date);
+    return noted.startsWith("✅") ? askTime(what, u.date) : noted;
   }
   if (u.route === "task") return createTask(admin, ownerId, u.date ? `${u.title || original} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}` : (u.title || original), ch.name);
   if (u.route === "content" && ch.focused) {
@@ -267,7 +312,7 @@ async function fromImage(ch: Channel, admin: Admin, ownerId: string, mediaId: st
   } catch { return "Tive um probleminha para ler a imagem. Tente de novo em instantes."; }
 }
 
-async function createEvent(ch: Channel, admin: Admin, ownerId: string, title: string, date: string, time: string, location: string | null) {
+async function createEvent(ch: Channel, admin: Admin, ownerId: string, title: string, date: string, time: string, location: string | null, original = "", draftId: string | null = null) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return createTask(admin, ownerId, title, ch.name);
   const start = Date.parse(`${date}T${time}:00${SP}`);
   if (Number.isNaN(start) || start < Date.now() - 60_000) return `Esse horário já passou (${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}). Me diga a data certa que eu agendo. 🙂`;
@@ -276,7 +321,11 @@ async function createEvent(ch: Channel, admin: Admin, ownerId: string, title: st
   const { error } = await admin.from("events").insert({ user_id: ownerId, title: clean, starts_at: new Date(start).toISOString(), ends_at: new Date(start + 60 * 60_000).toISOString(),
     location: location?.slice(0, 200) || null, notes: `Criado pela MIKA no ${ch.name}`, event_type: "appointment", blocks_time: false, category: "personal" });
   if (error) return "Não consegui colocar na agenda agora. Tente de novo em instantes.";
-  return `📅 Agendado: ${clean}, ${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}${location ? ` · ${location}` : ""}.\nEstá na sua agenda MYRYRA (Organiza → Agenda). Se algo estiver errado, ajuste por lá.`;
+  // The commitment replaces the task noted while the hour was missing.
+  const draft = admin.from("tasks").update({ deleted_at: new Date().toISOString() }).eq("user_id", ownerId).eq("completed", false).is("deleted_at", null);
+  await (draftId ? draft.eq("id", draftId) : draft.eq("title", clean).eq("due_date", date).gte("created_at", new Date(Date.now() - DRAFT_MS).toISOString()));
+  const later = maybeAfternoon(time, original);
+  return `📅 Agendado: ${clean}, ${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}${location ? ` · ${location}` : ""}.${later ? `\nSe era da tarde, responda: *${later}*.` : ""}\nEstá na sua agenda MYRYRA (Organiza → Agenda). Se algo estiver errado, ajuste por lá.`;
 }
 
 /** One loose reminder, at its own time. On Telegram it arrives here; WhatsApp cannot be written to later, so it goes by e-mail. */
