@@ -727,3 +727,7 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Agenda, tarefas, Casa e combinados passam a contar como uso (listas "Semana de dd/mm", criadas por rotina, não contam).
 - Consulta conferida em PROD só leitura: 5 de 36 voltaram (14%); entre quem usa junto, 2 de 4. Amostra pequena, inclui testes.
 - Para publicar: migração 20261230230000_owner_funnel_second_week.sql (só troca a função de contagem). O painel funciona antes e depois dela. O #239 pode ser fechado.
+
+## 254. Política de privacidade 2026-12-31 (avisos) — PR (2026-12-31, NÃO publicado)
+- Parágrafo dos avisos no app Android aprovado pelo dono. Acrescentados para ficar coerente, ainda a confirmar: avisos no navegador (já existiam e não estavam na política), dois itens em fornecedores e um de prazo.
+- Nada do texto aceito em 30/12 saiu. Sai junto com a liberação geral dos avisos (#260), para pedir um só aceite: deploy → database/legal/publish_privacy_2026-12-31.sql.

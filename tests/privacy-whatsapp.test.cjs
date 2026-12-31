@@ -14,8 +14,7 @@ function load(file) {
   return mod.exports;
 }
 
-test("privacy page shows the 2026-12-30 version, with WhatsApp and Telegram in every section that needs them", () => {
-  assert.match(read("src/app/privacidade/page.tsx"), /doc=\{privacy20261230\}/);
+test("the 2026-12-30 version has WhatsApp and Telegram in every section that needs them", () => {
   const { privacy20261230: doc } = load("privacy-2026-12-30");
   assert.equal(doc.version, "2026-12-30");
   const text = id => { const s = doc.sections.find(x => x.id === id); return [...s.paragraphs, ...(s.bullets ?? [])].join("\n"); };
