@@ -780,3 +780,9 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 
 ## 263. Publicação #265 (Tá combinado no Telegram) (2026-12-31)
 - Autorizado pelo dono. Migração deal_create_for aplicada (função do servidor fechada para anon e authenticated). Produção: dpl_B2kKnGVKpfrgTptqhXuDa7RQC2XD (18ade8d). Rollback: dpl_5QtpPdiugZwQdnAWQjaRxSpqtTNV (a migração pode ficar). Falta: teste real no Telegram e no chat do app.
+
+## 264. Revisão das propostas antigas (2026-12-31, nada publicado)
+- #83, #90 e #91: corrigem telas nativas que o app não usa desde que passou a mostrar o site (App.tsx só abre a WebView). Podem ser fechadas.
+- #94: retrato do banco de 06/12; 49 migrações depois está desatualizado. Pode ser fechada.
+- #178 (teste grátis de 7 dias): juntada com a versão atual, 718 testes. Desligada por padrão (BILLING_TRIAL_ENABLED). Tabela e função já existem em PROD, sem uso e fechadas para anon/authenticated. Falta o teste ponta a ponta no sandbox do Asaas.
+- Alertas do GitHub são do ramo main, que não vai ao ar; o ramo de produção tem 0 vulnerabilidades (npm audit).
