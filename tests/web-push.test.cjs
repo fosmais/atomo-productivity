@@ -7,7 +7,7 @@ const read = p => fs.readFileSync(p, "utf8");
 
 test("web push payload decrypts per RFC 8291 and VAPID JWT verifies", () => {
   if (Number(process.versions.node.split(".")[0]) < 22) return;
-  fs.writeFileSync("/tmp/web-push-test.mts", read("src/lib/push/web-push.ts").replace('import "server-only";', ""));
+  fs.writeFileSync("/tmp/web-push-test.mts", read("src/lib/push/web-push.ts").replace('import "server-only";', "").replace(/^import .* from "@\/.*;$/gm, ""));
   const ua = crypto.createECDH("prime256v1"); ua.generateKeys();
   const auth = crypto.randomBytes(16);
   const v = crypto.createECDH("prime256v1"); v.generateKeys();

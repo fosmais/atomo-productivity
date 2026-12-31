@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { T } from "@/components/i18n";
 import PushToggle from "@/components/push-toggle";
-import { isNativeAndroidShell } from "@/lib/android-app";
+import { hasNativePush, isNativeAndroidShell } from "@/lib/android-app";
 import { deviceState, reportPush } from "@/lib/push/client";
 
 const SEEN = "myryra_push_invite";
@@ -23,7 +23,7 @@ export default function PushInvite() {
       if (state === "on" || state === "unconfigured") return;
       const tg = await fetch("/api/telegram/link", { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null) as { available?: boolean; linked?: boolean } | null;
       if (tg?.linked || !alive) return;
-      const android = isNativeAndroidShell();
+      const android = isNativeAndroidShell() && !hasNativePush();
       if (android && !tg?.available) return;
       try { localStorage.setItem(SEEN, String(Date.now())); } catch { return; }
       reportPush(`invited:${state}`);

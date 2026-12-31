@@ -727,3 +727,14 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Agenda, tarefas, Casa e combinados passam a contar como uso (listas "Semana de dd/mm", criadas por rotina, não contam).
 - Consulta conferida em PROD só leitura: 5 de 36 voltaram (14%); entre quem usa junto, 2 de 4. Amostra pequena, inclui testes.
 - Para publicar: migração 20261230230000_owner_funnel_second_week.sql (só troca a função de contagem). O painel funciona antes e depois dela. O #239 pode ser fechado.
+
+## 252. Publicação #259 (cartão da Casa e segunda semana) (2026-12-30)
+- Autorizado pelo dono. Migração owner_funnel_second_week aplicada. Produção: dpl_8VNQsTmRBL8DKWRHHdyrVjwTVFcQ (20729a7). Rollback: dpl_9zguc8Kk2UVJ2YYoFbP2FgNzeYBW. #239 fechado sem publicar.
+
+## 253. Avisos no app Android (versão 4) — PR (2026-12-30, NÃO publicado)
+- App 1.2.0 / versionCode 4: expo-notifications, canal "Avisos da MIKA", ícone próprio; a permissão só é pedida depois do toque da pessoa; tocar no aviso abre a página certa, sempre dentro do MYRYRA.
+- Site: o app entra na lista de aparelhos já existente, então todos os avisos atuais passam a chegar nele. Envio direto pelo Firebase (FCM HTTP v1), sem o serviço de envio da Expo. Endereço já aceita token e fid (transição anunciada pelo Google, sem data).
+- Versão 3 do app e navegadores: nada muda. Sem FIREBASE_SERVICE_ACCOUNT, o botão explica que ainda não está disponível.
+- Do dono: projeto no Firebase com o app com.myryra.app, google-services.json (público, vai no repositório em apps/mobile), chave da conta de serviço só na Vercel (FIREBASE_SERVICE_ACCOUNT), envio do .aab à Play e declaração de dados.
+- Ordem: política de privacidade aprovada → migração 20261230240000_app_devices.sql → site → build → teste interno → produção.
+- Testado: 689 testes, 25 do app, SQL local 8/8, projeto Android gerado. NÃO testado: entrega real num celular (precisa do Firebase).

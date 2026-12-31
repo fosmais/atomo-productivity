@@ -1,7 +1,7 @@
 "use client";
 
 import { T, useLocale, useT } from "@/components/i18n";
-import { isNativeAndroidShell } from "@/lib/android-app";
+import { hasNativePush, isNativeAndroidShell } from "@/lib/android-app";
 import PushToggle from "@/components/push-toggle";
 import type { Reminder } from "@/lib/mika-chat/reminder";
 import { localInput } from "@/lib/steps/times";
@@ -47,7 +47,7 @@ export default function ReminderCard({ reminder, confirm, onSaved }: { reminder:
       {state === "done" ? <p className="font-semibold text-emerald-200"><T>{"Lembrete marcado ✓"}</T></p>
         : <button type="button" disabled={locked} onClick={() => void save()} className="h-11 w-full rounded-lg bg-violet-600 font-semibold disabled:opacity-50">{t(state === "working" ? "Salvando..." : "Marcar lembrete")}</button>}
       {error && <p role="alert" className="text-xs text-rose-200">{error}</p>}
-      {isNativeAndroidShell()
+      {isNativeAndroidShell() && !hasNativePush()
         ? <p className="text-xs text-slate-300"><T>{"Chega no seu e-mail e no Telegram da MIKA, se estiver conectado. Pode demorar até 5 minutos depois da hora."}</T></p>
         : <><p className="text-xs text-slate-300"><T>{"Pode chegar até 5 minutos depois da hora. Para receber também neste celular, ligue os avisos:"}</T></p><PushToggle compact /></>}
     </div>

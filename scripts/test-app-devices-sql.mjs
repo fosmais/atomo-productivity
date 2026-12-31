@@ -1,0 +1,28 @@
+// Aparelhos do app na lista de avisos, num Postgres local (PGlite): node scripts/test-app-devices-sql.mjs
+import { PGlite } from "@electric-sql/pglite";
+import fs from "node:fs";
+const db = new PGlite();
+const A = "00000000-0000-4000-8000-00000000000a", B = "00000000-0000-4000-8000-00000000000b";
+const read = f => fs.readFileSync(`supabase/migrations/${f}`, "utf8");
+await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls; create schema auth;
+create table auth.users (id uuid primary key); insert into auth.users values ('${A}'),('${B}');
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create function public.myryra_mfa_satisfied() returns boolean language sql as $$ select true $$;
+grant usage on schema auth, public to authenticated, service_role; grant execute on all functions in schema auth to authenticated;`);
+await db.exec(read("20261206230000_web_push.sql"));
+const as = async (u, q, p = []) => { await db.exec(`select set_config('request.jwt.claim.sub', '${u}', false); set role authenticated`); try { return (await db.query(q, p)).rows; } finally { await db.exec("reset role"); } };
+const check = (l, c) => { console.log(c ? "ok" : "FAIL", l); if (!c) process.exitCode = 1; };
+const save = (u, e, k = null, s = null) => as(u, "select public.myryra_save_push_subscription($1,$2,$3)", [e, k, s]);
+const refused = async (l, p) => { try { await p; check(l, false); } catch (e) { check(`${l} [${e.code}]`, e.code === "23514"); } };
+const all = async () => (await db.query("select owner_id, endpoint from public.myryra_push_subscriptions order by endpoint")).rows;
+const K = "k".repeat(87), S = "s".repeat(22), web = "https://fcm.googleapis.com/fcm/send/abc", app = "https://fcm.googleapis.com/myryra-app/token/APA91b_exemplo:0123456789";
+await save(A, web, K, S);
+await db.exec(read("20261230240000_app_devices.sql"));
+check("navegador já cadastrado continua", (await all()).length === 1);
+await save(A, app); check("app entra sem chaves", (await all()).length === 2);
+await save(B, app); check("mesmo celular em outra conta muda de dono, sem duplicar", (await all()).filter(r => r.endpoint === app).map(r => r.owner_id).join() === B);
+await refused("navegador sem chaves é recusado", save(A, web + "2"));
+await refused("app com chaves é recusado", save(A, app + "9", K, S));
+await refused("endereço de app fora do formato é recusado", save(A, "https://fcm.googleapis.com/myryra-app/token/x"));
+await as(A, "select public.myryra_delete_push_subscription($1)", [app]); check("ninguém desliga o celular de outra pessoa", (await all()).length === 2);
+await as(B, "select public.myryra_delete_push_subscription($1)", [app]); check("desligar só este celular", (await all()).length === 1);
