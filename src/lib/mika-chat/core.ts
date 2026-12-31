@@ -6,6 +6,7 @@ import { feasibleLead, parseAgendaItems, startMs, type AgendaItem } from "@/lib/
 import { agendaRange, asksAgenda, onlyPeriod } from "@/lib/mika-chat/agenda-query";
 import { agendaView } from "@/lib/mika-chat/agenda-view";
 import { asksReminder, chatReminder } from "@/lib/mika-chat/reminder";
+import { chatDeal } from "@/lib/mika-chat/deal-chat";
 import { NEED_ALL, bareAnswer, maybeAfternoon, whenReply } from "@/lib/mika-chat/when-reply";
 import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, FOCUS_REPLY, FOCUS_RULE, REMINDERS_IN_APP, remindersInChat, type ChannelName } from "@/lib/whatsapp/brain";
 
@@ -101,6 +102,11 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
       : quick.on ? "🔔 Lembretes ligados! Te mando a agenda às 7h, aviso antes dos compromissos e dou um toque quando as tarefas ficarem paradas."
       : "🔕 Lembretes pausados aqui. Para voltar, escreva: ativar lembretes");
     return;
+  }
+  // "Churrasco com a turma, sábado ou domingo às 13h": a link for the group, not two commitments.
+  if (!ch.focused && quick?.kind !== "task" && checkinContext(m.replyTo, text) === text) {
+    const deal = await chatDeal(admin, ownerId, text, m.name);
+    if (deal) { await sendText(m.from, echo + deal[0]); if (deal[1]) await sendText(m.from, deal[1]); return; }
   }
   // Relative times are computed here: the reminder goes out at the right minute, whatever the AI would say.
   const soon = chatReminder(text);

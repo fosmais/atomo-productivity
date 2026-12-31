@@ -766,3 +766,14 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Dias, horários, prazo, mínimo e valor são lidos pelo código (src/lib/mika-chat/deal.ts); a IA só completa. Funciona também sem a IA ou com o limite do dia esgotado.
 - Compromisso já decidido com amigos continua na agenda. Usa a API e o banco que já existem: sem migração.
 - NÃO testado: resposta real da IA (sem chave neste ambiente). Fora desta versão: Telegram e WhatsApp.
+
+## 261. Publicação #264 (Tá combinado pela conversa) (2026-12-31)
+- Autorizado pelo dono. Produção: dpl_5QtpPdiugZwQdnAWQjaRxSpqtTNV (0f33a91). Rollback: dpl_9mCaLCCUxk4AgDNvzHRrQ6pbkncu. Falta: teste com a IA real pelo dono.
+
+## 262. Tá combinado no Telegram — PR (2026-12-31, NÃO publicado)
+- "Churrasco com a turma, sábado ou domingo às 13h" no Telegram cria o combinado da conta ligada e responde com duas mensagens: o resumo e o convite pronto para encaminhar. A MIKA não escreve no grupo.
+- Sem dia ou horário, devolve a frase completa para copiar (a conversa não é guardada). Pedido igual em 15 minutos não duplica. Limite de 5 abertos.
+- Leitura toda pelo código, sem IA. O lugar dito na frase ("no parque") agora também entra no chat do app.
+- WhatsApp fica de fora: o canal só cuida de agenda, tarefas e missões.
+- Migração 20261231200000_deal_create_for.sql: função só do servidor; a que o app usa passa a chamá-la. Ordem: migração → site.
+- Testado: 708 testes, SQL local completo. NÃO testado: envio real pelo Telegram.
