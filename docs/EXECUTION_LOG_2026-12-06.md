@@ -757,3 +757,6 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Página inicial: plano de aprendizado, aulas na agenda, ensino e prova, com exemplos.
 - Corrigido: "a missão só conta depois de uma avaliação" vale só para missões com aula (mínimo 70). Ajustado na inicial, em /sonhos, no login e no certificado.
 - Sem migração. NÃO testado: cadastro real por e-mail (o destino foi testado com o servidor simulado).
+
+## 259. Publicação #263 (entrada dos vídeos) (2026-12-31)
+- Autorizado pelo dono. Produção: dpl_9mCaLCCUxk4AgDNvzHRrQ6pbkncu (70e6757). Rollback: dpl_9YQpTDcNXZNqnmwWaEqtP8jHzPN1. /casa, inicial e cadastro conferidos no ar; sem erros. Falta: cadastro real por e-mail a partir de /casa.
