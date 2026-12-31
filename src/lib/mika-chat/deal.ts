@@ -99,10 +99,21 @@ const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /** "Mika, marca um churrasco com a turma, sábado ou domingo" → "Churrasco com a turma". */
 export function titleIn(raw: string): string {
   let s = oneLine(raw.normalize("NFC"), 300).replace(/^(?:(?:oi|ol[áa]|mika|por favor)[\s,!]+)+/i, "");
+  s = s.replace(/^(?:(?:eu|quero|queria|vamos|pode|me ajuda a|criar|cria|crie|fazer|faz|fa[çc]a|montar|monta|monte|preparar|prepara|prepare|um|o|novo)\s+)*(?:t[áa] )?combinado(?=[\s:,-]|$)[\s:,-]*(?:(?:de|do|da|para|pra)\s+)?/i, "");
   const cut = s.search(/[,.;:!?]|\s(?:no|na|nos|em|para o|pro|dias?|sexta|s[áa]bado|domingo|segunda|ter[çc]a|quarta|quinta|amanh[ãa]|hoje|depois de|fim de semana|final de semana|[aà]s(?=\s*\d)|\d\S*)(?=[\s,-]|$)/i);
   if (cut > 0) s = s.slice(0, cut);
   s = s.replace(/^(?:(?:eu|quero|queria|preciso|vamos|bora|pode|me ajuda a|marcar|marca|marque|combinar|combina|combine|organizar|organiza|organize|fazer|faz|criar|cria|crie|um|uma|o|a|os|as)\s+)+/i, "").trim();
   return s.length >= 3 && /\p{L}{3}/u.test(s) && !/^(?:t[áa] )?combinado\b|^(?:data|dia)\b/i.test(s) ? cap(s).slice(0, DEAL.titleMax) : "";
+}
+
+const NOT_PLACE = /^(?:proxim|semana|fim|final|feriado|mesmo|melhor|dia|mes|ano|minha agenda|agenda|grupo|domingo|segunda|terca|quarta|quinta|sexta|sabado|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|\d)/;
+/** "no parque", "na casa da Ana": the place the person said, up to the next day, hour or comma. */
+export function placeIn(raw: string): string {
+  for (const m of oneLine(raw.normalize("NFC"), 500).matchAll(/\s(?:no|na|em)\s+([^,.;:!?]{3,})/gi)) {
+    const p = m[1].replace(/\s(?:[aà]s\s*\d|dias?\s|\d|ou\s|e\s+(?:no|na)\s|com\s|n[oa]s?\s|para\s|pra\s|hoje|amanh[ãa]|depois de amanh[ãa]|domingo|segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|fim de semana).*$/i, "").trim();
+    if (p.length >= 3 && !NOT_PLACE.test(plain(p))) return cap(p).slice(0, DEAL.placeMax);
+  }
+  return "";
 }
 
 const guessHour = (title: string) => (/\b(jantar|janta|pizza|bar|cerveja|happy|balada|cinema|show|noite)\b/.test(plain(title)) ? "20:00" : "12:00");
@@ -139,7 +150,7 @@ export function toDeal(p: Record<string, unknown>, turns: Turn[], nowMs: number)
   const people = min ? Number(min[1]) : 4;
   return {
     title, options, replyBy, note: "", guessed: options.length > 0 && days.some(d => !d.time),
-    place: place && everything.includes(plain(place)) && !linkIn(place) ? place : "",
+    place: place && everything.includes(plain(place)) && !linkIn(place) ? place : linkIn(placeIn(last)) ? "" : placeIn(last),
     minPeople: people >= 2 && people <= DEAL.people ? people : 4,
     costCents: price ? centsOf(price[1]) : null,
   };

@@ -82,3 +82,48 @@ test("tela: nada é criado sem o toque ou o 'sim', uma vez só, e quem envia o l
   assert.match(desk, /handoff\?\.route === "deal"\) && saysYes\(question\)/);
   assert.match(form, /if \(!missing && !busy\) submit\(\)/);
 });
+
+test("lugar dito na frase, sem confundir com o dia", () => {
+  for (const [s, p] of [["churrasco com a turma no parque da cidade, sábado ou domingo", "Parque da cidade"], ["pizza com a galera na casa da Ana sexta ou sábado às 20h", "Casa da Ana"], ["futebol com o pessoal no sábado ou no domingo", ""], ["festa com a turma no fim de semana que vem ou no feriado", ""], ["churrasco com a turma em janeiro, dia 9 ou 10", ""]]) assert.equal(d.placeIn(s), p, s);
+});
+test("frase pronta que a MIKA devolve cria o combinado certo", () => {
+  const r = make("Criar combinado: Pizza, sexta 01/01 às 20h ou sábado 09/01 às 19h30, em Casa da Ana");
+  assert.deepEqual([r.title, days(r), r.place, r.guessed], ["Pizza", ["2027-01-01T20:00", "2027-01-09T19:30"], "Casa da Ana", false]);
+});
+
+const chat = (db = {}) => {
+  const calls = [];
+  const q = { select: () => q, eq: () => q, gte: () => q, limit: async () => ({ data: db.same ?? [] }) };
+  const admin = { from: () => q, auth: { admin: { getUserById: async () => ({ data: { user: { user_metadata: { full_name: db.full } } } }) } }, rpc: async (n, a) => { calls.push([n, a]); return db.error ? { data: null, error: { code: db.error } } : { data: "b".repeat(32), error: null }; } };
+  const { chatDeal } = load("src/lib/mika-chat/deal-chat.ts", { "server-only": {}, "@/lib/deals/server": { dealError: c => ({ error: c === "23514" ? "Você já tem 5 combinados abertos." : "Tente de novo." }) } });
+  return { calls, say: (t, name = "Lipe") => chatDeal(admin, "dono", t, name) };
+};
+test("Telegram: cria para a conta ligada e entrega o convite pronto para encaminhar", async () => {
+  const c = chat({ full: "Felipe Souza" }), [first, invite] = await c.say("Marca um churrasco com a turma no parque, sábado ou domingo às 13h");
+  assert.equal(c.calls.length, 1);
+  assert.deepEqual([c.calls[0][0], c.calls[0][1].p_owner, c.calls[0][1].p_from, c.calls[0][1].p_place, c.calls[0][1].p_options.length], ["myryra_deal_create_for", "dono", "Felipe", "Parque", 2]);
+  assert.match(first, /Combinado criado: \*Churrasco com a turma\*[\s\S]*Encaminhe a próxima mensagem/);
+  assert.match(invite, /^\*Churrasco com a turma\*: bora fechar\?[\s\S]*combinado\/b{32}$/);
+});
+test("Telegram: falta algo, pergunta com a frase inteira e não cria; repetido não duplica; limite avisa", async () => {
+  const c = chat();
+  const [hour] = await c.say("churrasco com a turma, sábado ou domingo");
+  const again = d.toDeal({}, [u(hour.split("\n\n")[1])], Date.now());
+  assert.deepEqual([again.title, again.options.length, again.guessed], ["Churrasco com a turma", 2, false]);
+  assert.match((await c.say("marca um futebol com a galera, vê o melhor dia"))[0], /Criar combinado: Futebol com a galera/);
+  assert.match((await c.say("quero criar um combinado"))[0], /numa mensagem só/);
+  assert.equal(await c.say("dentista sexta às 15h"), null);
+  assert.equal(c.calls.length, 0);
+  const text = "pizza com a galera, sexta ou sábado às 20h", same = chat({ same: [{ token: "c".repeat(32), options: d.toDeal({}, [u(text)], Date.now()).options }] });
+  assert.match((await same.say(text))[1], /c{32}$/); assert.equal(same.calls.length, 0);
+  const full = await chat({ error: "23514" }).say(text);
+  assert.match(full[0], /Não criei o combinado\. Você já tem 5/); assert.equal(full.length, 1);
+});
+test("conversa: antes da agenda, nunca no WhatsApp, e tarefa pedida continua tarefa", () => {
+  const core = read("src/lib/mika-chat/core.ts");
+  assert.match(core, /!ch\.focused && quick\?\.kind !== "task"/);
+  assert.ok(core.indexOf("await chatDeal(") < core.indexOf("const soon = chatReminder") && core.indexOf("await chatDeal(") < core.indexOf("await understand("));
+  assert.match(read("src/app/api/whatsapp/webhook/route.ts"), /focused: true/);
+  const { helpFor } = load("src/lib/whatsapp/brain.ts");
+  assert.match(helpFor("Telegram"), /churrasco com a turma/); assert.doesNotMatch(helpFor("WhatsApp"), /churrasco/);
+});

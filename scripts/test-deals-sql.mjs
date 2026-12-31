@@ -1,4 +1,4 @@
-// Testa a migração do "Tá combinado" num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-deals-sql.mjs supabase/migrations/20261223000000_deals.sql supabase/migrations/20261223200000_deal_counts.sql supabase/migrations/20261223210000_deal_purge_all.sql
+// Testa a migração do "Tá combinado" num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-deals-sql.mjs supabase/migrations/20261223000000_deals.sql supabase/migrations/20261223200000_deal_counts.sql supabase/migrations/20261223210000_deal_purge_all.sql supabase/migrations/20261231200000_deal_create_for.sql
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 const db = new PGlite();
@@ -90,6 +90,18 @@ check("servidor soma no mesmo dia", (await n()).open === 2); await err("passo de
 check("sem dado pessoal na tabela", (await db.query("select string_agg(column_name, ',' order by column_name) c from information_schema.columns where table_name='myryra_deal_counts'")).rows[0].c === "day,n,step");
 await db.exec("reset role; alter table public.myryra_deal_counts rename to x_counts");
 check("contagem quebrada não impede criar", (await create(B)).length === 1);
-console.log(process.exitCode ? "SOME FAILED" : "ALL PASSED");
+
 
 await db.query("delete from auth.users where id=$1", [B]); check("excluir a conta apaga a marca e os combinados", (await db.query("select 1 from public.myryra_deal_makers where owner_id=$1", [B])).rows.length === 0 && (await db.query("select 1 from public.myryra_deals where owner_id=$1", [B])).rows.length === 0);
+if (process.argv.some(f => f.includes("deal_create_for"))) {
+  const C = "00000000-0000-4000-8000-00000000000c"; await db.query("insert into auth.users values ($1)", [C]);
+  const forOwner = (role, u, me = null) => as(role, me, "select public.myryra_deal_create_for($1,'Lia','Pizza da turma',null,null,$2::timestamptz[],4,null,$3::date) t", [u, D, by]);
+  await err("pessoa logada não cria em nome de outra", forOwner("authenticated", C, A), "42501");
+  await err("anônimo não cria em nome de ninguém", forOwner("anon", A), "42501");
+  await err("sem dono não cria", forOwner("service_role", null), "28000");
+  const t = (await forOwner("service_role", C))[0].t;
+  check("o servidor cria para a conta certa", (await db.query("select owner_id from public.myryra_deals where token=$1", [t])).rows[0].owner_id === C);
+  for (let i = 0; i < 4; i++) await forOwner("service_role", C);
+  await err("limite de 5 abertos vale também pelo chat", forOwner("service_role", C), "23514");
+}
+console.log(process.exitCode ? "SOME FAILED" : "ALL PASSED");

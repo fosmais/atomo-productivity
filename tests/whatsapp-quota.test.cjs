@@ -29,7 +29,7 @@ function loadCore({ linked, unlinkedToday = 1, ai }) {
     "server-only": {}, "@/lib/supabase/admin": { createSupabaseAdmin: () => ({ from: table, rpc: async (fn, a) => { calls.writes.push([fn, a]); return { data: "step", error: null }; } }) },
     openai: { __esModule: true, default: class { responses = { create: async a => { calls.ai.push(a); return { output_text: JSON.stringify(ai) }; } }; } },
     "@/lib/journey/mission-assessment": { EDUCATIONAL_MISSION: /x/ }, "@/lib/mika-chat/agenda-items": { parseAgendaItems: () => [], feasibleLead: () => null, startMs: (d, t) => Date.parse(`${d}T${t}:00-03:00`) },
-    "@/lib/mika-chat/agenda-query": require("../src/lib/mika-chat/agenda-query.ts"), "@/lib/mika-chat/when-reply": require("../src/lib/mika-chat/when-reply.ts"), "@/lib/mika-chat/reminder": require("../src/lib/mika-chat/reminder.ts"),
+    "@/lib/mika-chat/deal-chat": { chatDeal: async () => null }, "@/lib/mika-chat/agenda-query": require("../src/lib/mika-chat/agenda-query.ts"), "@/lib/mika-chat/when-reply": require("../src/lib/mika-chat/when-reply.ts"), "@/lib/mika-chat/reminder": require("../src/lib/mika-chat/reminder.ts"),
     "@/lib/mika-chat/agenda-view": { agendaView: async (_db, owner, range) => `AGENDA ${owner} ${range.label}` },
     "@/lib/whatsapp/brain": brain,
   };

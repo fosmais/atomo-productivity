@@ -37,7 +37,7 @@ function chat(answers) {
   const fakes = {
     "server-only": {}, "@/lib/supabase/admin": { createSupabaseAdmin: () => db }, "@/lib/journey/mission-assessment": { EDUCATIONAL_MISSION: /x/ },
     openai: { __esModule: true, default: class { responses = { create: async a => { asked.push(a); const x = answers[a.input]; assert.ok(x, `IA não esperada: ${a.input}`); return { output_text: JSON.stringify({ reply: "", title: "", date: null, time: null, location: null, route_text: "", items: [], ...x }) }; } }; } },
-    "@/lib/mika-chat/agenda-items": lib("agenda-items"), "@/lib/mika-chat/agenda-query": lib("agenda-query"), "@/lib/mika-chat/reminder": lib("reminder"), "@/lib/mika-chat/when-reply": lib("when-reply"),
+    "@/lib/mika-chat/deal-chat": { chatDeal: async () => null }, "@/lib/mika-chat/agenda-items": lib("agenda-items"), "@/lib/mika-chat/agenda-query": lib("agenda-query"), "@/lib/mika-chat/reminder": lib("reminder"), "@/lib/mika-chat/when-reply": lib("when-reply"),
     "@/lib/mika-chat/agenda-view": { agendaView: async (_d, _o, r) => `VER ${r.label}` }, "@/lib/whatsapp/brain": require("../src/lib/whatsapp/brain.ts"),
   };
   const mod = { exports: {} };

@@ -60,6 +60,7 @@ export function helpFor(channel: ChannelName) {
       ? "• lembretes: agenda às 7h, aviso antes dos compromissos e um toque quando as tarefas ficam paradas (*parar lembretes* / *ativar lembretes*)"
       : "• lembretes: chegam pelo app ou pelo Telegram, não por aqui. Ligue em https://www.myryra.com/hoje#avisos",
     "• *anotar pagar o IPVA amanhã*: criar uma tarefa",
+    ...(channel === "Telegram" ? ["• *churrasco com a turma, sábado ou domingo às 13h*: crio um link para cada um dizer quando pode"] : []),
     "• mandar um áudio ou a foto de um convite: eu agendo",
     "• pedir um jantar, uma viagem ou uma aula: eu preparo e te mando o link",
     `• *desconectar*: desligar o ${channel} da sua conta`,
