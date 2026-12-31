@@ -1,4 +1,4 @@
-// Testa a migração da Casa compartilhada num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-household-sql.mjs supabase/migrations/20261221090000_household.sql
+// Testa a migração da Casa compartilhada num Postgres local (PGlite): npm i --no-save @electric-sql/pglite && node scripts/test-household-sql.mjs supabase/migrations/20261221090000_household.sql supabase/migrations/20261222230000_household_task_items.sql supabase/migrations/20261223010000_household_group_invite.sql
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 const db = new PGlite();
@@ -13,7 +13,7 @@ create schema extensions; create function extensions.gen_random_bytes(n int) ret
 grant usage on schema extensions to authenticated; grant execute on function extensions.gen_random_bytes(int) to authenticated;
 grant usage on schema public to authenticated, anon;
 `);
-await db.exec(fs.readFileSync(process.argv[2], "utf8"));
+for (const f of process.argv.slice(2)) await db.exec(fs.readFileSync(f, "utf8"));
 const as = async (u, sql, params = []) => { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${u ?? ""}', false); set role ${u ? "authenticated" : "anon"};`); try { return (await db.query(sql, params)).rows; } finally { await db.exec("reset role"); } };
 const expectErr = async (label, p, code) => { try { await p; console.log("FAIL (no error):", label); process.exitCode = 1; } catch (e) { const ok = !code || e.code === code; console.log(ok ? "ok" : "FAIL", label, e.code, ok ? "" : e.message); if (!ok) process.exitCode = 1; } };
 const check = (label, cond) => { console.log(cond ? "ok" : "FAIL", label); if (!cond) process.exitCode = 1; };
@@ -31,7 +31,34 @@ const prev = await as(B, "select * from public.myryra_household_invite_preview($
 check("prévia: nome e quem convidou", prev[0]?.house_name === "Casa Santos" && prev[0]?.invited_by === "Felipe" && prev[0]?.status === "open");
 await as(B, "select public.myryra_household_join($1, 'Samantha')", [tok]);
 check("B entrou e vê 2 pessoas", (await as(B, "select * from public.myryra_household_members")).length === 2);
-await expectErr("C não usa convite já usado", as(C, "select public.myryra_household_join($1, 'Carla')", [tok]), "23505");
+check("pedir de novo devolve o mesmo link", (await as(A, "select public.myryra_household_invite($1) t", [H]))[0].t === tok);
+check("prévia de quem já entrou", (await as(B, "select status from public.myryra_household_invite_preview($1)", [tok]))[0].status === "member");
+// um link para o grupo todo, até 8 pessoas
+const people = [...Array(7)].map((_, i) => `00000000-0000-4000-8000-0000000001${10 + i}`);
+await db.exec(`insert into auth.users values ${people.map(p => `('${p}')`).join()}`);
+const join = (u, t, n = "Pessoa") => as(u, "select public.myryra_household_join($1, $2) x", [t, n]);
+const status = async (u, t) => (await as(u, "select status from public.myryra_household_invite_preview($1)", [t]))[0]?.status;
+for (const p of people.slice(0, 6)) await join(p, tok);
+check("o mesmo link serviu para 7 pessoas", (await as(A, "select * from public.myryra_household_members")).length === 8);
+check("prévia: casa cheia", (await status(people[6], tok)) === "full");
+await expectErr("a nona pessoa não entra", join(people[6], tok), "55000");
+await expectErr("casa cheia não gera link", as(A, "select public.myryra_household_invite($1)", [H]), "55000");
+await as(A, "select public.myryra_household_remove($1, $2)", [H, people[0]]);
+check("remover alguém desativa o link", (await status(people[0], tok)) === "revoked");
+await expectErr("removido não volta pelo mesmo link", join(people[0], tok), "P0002");
+const tokA = (await as(A, "select public.myryra_household_invite($1) t", [H]))[0].t, tokB = (await as(B, "select public.myryra_household_invite($1) t", [H]))[0].t;
+check("depois de desativado, o link é novo", tokA !== tok && tokA !== tokB);
+await expectErr("quem não é da casa não desativa", as(C, "select public.myryra_household_invite_revoke($1)", [H]), "P0002");
+check("anon não desativa", await as(null, "select public.myryra_household_invite_revoke($1)", [H]).then(() => false, () => true));
+await as(B, "select public.myryra_household_invite_revoke($1)", [H]);
+check("participante desativa só o próprio", (await status(C, tokB)) === "revoked" && (await status(C, tokA)) === "open");
+const tokB2 = (await as(B, "select public.myryra_household_invite($1) t", [H]))[0].t;
+await as(A, "select public.myryra_household_invite_revoke($1)", [H]);
+check("quem criou a casa desativa todos", (await status(C, tokA)) === "revoked" && (await status(C, tokB2)) === "revoked");
+const tokX = (await as(A, "select public.myryra_household_invite($1) t", [H]))[0].t;
+await db.query("update public.myryra_household_invites set expires_at = now() - interval '1 minute' where token=$1", [tokX]);
+check("vencido", (await status(C, tokX)) === "expired"); await expectErr("vencido não entra", join(C, tokX), "P0002");
+for (const p of people.slice(1, 6)) await as(p, "select public.myryra_household_remove($1, $2)", [H, p]);
 check("B entra de novo sem erro (idempotente)", (await as(B, "select public.myryra_household_join($1, 'Samantha') x", [tok]))[0].x === H);
 // tarefas
 await expectErr("responsável precisa ser da casa", as(A, "select public.myryra_household_task_save($1, null, 'Lavar louça', $2, null, 'none')", [H, C]), "22023");
@@ -47,6 +74,34 @@ check("tarefa única vira feita", (await as(A, "select public.myryra_household_t
 check("concluir de novo não duplica histórico", (await as(A, "select public.myryra_household_task_done($1, '2026-12-21') r", [T2]))[0].r === "done");
 const log = await as(B, "select title, user_id::text u from public.myryra_household_task_log order by id");
 check("histórico com quem fez", log.length === 3 && log[0].u === B && log[2].title === "Pagar a luz");
+// detalhes e lista de itens
+const save = "select public.myryra_household_task_save_full($1, $2, $3, null, '2026-12-23', $4, $5, $6) id";
+const T3 = (await as(A, save, [H, null, "Compras", "weekly", " Mercado da esquina ", ["Arroz", " Leite "]]))[0].id;
+const items = async (u = A) => as(u, "select id, text, done, done_by from public.myryra_household_task_items where task_id=$1 order by position", [T3]);
+check("tarefa com descrição e itens na ordem", (await items()).map(i => i.text).join() === "Arroz,Leite" && (await as(B, "select details from public.myryra_household_tasks where id=$1", [T3]))[0].details === "Mercado da esquina");
+check("C não vê itens", (await items(C)).length === 0);
+const [i1, i2] = await items();
+await expectErr("C não marca item", as(C, "select public.myryra_household_item_set($1, true)", [i1.id]), "P0002");
+await expectErr("C não adiciona item", as(C, "select public.myryra_household_items_add($1, array['x'])", [T3]), "P0002");
+await expectErr("C não apaga item", as(C, "select public.myryra_household_item_delete($1)", [i1.id]), "P0002");
+check("anon não chama a função", await as(null, "select public.myryra_household_item_set($1, true)", [i1.id]).then(() => false, () => true));
+check("B não escreve direto nos itens", await as(B, "update public.myryra_household_task_items set done=true").then(() => false, () => true));
+await as(A, "select public.myryra_household_item_set($1, true)", [i1.id]); await as(B, "select public.myryra_household_item_set($1, true)", [i2.id]);
+check("duas pessoas marcam sem se atrapalhar", (await items()).map(i => i.done_by).join() === [A, B].join());
+await as(A, save, [H, T3, "Compras do mês", "weekly", "", null]);
+check("editar a tarefa não mexe na lista", (await items()).every(i => i.done) && (await as(A, "select details from public.myryra_household_tasks where id=$1", [T3]))[0].details === null);
+await as(B, "select public.myryra_household_items_add($1, array['Pão'])", [T3]); await as(B, "select public.myryra_household_item_delete($1)", [i1.id]);
+check("adicionar e tirar item", (await items()).map(i => i.text).join() === "Leite,Pão");
+await as(A, "select public.myryra_household_task_done($1, '2026-12-23')", [T3]);
+check("tarefa repetida volta com a lista desmarcada", (await items()).every(i => !i.done && i.done_by === null));
+await expectErr("no máximo 100 itens", as(A, "select public.myryra_household_items_add($1, $2)", [T3, Array(99).fill("x")]), "54000");
+await expectErr("item vazio", as(A, "select public.myryra_household_items_add($1, array[' '])", [T3]), "22023");
+const before = (await as(A, "select count(*)::int n from public.myryra_household_tasks"))[0].n;
+await expectErr("item inválido não deixa tarefa pela metade", as(A, save, [H, null, "Meia", "none", null, ["ok", ""]]), "22023");
+check("nada foi criado", (await as(A, "select count(*)::int n from public.myryra_household_tasks"))[0].n === before);
+await expectErr("não põe item em tarefa concluída", as(A, "select public.myryra_household_items_add($1, array['x'])", [T2]), "P0002");
+await as(A, "select public.myryra_household_task_delete($1)", [T3]);
+check("apagar a tarefa apaga a lista", (await items()).length === 0);
 // remoção
 await expectErr("B não remove A", as(B, "select public.myryra_household_remove($1, $2)", [H, A]), "42501");
 await expectErr("dono não sai com outros na casa", as(A, "select public.myryra_household_remove($1, $2)", [H, A]), "23514");

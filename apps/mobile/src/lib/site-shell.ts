@@ -46,4 +46,5 @@ export function decideNavigation(url: string, base: string, isTopFrame = true): 
 export const BEFORE_LOAD_SCRIPT = `(function(){try{
   if(!/(?:^|;\\s*)myryra_app=android/.test(document.cookie)){document.cookie="myryra_app=android; Path=/; Max-Age=31536000; SameSite=Lax; Secure";}
   window.MYRYRA_NATIVE_APP="android";
+  window.MYRYRA_NATIVE_PUSH=true;
 }catch(e){}})();true;`;

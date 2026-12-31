@@ -84,7 +84,7 @@ async function howTo(subject: string, text: string, name: string | null) {
   try {
     const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 15000, maxRetries: 0 });
     const r = await ai.responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 500,
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 500,
       instructions: [
         "Você é a MIKA, do suporte da MYRYRA (app em https://www.myryra.com). Responda e-mails em português do Brasil, com calor humano, em até 6 frases.",
         "A MYRYRA tem: Você (/hoje: dia, atalhos e prateleiras), Planeja (/journey: sonhos viram jornadas com missões), Ensina (/mika-professora: aulas com a MIKA, revisões em 1, 3 e 7 dias, áudio), Organiza (/dashboard: tarefas, agenda, minha conta; link para ver a agenda no Google/iPhone em Organiza → Agenda), Resolve (/resolve: Concierge para jantar, hotel e viagem completa; nada é reservado ou pago automaticamente).",

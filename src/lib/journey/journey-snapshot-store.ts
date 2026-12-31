@@ -35,7 +35,7 @@ export async function storeJourneySnapshot(
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) throw new Error("Autenticação necessária.");
   if (!draft.requiresUserConfirmation || draft.missions.length < 2 ||
-      draft.missions.length > 104 || draft.missions.length !== draft.weeks * 2 ||
+      draft.missions.length > 104 ||
       draft.missions.some((m) => m.status !== "pending" || !m.title.trim() || m.title.length > 160)) {
     throw new Error("Prévia inválida.");
   }
@@ -70,8 +70,8 @@ export async function loadJourneySnapshot(
   }
   const value = draft as Partial<JourneyDraft>;
   if (value.requiresUserConfirmation !== true || typeof value.title !== "string" ||
-      !Number.isInteger(value.weeks) || !Array.isArray(value.missions) ||
-      value.missions.length !== (value.weeks as number) * 2 ||
+      !Number.isInteger(value.weeks) || !Array.isArray(value.missions) || value.missions.length < 2 ||
+      (value.note !== undefined && (typeof value.note !== "string" || value.note.length > 300)) ||
       (value.weeks as number) < 1 || (value.weeks as number) > 52 ||
       !value.title.trim() || value.title.length > 120 ||
       typeof value.plannedOn !== "string" ||

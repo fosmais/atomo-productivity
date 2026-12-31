@@ -4,9 +4,12 @@ import { isNativeAndroidShell } from "@/lib/android-app";
 import { LanguageSwitch, T, useT } from "@/components/i18n";
 import { isInAppBrowser } from "@/lib/auth/in-app-browser";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { peekDealDraft, type DealDraft } from "@/lib/deals/draft";
 import { HOME_PATH, safeReturnPath } from "@/lib/auth/safe-return";
+import { houseStart } from "@/lib/household/start";
 import { friendlyAuthError } from "@/lib/auth/auth-errors";
+import { sendPasswordLink } from "@/lib/auth/password-link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import MykaLoginScene from "./myka-login-scene";
@@ -19,6 +22,7 @@ import { FIRST_DREAM_KEY, dreamFromReturnPath, firstDreamHref, normalizeFirstDre
 export default function LoginPage() {
   const t = useT();
   const router = useRouter();
+  const googleEnabled = process.env.NEXT_PUBLIC_MYRYRA_GOOGLE_LOGIN_ENABLED === "true";
   const [returnTo, setReturnTo] = useState(HOME_PATH);
   const hcaptchaEnabled = Boolean(process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY);
   const captchaEnabled = hcaptchaEnabled || Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
@@ -33,6 +37,8 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [inApp, setInApp] = useState(false);
+  // Shows "send the confirmation link again" when the person's link failed or the account isn't confirmed yet.
+  const [needsConfirm, setNeedsConfirm] = useState(false);
   // Inside the MYRYRA Android app Google blocks its sign-in, so only e-mail and password are offered.
   const [nativeApp, setNativeApp] = useState(false);
   useEffect(() => { queueMicrotask(() => setNativeApp(isNativeAndroidShell())); }, []);
@@ -43,6 +49,8 @@ export default function LoginPage() {
   // Primeiro sonho no cadastro: a catalog slug, "other" (own words) or "" (decide later).
   const [dreamChoice, setDreamChoice] = useState("");
   const firstDream = normalizeFirstDream(dreamChoice);
+  // A combinado written before the account: shown here, and it travels with e-mail sign-ups.
+  const [deal, setDeal] = useState<DealDraft | null>(null);
   const keepFirstDream = () => { try { if (firstDream) localStorage.setItem(FIRST_DREAM_KEY, firstDream); } catch { /* storage unavailable */ } };
 
   useEffect(() => {
@@ -61,6 +69,7 @@ export default function LoginPage() {
       if (params.get("session") === "expired") { setIsError(false); setMessage("Sua sessão expirou. Entre novamente para continuar com segurança."); }
       const safe = safeReturnPath(requestedReturn);
       if (safe) setReturnTo(safe);
+      if (safe === "/combinado") setDeal(peekDealDraft());
       const landingDream = dreamFromReturnPath(safe);
       if (landingDream) setDreamChoice(landingDream);
       if (params.get("mfa") === "required") { setMessage("Acesso Google concluído. Aguarde a verificação do autenticador para finalizar o login."); setIsError(false); }
@@ -74,7 +83,20 @@ export default function LoginPage() {
           : "Não foi possível concluir o acesso com Google. Toque em \"Continuar com Google\" de novo; se repetir, entre com e-mail e senha.");
       } else if (errorCode === "confirm") {
         setIsError(true);
-        setMessage("Não foi possível confirmar o link. Solicite um novo e-mail.");
+        setNeedsConfirm(true);
+        setMessage("Este link já foi usado ou venceu. Se você já tocou nele antes, sua conta deve estar confirmada: entre com e-mail e senha.");
+      }
+      const confirm = params.get("confirm");
+      if (confirm === "done" || confirm === "check") {
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const ok = confirm === "done" || (Boolean(hash.get("access_token")) && !hash.get("error"));
+        // Never leave the session of the link in the address bar.
+        window.history.replaceState(null, "", "/login");
+        setIsError(!ok);
+        setNeedsConfirm(!ok);
+        setMessage(ok
+          ? "✅ E-mail confirmado! Agora entre com seu e-mail e senha."
+          : "Este link já foi usado ou venceu. Se você já tocou nele antes, sua conta deve estar confirmada: entre com e-mail e senha.");
       }
     });
     async function resumeMfa() {
@@ -121,13 +143,14 @@ export default function LoginPage() {
         }
         if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
         keepFirstDream();
+        const house = houseStart(returnTo);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             emailRedirectTo: "https://www.myryra.com/auth/confirm",
             // The dream travels with the account, so the confirmation link (on any device) opens the plan.
-            ...(firstDream ? { data: { first_dream: firstDream } } : {}),
+            ...(firstDream || deal || house ? { data: { ...(firstDream ? { first_dream: firstDream } : {}), ...(deal ? { pending_deal: deal } : {}), ...(house ? { house_start: house } : {}) } } : {}),
             ...(captchaEnabled ? { captchaToken } : {}),
           },
         });
@@ -136,7 +159,7 @@ export default function LoginPage() {
 
         if (data.session) {
           // When email confirmation is disabled, Supabase signs the user in immediately.
-          router.replace(firstDreamHref(firstDream) ?? HOME_PATH);
+          router.replace(deal ? "/combinado" : house ?? firstDreamHref(firstDream) ?? HOME_PATH);
           router.refresh();
           return;
         }
@@ -148,7 +171,7 @@ export default function LoginPage() {
         );
       } else {
         if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data: signedIn, error } = await supabase.auth.signInWithPassword({
           email,
           password,
           options: captchaEnabled ? { captchaToken } : undefined,
@@ -168,12 +191,22 @@ export default function LoginPage() {
           setPassword("");
           return;
         }
-        router.push(returnTo);
+        // Confirmed the e-mail in another browser: the first sign-in still goes to the Casa the person came for.
+        const house = houseStart(signedIn.user?.user_metadata?.house_start);
+        if (house) await supabase.auth.updateUser({ data: { house_start: null } }).catch(() => undefined);
+        router.push(returnTo === HOME_PATH && house ? house : returnTo);
         router.refresh();
       }
     } catch (error) {
       setIsError(true);
-      setMessage(friendlyAuthError(error instanceof Error ? error.message : ""));
+      const raw = error instanceof Error ? error.message : "";
+      if (/email not confirmed|email_not_confirmed/i.test(raw)) setNeedsConfirm(true);
+      // Accounts created with Google have no password: say what to do instead of only "wrong password".
+      setMessage(mode === "login" && googleEnabled && /invalid login credentials|invalid_credentials/i.test(raw)
+        ? nativeApp
+          ? "E-mail ou senha incorretos. Criou a conta com o Google? Toque em \"Receber link para criar senha\"."
+          : "E-mail ou senha incorretos. Criou a conta com o Google? Use \"Continuar com Google\"."
+        : friendlyAuthError(raw));
     } finally {
       if (captchaEnabled) { setCaptchaToken(""); setCaptchaReset((n) => n + 1); }
       setLoading(false);
@@ -209,18 +242,33 @@ export default function LoginPage() {
     }
   }
 
-  async function requestPasswordReset() {
+  // From the app's "create a password" box: once the robot check is done, the link goes out without another tap.
+  const linkWhenVerified = useRef(false);
+  const receiveCaptcha = (token: string) => {
+    setCaptchaToken(token);
+    if (token && linkWhenVerified.current) { linkWhenVerified.current = false; void requestPasswordReset(token); }
+  };
+
+  async function requestPasswordReset(token = captchaToken, fromBox = false) {
     if (loading) return;
     if (!email.trim()) {
       setIsError(true);
-      setMessage("Informe seu e-mail acima para receber o link de recuperação.");
+      setMessage(fromBox ? "Escreva seu e-mail do Google no campo E-mail e toque de novo em \"Receber link para criar senha\"." : "Informe seu e-mail acima para receber o link de recuperação.");
+      document.getElementById("email")?.focus();
       return;
     }
     setLoading(true);
     setMessage("");
     setIsError(false);
     try {
-      if (captchaEnabled && !captchaToken) {
+      if (captchaEnabled && !token && fromBox) {
+        linkWhenVerified.current = true;
+        setMessage("Agora marque a verificação \"Sou humano\" abaixo. O link é enviado em seguida.");
+        setLoading(false);
+        requestAnimationFrame(() => document.getElementById("login-captcha")?.scrollIntoView({ block: "center", behavior: "smooth" }));
+        return;
+      }
+      if (captchaEnabled && !token) {
         // The check sits below the password field: explain and take the person there instead of a generic failure.
         setIsError(true);
         setMessage("Para receber o link, marque a verificação \"Não sou um robô\" abaixo e toque de novo em \"Esqueci minha senha\".");
@@ -228,11 +276,7 @@ export default function LoginPage() {
         requestAnimationFrame(() => document.getElementById("login-captcha")?.scrollIntoView({ block: "center", behavior: "smooth" }));
         return;
       }
-      const result = await createClient().auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: "https://www.myryra.com/auth/recovery-callback",
-        ...(captchaEnabled ? { captchaToken } : {}),
-      });
-      if (result.error) throw result.error;
+      await sendPasswordLink(email.trim(), captchaEnabled ? token : undefined);
       setMessage("Se este e-mail estiver cadastrado, você receberá em instantes um link para criar uma nova senha. Confira também o spam.");
     } catch (error) {
       setIsError(true);
@@ -242,6 +286,43 @@ export default function LoginPage() {
         : /captcha/i.test(raw)
           ? "A verificação \"Não sou um robô\" expirou. Marque de novo e toque em \"Esqueci minha senha\"."
           : "Não foi possível solicitar a recuperação. Tente novamente em instantes.");
+    } finally {
+      if (captchaEnabled) { setCaptchaToken(""); setCaptchaReset((n) => n + 1); }
+      setLoading(false);
+    }
+  }
+
+  async function resendConfirmation() {
+    if (loading) return;
+    const goToCheck = () => requestAnimationFrame(() => document.getElementById("login-captcha")?.scrollIntoView({ block: "center", behavior: "smooth" }));
+    if (!email.trim()) {
+      setIsError(true);
+      setMessage("Escreva seu e-mail no campo E-mail e toque de novo em \"Enviar novo link de confirmação\".");
+      document.getElementById("email")?.focus();
+      return;
+    }
+    if (captchaEnabled && !captchaToken) {
+      setIsError(true);
+      setMessage("Marque a verificação \"Não sou um robô\" e toque de novo em \"Enviar novo link de confirmação\".");
+      goToCheck();
+      return;
+    }
+    setLoading(true);
+    setMessage("");
+    setIsError(false);
+    try {
+      const { error } = await createClient().auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: "https://www.myryra.com/auth/confirm", ...(captchaEnabled ? { captchaToken } : {}) },
+      });
+      if (error) throw error;
+      setNeedsConfirm(false);
+      setMessage("Se esta conta ainda precisar de confirmação, um novo link chega em instantes. Confira também o spam. Use sempre o e-mail mais recente.");
+    } catch (error) {
+      setIsError(true);
+      const raw = error instanceof Error ? error.message : "";
+      setMessage(/security purposes|seconds/i.test(raw) ? "Um link já foi pedido há pouco. Aguarde um minuto e tente de novo — e confira sua caixa de entrada e o spam." : friendlyAuthError(raw));
     } finally {
       if (captchaEnabled) { setCaptchaToken(""); setCaptchaReset((n) => n + 1); }
       setLoading(false);
@@ -274,9 +355,9 @@ export default function LoginPage() {
   }
 
   const isSignup = mode === "signup";
-  const googleEnabled = process.env.NEXT_PUBLIC_MYRYRA_GOOGLE_LOGIN_ENABLED === "true";
   const switchMode = (next: "login" | "signup") => {
     if (next === mode) return;
+    linkWhenVerified.current = false;
     setMode(next); setMessage(""); setIsError(false);
   };
   const inputClass = "h-12 w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 text-base text-white placeholder:text-slate-500 outline-none transition focus:border-violet-400 focus:bg-white/[0.06] focus:ring-4 focus:ring-violet-500/20 disabled:opacity-50";
@@ -339,6 +420,10 @@ export default function LoginPage() {
               ) : null;
             })()}
 
+            {!mfaFactorId && isSignup && houseStart(returnTo) && <p className="mt-5 rounded-xl border border-amber-300/30 bg-amber-400/[0.08] px-3 py-2 text-sm text-amber-50">🏠 <T>{returnTo === "/casa" ? "Depois de criar a conta, você já começa pela sua casa." : "Depois de criar a conta, você volta para o convite da casa."}</T></p>}
+
+            {!mfaFactorId && deal && <p className="mt-5 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-50">🤝 <strong>{deal.title}</strong>: <T>{"está salvo. Depois de entrar, é só mandar o link no grupo."}</T></p>}
+
             {!mfaFactorId && googleEnabled && !nativeApp && (
               <div className="mt-5">
                 {inApp && <p role="note" className="rounded-xl border border-amber-300/40 bg-amber-400/10 p-3 text-xs text-amber-100"><T>{"Você abriu pelo WhatsApp, Instagram ou outro app. O Google pode bloquear o login aqui: toque em"}</T> <strong>⋯</strong> <T>{"e escolha"}</T> <strong><T>{"Abrir no navegador"}</T></strong> <T>{"(Safari ou Chrome), ou entre com e-mail e senha."}</T></p>}
@@ -347,6 +432,15 @@ export default function LoginPage() {
                   <T>{isSignup ? "Criar conta com Google" : "Continuar com Google"}</T>
                 </button>
                 <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wider text-slate-500"><span className="h-px flex-1 bg-white/10" /><T>{"ou com e-mail"}</T><span className="h-px flex-1 bg-white/10" /></div>
+              </div>
+            )}
+
+            {/* In the Android app there is no Google button: people who signed up with Google create a password once. */}
+            {!mfaFactorId && googleEnabled && nativeApp && !isSignup && (
+              <div className="mb-5 mt-5 rounded-xl border border-violet-400/30 bg-violet-500/10 p-4 text-sm">
+                <p className="font-semibold text-white"><T>{"Criou sua conta com o Google?"}</T></p>
+                <p className="mt-1 text-slate-300"><T>{"No app, o acesso é com e-mail e senha. Crie uma senha uma única vez: sua conta e seus dados continuam os mesmos."}</T></p>
+                <button type="button" disabled={loading} onClick={() => void requestPasswordReset(captchaToken, true)} className="mt-3 min-h-11 w-full rounded-xl border border-violet-400/50 font-semibold text-violet-100 hover:bg-violet-500/10 disabled:opacity-50"><T>{"Receber link para criar senha"}</T></button>
               </div>
             )}
 
@@ -361,7 +455,7 @@ export default function LoginPage() {
                 <button type="button" aria-label={t("Voltar para login")} onClick={async () => { await createClient().auth.signOut(); setMfaFactorId(""); setMfaFactors([]); setMfaCode(""); setMessage(""); }} className="w-full text-center text-sm text-violet-300 hover:text-white"><T>{"← Voltar para login"}</T></button>
               </form>
             ) : (
-              <form onSubmit={handleSubmit} className={`${googleEnabled ? "" : "mt-6 "}space-y-4`}>
+              <form onSubmit={handleSubmit} className={`${googleEnabled && !(nativeApp && isSignup) ? "" : "mt-6 "}space-y-4`}>
                 <div>
                   <label htmlFor="email" className="mb-2 block text-sm font-medium text-slate-200"><T>{"E-mail"}</T></label>
                   <input id="email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="voce@email.com" value={email} onChange={(event) => setEmail(event.target.value)} disabled={loading} className={inputClass} />
@@ -369,7 +463,7 @@ export default function LoginPage() {
                 <div>
                   <div className="mb-2 flex items-center justify-between">
                     <label htmlFor="password" className="text-sm font-medium text-slate-200"><T>{"Senha"}</T></label>
-                    {!isSignup && <button type="button" disabled={loading} onClick={() => void requestPasswordReset()} className="text-sm font-medium text-violet-300 hover:text-white disabled:opacity-50"><T>{"Esqueci minha senha"}</T></button>}
+                    {!isSignup && <button type="button" disabled={loading} onClick={() => { linkWhenVerified.current = false; void requestPasswordReset(); }} className="text-sm font-medium text-violet-300 hover:text-white disabled:opacity-50"><T>{"Esqueci minha senha"}</T></button>}
                   </div>
                   <div className="relative">
                     <input id="password" type={showPassword ? "text" : "password"} required minLength={isSignup ? passwordMin : undefined} autoComplete={isSignup ? "new-password" : "current-password"} placeholder={isSignup ? t("Mínimo de {n} caracteres", { n: passwordMin }) : t("Sua senha")} value={password} onChange={(event) => setPassword(event.target.value)} disabled={loading} className={inputClass + " pr-20"} />
@@ -383,7 +477,7 @@ export default function LoginPage() {
                     <p className={`text-xs font-medium ${captchaToken ? "text-emerald-300" : "text-slate-400"}`} role="status">
                       {captchaToken ? "✓ Verificação de segurança concluída." : "Confirme que você não é um robô:"}
                     </p>
-                    {hcaptchaEnabled ? <HcaptchaCaptcha onToken={setCaptchaToken} resetSignal={captchaReset} /> : <TurnstileCaptcha onToken={setCaptchaToken} />}
+                    {hcaptchaEnabled ? <HcaptchaCaptcha onToken={receiveCaptcha} resetSignal={captchaReset} /> : <TurnstileCaptcha onToken={receiveCaptcha} />}
                   </div>
                 )}
 
@@ -396,6 +490,7 @@ export default function LoginPage() {
             {message && (
               <p role={isError ? "alert" : "status"} className={`mt-4 rounded-xl px-4 py-3 text-sm ${isError ? "border border-rose-400/30 bg-rose-500/10 text-rose-200" : "border border-amber-400/30 bg-amber-500/10 text-amber-100"}`}>{t(message)}</p>
             )}
+            {needsConfirm && !mfaFactorId && <button type="button" disabled={loading} onClick={() => void resendConfirmation()} className="mt-3 min-h-11 w-full rounded-xl border border-violet-400/50 px-3 text-sm font-semibold text-violet-100 hover:bg-violet-500/10 disabled:opacity-50"><T>{"Enviar novo link de confirmação"}</T></button>}
 
 
             <p className="mt-6 border-t border-white/10 pt-5 text-center text-xs leading-5 text-slate-500">

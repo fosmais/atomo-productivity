@@ -32,6 +32,7 @@ export async function POST(request: Request, context: Context) {
   if (process.env.MYRYRA_LEGAL_ACCEPTANCE_GATE_ENABLED === "true" && !(await hasCurrentLegalAcceptance(auth.user.id, auth.supabase)))
     return NextResponse.json({ error: "Aceite dos documentos legais vigentes necessário.", code: "LEGAL_ACCEPTANCE_REQUIRED" }, { status: 403, headers: noStore });
   const { data, error } = await auth.supabase.rpc("myryra_household_join", { p_token: token, p_display_name: me });
+  if (error?.code === "P0002") return NextResponse.json({ error: "Este link não vale mais. Peça um novo para quem chamou você." }, { status: 404, headers: noStore });
   if (error) { const e = dbError(error.code); return NextResponse.json({ error: e.error }, { status: e.status, headers: noStore }); }
   return NextResponse.json({ houseId: data }, { headers: noStore });
 }

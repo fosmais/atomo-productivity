@@ -41,14 +41,26 @@ export function isVagueEventRequest(text: string): boolean {
 
 export const ASK_EVENT = "📅 Claro! Me diga *o que é, o dia e o horário* numa mensagem só, por exemplo: *dentista quinta às 15h* ou *reunião com a Ana amanhã às 9h30*. Se preferir, mande um áudio ou a foto do convite.";
 
+/** WhatsApp is for the person's own agenda, tasks and missions, not a general-purpose assistant (Meta treats and charges those differently). */
+export const FOCUS_RULE = "Neste canal você cuida SOMENTE da agenda, das tarefas, das missões e das provas da pessoa, e encaminha aulas, sonhos, passeios e viagens para o app. Se ela pedir para criar ou escrever algo (receita, treino, texto, tradução, lista de ideias) ou fizer uma pergunta de conhecimento geral, use route 'content' com reply vazio: NÃO responda ao pedido. Cumprimentos, agradecimentos e dúvidas sobre a MYRYRA continuam em 'none'.";
+export const FOCUS_REPLY = "Aqui no WhatsApp eu cuido da sua agenda, das suas tarefas e das suas missões. 💜 Para receitas, treinos, textos e outras perguntas, fale comigo no app: https://www.myryra.com/hoje";
+
 export type ChannelName = "WhatsApp" | "Telegram";
+
+/** Reminders go out by app notification and Telegram (api/push/dispatch). WhatsApp only accepts approved, paid templates outside the 24h window, so nothing is sent there. */
+export const remindersInChat = (channel: ChannelName) => channel === "Telegram";
+export const REMINDERS_IN_APP = "🔔 Os lembretes ainda não chegam pelo WhatsApp: eles vêm pelas notificações do app ou pelo Telegram. Para ligar ou desligar: https://www.myryra.com/hoje#avisos";
 
 export function helpFor(channel: ChannelName) {
   return [
     `Oi! Eu sou a MIKA ✦ Aqui no ${channel} você pode:`,
-    "• *hoje*: ver suas missões, aulas e compromissos",
-    "• lembretes: agenda às 7h, aviso antes dos compromissos e um toque quando as tarefas ficam paradas (*parar lembretes* / *ativar lembretes*)",
+    "• *hoje* ou *o que tenho amanhã?*: ver suas missões, aulas e compromissos",
+    `• *me lembre daqui a 1 hora de ligar*: te aviso na hora${remindersInChat(channel) ? "" : ", no seu e-mail"}`,
+    remindersInChat(channel)
+      ? "• lembretes: agenda às 7h, aviso antes dos compromissos e um toque quando as tarefas ficam paradas (*parar lembretes* / *ativar lembretes*)"
+      : "• lembretes: chegam pelo app ou pelo Telegram, não por aqui. Ligue em https://www.myryra.com/hoje#avisos",
     "• *anotar pagar o IPVA amanhã*: criar uma tarefa",
+    ...(channel === "Telegram" ? ["• *churrasco com a turma, sábado ou domingo às 13h*: crio um link para cada um dizer quando pode"] : []),
     "• mandar um áudio ou a foto de um convite: eu agendo",
     "• pedir um jantar, uma viagem ou uma aula: eu preparo e te mando o link",
     `• *desconectar*: desligar o ${channel} da sua conta`,

@@ -3,7 +3,12 @@ import OpenAI from "openai";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { EDUCATIONAL_MISSION } from "@/lib/journey/mission-assessment";
 import { feasibleLead, parseAgendaItems, startMs, type AgendaItem } from "@/lib/mika-chat/agenda-items";
-import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, type ChannelName } from "@/lib/whatsapp/brain";
+import { agendaRange, asksAgenda, onlyPeriod } from "@/lib/mika-chat/agenda-query";
+import { agendaView } from "@/lib/mika-chat/agenda-view";
+import { asksReminder, chatReminder } from "@/lib/mika-chat/reminder";
+import { chatDeal } from "@/lib/mika-chat/deal-chat";
+import { NEED_ALL, bareAnswer, maybeAfternoon, whenReply } from "@/lib/mika-chat/when-reply";
+import { ASK_EVENT, LINK_CODE, dueFromText, helpFor, linkFor, quickIntent, FOCUS_REPLY, FOCUS_RULE, REMINDERS_IN_APP, remindersInChat, type ChannelName } from "@/lib/whatsapp/brain";
 
 /**
  * MIKA in a chat app (WhatsApp, Telegram): one brain, one set of rules.
@@ -15,9 +20,14 @@ export type Channel = {
   tables: { links: string; codes: string; messages: string; idCol: string; msgIdCol: string };
   send: (to: string, body: string) => Promise<boolean>;
   download: (mediaId: string) => Promise<{ bytes: Buffer; mime: string } | null>;
+  /** Paid channels: false when the month's limit was reached (the gate itself warns the person). */
+  gate?: (from: string) => Promise<boolean>;
+  /** Only agenda, tasks and missions here; anything else goes to the app. */
+  focused?: boolean;
 };
 
 const DAILY_CAP = 40;
+const UNLINKED_REPLIES = 3; // per day, unlinked sender on a paid channel
 const LINK_TRIES_PER_SENDER = 12; // per hour, unlinked sender: ~1 in 80k chance per hour of guessing a live code
 type Admin = ReturnType<typeof createSupabaseAdmin>;
 
@@ -29,6 +39,7 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
   // Idempotency: the platform may deliver the same message more than once.
   const { error: dup } = await admin.from(ch.tables.messages).insert({ [ch.tables.msgIdCol]: m.id, [ch.tables.idCol]: m.from, owner_id: link?.owner_id ?? null });
   if (dup) return;
+  if (ch.gate && !(await ch.gate(m.from))) return;
 
   if (!link) {
     const code = m.text.replace(/\s+/g, " ").match(LINK_CODE)?.[1];
@@ -50,6 +61,12 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
       }
       await sendText(m.from, `Esse código expirou ou não existe. No app, abra Você → ${ch.name} e gere um novo.`);
       return;
+    }
+    // Paid channel: strangers cannot spend the month's replies.
+    if (ch.gate) {
+      const { count: today } = await admin.from(ch.tables.messages).select(ch.tables.msgIdCol, { count: "exact", head: true })
+        .eq(ch.tables.idCol, m.from).is("owner_id", null).gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
+      if ((today ?? 0) > UNLINKED_REPLIES) return;
     }
     await sendText(m.from, `Oi! Eu sou a MIKA, da MYRYRA ✦ Para conversar comigo aqui, abra o app em myryra.com → Você → *Conectar ${ch.name}* e toque no botão que aparecer.`);
     return;
@@ -79,15 +96,34 @@ export async function handleChatMessage(ch: Channel, m: ChatInbound) {
     return;
   }
   if (quick?.kind === "reminders") {
+    if (!remindersInChat(ch.name)) { await sendText(m.from, REMINDERS_IN_APP); return; }
     const { error } = await admin.from(ch.tables.links).update({ reminders: quick.on }).eq("owner_id", ownerId);
     await sendText(m.from, error ? "Não consegui mudar seus lembretes agora. Tente de novo em instantes."
       : quick.on ? "🔔 Lembretes ligados! Te mando a agenda às 7h, aviso antes dos compromissos e dou um toque quando as tarefas ficarem paradas."
       : "🔕 Lembretes pausados aqui. Para voltar, escreva: ativar lembretes");
     return;
   }
+  // "Churrasco com a turma, sábado ou domingo às 13h": a link for the group, not two commitments.
+  if (!ch.focused && quick?.kind !== "task" && checkinContext(m.replyTo, text) === text) {
+    const deal = await chatDeal(admin, ownerId, text, m.name);
+    if (deal) { await sendText(m.from, echo + deal[0]); if (deal[1]) await sendText(m.from, deal[1]); return; }
+  }
+  // Relative times are computed here: the reminder goes out at the right minute, whatever the AI would say.
+  const soon = chatReminder(text);
+  if (soon) { await sendText(m.from, echo + await createReminder(ch, admin, ownerId, soon.title, Date.now() + soon.minutes * 60_000)); return; }
+  // "05h" after "Que horas é?": finishes what was just noted, without keeping the conversation.
+  const when = m.replyTo && checkinContext(m.replyTo, text) !== text ? null : whenReply(text, s => agendaRange(s, Date.now()));
+  if (when && quick?.kind !== "today") {
+    const done = await finishDraft(ch, admin, ownerId, when, text);
+    if (done) { await sendText(m.from, echo + done); return; }
+    if (when.time) { await sendText(m.from, echo + `O que é ${when.date ? "nesse dia " : ""}às ${when.time}? ${NEED_ALL}`); return; }
+  }
+  if (!m.replyTo && bareAnswer(text)) { await sendText(m.from, echo + NEED_ALL); return; }
+  // Before "ask_event": "quero ver minha agenda" asks to see, not to create.
+  if (quick?.kind !== "today" && (asksAgenda(text) || onlyPeriod(text))) { await sendText(m.from, echo + await agendaView(admin, ownerId, agendaRange(text, Date.now()))); return; }
   if (quick?.kind === "ask_event") { await sendText(m.from, echo + ASK_EVENT); return; }
   if (quick?.kind === "today") { await sendText(m.from, echo + await todaySummary(admin, ownerId)); return; }
-  if (quick?.kind === "task") { await sendText(m.from, echo + await createTask(admin, ownerId, quick.title, ch.name)); return; }
+  if (quick?.kind === "task" && !(asksReminder(text) && TIMED.test(text))) { await sendText(m.from, echo + await createTask(admin, ownerId, quick.title, ch.name)); return; }
   if (PROOF.test(text)) { await sendText(m.from, echo + await missionProof(admin, ownerId, text, null)); return; }
   await sendText(m.from, echo + await understand(ch, admin, ownerId, checkinContext(m.replyTo, text)));
 }
@@ -120,10 +156,43 @@ async function todaySummary(admin: Admin, ownerId: string) {
   return lines.join("\n");
 }
 
-async function createTask(admin: Admin, ownerId: string, text: string, channel: ChannelName) {
+const askTime = (what: string, date: string) => `✅ Anotei *${what.slice(0, 80)}* para ${date.slice(8, 10)}/${date.slice(5, 7)}. Que horas é? Responda só o horário, por exemplo: *15h*. Sem horário, fica como tarefa desse dia.`;
+const DRAFT_MS = 15 * 60_000;
+
+/** The task or commitment the person just created here, completed or corrected by a message that is only a day/hour. */
+async function finishDraft(ch: Channel, admin: Admin, ownerId: string, w: { date: string | null; time: string | null }, original: string): Promise<string | null> {
+  const since = new Date(Date.now() - DRAFT_MS).toISOString();
+  const { data: plan } = await admin.from("plans").select("id").eq("user_id", ownerId).eq("title", `Tarefas do ${ch.name}`).maybeSingle();
+  const [tasks, events] = await Promise.all([
+    plan ? admin.from("tasks").select("id,title,due_date,created_at").eq("user_id", ownerId).eq("plan_id", plan.id).eq("completed", false).is("deleted_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(1) : null,
+    admin.from("events").select("id,title,starts_at,ends_at,created_at").eq("user_id", ownerId).eq("notes", `Criado pela MIKA no ${ch.name}`).is("deleted_at", null).gte("created_at", since).order("created_at", { ascending: false }).limit(2),
+  ]);
+  const task = tasks?.data?.[0], event = events.data?.length === 1 ? events.data[0] : null;
+  if (event && (!task || event.created_at > task.created_at)) {
+    const old = new Date(Date.parse(event.starts_at) - 3 * 3_600_000).toISOString();
+    const { data: reminders } = await admin.from("event_reminders").select("id").eq("event_id", event.id).limit(1);
+    if (reminders?.length) return null; // its reminder has its own time: changed in the app
+    const start = startMs(w.date ?? old.slice(0, 10), w.time ?? old.slice(11, 16));
+    if (!Number.isFinite(start) || start <= Date.now()) return "Esse horário já passou. Me diga outro. 🙂";
+    const { error } = await admin.from("events").update({ starts_at: new Date(start).toISOString(), ends_at: new Date(start + Math.max(0, Date.parse(event.ends_at) - Date.parse(event.starts_at))).toISOString() }).eq("id", event.id).eq("user_id", ownerId);
+    const d = new Date(start - 3 * 3_600_000).toISOString();
+    return error ? "Não consegui mudar o horário agora. Tente de novo em instantes." : `📅 Mudei: *${event.title}*, ${d.slice(8, 10)}/${d.slice(5, 7)} às ${d.slice(11, 16)}.`;
+  }
+  if (!task) return null;
+  const title = String(task.title).replace(/\s+(?:(?:para|pra|no|na|dia)\s+)*(?:hoje|amanh[ãa]|\d{1,2}\/\d{1,2})\s*$/i, "").trim() || String(task.title);
+  const date = w.date ?? (task.due_date as string | null);
+  if (!w.time) {
+    const { error } = await admin.from("tasks").update({ due_date: date }).eq("id", task.id).eq("user_id", ownerId);
+    return error || !date ? "Não consegui mudar o dia agora. Tente de novo em instantes." : askTime(title, date);
+  }
+  if (!date) return `Que dia é *${title.slice(0, 80)}*? Responda o dia e a hora, por exemplo: *amanhã às ${w.time}*.`;
+  return createEvent(ch, admin, ownerId, title, date, w.time, null, original, task.id as string);
+}
+
+async function createTask(admin: Admin, ownerId: string, text: string, channel: ChannelName, day: string | null = null) {
   const title = text.replace(/\s+/g, " ").trim().slice(0, 200);
   if (!/[\p{L}\p{N}]/u.test(title)) return "Me diga o que anotar, por exemplo: *anotar pagar o IPVA amanhã*.";
-  const due = dueFromText(title, Date.now());
+  const due = day ?? dueFromText(title, Date.now());
   let { data: plan } = await admin.from("plans").select("id").eq("user_id", ownerId).eq("title", `Tarefas do ${channel}`).maybeSingle();
   if (!plan) ({ data: plan } = await admin.from("plans").insert({ user_id: ownerId, title: `Tarefas do ${channel}` }).select("id").single());
   if (!plan) return "Não consegui anotar agora. Tente de novo em instantes.";
@@ -131,9 +200,10 @@ async function createTask(admin: Admin, ownerId: string, text: string, channel: 
   return error ? "Não consegui anotar agora. Tente de novo em instantes." : `✅ Anotado${due ? ` para ${due.slice(8, 10)}/${due.slice(5, 7)}` : ""}: ${title}\nEstá em Organiza → Tarefas.`;
 }
 
+const TIMED = /\b\d{1,2}\s*(?:h\b|h\d{2}|:\d{2}|horas?\b)|\bmeio[- ]dia\b/i;
 const PROOF = /^(prova|provei|miss[aã]o feita|fiz a miss[aã]o|conclu[ií] a miss[aã]o)\b/i;
 const SP = "-03:00";
-const todaySP = () => new Date(Date.now() - 3 * 3_600_000).toISOString().slice(0, 10);
+const todaySP = () => { const d = new Date(Date.now() - 3 * 3_600_000); return `${d.toISOString().slice(0, 10)}, ${new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" }).format(d)}, agora são ${d.toISOString().slice(11, 16)}`; };
 const ai = () => new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 20000, maxRetries: 0 });
 const nullableString = { anyOf: [{ type: "string" }, { type: "null" }] };
 
@@ -142,16 +212,18 @@ const UNDERSTAND = {
   properties: {
     items: { type: "array", items: { type: "object", additionalProperties: false, required: ["kind", "title", "date", "time", "location", "remind_minutes"],
       properties: { kind: { type: "string", enum: ["event", "task"] }, title: { type: "string" }, date: nullableString, time: nullableString, location: nullableString, remind_minutes: { anyOf: [{ type: "integer" }, { type: "null" }] } } } },
-    route: { type: "string", enum: ["event", "task", "content", "concierge", "lesson", "journey", "none"] },
+    route: { type: "string", enum: ["event", "task", "view", "content", "concierge", "lesson", "journey", "none"] },
     reply: { type: "string" }, title: { type: "string" }, date: nullableString, time: nullableString, location: nullableString, route_text: { type: "string" },
   },
 } as const;
 const RULES = [
   "Você é a MIKA, assistente da MYRYRA, num chat de mensagens, em português do Brasil, calorosa e breve (até 2 frases em reply, exceto em 'content').",
   "route 'event': compromisso com dia E horário (consulta, reunião, festa, aula marcada). 'task': algo que a PESSOA precisa lembrar de fazer (anotar, lembrar, pagar, comprar), com ou sem data, sem horário marcado. 'content': a pessoa pede para VOCÊ criar ou escrever algo agora (treino, receita, cardápio, lista de compras, roteiro do dia, mensagem, ideias, resumo): NÃO é tarefa; escreva o conteúdo completo em reply, pronto para usar, em tópicos curtos, até 1200 caracteres, adaptado ao pedido; se for exercício, inclua aquecimento e uma frase curta de segurança (respeitar limites, parar se sentir dor). 'concierge': sair, comer, hotel, viagem. 'lesson': aprender algo. 'journey': sonho/meta longa. 'none': o resto.",
+  "route 'view': a pessoa PERGUNTA o que já tem na agenda ou nas tarefas (quais compromissos, o que tenho amanhã, estou livre sexta, que horas é minha consulta): date com o dia perguntado ou null. Nunca use 'event' para uma pergunta, e nunca invente compromissos em reply.",
   "Se a mensagem começa com [Contexto: a MIKA perguntou ...], é a resposta ao check-in do sonho: use route 'none' com reply acolhedora, curta, que responda ao que a pessoa contou e proponha um próximo passo pequeno de hoje (a não ser que ela peça claramente para anotar ou agendar algo).",
   "Se a pessoa pede para marcar, agendar ou abrir um compromisso sem dizer o que é, o dia ou o horário, use route 'event' com date/time null (nunca 'task'); o title é o nome do compromisso (ex.: 'Dentista'), não o pedido.",
   "date AAAA-MM-DD (resolva 'amanhã', 'quinta' etc. a partir de hoje), time HH:MM 24h, ou null. title curto e claro. location só se dita. route_text: o pedido resumido para abrir no app.",
+  "Você NÃO vê as mensagens anteriores: nunca faça uma pergunta que dependa da próxima resposta ('quer que eu organize?', 'posso agendar?'). Quando faltar algo, diga em uma frase o que a pessoa pode escrever, tudo numa mensagem só.",
   "Nunca diga que reservou, pagou ou marcou com terceiros. Não peça senha, documento ou cartão. Sem conselho médico, jurídico ou financeiro.",
 ].join("\n");
 
@@ -162,14 +234,24 @@ type Understood = { route: string; reply: string; title: string; date: string | 
 async function act(ch: Channel, admin: Admin, ownerId: string, u: Understood, original: string) {
   const items = u.route === "event" || u.route === "task" ? parseAgendaItems(u.items) : [];
   if (items.length > 1) return createMany(ch, admin, ownerId, items);
-  if (u.route === "event" && u.title && u.date && u.time) return createEvent(ch, admin, ownerId, u.title, u.date, u.time, u.location);
+  if (u.route === "view") return agendaView(admin, ownerId, agendaRange(original, Date.now(), u.date));
+  if (u.route === "event" && u.title && u.date && u.time && asksReminder(original)) {
+    const at = startMs(u.date, u.time);
+    if (Number.isFinite(at) && at > Date.now()) return createReminder(ch, admin, ownerId, u.title, at);
+  }
+  if (u.route === "event" && u.title && u.date && u.time) return createEvent(ch, admin, ownerId, u.title, u.date, u.time, u.location, original);
   // A compromisso without day or time is not a task: ask for what is missing instead of noting the request itself.
   if (u.route === "event") {
     const what = (u.title || "").trim();
     if (!what || !u.date) return ASK_EVENT;
-    return `🕒 Que horas é *${what.slice(0, 80)}* no dia ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}? Responda tudo junto, por exemplo: *${what.slice(0, 40)} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)} às 15h*.`;
+    // Noted right away as a task of that day: the next message can be just the hour, and nothing is lost without it.
+    const noted = await createTask(admin, ownerId, what, ch.name, u.date);
+    return noted.startsWith("✅") ? askTime(what, u.date) : noted;
   }
   if (u.route === "task") return createTask(admin, ownerId, u.date ? `${u.title || original} ${u.date.slice(8, 10)}/${u.date.slice(5, 7)}` : (u.title || original), ch.name);
+  if (u.route === "content" && ch.focused) {
+    return /treino|exerc|corr|academia|muscula|caminhad/i.test(original) ? `${FOCUS_REPLY}\n\n🎯 Quer um plano com missões semanais? ${linkFor("journey", u.route_text || original)}` : FOCUS_REPLY;
+  }
   if (u.route === "content" && u.reply.trim()) {
     const tip = /treino|exerc|corr|academia|muscula|caminhad/i.test(original) ? `\n\n🎯 Quer transformar isso numa rotina com missões semanais? ${linkFor("journey", u.route_text || original)}` : "";
     return `${u.reply.slice(0, 3200)}${tip}\n\nSe quiser guardar, responda: anotar ${(u.title || "isso").slice(0, 60)}`;
@@ -186,7 +268,7 @@ async function understand(ch: Channel, admin: Admin, ownerId: string, text: stri
   if (!process.env.OPENAI_API_KEY) return helpFor(ch.name);
   try {
     const r = await ai().responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 1500, instructions: `${RULES}\n${MANY_RULE}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 1500, instructions: `${RULES}\n${ch.focused ? `${FOCUS_RULE}\n` : ""}${MANY_RULE}\nHoje é ${todaySP()} (America/Sao_Paulo).`, input: text.slice(0, 1000),
       text: { format: { type: "json_schema", name: "mika_chat", strict: true, schema: UNDERSTAND as unknown as Record<string, unknown> } },
     });
     return await act(ch, admin, ownerId, JSON.parse(r.output_text) as Understood, text);
@@ -221,7 +303,7 @@ async function fromImage(ch: Channel, admin: Admin, ownerId: string, mediaId: st
   if (PROOF.test(caption)) return missionProof(admin, ownerId, caption, media);
   try {
     const r = await ai().responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 400,
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 400,
       instructions: `${RULES}\nVocê recebeu uma FOTO. route 'event' se ela mostra um evento com data e horário (convite, ingresso, panfleto, cartão de retorno médico); 'task' se mostra algo a fazer (lista, recado); 'proof' se a pessoa mostra algo que fez para uma meta; 'none' se não der para entender. Leia só o que está visível; não invente data ou horário. Hoje é ${todaySP()}.`,
       input: [{ role: "user", content: [
         { type: "input_text", text: caption ? `Legenda: ${caption}` : "Sem legenda." },
@@ -236,7 +318,7 @@ async function fromImage(ch: Channel, admin: Admin, ownerId: string, mediaId: st
   } catch { return "Tive um probleminha para ler a imagem. Tente de novo em instantes."; }
 }
 
-async function createEvent(ch: Channel, admin: Admin, ownerId: string, title: string, date: string, time: string, location: string | null) {
+async function createEvent(ch: Channel, admin: Admin, ownerId: string, title: string, date: string, time: string, location: string | null, original = "", draftId: string | null = null) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return createTask(admin, ownerId, title, ch.name);
   const start = Date.parse(`${date}T${time}:00${SP}`);
   if (Number.isNaN(start) || start < Date.now() - 60_000) return `Esse horário já passou (${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}). Me diga a data certa que eu agendo. 🙂`;
@@ -245,7 +327,22 @@ async function createEvent(ch: Channel, admin: Admin, ownerId: string, title: st
   const { error } = await admin.from("events").insert({ user_id: ownerId, title: clean, starts_at: new Date(start).toISOString(), ends_at: new Date(start + 60 * 60_000).toISOString(),
     location: location?.slice(0, 200) || null, notes: `Criado pela MIKA no ${ch.name}`, event_type: "appointment", blocks_time: false, category: "personal" });
   if (error) return "Não consegui colocar na agenda agora. Tente de novo em instantes.";
-  return `📅 Agendado: ${clean}, ${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}${location ? ` · ${location}` : ""}.\nEstá na sua agenda MYRYRA (Organiza → Agenda). Se algo estiver errado, ajuste por lá.`;
+  // The commitment replaces the task noted while the hour was missing.
+  const draft = admin.from("tasks").update({ deleted_at: new Date().toISOString() }).eq("user_id", ownerId).eq("completed", false).is("deleted_at", null);
+  await (draftId ? draft.eq("id", draftId) : draft.eq("title", clean).eq("due_date", date).gte("created_at", new Date(Date.now() - DRAFT_MS).toISOString()));
+  const later = maybeAfternoon(time, original);
+  return `📅 Agendado: ${clean}, ${date.slice(8, 10)}/${date.slice(5, 7)} às ${time}${location ? ` · ${location}` : ""}.${later ? `\nSe era da tarde, responda: *${later}*.` : ""}\nEstá na sua agenda MYRYRA (Organiza → Agenda). Se algo estiver errado, ajuste por lá.`;
+}
+
+/** One loose reminder, at its own time. On Telegram it arrives here; WhatsApp cannot be written to later, so it goes by e-mail. */
+async function createReminder(ch: Channel, admin: Admin, ownerId: string, title: string, at: number) {
+  const { data: link } = await admin.from(ch.tables.links).select("reminders").eq("owner_id", ownerId).maybeSingle();
+  const here = remindersInChat(ch.name) && link?.reminders === true;
+  const start = Math.ceil(at / 60_000) * 60_000;
+  const { data, error } = await admin.rpc("myryra_step_create", { p_owner: ownerId, p_title: title.slice(0, 120), p_at: new Date(start).toISOString(), p_email: !here });
+  if (error || typeof data !== "string") return error?.message === "DAILY_LIMIT" ? "Você já marcou bastante coisa hoje. Use a agenda do app para o resto: https://www.myryra.com/dashboard" : "Não consegui marcar esse lembrete agora. Tente de novo em instantes.";
+  const d = new Date(start - 3 * 3_600_000).toISOString();
+  return `🔔 Lembrete marcado: *${title.slice(0, 120)}*, ${d.slice(8, 10)}/${d.slice(5, 7)} às ${d.slice(11, 16)}.\n${here ? "Te aviso aqui no Telegram" : "Te aviso no e-mail da sua conta"} (pode chegar até 5 minutos depois).`;
 }
 
 /** Several items in one message: one row each, and the reply lists only what the database confirmed. */
@@ -271,7 +368,7 @@ async function createMany(ch: Channel, admin: Admin, ownerId: string, items: Age
   return [
     saved.length ? `Salvei ${saved.length} de ${items.length}:\n${saved.join("\n")}` : "Não consegui salvar nenhum item agora.",
     failed.length ? `⚠️ Não salvei:\n${failed.join("\n")}` : "",
-    link?.reminders === false ? "🔕 Seus lembretes estão pausados aqui. Para receber, escreva: ativar lembretes" : "",
+    !remindersInChat(ch.name) ? (saved.some(s => s.includes("🔔")) ? REMINDERS_IN_APP : "") : link?.reminders === false ? "🔕 Seus lembretes estão pausados aqui. Para receber, escreva: ativar lembretes" : "",
     saved.length ? "Para ajustar: Organiza, no app." : "",
   ].filter(Boolean).join("\n\n");
 }
@@ -296,7 +393,7 @@ async function missionProof(admin: Admin, ownerId: string, text: string, media: 
     const content: Array<Record<string, unknown>> = [{ type: "input_text", text: `Missões em aberto:\n${list}\n\nProva enviada: ${text.slice(0, 800) || "(só a foto)"}` }];
     if (media) content.push({ type: "input_image", image_url: `data:${media.mime};base64,${media.bytes.toString("base64")}`, detail: "low" });
     const r = await ai().responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 300,
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 300,
       instructions: "Você é a MIKA. Escolha a missão (índice) a que a prova se refere; -1 se nenhuma. accepted=true só se a prova mostra de forma plausível que a missão foi feita; seja justa, sem exigir perfeição, mas recuse prova vazia ou sem relação. feedback: 1 a 2 frases carinhosas em português, dizendo o que ficou bom ou o que falta.",
       input: [{ role: "user", content }] as never,
       text: { format: { type: "json_schema", name: "mika_mission_proof", strict: true, schema: PROOF_SCHEMA as unknown as Record<string, unknown> } },

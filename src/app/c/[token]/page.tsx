@@ -77,7 +77,7 @@ async function CertificateView({ params }: { params: Promise<{ token: string }> 
         {certificate.last_verified_at ? <> · última avaliação aprovada em {dateFormat.format(new Date(certificate.last_verified_at))}</> : null}
       </p>
       <p className="mt-2 break-all font-mono text-[10px] text-violet-300/70" title="Código de integridade">Integridade: {certificate.content_hash}</p>
-      <p className="mt-6 text-xs leading-5 text-violet-100/80">Na MYRYRA, uma missão só conta quando a pessoa passa na avaliação da MIKA. Este certificado é público por escolha de quem o emitiu e pode ser revogado a qualquer momento.</p>
+      <p className="mt-6 text-xs leading-5 text-violet-100/80">Na MYRYRA, uma missão com aula só conta quando a pessoa passa na avaliação da MIKA. Este certificado é público por escolha de quem o emitiu e pode ser revogado a qualquer momento.</p>
       <Link href="/" className="mt-8 inline-block rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold hover:bg-violet-500">Quero provar meu progresso também</Link>
     </article>
   );

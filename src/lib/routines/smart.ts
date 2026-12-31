@@ -58,7 +58,7 @@ export async function runSmartRoutine(admin: Admin, owner: string, instruction: 
   const languageRule = aiLanguageRule(normalizeLocale(who?.user?.user_metadata?.locale));
   try {
     const res = await ai.responses.create({
-      model: "gpt-4.1-mini", max_output_tokens: 450,
+      model: "gpt-4.1-mini", store: false, max_output_tokens: 450,
       instructions: `${SMART_RULES}${languageRule ? "\n" + languageRule : ""}\n\nCONTEXTO:\n${context}`,
       input: [{ role: "user", content: `PEDIDO: ${instruction.slice(0, 400)}` }],
       text: { format: { type: "json_schema", name: "mika_smart_routine", strict: true, schema: { type: "object", additionalProperties: false, required: ["notification", "detail"], properties: { notification: { type: "string" }, detail: { type: "string" } } } } },

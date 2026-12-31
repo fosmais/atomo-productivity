@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createJourneyDraft } from "@/lib/journey/create-journey-draft";
+import { replanMissions } from "@/lib/journey/replan-titles";
 
 type Context = { params: Promise<{ journeyId: string }> };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -36,12 +37,7 @@ export async function POST(_request: Request, context: Context) {
   const draft = createJourneyDraft({ title: journey.title, targetDate, cadence }, today);
   // Do not ask the user to redo an already completed mission.
   // Compare normalized titles while keeping the original achievements untouched.
-  const normalizedTitle = (value: string) => value.normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toLowerCase();
-  const completedTitles = new Set(completed.map(m => normalizedTitle(m.title)));
-  const proposed = draft.missions
-    .filter(m => !completedTitles.has(normalizedTitle(m.title)))
-    .map(m => ({ title: m.title, week: m.week }));
+  const proposed = replanMissions(missions ?? [], draft);
   return NextResponse.json({
     previewOnly: true,
     revision: journey.updated_at,

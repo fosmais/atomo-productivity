@@ -63,7 +63,7 @@ export default async function DreamPage({ params }: { params: Promise<{ slug: st
           {[
             ["🗓️", "Vira agenda", "Cada passo ganha dia e hora, e a MIKA lembra você."],
             ["✎", "Ensina o que falta", "Aulas curtas no seu nível, com revisões no tempo certo."],
-            [dream.money ? "🐷" : "🏅", dream.money ? "Cofrinho do sonho" : "Progresso que se prova", dream.money ? "Veja quanto falta e quanto guardar por mês." : "A missão conta depois de uma avaliação rápida."],
+            [dream.money ? "🐷" : "🏅", dream.money ? "Cofrinho do sonho" : "Progresso que se prova", dream.money ? "Veja quanto falta e quanto guardar por mês." : "Nas missões com aula, a MIKA avalia se você aprendeu."],
           ].map(([icon, t, d]) => (
             <div key={t} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <p aria-hidden="true" className="text-2xl">{icon}</p>

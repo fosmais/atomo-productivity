@@ -15,7 +15,7 @@ test("new users see the planner open with goal chips on the Journey", () => {
 
 test("first journey ends with a first-mission call to action", () => {
   assert.match(read("src/app/dashboard/mika-journey-planner.tsx"), /Começar minha 1ª missão/);
-  assert.match(read("src/lib/journey/generate-suggested-journey.ts"), /hoje em até 10 minutos/);
+  assert.match(read("src/lib/journey/generate-suggested-journey.ts"), /já é parte real do objetivo e cabe em 10 a 15 minutos/);
 });
 
 test("no English tagline left in user-facing screens", () => {

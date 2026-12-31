@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "293228948222",
+    "project_id": "myryra-5ac4a",
+    "storage_bucket": "myryra-5ac4a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:293228948222:android:3166dde5f4b278c1c313af",
+        "android_client_info": {
+          "package_name": "com.myryra.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDLT5DHrwITBwPw0BBeuoQihFO4vgLU4ds"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

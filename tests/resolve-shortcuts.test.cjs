@@ -3,9 +3,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const read = (f) => fs.readFileSync(f, "utf8");
 
-test("um só atalho Resolve na tela Você; dentro dele, botões para cada ferramenta", () => {
+test("Resolve fica só na barra de baixo; dentro dele, botões para cada ferramenta", () => {
   const home = read("src/app/hoje/home-shelves.tsx");
-  assert.match(home, /label: "Resolve", href: "\/resolve"/);
+  assert.doesNotMatch(home, /label: "Resolve"/);
+  assert.match(read("src/lib/universe/planets.ts"), /"\/resolve"/);
   for (const gone of ['label: "Viagem"', 'label: "Decidir"', 'label: "Passagem"']) assert.ok(!home.includes(gone), gone);
   const hub = read("src/app/resolve/resolve-hub.tsx");
   for (const id of ["viagem", "decidir", "passagem", "comer", "hotel", "ir"]) assert.ok(hub.includes(`id: "${id}"`), id);

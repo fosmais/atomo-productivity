@@ -79,3 +79,23 @@ test("people can pause and resume reminders from the chat", () => {
   assert.match(helpFor("Telegram"), /parar lembretes/);
   assert.match(read("src/lib/mika-chat/core.ts"), /update\(\{ reminders: quick\.on \}\)\.eq\("owner_id", ownerId\)/);
 });
+
+test("WhatsApp never promises reminders it does not send", () => {
+  const { helpFor, remindersInChat, REMINDERS_IN_APP } = loadTs("src/lib/whatsapp/brain.ts");
+  assert.equal(remindersInChat("Telegram"), true);
+  assert.equal(remindersInChat("WhatsApp"), false);
+  assert.doesNotMatch(read("src/app/api/push/dispatch/route.ts"), /whatsapp/i); // when the dispatcher learns WhatsApp, update the wording too
+  assert.doesNotMatch(helpFor("WhatsApp"), /às 7h|ativar lembretes/);
+  assert.match(helpFor("WhatsApp"), /não por aqui/);
+  assert.match(REMINDERS_IN_APP, /ainda não chegam pelo WhatsApp/);
+  const core = read("src/lib/mika-chat/core.ts");
+  assert.ok(core.indexOf("if (!remindersInChat(ch.name))") < core.indexOf("update({ reminders: quick.on })"));
+});
+
+test("no AI call lets the provider store the conversation", () => {
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
+  for (const f of walk("src")) {
+    const s = read(f), calls = (s.match(/\bresponses\.create\(/g) ?? []).length;
+    if (calls) assert.ok((s.match(/store: false/g) ?? []).length >= calls, f);
+  }
+});

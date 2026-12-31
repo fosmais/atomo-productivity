@@ -28,7 +28,7 @@ export default function MykaLoginScene() {
         {[
           ["🎯", "Diga sua meta", "a MIKA monta a jornada com missões."],
           ["📅", "Vira agenda", "cada passo ganha hora no seu dia, com sua aprovação."],
-          ["✅", "Progresso verificado", "só conta quando você passa na avaliação."],
+          ["✅", "Progresso verificado", "nas aulas, só conta quando você passa na avaliação."],
         ].map(([icon, title, text]) => (
           <li key={title} className="flex gap-3"><span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06]">{icon}</span><span><strong className="text-white">{title}:</strong> {text}</span></li>
         ))}

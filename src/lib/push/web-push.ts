@@ -1,11 +1,14 @@
 import "server-only";
 import { createCipheriv, createECDH, createHmac, createPrivateKey, randomBytes, sign } from "node:crypto";
+import { appTarget } from "@/lib/push/app-device";
+import { sendFcm } from "@/lib/push/fcm";
 
 /**
  * Minimal Web Push sender (RFC 8030 + RFC 8291 aes128gcm + RFC 8292 VAPID) using node:crypto only.
  * Keys: NEXT_PUBLIC_VAPID_PUBLIC_KEY (65-byte uncompressed P-256, base64url) and VAPID_PRIVATE_KEY (32-byte d, base64url).
  */
-export type PushSubscription = { endpoint: string; p256dh: string; auth: string };
+/** p256dh/auth are null for the MYRYRA Android app, whose address goes through Firebase. */
+export type PushSubscription = { endpoint: string; p256dh: string | null; auth: string | null };
 export type PushResult = { ok: boolean; status: number; gone: boolean };
 
 const b64u = (buf: Buffer) => buf.toString("base64url");
@@ -57,10 +60,12 @@ export function pushConfigured(): boolean {
 }
 
 export async function sendPush(sub: PushSubscription, message: { title: string; body: string; url?: string; tag?: string }, ttlSeconds = 1800): Promise<PushResult> {
+  const app = appTarget(sub.endpoint);
+  if (app) return sendFcm(app, message, ttlSeconds);
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
   const privateKey = process.env.VAPID_PRIVATE_KEY ?? "";
   if (!publicKey || !privateKey) throw new Error("push not configured");
-  if (!isAllowedEndpoint(sub.endpoint)) return { ok: false, status: 400, gone: true };
+  if (!isAllowedEndpoint(sub.endpoint) || !sub.p256dh || !sub.auth) return { ok: false, status: 400, gone: true };
   const payload = Buffer.from(JSON.stringify({ title: message.title.slice(0, 80), body: message.body.slice(0, 240), url: message.url ?? "/hoje", tag: message.tag }));
   const body = encryptPayload(payload, fromB64u(sub.p256dh), fromB64u(sub.auth));
   const jwt = vapidJwt(new URL(sub.endpoint).origin, "mailto:support@myryra.com", publicKey, privateKey, Math.floor(Date.now() / 1000));

@@ -13,7 +13,7 @@ export async function GET() {
   if (!ids.length) return NextResponse.json({ me: user.id, houses: [] }, { headers: noStore });
   const [members, tasks, log] = await Promise.all([
     supabase.from("myryra_household_members").select("household_id,user_id,display_name,role,joined_at").in("household_id", ids).order("joined_at"),
-    supabase.from("myryra_household_tasks").select("id,household_id,title,assignee_id,due_on,repeat,status,updated_at").in("household_id", ids).eq("status", "open").order("due_on", { ascending: true, nullsFirst: false }).limit(600),
+    supabase.from("myryra_household_tasks").select("id,household_id,title,details,assignee_id,due_on,repeat,status,updated_at,items:myryra_household_task_items(id,text,done,done_by,position)").in("household_id", ids).eq("status", "open").order("due_on", { ascending: true, nullsFirst: false }).limit(600),
     supabase.from("myryra_household_task_log").select("id,household_id,title,user_id,done_at").in("household_id", ids).order("done_at", { ascending: false }).limit(40 * ids.length),
   ]);
   if (members.error || tasks.error || log.error) return NextResponse.json({ error: "Casa indisponível agora." }, { status: 503, headers: noStore });
@@ -22,7 +22,8 @@ export async function GET() {
     houses: (houses ?? []).map(h => ({
       id: h.id, name: h.name, isOwner: h.owner_id === user.id,
       members: (members.data ?? []).filter(m => m.household_id === h.id).map(m => ({ userId: m.user_id, name: m.display_name, role: m.role })),
-      tasks: (tasks.data ?? []).filter(t => t.household_id === h.id).map(t => ({ id: t.id, title: t.title, assigneeId: t.assignee_id, dueOn: t.due_on, repeat: t.repeat })),
+      tasks: (tasks.data ?? []).filter(t => t.household_id === h.id).map(t => ({ id: t.id, title: t.title, assigneeId: t.assignee_id, dueOn: t.due_on, repeat: t.repeat, details: t.details,
+        items: [...(t.items ?? [])].sort((a, b) => a.position - b.position).map(i => ({ id: i.id, text: i.text, done: i.done, doneBy: i.done_by })) })),
       log: (log.data ?? []).filter(l => l.household_id === h.id).slice(0, 40).map(l => ({ id: l.id, title: l.title, userId: l.user_id, doneAt: l.done_at })),
     })),
   }, { headers: noStore });

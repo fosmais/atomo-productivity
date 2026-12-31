@@ -8,6 +8,7 @@ import { pushConfigured, sendPush, type PushSubscription } from "@/lib/push/web-
 import { idleDays, isComeback, reschedulePlan, spDate } from "@/lib/engagement/momentum";
 import { runRoutines, type RoutineNotice } from "@/lib/routines/run";
 import { sendText as telegramSend, telegramConfigured } from "@/lib/telegram/bot";
+import { runSteps } from "@/lib/steps/send";
 import { agendaMessage, chatText, comebackMessage, daysSince, eventReminderText, isNudgeDay, startsSoon, tasksIdleMessage } from "@/lib/reminders/plan";
 
 const headers = { "Cache-Control": "no-store" };
@@ -48,9 +49,14 @@ export async function POST(request: Request) {
   try { const r = await runRoutines(admin, now.getTime()); routineNotices = r.notices; routines = r.ran; } catch { routines = -1; }
   // Teste grátis: e-mail 2 dias antes da 1ª cobrança, para todos (o aviso no app só chega a quem ligou).
   await remindTrialsEnding(admin, now.getTime()).catch(() => console.error("[billing-trial] reminder_failed"));
+  // Primeiros passos: their own channels (e-mail included), so they go out even when nobody has push.
+  let steps = { due: 0, reached: 0, emails: 0 };
+  try { steps = await runSteps(admin); } catch (e) { console.error("[steps] run_failed", { message: e instanceof Error ? e.message : "unknown" }); }
+  // "Tá combinado": apaga as respostas dos combinados vencidos (promessa feita a quem responde sem conta).
+  { const { error: purgeError } = await admin.rpc("myryra_deal_purge"); if (purgeError) console.error("[deals] purge_failed", { code: purgeError.code }); }
   // Channels: web push (app) and Telegram (people who linked the bot and did not pause reminders).
   const pushOn = pushConfigured(), telegramOn = telegramConfigured();
-  if (!pushOn && !telegramOn) return NextResponse.json({ skipped: "not_configured", rescheduled, routines }, { headers });
+  if (!pushOn && !telegramOn) return NextResponse.json({ skipped: "not_configured", rescheduled, routines, steps }, { headers });
   const [{ data: subsData }, { data: tgData }] = await Promise.all([
     pushOn ? admin.from("myryra_push_subscriptions").select("id,owner_id,endpoint,p256dh,auth,failure_count").limit(5000) : Promise.resolve({ data: [] }),
     telegramOn ? admin.from("myryra_telegram_links").select("owner_id,chat_id").eq("reminders", true).limit(5000) : Promise.resolve({ data: [] }),
@@ -58,7 +64,7 @@ export async function POST(request: Request) {
   const subs = (subsData ?? []) as Sub[];
   const telegramChat = new Map(((tgData ?? []) as { owner_id: string; chat_id: string }[]).map(t => [t.owner_id, t.chat_id]));
   const owners = [...new Set([...subs.map(s => s.owner_id), ...telegramChat.keys()])];
-  if (!owners.length) return NextResponse.json({ rescheduled, routines, sent: 0 }, { headers });
+  if (!owners.length) return NextResponse.json({ rescheduled, routines, steps, sent: 0 }, { headers });
 
   const localNow = new Date(now.getTime() - SP);
   const prepTime = localNow.getUTCHours() === 19;
@@ -88,6 +94,9 @@ export async function POST(request: Request) {
   const { data: anyReminder } = await admin.from("event_reminders").select("event_id").in("user_id", owners).neq("status", "cancelled")
     .gte("remind_at", new Date(now.getTime() - 86_400_000).toISOString()).limit(5000);
   for (const r of anyReminder ?? []) remindedEvents.add(r.event_id as string);
+  // A marked step has its own reminder at its time; "em 15 min" would only repeat it.
+  const { data: stepEvents } = events?.length ? await admin.from("myryra_steps").select("event_id").in("event_id", events.map(e => e.id as string).slice(0, 1000)) : { data: [] };
+  for (const s of stepEvents ?? []) remindedEvents.add(s.event_id as string);
   const prepDone = new Set<string>();
   for (const e of events ?? []) {
     const t = tasteBy.get(e.user_id) ?? {};
@@ -271,7 +280,7 @@ export async function POST(request: Request) {
     // A reminder the person set leaves the in-app list only once it reached them somewhere.
     if (n.reminderId && delivered) await admin.from("event_reminders").update({ status: "sent", sent_at: now.toISOString() }).eq("id", n.reminderId).eq("status", "pending");
   }
-  return NextResponse.json({ rescheduled, routines, notices: notices.length, sent, telegram, removed }, { headers });
+  return NextResponse.json({ rescheduled, routines, steps, notices: notices.length, sent, telegram, removed }, { headers });
 }
 
 

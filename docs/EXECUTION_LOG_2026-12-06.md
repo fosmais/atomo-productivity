@@ -535,6 +535,258 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Testes: 611 passando; PGlite 15/15; tela exercitada em 390 px com 94 etapas.
 - Para publicar: aplicar 20261222090000_dream_movement.sql em produção ANTES do deploy (só cria duas tabelas).
 
+## 210. Casa: descrição e lista de itens na tarefa — PR (2026-12-22, NÃO publicado)
+- Relato de usuária (print iPhone 18h30): ao criar "Compras" não havia onde escrever o que comprar. Em PROD: 1 casa, 0 tarefas.
+- Agora: descrição (500 letras) e lista de até 100 itens (um por linha ou separados por vírgula). Qualquer pessoa da casa marca, adiciona e tira itens; aparece quem marcou. Concluir com itens faltando pede confirmação. Tarefa repetida volta com a lista desmarcada.
+- Cada item é uma linha no banco: duas pessoas marcam ao mesmo tempo sem se sobrescrever.
+- iPhone: campos de data/hora não passam mais da borda do cartão (regra só para iOS, vale no app todo). NÃO verificado em iPhone real.
+- Testes: npm test 612/0; scripts/test-household-sql.mjs todos ok com a nova migração; tela exercitada em 390 px.
+- Para publicar: aplicar 20261222230000_household_task_items.sql em PROD ANTES do deploy (só acrescenta; a versão no ar continua funcionando).
+- CI: alerta novo em es-toolkit (dependência indireta, usada pelos gráficos; GHSA-mc5p-3gj7-h877) resolvido atualizando só o package-lock. O app não usa a função afetada diretamente.
+
+## 211. Publicação #237 (Casa: lista de itens) (2026-12-22)
+- Autorizado: "Seguir" / "Favor publicar". Migração household_task_items aplicada em PROD (RLS ligada, anon sem acesso, escrita só por funções). Produção: dpl_DbW6ikxK63wDfejUbSV5Fgtd7F21 (d74f304). Rollback: dpl_AdNGYQLoyyc1EZczPDXM9RLqarF6.
+
+## 212. App Android: conta do Google sem senha e planos — PR (2026-12-22, NÃO publicado)
+- Relato do dono: no app não aparecem o Google nem a assinatura. É proposital (Google bloqueia login em WebView; vendas seguem a Google Play), mas a tela não explicava. Em PROD, 31 de 41 contas não têm senha.
+- Login do app: quadro "Criou sua conta com o Google?" com "Receber link para criar senha"; erro de senha orienta quem usa Google (app e site).
+- Defeito 1: o link de senha só abria no navegador que pediu (auth logs 21/12 13:21: bad_code_verifier). Pedido no app e aberto no Chrome falharia sempre. Agora o pedido usa um cliente sem PKCE; a sessão chega depois do "#", é lida em /auth/reset-password e some do endereço.
+- Defeito 2: depois do autenticador era preciso tocar em salvar outra vez; em 21/12 a senha do dono não foi gravada. Agora salva em seguida.
+- Planos no app: "Assinatura ainda não disponível no app" no lugar de "Em breve".
+- Testes: npm test 615/0; tela exercitada com servidor de login simulado (app → link em outro navegador → autenticador → senha gravada; link expirado; planos no app e no site).
+- NÃO verificado: entrega real do e-mail a quem não é da equipe do Supabase (seção 192/198). Conferir depois de publicar.
+- Atenção #178 (teste grátis): vai conflitar em pricing-cards.tsx e en.ts.
+
+## 215. "Tá combinado", versão 1 — PR (2026-12-22, NÃO publicado)
+- Decisão do dono: o ChatGPT (dots, no Plus desde 02/12) ocupou o lugar do assistente pessoal; a MYRYRA muda para o que depende de várias pessoas. #239 (fazer junto na frente) pronto e segurado, para mudar a página inicial uma vez só.
+- /combinado (login): criar (até 5 datas, mínimo, prazo, lugar, valor), convite e lembrete prontos para o WhatsApp, melhor data calculada por regra (sem IA), fechar, reabrir, cancelar, tirar resposta. /combinado/<token> (sem conta): datas, valor cabe ou não, mínimo próprio, o que leva; mudar, apagar, entrar depois de fechado, agenda (Google ou .ics).
+- Diferenças do plano: responder já é o "sim" condicional (sem segunda confirmação em 48 h); valor é cabe/não cabe; link pessoal virou chave guardada no aparelho (quem troca de aparelho responde de novo). Pedido por frase para a MIKA e inglês ficam para depois.
+- Privacidade: ninguém lê a tabela de respostas (nem o dono, por RLS sem política); a API do dono manda só nome, o que leva e a melhor data. Respostas apagadas 7 dias após o evento ou 30 após a última data (limpeza na rotina de avisos).
+- Sem menu nem divulgação: só abre quem tem o endereço.
+- Testes: npm test 621/0; SQL 31 cenários; fluxo completo em navegador 390 px com rotas reais e Postgres local (dono + 5 aparelhos).
+- NÃO verificado: Supabase real, WhatsApp real, aviso ao dono. Texto de privacidade: falta revisão de advogado antes de abrir ao público (o teste com 5 grupos também coleta nomes: usar só com conhecidos avisados).
+- Para publicar: aplicar 20261223000000_deals.sql ANTES do deploy (só cria tabelas e funções novas).
+
+## 216. "Tá combinado" visível (2026-12-22)
+- O dono autorizou publicar em produção e deixar visível ("Pode fazer a publicação em prod, pode deixar visível"): cartão e primeiro atalho na Você. Avisado: o texto de privacidade ainda não passou por advogado.
+
+## 217. Publicação #240 (Tá combinado) (2026-12-22)
+- Migração deals aplicada em PROD (RLS conferida). Produção: dpl_Cx4opSt5szoPnJSah8TUhNc5Vb74 (eda3d6f). Rollback: dpl_A25eVXQBQ5C4xW6yTyWXQxKttV28. Limpeza automática chamada com 200; sem erros.
+
+## 218. Casa: um link de convite para o grupo todo (2026-12-22)
+- Relato do dono: a família abriu o mesmo link no grupo e só a primeira pessoa entrou ("Este convite já foi usado"). Pedido: liberar o link.
+- Agora o link vale para quem couber (até 8 pessoas), por 7 dias; pedir de novo devolve o mesmo; "Desativar este link" (quem criou a casa desativa todos, os demais só o próprio); remover alguém desativa os links. Mensagens próprias para casa cheia, link desativado e vencido.
+- Links já enviados e no prazo passam a valer para o grupo assim que a migração 20261223010000_household_group_invite.sql entra (a tela no ar já entende).
+- Para publicar: migração ANTES do deploy (acrescenta uma coluna e troca funções).
+
+## 219. Publicação #241 (Casa: link do grupo) (2026-12-22)
+- Migração household_group_invite aplicada em PROD. Produção: dpl_7YkMoiAYF5QDSKFQZVHbegKhHoZ5 (d8ba91b). Rollback: dpl_Cx4opSt5szoPnJSah8TUhNc5Vb74. Paraibuna passou de 3 para 4 pessoas depois da correção.
+
+## 220. Tela Você enxuta — PR (2026-12-22, NÃO publicado)
+- Uso em PROD (40 contas sem a equipe, pessoas que usaram ao menos uma vez): jornada 11, conversa 9, tarefas 9, agenda 8, professora 4, casa 3; zero em rotinas, vigia de preços, ideias, cofrinho, foco, conquistas, certificados, perfil público e companhia.
+- Você: 5 atalhos (Combinado, Casa, Sonhos, Agenda, Tarefas) + "Ver mais" com os outros 13. "Só conversar com a MIKA" vai para "Mais da MIKA". Organiza › Início perde Foco e Planejar (seguem dentro de Tarefas).
+- Nada foi apagado: páginas, dados e links antigos continuam. Só interface, sem mudança no banco.
+
+## 221. Publicação #242 (Você enxuta) (2026-12-22)
+- Produção: dpl_Chm6ycrnnotWptEvUDn9KPiUiM8w (cb8130a). Rollback: dpl_7YkMoiAYF5QDSKFQZVHbegKhHoZ5. Sem erros.
+
+## 222. Plano com conteúdo de verdade — PR (2026-12-22, NÃO publicado)
+- Relato de usuário (foto, 23h09): pediu a certificação EX200 da Red Hat e recebeu 4 passos vazios ("liste os recursos", "crie um cronograma"), sem material de estudo.
+- Causa: a instrução obrigava 2 missões por semana (ação e revisão), não pedia conteúdo, ignorava os dias disponíveis; metas acima de 12 semanas nem usavam IA.
+- Agora: missões por semana seguem os dias (até 7, no máximo 48 no plano; 1 por semana acima de 24 semanas), tema + exercício, simulado no fim, aviso honesto de prazo; "liste/monte cronograma" é recusado no servidor. gpt-4.1 com reserva gpt-4.1-mini; plano completo custa cerca de US$ 0,005 a 0,012. IA vale para qualquer prazo semanal; o mensal segue automático.
+- Metas de estudo: cada missão tem Aula com a MIKA, Vídeos (busca no YouTube) e Para ler (busca no Google). Buscas montadas pelo app; a IA não escreve links.
+- Defeito achado: todas as missões eram gravadas no mesmo instante e a tela ordena por created_at (20 jornadas em PROD). Migração 20261223020000_journey_mission_order.sql (só o INSERT de duas funções). Jornadas antigas não mudam.
+- Replanejar não troca mais o plano da MIKA pelo modelo genérico.
+- NÃO verificado: chamada real com a chave da OpenAI de PROD e tempo de resposta (qualidade avaliada pelo AI Gateway com o mesmo modelo). Os objetivos da prova não são consultados na fonte oficial; a tela pede para conferir.
+
+## 223. Publicação #243 (plano com conteúdo) (2026-12-22)
+- Migração journey_mission_order aplicada em PROD. Produção: dpl_EhKyuLUFUbu8tcmLncuokZnGF8xS (ad13978). Rollback: dpl_Chm6ycrnnotWptEvUDn9KPiUiM8w. Sem erros; falta ver um plano gerado em PROD.
+
+## 224. Planos e menu, etapa 1 — PR (2026-12-22, NÃO publicado)
+- Decisão do dono: Tá combinado é grátis (traz gente); os planos pagos ficam com mais sonhos (Pro) e mais MIKA (Premium). Preços iguais.
+- /planos: Combinado e Casa no Free; selo "Mais escolhido" (não era verdade) vira "Recomendado"; saem "Insights avançados" (sem código), "MIKA no WhatsApp (em breve)", certificado, portfólio e Retrospectiva. "Atendimento prioritário" fica, a confirmar com o dono.
+- Assinante Pro passa a ter as 5 rotinas inteligentes prometidas mesmo com os limites desligados.
+- Ver mais: saem Cofrinho, Ideias, Meus gostos e Retrospectiva; os três primeiros continuam para quem já tem dados. Páginas e links continuam.
+- MIKA do atendimento com os mesmos planos. Etapa 2 (ligar limites) só depois do teste com os grupos.
+
+## 225. Publicação #244 (planos e menu, etapa 1) (2026-12-23)
+- Produção: dpl_GJVQwqrG8pdtWyZqDfmf3Z621yU1 (64d2844). Rollback: dpl_EhKyuLUFUbu8tcmLncuokZnGF8xS. Sem erros.
+
+## 226. Confirmação de e-mail dizia que falhou — PR (2026-12-23, NÃO publicado)
+- Relato: o link do e-mail de cadastro "não autenticou a conta". Registros: o primeiro toque confirmou a conta; os seguintes deram "One-time token not found"; a pessoa entrou com senha 51 s depois.
+- Causa: o e-mail padrão do Supabase volta para /auth/confirm com ?code=, e a página só lia token_hash. Todo cadastro por e-mail via o aviso de erro mesmo com a conta confirmada.
+- Agora: ?code= entra direto (mesmo navegador) ou avisa "E-mail confirmado!" (outro navegador); link usado explica o que fazer; botão para receber novo link. Sem mudança no banco nem no Supabase.
+
+## 227. Ver mais com 5 atalhos (2026-12-23, junto do PR #245)
+- Decisão do dono: saem Ensina e Resolve (já na barra de baixo), No celular (já em Organiza) e Juntos (sem uso; confunde com o Combinado). Ficam Conta, Planos, Painel da vida, Rotinas e Convidar. Páginas continuam.
+
+## 228. Publicação #245 (confirmação de e-mail e Ver mais) (2026-12-23)
+- Produção: dpl_A6CPf8yVVN7jc45nk8BPxcVhJs7M (396f1b0). Rollback: dpl_GJVQwqrG8pdtWyZqDfmf3Z621yU1. Avisos conferidos no site; falta um cadastro real de ponta a ponta. Plano com conteúdo confirmado em PROD (14 missões com aviso, 22/12 23h50).
+
+## 229. Tá combinado antes do login e nova abertura — PR (2026-12-23, NÃO publicado)
+- /combinado aberto: a pessoa escreve primeiro; a conta grátis só é pedida para enviar. O rascunho fica no navegador (7 dias) e, no cadastro por e-mail, viaja com a conta (user_metadata.pending_deal, apagado antes de criar), porque o link do e-mail costuma abrir fora do Instagram.
+- Depois de entrar, o combinado é criado uma vez e a pessoa só manda o link. Se não der, o formulário volta preenchido. Na Você, um cartão avisa que falta enviar.
+- Página inicial abre com "O 'vamos marcar' que acontece"; "Seu sonho, com data marcada" vem logo depois.
+- Testes: 639 unitários; fluxo completo em navegador com conta simulada (mesmo navegador e outro navegador, sem duplicar). Sem mudança no banco. Texto de privacidade do Combinado segue sem revisão de advogado.
+
+## 230. Publicação #246 (Combinado antes do login) (2026-12-23)
+- Produção: dpl_DXvjPqAinC2nPNsiPwL51EdxHqzW (c27ff9f). Rollback: dpl_A6CPf8yVVN7jc45nk8BPxcVhJs7M. Páginas conferidas no site; sem erros. Às 17h40: 0 combinados, 0 contas novas.
+
+## 231. Contagens do Tá combinado no Painel do dono — PR (2026-12-23, NÃO publicado)
+- /dono mostra, nos últimos 30 dias: abriram a página, escreveram, criados, convidados que abriram, respostas, datas fechadas e quem criou outro, com uma frase dizendo onde olhar e a meta (3 e 2 até 10/01).
+- Guarda só dia, passo e número (sem nome, conta, IP ou aparelho). Triggers contam criados/respostas/fechados; falha na contagem nunca impede o uso.
+- Migração 20261223200000_deal_counts.sql ANTES do deploy. Testes: 640 unitários, SQL local e navegador.
+- Pendência achada: a Política de Privacidade publicada não cita o Tá combinado (nome, datas e condições dos convidados).
+
+## 232. Publicação #247 (contagens do Tá combinado) (2026-12-23)
+- Produção: dpl_GujHE8RCVMvVweUPrNodz2feq8tL (93d1bce). Rollback: dpl_DXvjPqAinC2nPNsiPwL51EdxHqzW. Migração aplicada antes.
+
+## 233. Tá combinado: convite some no prazo e aviso sem nome — PR (2026-12-23, NÃO publicado)
+- Achado ao escrever a proposta de privacidade: só as respostas eram apagadas; o convite (nome de quem criou, título, local, recado) ficava até a conta ser excluída. Agora o combinado inteiro é apagado no mesmo prazo, e o cancelado na limpeza seguinte (5 min).
+- O aviso no celular/Telegram diz "Alguém respondeu", sem o nome, porque o aviso continua no aparelho depois que a resposta é apagada. Os nomes continuam na tela do organizador.
+- myryra_deal_makers guarda só que a conta já criou um combinado, para "quem criou outro" continuar certo depois da limpeza.
+- Migração 20261223210000_deal_purge_all.sql ANTES do deploy. Textos do site não mudam: aguardam o advogado.
+
+## 234. Publicação #248 (2026-12-23) e app na Google Play (2026-12-24)
+- #248 em produção: dpl_EjzzwQj2QQ6fZtzcCrkpVn4oUUVU (b0f01d7). Rollback: dpl_GujHE8RCVMvVweUPrNodz2feq8tL. Migração aplicada antes.
+- App visível na Google Play em 24/12/2026 (com.myryra.app), conferido na página pública.
+
+## 235. Página inicial: "Disponível na Google Play" — PR (2026-12-25, NÃO publicado)
+- Botão na abertura da página inicial, escondido dentro do app Android. Em celular Android, o aviso "Instalar" (atalho do navegador) não aparece na página inicial, para não haver dois jeitos de instalar.
+
+## 236. MIKA no WhatsApp: no ar (2026-12-30)
+- Causa do bloqueio do registro: faltava a "conta de mensagens" (novo modelo da Meta). Criada a "Myryra" (1221942143693212) no portfólio Myryra-Mika; número (11) 98451-7700 registrado e "Conectado", qualidade alta.
+- Usuário do sistema "MIKA" (admin) com acesso ao app MYRYRA MIKA, à conta de mensagens (total) e à conta do WhatsApp (mensagens). Chaves WHATSAPP_TOKEN, WHATSAPP_APP_SECRET e WHATSAPP_VERIFY_TOKEN criadas pelo dono no Vercel.
+- Produção: dpl_AD6AUznx18taiE9JfvyE7D69w36g (mesmo commit 0b5bae1, só para ler as chaves). Rollback: dpl_GMHPtT5cLDujDUYZomjeyRr6vk3m. Webhook verificado e assinado; app publicado na Meta. 3 mensagens recebidas e 1 conta conectada às 13h08.
+- Não entrar com esse número no app do WhatsApp: pode tirá-lo da API. Pendente: verificação da empresa na Meta.
+
+## 237. Política de Privacidade com WhatsApp e Telegram — PR (2026-12-30, NÃO publicado)
+- Texto aprovado pelo dono: dados tratados, IA (nesses canais a MIKA registra na hora), Meta e Telegram como destinatários, registros técnicos por até 90 dias.
+- Para cumprir o texto: limpeza diária dos registros com mais de 90 dias e store:false nas 3 chamadas de IA do chat.
+- Ordem para publicar: migração 20261230160000_chat_log_retention.sql, deploy, depois database/legal/publish_privacy_2026-12-30.sql (a partir daí todos veem o aceite).
+- Pendências achadas, fora deste PR: store:false também falta em mika/companion, support/email-inbound e routines/smart; a política não cita o Tá combinado (aguarda o advogado) nem o Paddle.
+
+## 238. Publicação #250 (Política de Privacidade 2026-12-30) (2026-12-30)
+- Autorizado pelo dono ("Sim", 14h09), sem esperar o CI do GitHub, preso na fila por mais de 1 hora. Conferido fora dele: tsc, lint, audit, 644 testes, build e E2E público (31 ok, 8 pulados sem conta de teste, 1 falha).
+- Falha do E2E é anterior a este PR: a primeira visita a /sonhos/<inexistente> responde 200 em vez de 404 (igual em 0b5bae1).
+- Migração chat_log_retention aplicada antes. Produção: dpl_FjpyfmF6Epwm3UpfheKv1Vaymq5f (8e1893e). Rollback: dpl_AD6AUznx18taiE9JfvyE7D69w36g. Página conferida no site; sem erros de runtime.
+- publish_privacy_2026-12-30.sql executado depois do deploy: novo aceite ativo. Pendente: conferir a tela de aceite com conta logada.
+
+## 239. WhatsApp sem promessa de lembrete e IA sem armazenamento — PR (2026-12-30, NÃO publicado)
+- Achado na conversa real do dono: a ajuda da MIKA no WhatsApp prometia agenda às 7h e avisos, mas api/push/dispatch só envia pelo app e pelo Telegram. Agora a ajuda, "ativar/parar lembretes" e o "Salvar vários" dizem que os lembretes vêm pelo app ou Telegram, com link para /hoje#avisos. Telegram não muda.
+- store:false em mika/companion, support/email-inbound e routines/smart; teste cobre todas as chamadas responses.create.
+- Sem banco e sem novo aceite. Futuro: lembretes no WhatsApp pedem modelos aprovados pela Meta e forma de pagamento.
+
+## 240. Publicação #253 (2026-12-30)
+- Autorizado pelo dono. CI verde. Produção: dpl_Ac7vqtLBWdJqhAKwi4SAuxaf4nRP (b4d7867). Rollback: dpl_FjpyfmF6Epwm3UpfheKv1Vaymq5f. Sem erros de runtime. #252 fechada (registro já incluído).
+
+## 241. MIKA no WhatsApp: foco e limite do mês — PR (2026-12-30, NÃO publicado)
+- Motivo: desde 01/10/2026 a Meta cobra as respostas (R$ 0,035 no Brasil) depois de 1.000 por mês, e cobra bem mais (US$ 0,0625, sem franquia) de quem ela considera "AI Provider" de assistente geral. A página oficial prevê interromper as respostas de contas sem forma de pagamento.
+- Foco: no WhatsApp a MIKA cuida de agenda, tarefas, missões e provas; receitas, treinos, textos e perguntas gerais vão para o app. Telegram não muda.
+- Limite: 950 respostas por mês + 50 reservadas para o aviso (uma vez por pessoa). E-mail aos donos aos 800 e no limite. WHATSAPP_MONTHLY_LIMIT muda o limite quando houver pagamento. Com o mês fechado, nada vai para a IA nem é salvo.
+- Quem não tem conta recebe no máximo 3 respostas por dia. Contagem no Painel do dono.
+- Migração 20261230190000_whatsapp_monthly_quota.sql ANTES do deploy. Teste SQL: scripts/test-whatsapp-quota-sql.mjs.
+
+## 242. Publicação #254 (foco e limite no WhatsApp) (2026-12-30)
+- Autorizado pelo dono. A migração expirou sem confirmação na 1ª tentativa e foi aplicada na 2ª, antes do deploy. Produção: dpl_CoQsnd4GT8updUDZ9VbvyWcLr5Y4 (615573f). Rollback: dpl_Ac7vqtLBWdJqhAKwi4SAuxaf4nRP.
+- Testes reais do dono: tarefa e compromisso criados, receita recusada com o caminho para o app, ajuda nova. Contador em 11 de 950.
+
+## 243. Primeiro resultado no mesmo dia — PR (2026-12-30, NÃO publicado)
+- Motivo: 24 de 43 contas nunca criaram nada (o total inclui testes do dono) e nenhum aparelho tinha aviso ligado. O app Android ainda não recebe aviso; o e-mail chega em qualquer celular.
+- Conta vazia vê uma pergunta por vez: o que não pode esquecer, quando e onde lembrar (e-mail já marcado), pronto. "Só conhecer o app" leva à tela normal. Quem já tem algo criado não vê mudança.
+- Na hora marcada: aviso no celular, Telegram e/ou e-mail, com página de Já fiz, Em 1 hora e Amanhã, que abre pelo link assinado sem entrar na conta. Todo e-mail permite desligar esse lembrete.
+- O envio usa a rotina de avisos existente; pode chegar alguns minutos depois da hora. Painel do dono mostra quantos marcaram e concluíram; meta: metade dos cadastros novos.
+- Migração 20261230220000_first_steps.sql ANTES do deploy. Teste SQL: scripts/test-first-steps-sql.mjs.
+
+## 244. Publicação #255 (primeiro resultado no mesmo dia) (2026-12-30)
+- Autorizado pelo dono. A migração first_steps expirou sem confirmação na 1ª tentativa e foi aplicada na 2ª, antes do deploy. Produção: dpl_2yp7a5vyYwdhWh5ndRqteaJQoif8 (ca7bcea). Rollback: dpl_CoQsnd4GT8updUDZ9VbvyWcLr5Y4.
+- Sem erros de runtime; a rotina de avisos rodou com a versão nova. Pendente: teste de um lembrete real por e-mail.
+
+## 245. MIKA no chat do app: lembrete de verdade — PR (2026-12-30, NÃO publicado)
+- Achado no teste do dono: "me lembre daqui a 5 minutos" recebeu "preparado", mas nada foi salvo. Causas: a IA só sabia o dia, não a hora; a trava contra promessa falsa não reconhecia "preparado"; o chat não conhecia o lembrete por e-mail.
+- Agora: cartão com título, hora e e-mail marcado, salvo por /api/steps. "Sim" confirma o cartão. Tempo relativo é calculado no código, não pela IA. Sem cartão, a MIKA diz que nada foi salvo.
+- Sem banco. WhatsApp e Telegram não mudam neste PR.
+
+## 246. Publicação #256 (lembrete de verdade no chat) (2026-12-30)
+- Autorizado pelo dono. Produção: dpl_9vGJCWdJczZBHKN5ERTCvVJ9LfbZ (9997de8). Rollback: dpl_2yp7a5vyYwdhWh5ndRqteaJQoif8. Sem banco.
+- Teste real do dono: lembrete marcado para 20:17, aceito pelo serviço de e-mail às 20:20. Pendente: confirmar a chegada na caixa de entrada.
+
+## 247. MIKA responde sobre a agenda e marca lembretes nos mensageiros — PR (2026-12-30, NÃO publicado)
+- Achado no Telegram: "Quais são os meus compromissos para hoje?" recebeu o pedido de dados para criar um. Não havia caminho para consultar a agenda, fora a palavra "hoje" sozinha.
+- Telegram, WhatsApp e chat do app: perguntas sobre a agenda leem compromissos, tarefas com data e aulas, sem passar pela IA. Falha de leitura nunca vira "nada marcado".
+- Telegram e WhatsApp: "me lembre daqui a N minutos/horas" e "me lembre às 15h de ..." criam lembrete avulso. No Telegram o aviso chega ali; pelo WhatsApp vai por e-mail. A IA passa a saber a hora.
+- Cartão de lembrete no app Android: uma frase só, sem pedir para ligar avisos que o app não recebe. Sem banco.
+
+## 248. Publicação #257 (agenda e lembretes nos mensageiros) (2026-12-30)
+- Autorizado pelo dono. Produção: dpl_EHudUC4UynZFMrEe3k1iYyjLpYJT (bea663f). Rollback: dpl_9vGJCWdJczZBHKN5ERTCvVJ9LfbZ. Sem banco.
+- Teste real no Telegram: hoje, amanhã e esta semana responderam certo.
+
+## 249. MIKA completa o compromisso com a hora — PR (2026-12-30, NÃO publicado)
+- Achado no Telegram: depois de "Que horas é Dentista no dia 02/01?", a resposta "05h" foi tratada como assunto novo; "E no ano de 2027?" não abriu a agenda; "Sim" gerou conversa vazia.
+- A política publicada diz que a conversa não é guardada, então nenhuma mensagem é armazenada: o compromisso sem hora vira tarefa do dia na hora, e a mensagem seguinte com só dia/hora (até 15 min) a transforma em compromisso ou corrige o compromisso recém-criado.
+- Horas de 1h a 6h sem "da manhã": agenda como dito e mostra como corrigir para a tarde.
+- Agenda por mês e ano. "Sim" solto e hora solta pedem o pedido inteiro. Sem banco.
+
+## 250. Publicação #258 (completar compromisso com a hora) (2026-12-30)
+- Autorizado pelo dono. Produção: dpl_9zguc8Kk2UVJ2YYoFbP2FgNzeYBW (c0bcfe6). Rollback: dpl_EHudUC4UynZFMrEe3k1iYyjLpYJT. Sem banco. Pendente: teste real no Telegram e chegada do e-mail de lembrete.
+
+## 251. Cartão da Casa e segunda semana — PR (2026-12-30, NÃO publicado)
+- Revisão do #239 (22/12), que conflita com a Você enxuta (#242) e com a página inicial do Tá combinado. Ficaram de fora: atalhos reordenados, convite "Faça junto" (repetia o cartão do combinado) e a seção nova da página inicial.
+- Entrou: cartão da Casa na Você, só para quem tem casa com tarefa aberta ou sozinho nela; /dono mostra quem volta na segunda semana, total e de quem usa com alguém, agora incluindo o Tá combinado com resposta.
+- Agenda, tarefas, Casa e combinados passam a contar como uso (listas "Semana de dd/mm", criadas por rotina, não contam).
+- Consulta conferida em PROD só leitura: 5 de 36 voltaram (14%); entre quem usa junto, 2 de 4. Amostra pequena, inclui testes.
+- Para publicar: migração 20261230230000_owner_funnel_second_week.sql (só troca a função de contagem). O painel funciona antes e depois dela. O #239 pode ser fechado.
+
+## 252. Publicação #259 (cartão da Casa e segunda semana) (2026-12-30)
+- Autorizado pelo dono. Migração owner_funnel_second_week aplicada. Produção: dpl_8VNQsTmRBL8DKWRHHdyrVjwTVFcQ (20729a7). Rollback: dpl_9zguc8Kk2UVJ2YYoFbP2FgNzeYBW. #239 fechado sem publicar.
+
+## 253. Avisos no app Android (versão 4) — PR (2026-12-30, NÃO publicado)
+- App 1.2.0 / versionCode 4: expo-notifications, canal "Avisos da MIKA", ícone próprio; a permissão só é pedida depois do toque da pessoa; tocar no aviso abre a página certa, sempre dentro do MYRYRA.
+- Site: o app entra na lista de aparelhos já existente, então todos os avisos atuais passam a chegar nele. Envio direto pelo Firebase (FCM HTTP v1), sem o serviço de envio da Expo. Endereço já aceita token e fid (transição anunciada pelo Google, sem data).
+- Versão 3 do app e navegadores: nada muda. Sem FIREBASE_SERVICE_ACCOUNT, o botão explica que ainda não está disponível.
+- Do dono: projeto no Firebase com o app com.myryra.app, google-services.json (público, vai no repositório em apps/mobile), chave da conta de serviço só na Vercel (FIREBASE_SERVICE_ACCOUNT), envio do .aab à Play e declaração de dados.
+- Ordem: política de privacidade aprovada → migração 20261230240000_app_devices.sql → site → build → teste interno → produção.
+- Testado: 689 testes, 25 do app, SQL local 8/8, projeto Android gerado. NÃO testado: entrega real num celular (precisa do Firebase).
+
+## 255. Publicação #260 (avisos no app Android) e versão 4 no teste interno (2026-12-31)
+- Autorizado pelo dono. Projeto Firebase myryra-5ac4a (plano gratuito, sem Analytics) e app com.myryra.app criados. Migração app_devices aplicada. Produção: dpl_4vGKUncR3monYQ7RhiYE8TLiHD5i (c4b7d68). Rollback: dpl_8VNQsTmRBL8DKWRHHdyrVjwTVFcQ.
+- AAB 1.2.0 (4) publicado pelo dono no teste interno da Play às 1h10.
+- 1º teste real (1h25): o app pediu o cadastro, e o servidor respondeu 503 porque não conseguiu ler FIREBASE_SERVICE_ACCOUNT.
+
+## 256. Leitura da chave do Firebase — PR (2026-12-31, NÃO publicado)
+- Aceita defeitos comuns de colagem e registra só o motivo (ex.: wrong_file_google_services), nunca o conteúdo. Cartão do WhatsApp deixa de prometer jantar, aula e viagem.
+
+## 257. Publicação #262 (leitura da chave do Firebase) (2026-12-31)
+- Autorizado pelo dono. Produção: dpl_9YQpTDcNXZNqnmwWaEqtP8jHzPN1 (6825f81). Rollback: dpl_4vGKUncR3monYQ7RhiYE8TLiHD5i. Às 15h50 ainda não havia nova tentativa de ativar os avisos no app.
+
+## 258. Entrada de quem vem dos vídeos — PR (2026-12-31, NÃO publicado)
+- Três Reels entregues no chat (Tá combinado, Casa, Seu sonho com data marcada).
+- /casa sem conta agora apresenta a Casa antes do cadastro (antes ia direto para o login) e entra na busca.
+- Cadastro por e-mail vindo da Casa ou de um convite dela perdia o destino e caía em Você. Agora ele viaja com a conta (user_metadata.house_start, só /casa ou /casa/convite/<token>) e vale uma vez, também quando o e-mail abre em outro navegador.
+- Página inicial: plano de aprendizado, aulas na agenda, ensino e prova, com exemplos.
+- Corrigido: "a missão só conta depois de uma avaliação" vale só para missões com aula (mínimo 70). Ajustado na inicial, em /sonhos, no login e no certificado.
+- Sem migração. NÃO testado: cadastro real por e-mail (o destino foi testado com o servidor simulado).
+
+## 259. Publicação #263 (entrada dos vídeos) (2026-12-31)
+- Autorizado pelo dono. Produção: dpl_9mCaLCCUxk4AgDNvzHRrQ6pbkncu (70e6757). Rollback: dpl_9YQpTDcNXZNqnmwWaEqtP8jHzPN1. /casa, inicial e cadastro conferidos no ar; sem erros. Falta: cadastro real por e-mail a partir de /casa.
+
+## 260. Tá combinado pela conversa com a MIKA — PR (2026-12-31, NÃO publicado)
+- "Churrasco com a turma, sábado ou domingo" no chat do app vira um cartão já preenchido. Criar pede toque ou "sim"; o link é a pessoa quem manda no grupo.
+- Dias, horários, prazo, mínimo e valor são lidos pelo código (src/lib/mika-chat/deal.ts); a IA só completa. Funciona também sem a IA ou com o limite do dia esgotado.
+- Compromisso já decidido com amigos continua na agenda. Usa a API e o banco que já existem: sem migração.
+- NÃO testado: resposta real da IA (sem chave neste ambiente). Fora desta versão: Telegram e WhatsApp.
+
+## 261. Publicação #264 (Tá combinado pela conversa) (2026-12-31)
+- Autorizado pelo dono. Produção: dpl_5QtpPdiugZwQdnAWQjaRxSpqtTNV (0f33a91). Rollback: dpl_9mCaLCCUxk4AgDNvzHRrQ6pbkncu. Falta: teste com a IA real pelo dono.
+
+## 262. Tá combinado no Telegram — PR (2026-12-31, NÃO publicado)
+- "Churrasco com a turma, sábado ou domingo às 13h" no Telegram cria o combinado da conta ligada e responde com duas mensagens: o resumo e o convite pronto para encaminhar. A MIKA não escreve no grupo.
+- Sem dia ou horário, devolve a frase completa para copiar (a conversa não é guardada). Pedido igual em 15 minutos não duplica. Limite de 5 abertos.
+- Leitura toda pelo código, sem IA. O lugar dito na frase ("no parque") agora também entra no chat do app.
+- WhatsApp fica de fora: o canal só cuida de agenda, tarefas e missões.
+- Migração 20261231200000_deal_create_for.sql: função só do servidor; a que o app usa passa a chamá-la. Ordem: migração → site.
+- Testado: 708 testes, SQL local completo. NÃO testado: envio real pelo Telegram.
+
 ## 208. Publicação #231 (Sonho em movimento) e avisos no celular (2026-12-22)
 - #231 publicado com autorização do dono: migração dream_movement aplicada em PROD; dpl_AdNGYQLoyyc1EZczPDXM9RLqarF6 (848f310). Rollback: dpl_DExRr1ZU9xfCmD4GdcxyV3KKtqGp.
 - Primeiro aparelho com avisos ativos em produção (22/12 14h01, Chrome do dono); teste disparado pelo servidor. Falta o dono confirmar que apareceu na tela.

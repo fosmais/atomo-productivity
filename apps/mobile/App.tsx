@@ -1,25 +1,40 @@
+import * as Notifications from "expo-notifications";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, BackHandler, Linking, Pressable, StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
-import type { ShouldStartLoadRequest, WebViewNavigation } from "react-native-webview/lib/WebViewTypes";
+import type { ShouldStartLoadRequest, WebViewMessageEvent, WebViewNavigation } from "react-native-webview/lib/WebViewTypes";
 import { MyryraLogo } from "./src/components/MyryraLogo";
 import { resolveApiBase } from "./src/lib/build-info";
-import { APP_USER_AGENT_TAG, BEFORE_LOAD_SCRIPT, decideNavigation, siteStartUrl } from "./src/lib/site-shell";
+import { answerScript, noticeUrl, parsePushRequest } from "./src/lib/native-push";
+import { handlePush } from "./src/lib/notices";
+import { APP_USER_AGENT_TAG, BEFORE_LOAD_SCRIPT, decideNavigation, siteHosts, siteStartUrl } from "./src/lib/site-shell";
 
 // Version 3: the app shows the full MYRYRA site (everything published on www.myryra.com),
 // so each new feature reaches Android without a new store release.
+// Version 4: receives MIKA notices (Firebase) and opens the page each one is about.
 const BASE = resolveApiBase() ?? "https://www.myryra.com";
 const START_URL = siteStartUrl(BASE);
+const HOSTS = siteHosts(BASE);
 const BG = "#0C0816";
 
 export default function App() {
   return <SafeAreaProvider><SiteShell /></SafeAreaProvider>;
 }
 
+/** Page of the last tapped notice, once: the same tap never reopens it later. */
+function takeNotice(): string | null {
+  const last = Notifications.getLastNotificationResponse();
+  if (!last) return null;
+  Notifications.clearLastNotificationResponse();
+  return noticeUrl(last.notification.request.content.data, BASE);
+}
+
 function SiteShell() {
   const webRef = useRef<WebView>(null);
   const canGoBack = useRef(false);
+  // Opened by tapping a notice: starts on its page.
+  const [start, setStart] = useState(() => takeNotice() ?? START_URL);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -31,6 +46,24 @@ function SiteShell() {
       return false;
     });
     return () => sub.remove();
+  }, []);
+
+  // Notice tapped with the app already open.
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener(() => {
+      const url = takeNotice();
+      if (!url) return;
+      if (webRef.current) webRef.current.injectJavaScript(`window.location.href=${JSON.stringify(url)};true;`);
+      else setStart(url); // the "sem conexão" screen is showing: it opens on "Tentar de novo"
+    });
+    return () => sub.remove();
+  }, []);
+
+  const onMessage = useCallback((event: WebViewMessageEvent) => {
+    const request = parsePushRequest(event.nativeEvent.data, event.nativeEvent.url, HOSTS);
+    if (!request) return;
+    void handlePush(request).catch(() => ({ permission: "undetermined" as const, device: null }))
+      .then(answer => webRef.current?.injectJavaScript(answerScript(request.id, answer)));
   }, []);
 
   const openOutside = useCallback((url: string) => { void Linking.openURL(url).catch(() => undefined); }, []);
@@ -61,12 +94,13 @@ function SiteShell() {
         <WebView
           key={reloadKey}
           ref={webRef}
-          source={{ uri: START_URL }}
+          source={{ uri: start }}
           style={styles.web}
           containerStyle={styles.web}
           originWhitelist={["https://*", "http://*", "about:*", "data:*", "blob:*", "mailto:*", "tel:*", "sms:*", "whatsapp:*", "geo:*", "market:*"]}
           onShouldStartLoadWithRequest={onShouldStart}
           onNavigationStateChange={onNavigation}
+          onMessage={onMessage}
           onOpenWindow={event => {
             const url = event.nativeEvent.targetUrl;
             const decision = decideNavigation(url, BASE, true);

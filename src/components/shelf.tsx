@@ -74,7 +74,7 @@ export type Shortcut = { label: string; href: string; icon: string };
 
 /**
  * Round shortcut tiles ("categorias" da Amazon): ONE row, a carousel everywhere. Swipe on the phone;
- * on a computer it also gets ‹ › buttons and soft edges, so it never wraps into a second row.
+ * on a computer it also gets ‹ › buttons and soft edges, so it never wraps into a second row. Up to 5 tiles fit a 360px phone whole, without swiping.
  */
 export function ShortcutRow({ items, label = "Atalhos" }: { items: Shortcut[]; label?: string }) {
   const row = useRef<HTMLElement>(null);
@@ -98,8 +98,8 @@ export function ShortcutRow({ items, label = "Atalhos" }: { items: Shortcut[]; l
       {edges.left && <button type="button" onClick={() => slide(-1)} aria-label={t("Ver atalhos anteriores")} className={`${arrow} -left-3`}>‹</button>}
       <nav ref={row} aria-label={t(label)} className={`-mx-3 flex snap-x snap-proximity scroll-px-3 gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-1 [&::-webkit-scrollbar]:hidden ${edges.right ? "lg:[mask-image:linear-gradient(to_right,black_92%,transparent)]" : ""}`}>
         {items.map(s => {
-          const inner = <><span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-xl">{s.icon}</span><span className="mt-1 block w-16 truncate text-center text-[11px] text-slate-300">{t(s.label)}</span></>;
-          const cls = "flex shrink-0 snap-start flex-col items-center rounded-xl p-1 hover:bg-white/[0.05]";
+          const inner = <><span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-xl">{s.icon}</span><span className="mt-1 block w-full max-w-16 text-center text-[11px] leading-tight text-slate-300">{t(s.label)}</span></>;
+          const cls = "flex min-w-[3.75rem] flex-1 snap-start flex-col items-center rounded-xl py-1 hover:bg-white/[0.05] sm:w-[4.5rem] sm:flex-none";
           return s.href.startsWith("#") ? <a key={s.href + s.label} href={s.href} className={cls}>{inner}</a> : <Link key={s.href + s.label} href={s.href} className={cls}>{inner}</Link>;
         })}
       </nav>

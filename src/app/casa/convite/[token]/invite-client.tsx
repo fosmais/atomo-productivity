@@ -4,7 +4,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { T, useT } from "@/components/i18n";
 
-type Invite = { houseName: string; invitedBy: string | null; status: "open" | "joined" | "member" | "used" | "expired" };
+type Invite = { houseName: string; invitedBy: string | null; status: "open" | "member" | "full" | "revoked" | "expired" };
 
 // Casa compartilhada: join a house from an invite link (signed-in people only).
 export default function HouseInviteClient({ params }: { params: Promise<{ token: string }> }) {
@@ -68,10 +68,10 @@ export default function HouseInviteClient({ params }: { params: Promise<{ token:
             <label className="mt-5 block text-left text-sm"><T>{"Como a casa vai chamar você"}</T>
               <input value={name} maxLength={40} onChange={e => setName(e.target.value)} placeholder={t("Seu nome ou apelido")} className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 text-white" /></label>
             <button type="button" disabled={busy || !name.trim()} onClick={() => void join()} className="mt-5 w-full rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold disabled:opacity-50"><T>{busy ? "Entrando..." : "Entrar na casa"}</T></button>
-          </>) : invite.status === "joined" || invite.status === "member" ? (
+          </>) : invite.status === "member" ? (
             <Link href="/casa" className="mt-6 inline-block rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold"><T>{"Você já está nesta casa: abrir"}</T></Link>
           ) : (
-            <p className="mt-6 text-sm text-amber-200"><T>{invite.status === "expired" ? "Este convite venceu (vale 7 dias). Peça um novo link." : "Este convite já foi usado. Peça um novo link."}</T></p>
+            <p className="mt-6 text-sm text-amber-200"><T>{invite.status === "expired" ? "Este convite venceu (vale 7 dias). Peça um novo link." : invite.status === "full" ? "A casa já tem 8 pessoas, que é o máximo." : "Este link foi desativado. Peça um novo para quem chamou você."}</T></p>
           )}
           {message && <p role="alert" className="mt-3 text-sm text-rose-200">{t(message)}</p>}
         </div>

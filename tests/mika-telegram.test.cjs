@@ -47,7 +47,7 @@ test("connecting also makes sure Telegram knows the webhook (no manual step need
 
 test("'crie meu treino' gets the content, not a to-do", () => {
   const core = read("src/lib/mika-chat/core.ts");
-  assert.match(core, /enum: \["event", "task", "content", "concierge", "lesson", "journey", "none"\]/);
+  assert.match(core, /enum: \["event", "task", "view", "content", "concierge", "lesson", "journey", "none"\]/);
   assert.match(core, /'content': a pessoa pede para VOCÊ criar ou escrever algo agora \(treino/);
   assert.match(core, /if \(u\.route === "content" && u\.reply\.trim\(\)\)/);
   assert.match(core, /max_output_tokens: 1500/);

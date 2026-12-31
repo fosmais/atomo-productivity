@@ -20,6 +20,8 @@ export type JourneyDraft = {
   weeks: number;
   plannedOn: string;
   missions: JourneyMission[];
+  /** AI plans only: honest remark about the deadline or what to check in the official source. */
+  note?: string;
   requiresUserConfirmation: true;
 };
 

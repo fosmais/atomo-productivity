@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { expectNoHorizontalOverflow, trackPageErrors } from "./helpers.mjs";
 
-const PUBLIC = ["/", "/sonhos", "/sonhos/proprio-negocio", "/sonhos/casa-propria", "/planos", "/login", "/privacidade", "/termos"];
+const PUBLIC = ["/", "/sonhos", "/sonhos/proprio-negocio", "/sonhos/casa-propria", "/planos", "/combinado", "/login", "/privacidade", "/termos"];
 
 for (const path of PUBLIC) {
   test(`página pública ${path} abre sem erro e sem rolagem lateral`, async ({ page }) => {
@@ -55,4 +55,22 @@ test("SEO: sitemap e robots", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toMatch(/Disallow: \/api\//);
   expect(robots).toContain("Sitemap: https://www.myryra.com/sitemap.xml");
+});
+
+test("Tá combinado antes do login: escreve, fica salvo e só então pede a conta", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Combinar com meu grupo" }).click();
+  await expect(page).toHaveURL(/\/combinado$/);
+  const day = n => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(Date.now() + n * 86_400_000));
+  await page.getByLabel("O que é").fill("Churrasco da turma");
+  await page.getByLabel("Data 1").fill(day(20));
+  await page.getByLabel("Responder até").fill(day(10));
+  await page.getByLabel("Seu nome").fill("Felipe");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pronto! Só falta enviar.");
+  await page.reload();
+  await expect(page.getByText("Churrasco da turma")).toBeVisible();
+  await page.getByRole("link", { name: "Criar conta grátis e enviar" }).click();
+  await expect(page).toHaveURL(/\/login\?mode=signup&next=%2Fcombinado$/);
+  await expect(page.getByText("Churrasco da turma: está salvo")).toBeVisible();
 });
