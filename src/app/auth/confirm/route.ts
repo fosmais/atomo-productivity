@@ -3,6 +3,7 @@ import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { firstDreamHref } from "@/lib/dreams/first-dream";
+import { houseStart } from "@/lib/household/start";
 
 const emailOtpTypes: EmailOtpType[] = [
   "email",
@@ -68,6 +69,14 @@ export async function GET(request: NextRequest) {
   // A combinado written before the account goes first: the person came to send it to a group.
   if (type !== "recovery" && readDealDraft(data.user?.user_metadata?.pending_deal)) {
     response.headers.set("Location", new URL("/combinado", url.origin).toString());
+    return response;
+  }
+
+  // The person created the account to use the Casa or to accept an invite: go there, once.
+  const house = type === "signup" || type === "email" ? houseStart(data.user?.user_metadata?.house_start) : null;
+  if (house) {
+    response.headers.set("Location", new URL(house, url.origin).toString());
+    await supabase.auth.updateUser({ data: { house_start: null } }).catch(() => undefined);
     return response;
   }
 

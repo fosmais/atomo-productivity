@@ -746,3 +746,14 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 
 ## 256. Leitura da chave do Firebase — PR (2026-12-31, NÃO publicado)
 - Aceita defeitos comuns de colagem e registra só o motivo (ex.: wrong_file_google_services), nunca o conteúdo. Cartão do WhatsApp deixa de prometer jantar, aula e viagem.
+
+## 257. Publicação #262 (leitura da chave do Firebase) (2026-12-31)
+- Autorizado pelo dono. Produção: dpl_9YQpTDcNXZNqnmwWaEqtP8jHzPN1 (6825f81). Rollback: dpl_4vGKUncR3monYQ7RhiYE8TLiHD5i. Às 15h50 ainda não havia nova tentativa de ativar os avisos no app.
+
+## 258. Entrada de quem vem dos vídeos — PR (2026-12-31, NÃO publicado)
+- Três Reels entregues no chat (Tá combinado, Casa, Seu sonho com data marcada).
+- /casa sem conta agora apresenta a Casa antes do cadastro (antes ia direto para o login) e entra na busca.
+- Cadastro por e-mail vindo da Casa ou de um convite dela perdia o destino e caía em Você. Agora ele viaja com a conta (user_metadata.house_start, só /casa ou /casa/convite/<token>) e vale uma vez, também quando o e-mail abre em outro navegador.
+- Página inicial: plano de aprendizado, aulas na agenda, ensino e prova, com exemplos.
+- Corrigido: "a missão só conta depois de uma avaliação" vale só para missões com aula (mínimo 70). Ajustado na inicial, em /sonhos, no login e no certificado.
+- Sem migração. NÃO testado: cadastro real por e-mail (o destino foi testado com o servidor simulado).

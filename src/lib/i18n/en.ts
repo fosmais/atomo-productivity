@@ -1693,6 +1693,8 @@ export const EN: Record<string, string> = {
   "Chega de “vamos marcar”": "No more “let's meet up someday”",
   "Mande um link no WhatsApp. Cada um diz quando pode, sem criar conta, e a MYRYRA acha a melhor data.": "Send a link on WhatsApp. Everyone says when they are free, no account needed, and MYRYRA finds the best date.",
   "Combinar com o grupo": "Plan with the group",
+  "Depois de criar a conta, você já começa pela sua casa.": "After you create your account, you start with your home.",
+  "Depois de criar a conta, você volta para o convite da casa.": "After you create your account, you go back to the home invite.",
   "está salvo. Depois de entrar, é só mandar o link no grupo.": "is saved. After you sign in, just send the link to the group.",
   "Seu combinado está pronto. Só falta mandar o link no grupo.": "Your group plan is ready. Just send the link to the group.",
   "Enviar para o grupo": "Send to the group",
