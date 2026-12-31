@@ -766,3 +766,6 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Dias, horários, prazo, mínimo e valor são lidos pelo código (src/lib/mika-chat/deal.ts); a IA só completa. Funciona também sem a IA ou com o limite do dia esgotado.
 - Compromisso já decidido com amigos continua na agenda. Usa a API e o banco que já existem: sem migração.
 - NÃO testado: resposta real da IA (sem chave neste ambiente). Fora desta versão: Telegram e WhatsApp.
+
+## 261. Publicação #264 (Tá combinado pela conversa) (2026-12-31)
+- Autorizado pelo dono. Produção: dpl_5QtpPdiugZwQdnAWQjaRxSpqtTNV (0f33a91). Rollback: dpl_9mCaLCCUxk4AgDNvzHRrQ6pbkncu. Falta: teste com a IA real pelo dono.
