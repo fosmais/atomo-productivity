@@ -40,7 +40,7 @@ test("chat: 'sim' confirma o cartão, sem cartão não há promessa, e a IA sabe
   const api = read("src/app/api/support/mika/route.ts"), desk = read("src/components/mika-help-desk.tsx"), card = read("src/components/reminder-card.tsx");
   assert.match(api, /agora são \$\{/);
   assert.match(api, /!handoff && claimsReady\(answer\)/);
-  assert.match(desk, /handoff\?\.route === "reminder" && saysYes\(question\)/);
+  assert.match(desk, /handoff\?\.route === "reminder" \|\| handoff\?\.route === "deal"\) && saysYes\(question\)/);
   assert.match(card, /fetch\("\/api\/steps"/);
   assert.match(card, /busy\.current \|\| state === "done"/);
   for (const s of ["Sim", "ok", "Pode marcar", "confirmo!"]) assert.ok(r.saysYes(s), s);
