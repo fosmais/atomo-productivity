@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       {/* Apply the person's chosen colors before the first paint (no flash). Saved per device by ThemePicker. */}
       <head><script dangerouslySetInnerHTML={{ __html: 'try{var t=localStorage.getItem("myryra:theme");if(t==="areia"||t==="grafite"||t==="verde")document.documentElement.dataset.theme=t}catch(e){}' }} /></head>
-      <body className="min-h-full flex flex-col"><LangSync /><InstallAppBanner />{children}<UpdateBanner /><AndroidAppDetector /><ServiceWorkerRegister /></body>
+      <body className="min-h-full flex flex-col"><LangSync /><InstallAppBanner />{children}<UpdateBanner version={process.env.VERCEL_DEPLOYMENT_ID ?? ""} /><AndroidAppDetector /><ServiceWorkerRegister /></body>
     </html>
   );
 }
