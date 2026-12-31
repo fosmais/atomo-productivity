@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { peekDealDraft, type DealDraft } from "@/lib/deals/draft";
 import { HOME_PATH, safeReturnPath } from "@/lib/auth/safe-return";
+import { houseStart } from "@/lib/household/start";
 import { friendlyAuthError } from "@/lib/auth/auth-errors";
 import { sendPasswordLink } from "@/lib/auth/password-link";
 import { useRouter } from "next/navigation";
@@ -142,13 +143,14 @@ export default function LoginPage() {
         }
         if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
         keepFirstDream();
+        const house = houseStart(returnTo);
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             emailRedirectTo: "https://www.myryra.com/auth/confirm",
             // The dream travels with the account, so the confirmation link (on any device) opens the plan.
-            ...(firstDream || deal ? { data: { ...(firstDream ? { first_dream: firstDream } : {}), ...(deal ? { pending_deal: deal } : {}) } } : {}),
+            ...(firstDream || deal || house ? { data: { ...(firstDream ? { first_dream: firstDream } : {}), ...(deal ? { pending_deal: deal } : {}), ...(house ? { house_start: house } : {}) } } : {}),
             ...(captchaEnabled ? { captchaToken } : {}),
           },
         });
@@ -157,7 +159,7 @@ export default function LoginPage() {
 
         if (data.session) {
           // When email confirmation is disabled, Supabase signs the user in immediately.
-          router.replace(deal ? "/combinado" : firstDreamHref(firstDream) ?? HOME_PATH);
+          router.replace(deal ? "/combinado" : house ?? firstDreamHref(firstDream) ?? HOME_PATH);
           router.refresh();
           return;
         }
@@ -169,7 +171,7 @@ export default function LoginPage() {
         );
       } else {
         if (captchaEnabled && !captchaToken) throw new Error("Conclua a verificação antirobô.");
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data: signedIn, error } = await supabase.auth.signInWithPassword({
           email,
           password,
           options: captchaEnabled ? { captchaToken } : undefined,
@@ -189,7 +191,10 @@ export default function LoginPage() {
           setPassword("");
           return;
         }
-        router.push(returnTo);
+        // Confirmed the e-mail in another browser: the first sign-in still goes to the Casa the person came for.
+        const house = houseStart(signedIn.user?.user_metadata?.house_start);
+        if (house) await supabase.auth.updateUser({ data: { house_start: null } }).catch(() => undefined);
+        router.push(returnTo === HOME_PATH && house ? house : returnTo);
         router.refresh();
       }
     } catch (error) {
@@ -414,6 +419,8 @@ export default function LoginPage() {
                 </p>
               ) : null;
             })()}
+
+            {!mfaFactorId && isSignup && houseStart(returnTo) && <p className="mt-5 rounded-xl border border-amber-300/30 bg-amber-400/[0.08] px-3 py-2 text-sm text-amber-50">🏠 <T>{returnTo === "/casa" ? "Depois de criar a conta, você já começa pela sua casa." : "Depois de criar a conta, você volta para o convite da casa."}</T></p>}
 
             {!mfaFactorId && deal && <p className="mt-5 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-50">🤝 <strong>{deal.title}</strong>: <T>{"está salvo. Depois de entrar, é só mandar o link no grupo."}</T></p>}
 

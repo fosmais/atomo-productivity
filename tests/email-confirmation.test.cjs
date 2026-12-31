@@ -10,7 +10,7 @@ function route(auth) {
   let out;
   const NextResponse = { redirect: (u) => (out = res(u)) };
   const client = { auth, from: () => ({ select: () => ({ eq: () => ({ neq: async () => ({ count: 0, error: null }) }) }) }) };
-  const req = (n) => n === "next/server" ? { NextResponse } : n === "@/lib/deals/draft" ? { readDealDraft: (d) => d ?? null } : n === "@supabase/ssr" ? { createServerClient: () => client } : { firstDreamHref: (d) => (d ? `/journey?sonho=${d}` : null) };
+  const req = (n) => n === "next/server" ? { NextResponse } : n === "@/lib/household/start" ? { houseStart: (v) => (v === "/casa" ? v : null) } : n === "@/lib/deals/draft" ? { readDealDraft: (d) => d ?? null } : n === "@supabase/ssr" ? { createServerClient: () => client } : { firstDreamHref: (d) => (d ? `/journey?sonho=${d}` : null) };
   new Function("module", "exports", "require", "process", ts.transpileModule(read("src/app/auth/confirm/route.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText)(mod, mod.exports, req, { env: {} });
   return async (q) => { const r = await mod.exports.GET({ url: "https://www.myryra.com/auth/confirm" + q, cookies: { getAll: () => [], set() {} } }); return r.to.replace("https://www.myryra.com", ""); };
 }

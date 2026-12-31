@@ -19,11 +19,15 @@ const example = [{ day: "Sáb, 9 jan", can: 4, best: false }, { day: "Dom, 10 ja
 
 // Only features that exist today are listed here (product rule: never advertise unimplemented features).
 const steps = [
-  { n: "1", title: "Conte sua meta", text: "\"Passar no concurso público\", \"abrir minha ONG\", \"tirar meu negócio do papel\". A MIKA transforma isso em um plano com etapas claras." },
-  { n: "2", title: "O plano vira agenda", text: "Cada passo ganha dia e hora no seu Google Agenda. Você aprova antes: nada entra sem o seu ok." },
-  { n: "3", title: "A MIKA te ensina o que falta", text: "Aulas curtas, no seu nível e no tempo que você tem. Travou? Ela explica de outro jeito." },
-  { n: "4", title: "Você prova que evoluiu", text: "A missão só conta depois de uma avaliação rápida. Passou? Ganha pontos MYRA e um certificado que qualquer pessoa pode verificar." },
+  { n: "1", title: "Conte seu sonho", text: "\"Passar no concurso público\", \"abrir minha ONG\", \"tirar meu negócio do papel\". Do seu jeito, com o prazo que você quer." },
+  { n: "2", title: "A MIKA cria seu plano", text: "Ela divide o sonho em missões e monta o plano de aprendizado do que falta saber." },
+  { n: "3", title: "Agenda as aulas", text: "Você escolhe os dias, e cada aula ganha hora na sua agenda. Nada é marcado sem o seu ok." },
+  { n: "4", title: "Ensina do seu jeito", text: "Aulas curtas, no seu nível e no tempo que você tem. Não entendeu? Ela explica de outro jeito." },
+  { n: "5", title: "Você prova que aprendeu", text: "As missões com aula só contam com 70 pontos ou mais na avaliação. Passou? Você pode gerar um certificado que qualquer pessoa verifica." },
 ];
+
+const lessons = [{ day: "Seg", topic: "Porcentagem", level: "Iniciante" }, { day: "Qua", topic: "Regra de três", level: "Iniciante" }, { day: "Sex", topic: "Juros simples", level: "Intermediário" }];
+const chat = [{ me: false, text: "15% é o mesmo que 15 de cada 100." }, { me: true, text: "Não entendi 😅" }, { me: false, text: "Vamos de outro jeito! Em R$ 200, 10% são R$ 20 e 5% são R$ 10. Juntando: R$ 30." }, { me: true, text: "Agora entendi! 💡" }];
 
 const pillars = [
   { title: "Evolução de verdade, não sequência de dias", text: "Outros apps contam quantos dias seguidos você abriu o app. A MYRYRA conta o que você comprovou que aprendeu." },
@@ -107,7 +111,7 @@ export default function Home() {
       <section id="como-funciona" className="border-t border-violet-900/60 bg-[#110B22] py-16">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="text-2xl font-bold md:text-3xl">Como a MIKA realiza seu sonho</h2>
-          <ol className="mt-8 grid gap-5 md:grid-cols-4">
+          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
             {steps.map(step => (
               <li key={step.n} className="rounded-2xl border border-violet-800/60 bg-[#1A1230] p-5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-violet-600 font-bold">{step.n}</span>
@@ -116,6 +120,27 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <figure className="rounded-2xl border border-violet-800/60 bg-[#1A1230] p-5">
+              <figcaption className="font-semibold">📚 Exemplo: plano de Matemática para o concurso</figcaption>
+              <ul className="mt-4 space-y-2">
+                {lessons.map(l => (
+                  <li key={l.topic} className="flex items-center gap-3 rounded-xl bg-white/[0.05] p-3">
+                    <span className="w-14 shrink-0 rounded-lg bg-violet-600 py-2 text-center text-sm font-bold">{l.day}</span>
+                    <span><span className="block font-semibold">{l.topic}</span><span className="block text-xs text-violet-200/80">{l.level} · 20h</span></span>
+                  </li>
+                ))}
+              </ul>
+            </figure>
+            <figure className="rounded-2xl border border-violet-800/60 bg-[#1A1230] p-5">
+              <figcaption className="font-semibold">💡 Exemplo: a MIKA ensinando</figcaption>
+              <ul className="mt-4 space-y-2 text-sm">
+                {chat.map(m => (
+                  <li key={m.text} className={`w-fit max-w-[85%] rounded-2xl px-4 py-2.5 ${m.me ? "ml-auto bg-violet-600" : "bg-white/[0.08]"}`}><span className="sr-only">{m.me ? "Você: " : "MIKA: "}</span>{m.text}</li>
+                ))}
+              </ul>
+            </figure>
+          </div>
         </div>
       </section>
 
