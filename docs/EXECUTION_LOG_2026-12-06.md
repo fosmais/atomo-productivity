@@ -717,3 +717,13 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - A política publicada diz que a conversa não é guardada, então nenhuma mensagem é armazenada: o compromisso sem hora vira tarefa do dia na hora, e a mensagem seguinte com só dia/hora (até 15 min) a transforma em compromisso ou corrige o compromisso recém-criado.
 - Horas de 1h a 6h sem "da manhã": agenda como dito e mostra como corrigir para a tarde.
 - Agenda por mês e ano. "Sim" solto e hora solta pedem o pedido inteiro. Sem banco.
+
+## 250. Publicação #258 (completar compromisso com a hora) (2026-12-30)
+- Autorizado pelo dono. Produção: dpl_9zguc8Kk2UVJ2YYoFbP2FgNzeYBW (c0bcfe6). Rollback: dpl_EHudUC4UynZFMrEe3k1iYyjLpYJT. Sem banco. Pendente: teste real no Telegram e chegada do e-mail de lembrete.
+
+## 251. Cartão da Casa e segunda semana — PR (2026-12-30, NÃO publicado)
+- Revisão do #239 (22/12), que conflita com a Você enxuta (#242) e com a página inicial do Tá combinado. Ficaram de fora: atalhos reordenados, convite "Faça junto" (repetia o cartão do combinado) e a seção nova da página inicial.
+- Entrou: cartão da Casa na Você, só para quem tem casa com tarefa aberta ou sozinho nela; /dono mostra quem volta na segunda semana, total e de quem usa com alguém, agora incluindo o Tá combinado com resposta.
+- Agenda, tarefas, Casa e combinados passam a contar como uso (listas "Semana de dd/mm", criadas por rotina, não contam).
+- Consulta conferida em PROD só leitura: 5 de 36 voltaram (14%); entre quem usa junto, 2 de 4. Amostra pequena, inclui testes.
+- Para publicar: migração 20261230230000_owner_funnel_second_week.sql (só troca a função de contagem). O painel funciona antes e depois dela. O #239 pode ser fechado.

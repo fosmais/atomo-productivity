@@ -16,6 +16,7 @@ import MomentumCard, { DayStrip, type MomentumData } from "./momentum-card";
 import { DREAMS } from "@/lib/dreams/catalog";
 import { stepTitle } from "@/lib/journey/step-title";
 import { FIRST_DREAM_KEY, describeFirstDream, firstDreamHref } from "@/lib/dreams/first-dream";
+import HouseCard from "./house-card";
 import CompanionEntry from "@/components/companion-entry";
 import GoodMorning, { morningScript } from "./good-morning";
 
@@ -206,6 +207,8 @@ export default function HomeShelves({ firstName, firstDream = null, hasJourneys,
         <p className="mt-1 text-sm text-slate-300"><T>{"Mande um link no WhatsApp. Cada um diz quando pode, sem criar conta, e a MYRYRA acha a melhor data."}</T></p>
         <Link href="/combinado" className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-emerald-500 px-4 font-semibold text-emerald-950 hover:bg-emerald-400"><T>{"Combinar com o grupo"}</T></Link>
       </section>}
+
+      <HouseCard />
 
       <div>
         <nav aria-label={t("Atalhos")} className="grid grid-cols-6 gap-1">
