@@ -738,3 +738,11 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Do dono: projeto no Firebase com o app com.myryra.app, google-services.json (público, vai no repositório em apps/mobile), chave da conta de serviço só na Vercel (FIREBASE_SERVICE_ACCOUNT), envio do .aab à Play e declaração de dados.
 - Ordem: política de privacidade aprovada → migração 20261230240000_app_devices.sql → site → build → teste interno → produção.
 - Testado: 689 testes, 25 do app, SQL local 8/8, projeto Android gerado. NÃO testado: entrega real num celular (precisa do Firebase).
+
+## 255. Publicação #260 (avisos no app Android) e versão 4 no teste interno (2026-12-31)
+- Autorizado pelo dono. Projeto Firebase myryra-5ac4a (plano gratuito, sem Analytics) e app com.myryra.app criados. Migração app_devices aplicada. Produção: dpl_4vGKUncR3monYQ7RhiYE8TLiHD5i (c4b7d68). Rollback: dpl_8VNQsTmRBL8DKWRHHdyrVjwTVFcQ.
+- AAB 1.2.0 (4) publicado pelo dono no teste interno da Play às 1h10.
+- 1º teste real (1h25): o app pediu o cadastro, e o servidor respondeu 503 porque não conseguiu ler FIREBASE_SERVICE_ACCOUNT.
+
+## 256. Leitura da chave do Firebase — PR (2026-12-31, NÃO publicado)
+- Aceita defeitos comuns de colagem e registra só o motivo (ex.: wrong_file_google_services), nunca o conteúdo. Cartão do WhatsApp deixa de prometer jantar, aula e viagem.
