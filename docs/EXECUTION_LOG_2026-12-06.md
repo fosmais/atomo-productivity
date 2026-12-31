@@ -777,3 +777,6 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - WhatsApp fica de fora: o canal só cuida de agenda, tarefas e missões.
 - Migração 20261231200000_deal_create_for.sql: função só do servidor; a que o app usa passa a chamá-la. Ordem: migração → site.
 - Testado: 708 testes, SQL local completo. NÃO testado: envio real pelo Telegram.
+
+## 263. Publicação #265 (Tá combinado no Telegram) (2026-12-31)
+- Autorizado pelo dono. Migração deal_create_for aplicada (função do servidor fechada para anon e authenticated). Produção: dpl_B2kKnGVKpfrgTptqhXuDa7RQC2XD (18ade8d). Rollback: dpl_5QtpPdiugZwQdnAWQjaRxSpqtTNV (a migração pode ficar). Falta: teste real no Telegram e no chat do app.
