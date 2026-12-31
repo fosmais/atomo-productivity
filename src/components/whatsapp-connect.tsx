@@ -36,7 +36,7 @@ export default function WhatsAppConnect() {
       <h2 id="wa-title" className="font-semibold">💬 MIKA no WhatsApp</h2>
       {status.linked ? (
         <>
-          <p className="mt-1 text-sm text-emerald-50/90">Conectado ao número {status.phone}. Escreva <strong>hoje</strong>, <strong>anotar ...</strong> ou peça um jantar, uma aula ou uma viagem.</p>
+          <p className="mt-1 text-sm text-emerald-50/90">Conectado ao número {status.phone}. Escreva <strong>hoje</strong>, <strong>anotar ...</strong> ou <strong>me lembre às 15h de ligar</strong>.</p>
           <button type="button" disabled={busy} onClick={() => void disconnect()} className="mt-3 min-h-10 rounded-xl border border-white/15 px-3 text-xs font-semibold hover:bg-white/10 disabled:opacity-50">Desconectar</button>
         </>
       ) : (

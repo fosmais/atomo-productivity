@@ -10,11 +10,43 @@ type Account = { project_id: string; client_email: string; private_key: string }
 const EXPERIENCE = "@myryras-team/myryra";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 
+/** Undoes common copy-and-paste damage: BOM, quotes around everything, missing braces, real line breaks inside the key, base64. */
+function readJson(raw: string): unknown {
+  const text = raw.replace(/^\uFEFF/, "").trim();
+  const bare = text.replace(/^(["'`])([\s\S]*)\1$/, "$2").trim();
+  const braces = (s: string) => `{${s.replace(/^\{|\}$/g, "")}}`;
+  const tries = [text, bare, braces(text), braces(bare), bare.replace(/\\"/g, '"')];
+  if (/^[A-Za-z0-9+/=\s]+$/.test(bare)) tries.push(Buffer.from(bare, "base64").toString("utf8"));
+  for (const t of tries) for (const candidate of [t, t.replace(/"(?:[^"\\]|\\.)*"/g, q => q.replace(/\r?\n/g, "\\n"))]) {
+    try {
+      const v = JSON.parse(candidate) as unknown;
+      if (v && typeof v === "object") return v;
+      if (typeof v === "string" && v.trim().startsWith("{")) return JSON.parse(v);
+    } catch { /* next */ }
+  }
+  return null;
+}
+
+/** The account, or a short reason that never contains any part of the value. */
+export function readFcmAccount(raw = process.env.FIREBASE_SERVICE_ACCOUNT): { account: Account } | { problem: string } {
+  if (!raw?.trim()) return { problem: "empty" };
+  const v = readJson(raw) as (Partial<Account> & { project_info?: unknown }) | null;
+  if (!v) return { problem: raw.includes("PRIVATE KEY") ? "not_json_with_key" : "not_json" };
+  if (v.project_info) return { problem: "wrong_file_google_services" };
+  if (typeof v.project_id !== "string" || !/^[a-z0-9-]{4,40}$/.test(v.project_id)) return { problem: "no_project_id" };
+  if (typeof v.client_email !== "string" || !v.client_email.includes("@")) return { problem: "no_client_email" };
+  if (typeof v.private_key !== "string") return { problem: "no_private_key" };
+  const private_key = v.private_key.replace(/\\n/g, "\n");
+  try { createPrivateKey(private_key); } catch { return { problem: "bad_private_key" }; }
+  return { account: { project_id: v.project_id, client_email: v.client_email, private_key } };
+}
+let known: { raw: string | undefined; result: ReturnType<typeof readFcmAccount> } | null = null;
 export function fcmAccount(raw = process.env.FIREBASE_SERVICE_ACCOUNT): Account | null {
-  try {
-    const a = JSON.parse(raw ?? "") as Partial<Account>;
-    return a.project_id && /^[a-z0-9-]{4,40}$/.test(a.project_id) && a.client_email && a.private_key?.includes("PRIVATE KEY") ? a as Account : null;
-  } catch { return null; }
+  if (!known || known.raw !== raw) {
+    known = { raw, result: readFcmAccount(raw) };
+    if ("problem" in known.result) console.error("[push] fcm_key_unusable", { reason: known.result.problem });
+  }
+  return "account" in known.result ? known.result.account : null;
 }
 export const fcmConfigured = () => fcmAccount() !== null;
 
