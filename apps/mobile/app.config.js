@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Expo reads this file as CommonJS */
 // app.json plus the Firebase file, when it is there. It holds public identifiers (safe to commit); the service account key is not it.
 const fs = require("node:fs");
 const path = require("node:path");
