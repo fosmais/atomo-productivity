@@ -757,3 +757,12 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - Página inicial: plano de aprendizado, aulas na agenda, ensino e prova, com exemplos.
 - Corrigido: "a missão só conta depois de uma avaliação" vale só para missões com aula (mínimo 70). Ajustado na inicial, em /sonhos, no login e no certificado.
 - Sem migração. NÃO testado: cadastro real por e-mail (o destino foi testado com o servidor simulado).
+
+## 259. Publicação #263 (entrada dos vídeos) (2026-12-31)
+- Autorizado pelo dono. Produção: dpl_9mCaLCCUxk4AgDNvzHRrQ6pbkncu (70e6757). Rollback: dpl_9YQpTDcNXZNqnmwWaEqtP8jHzPN1. /casa, inicial e cadastro conferidos no ar; sem erros. Falta: cadastro real por e-mail a partir de /casa.
+
+## 260. Tá combinado pela conversa com a MIKA — PR (2026-12-31, NÃO publicado)
+- "Churrasco com a turma, sábado ou domingo" no chat do app vira um cartão já preenchido. Criar pede toque ou "sim"; o link é a pessoa quem manda no grupo.
+- Dias, horários, prazo, mínimo e valor são lidos pelo código (src/lib/mika-chat/deal.ts); a IA só completa. Funciona também sem a IA ou com o limite do dia esgotado.
+- Compromisso já decidido com amigos continua na agenda. Usa a API e o banco que já existem: sem migração.
+- NÃO testado: resposta real da IA (sem chave neste ambiente). Fora desta versão: Telegram e WhatsApp.

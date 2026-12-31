@@ -137,13 +137,14 @@ function DealCard({ deal: d, fresh, busy, act }: { deal: Deal; fresh: boolean; b
   );
 }
 
+const weekdayOf = (d: string) => { const ms = Date.parse(`${d}T12:00:00Z`); return Number.isNaN(ms) ? "" : new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" }).format(new Date(ms)); };
 export type NewDealValues = Omit<DealDraft, "savedAt">;
-export function NewDeal({ firstName, initial = null, busy, submitLabel = "Criar e convidar", onCreate, onCancel }: { firstName: string; initial?: DealDraft | null; busy: boolean; submitLabel?: string; onCreate: (v: NewDealValues) => void; onCancel?: () => void }) {
+export function NewDeal({ firstName, initial = null, busy, heading = "O que vocês vivem dizendo “vamos marcar”?", submitLabel = "Criar e convidar", confirm = 0, onCreate, onCancel }: { heading?: string; confirm?: number; firstName: string; initial?: DealDraft | null; busy: boolean; submitLabel?: string; onCreate: (v: NewDealValues) => void; onCancel?: () => void }) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [from, setFrom] = useState(initial?.from ?? firstName);
   const [place, setPlace] = useState(initial?.place ?? "");
   const [note, setNote] = useState(initial?.note ?? "");
-  const [dates, setDates] = useState(initial ? initial.options.map(o => ({ d: o.slice(0, 10), h: o.slice(11, 16) })) : [{ d: "", h: "12:00" }]);
+  const [dates, setDates] = useState(initial?.options.length ? initial.options.map(o => ({ d: o.slice(0, 10), h: o.slice(11, 16) })) : [{ d: "", h: "12:00" }]);
   const [min, setMin] = useState(initial?.minPeople ?? 4);
   const [cost, setCost] = useState(initial?.costCents ? (initial.costCents / 100).toFixed(2).replace(".", ",") : "");
   const [replyBy, setReplyBy] = useState(initial?.replyBy ?? "");
@@ -152,9 +153,14 @@ export function NewDeal({ firstName, initial = null, busy, submitLabel = "Criar 
   const missing = title.trim().length < 3 ? "Diga o que vocês vão fazer." : !filled.length ? "Escolha ao menos uma data." : !from.trim() ? "Diga seu nome." : !replyBy ? "Escolha até quando o grupo pode responder." : last && replyBy > last ? "O prazo precisa vir antes da última data." : cost.trim() && centsOf(cost) === null ? "Confira o valor por pessoa." : null;
   // Times are always São Paulo time, whatever the phone's setting.
   const submit = () => onCreate({ title, from, place, note, minPeople: min, costCents: centsOf(cost), replyBy, options: filled.map(x => `${x.d}T${x.h}:00-03:00`) });
+  // A typed "sim" in the MIKA chat is the same as the tap, and only when nothing is missing.
+  const form = useRef<HTMLFormElement>(null);
+  const latest = useRef(() => {});
+  useEffect(() => { latest.current = () => { if (!missing && !busy) submit(); else form.current?.querySelector("[data-missing]")?.scrollIntoView({ block: "center" }); }; });
+  useEffect(() => { if (confirm > 0) latest.current(); }, [confirm]);
   return (
-    <form onSubmit={e => { e.preventDefault(); if (!missing && !busy) submit(); }} className="rounded-2xl border border-emerald-300/30 bg-[#0f1a22] p-4">
-      <h2 className="text-lg font-bold">O que vocês vivem dizendo “vamos marcar”?</h2>
+    <form ref={form} onSubmit={e => { e.preventDefault(); if (!missing && !busy) submit(); }} className="rounded-2xl border border-emerald-300/30 bg-[#0f1a22] p-4">
+      <h2 className="text-lg font-bold">{heading}</h2>
       <label className="mt-3 block text-sm">O que é<input className={field + " mt-1"} value={title} maxLength={DEAL.titleMax} placeholder="Ex.: Churrasco da turma" onChange={e => setTitle(e.target.value)} /></label>
       <fieldset className="mt-4"><legend className="text-sm">Datas que você pode <span className="text-slate-400">(até 5)</span></legend>
         <div className="mt-1 space-y-2">{dates.map((x, i) => (
@@ -162,6 +168,7 @@ export function NewDeal({ firstName, initial = null, busy, submitLabel = "Criar 
             <input type="date" aria-label={`Data ${i + 1}`} min={today} className={field} value={x.d} onChange={e => setDates(v => v.map((y, k) => k === i ? { ...y, d: e.target.value } : y))} />
             <input type="time" aria-label={`Hora ${i + 1}`} className={field} value={x.h} onChange={e => setDates(v => v.map((y, k) => k === i ? { ...y, h: e.target.value } : y))} />
             {dates.length > 1 ? <button type="button" aria-label={`Tirar data ${i + 1}`} onClick={() => setDates(v => v.filter((_, k) => k !== i))} className="min-h-12 text-slate-400">✕</button> : <span />}
+            {x.d && <span className="col-span-3 -mt-1 text-xs text-emerald-200">{weekdayOf(x.d)}</span>}
           </div>))}</div>
         {dates.length < DEAL.options && <button type="button" onClick={() => setDates(v => [...v, { d: "", h: v.at(-1)?.h ?? "12:00" }])} className="mt-2 min-h-11 text-sm font-semibold text-emerald-200">＋ Outra data</button>}
       </fieldset>
@@ -176,7 +183,7 @@ export function NewDeal({ firstName, initial = null, busy, submitLabel = "Criar 
         <label className="mt-3 block text-sm">Recado para o grupo<textarea rows={2} className={field + " mt-1 py-2"} value={note} maxLength={DEAL.noteMax} onChange={e => setNote(e.target.value)} /></label>
       </details>
       <button type="submit" disabled={busy || !!missing} className={main + " mt-3"}>{busy ? "Criando..." : submitLabel}</button>
-      {missing && !busy && <p className="mt-2 text-center text-xs text-slate-400">{missing}</p>}
+      {missing && !busy && <p data-missing className="mt-2 text-center text-xs text-slate-400">{missing}</p>}
       {onCancel && <button type="button" onClick={onCancel} className="mt-2 min-h-11 w-full text-sm text-slate-300 underline">Voltar</button>}
     </form>
   );

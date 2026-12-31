@@ -3,6 +3,7 @@
 import { T, useLocale, useT } from "@/components/i18n";
 import AgendaCard from "@/components/agenda-card";
 import ReminderCard from "@/components/reminder-card";
+import type { ChatDeal } from "@/lib/mika-chat/deal";
 import { saysYes, type Reminder } from "@/lib/mika-chat/reminder";
 import AgendaChangeCard from "@/components/agenda-change-card";
 import type { AgendaChange } from "@/lib/mika-chat/agenda-changes";
@@ -10,6 +11,7 @@ import type { AgendaItem } from "@/lib/mika-chat/agenda-items";
 import PushToggle from "@/components/push-toggle";
 import RoutineTestButton from "@/components/routine-test-button";
 import { scheduleLabel } from "@/lib/routines/templates";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { fallbackHelpAnswer } from "@/lib/support/mika-knowledge";
@@ -17,6 +19,9 @@ import AskMika from "@/app/resolve/ask-mika";
 import { saveCloudPlan } from "@/lib/plan-cloud";
 import CompanionChat from "@/components/companion-chat";
 import { createClient } from "@/lib/supabase/client";
+
+// Loaded only when a group plan is asked: the chat is on every page.
+const DealCard = dynamic(() => import("@/components/deal-card"), { ssr: false });
 
 type Msg = { role: "user" | "assistant"; text: string };
 type TicketDraft = { subject: string; summary: string; category: "general" | "billing" };
@@ -28,6 +33,7 @@ type Handoff =
   | { route: "task"; title: string; dueDate: string | null; priority: "Alta" | "Média" | "Normal" }
   | { route: "agenda"; items: AgendaItem[] }
   | { route: "reminder"; reminder: Reminder }
+  | { route: "deal"; deal: ChatDeal }
   | { route: "agenda_change"; changes: AgendaChange[] }
   | { route: "journey"; goal: string }
   | { route: "routine"; title: string; message: string; mode?: "lembrete" | "inteligente"; hour: number; weekday: number | null };
@@ -36,7 +42,7 @@ const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curren
 const dateBR = (iso: string | null) => iso ? new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(iso.length === 10 ? `${iso}T12:00:00-03:00` : iso)) : "";
 
 const SUGGESTIONS_GUEST = ["Quais são os planos?", "Como funciona o Modo Concurso?", "Posso pagar com Pix?"];
-const SUGGESTIONS_USER = ["Jantar sexta às 20h, italiano", "Me ensina juros compostos", "Toda segunda 8h, me lembre da academia", "Anotar: pagar o IPVA amanhã"];
+const SUGGESTIONS_USER = ["Churrasco com a turma, sábado ou domingo", "Jantar sexta às 20h, italiano", "Me ensina juros compostos", "Toda segunda 8h, me lembre da academia", "Anotar: pagar o IPVA amanhã"];
 
 const agendaKey = (items: AgendaItem[]) => items.map(i => `${i.title}${i.date}${i.time}`).join("|");
 
@@ -120,8 +126,8 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
 
   async function ask(question: string) {
     if (loading) return;
-    // "Sim" with a reminder on the screen is the confirmation itself.
-    if (handoff?.route === "reminder" && saysYes(question)) { setMessages(m => [...m, { role: "user", text: question }]); setConfirm(n => n + 1); return; }
+    // "Sim" with a reminder or a group plan on the screen is the confirmation itself.
+    if ((handoff?.route === "reminder" || handoff?.route === "deal") && saysYes(question)) { setMessages(m => [...m, { role: "user", text: question }]); setConfirm(n => n + 1); return; }
     const next: Msg[] = [...messages, { role: "user", text: question }];
     setMessages(next); setLoading(true); setError(null); setProtocol(null); setService(null); setServiceState(""); setHandoff(null); setConfirm(0); setHandoffState(""); setRoutineId(null); setQuick([]);
     let svc: SelfService | null = null;
@@ -243,6 +249,7 @@ export default function MikaHelpDesk({ page, onStartFree }: { page: string; onSt
             {handoff && authed && (
               handoff.route === "concierge" ? <AskMika key={handoff.request} initial={handoff.request} compact autoAsk />
               : handoff.route === "reminder" ? <ReminderCard key={`${handoff.reminder.title}${handoff.reminder.at}`} reminder={handoff.reminder} confirm={confirm} onSaved={text => setMessages(m => [...m, { role: "assistant", text }])} />
+              : handoff.route === "deal" ? <DealCard key={JSON.stringify(handoff.deal)} deal={handoff.deal} firstName={firstName} confirm={confirm} onSaved={text => setMessages(m => [...m, { role: "assistant", text }])} />
               : handoff.route === "agenda_change" ? <AgendaChangeCard key={handoff.changes.map(c => `${c.id}${c.action}${c.date}${c.time}`).join("|")} changes={handoff.changes} onDone={text => setMessages(m => [...m, { role: "assistant", text }])} />
               : handoff.route === "agenda" ? <AgendaCard key={agendaKey(handoff.items)} items={handoff.items} onSaved={text => setMessages(m => [...m, { role: "assistant", text }])} />
               : <div className="rounded-2xl border border-violet-400/40 bg-violet-500/[0.08] p-3 text-sm">
