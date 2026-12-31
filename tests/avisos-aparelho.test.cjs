@@ -24,7 +24,7 @@ function browser({ permission = "granted", local = null, serverKnows = [], owner
   const mod = { exports: {} };
   const code = ts.transpileModule(read("src/lib/push/client.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   new Function("module", "exports", "require", "process", "navigator", "window", "Notification", "localStorage", "fetch", "location", code)(
-    mod, mod.exports, () => ({ isNativeAndroidShell: () => native }), { env: { NEXT_PUBLIC_VAPID_PUBLIC_KEY: "AAAA" } }, navigator,
+    mod, mod.exports, () => ({ isNativeAndroidShell: () => native, hasNativePush: () => false }), { env: { NEXT_PUBLIC_VAPID_PUBLIC_KEY: "AAAA" } }, navigator,
     { PushManager: 1, Notification }, Notification, { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) }, fetch, { pathname: "/hoje" });
   return { ...mod.exports, known, calls, store, sub: () => sub };
 }

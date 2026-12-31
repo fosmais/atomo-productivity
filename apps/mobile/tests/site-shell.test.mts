@@ -42,12 +42,12 @@ test("app marker: cookie the site reads and a user-agent tag", () => {
   assert.match(APP_USER_AGENT_TAG, /^MyryraApp\//);
 });
 
-test("store version 3 (1.1.0)", () => {
+test("store version 4 (1.2.0)", () => {
   const app = JSON.parse(readFileSync(new URL("../app.json", import.meta.url), "utf8")).expo;
-  assert.equal(app.android.versionCode, 3);
-  assert.equal(app.version, "1.1.0");
+  assert.equal(app.android.versionCode, 4);
+  assert.equal(app.version, "1.2.0");
   const eas = JSON.parse(readFileSync(new URL("../eas.json", import.meta.url), "utf8"));
-  assert.equal(eas.build.production.env.EXPO_PUBLIC_APP_VERSION, "1.1.0");
+  assert.equal(eas.build.production.env.EXPO_PUBLIC_APP_VERSION, "1.2.0");
 });
 
 test("App shows the site and keeps file access closed", () => {

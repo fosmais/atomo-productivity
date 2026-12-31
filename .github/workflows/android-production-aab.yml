@@ -36,6 +36,13 @@ jobs:
             if (e.EXPO_PUBLIC_MYRYRA_API_URL!=="https://www.myryra.com") throw new Error("wrong API");
             if (!/^sb_publishable_/.test(e.EXPO_PUBLIC_SUPABASE_ANON_KEY||"")) throw new Error("only a publishable key is allowed");
             for (const [k,v] of Object.entries(e)) if (/secret|service_role|sb_secret_/i.test(k+String(v))) throw new Error("secret in app env: "+k);'
+      - name: Require the Firebase file (without it notices never arrive)
+        run: |
+          node -e '
+            const g=require("./google-services.json");
+            const ok=(g.client||[]).some(c=>c.client_info?.android_client_info?.package_name==="com.myryra.app");
+            if (!ok) throw new Error("google-services.json is not for com.myryra.app");
+            if (JSON.stringify(g).includes("PRIVATE KEY")) throw new Error("this is the secret key, not google-services.json");'
       - run: npm install --no-audit --no-fund
       - run: npx expo install --check
       - run: npm run typecheck
