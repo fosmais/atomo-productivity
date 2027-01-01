@@ -27,11 +27,22 @@ function readJson(raw: string): unknown {
   return null;
 }
 
+/** What was pasted instead of the file, as a kind and never as a value. */
+function shapeOf(t: string): string {
+  if (/^["']?AIza/.test(t)) return "api_key";
+  if (/\.json["']?$/i.test(t)) return "file_name";
+  if (/^["']?[^\s@{]+@[^\s@]+["']?$/.test(t)) return "email";
+  if (/^["']?[0-9a-f]{40}["']?$/i.test(t)) return "key_id";
+  if (/^["']?1?:?\d{6,}(:android:[0-9a-f]+)?["']?$/.test(t)) return "app_or_project_number";
+  if (/^\s*(const|var|import|npm|admin)\b/.test(t)) return "code_sample";
+  return t.length < 200 ? "short_text" : t.includes("{") ? "broken_file" : "long_text";
+}
+
 /** The account, or a short reason that never contains any part of the value. */
 export function readFcmAccount(raw = process.env.FIREBASE_SERVICE_ACCOUNT): { account: Account } | { problem: string } {
   if (!raw?.trim()) return { problem: "empty" };
   const v = readJson(raw) as (Partial<Account> & { project_info?: unknown }) | null;
-  if (!v) return { problem: raw.includes("PRIVATE KEY") ? "not_json_with_key" : "not_json" };
+  if (!v) return { problem: raw.includes("PRIVATE KEY") ? "not_json_with_key" : `not_json_${shapeOf(raw.trim())}` };
   if (v.project_info) return { problem: "wrong_file_google_services" };
   if (typeof v.project_id !== "string" || !/^[a-z0-9-]{4,40}$/.test(v.project_id)) return { problem: "no_project_id" };
   if (typeof v.client_email !== "string" || !v.client_email.includes("@")) return { problem: "no_client_email" };

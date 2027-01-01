@@ -58,7 +58,7 @@ test("chave colada com defeito comum ainda funciona; o motivo do erro nunca most
   const { fcm } = sender({ ok: true }), good = JSON.stringify(account, null, 2);
   const pasted = { espacos: `\n  ${good}\n`, bom: "\uFEFF" + good, aspas: `'${good}'`, "aspas duplas": JSON.stringify(good), "sem chaves": good.slice(1, -1), "quebras reais": good.replace(/\\n/g, "\n"), base64: Buffer.from(good).toString("base64") };
   for (const [name, raw] of Object.entries(pasted)) { const r = fcm.readFcmAccount(raw); assert.ok(r.account, `${name}: ${r.problem}`); assert.ok(fcm.assertion(r.account, 1)); }
-  const bad = { empty: " ", not_json: "minha chave", not_json_with_key: account.private_key, wrong_file_google_services: '{"project_info":{"project_id":"x"}}', no_private_key: JSON.stringify({ ...account, private_key: undefined }), bad_private_key: JSON.stringify({ ...account, private_key: account.private_key.slice(0, 300) }) };
+  const bad = { empty: " ", not_json_short_text: "minha chave", not_json_api_key: "AIzaSyExemplo", not_json_file_name: "myryra-firebase-adminsdk.json", not_json_email: "firebase-adminsdk@x.iam.gserviceaccount.com", not_json_key_id: "a1".repeat(20), not_json_with_key: account.private_key, wrong_file_google_services: '{"project_info":{"project_id":"x"}}', no_private_key: JSON.stringify({ ...account, private_key: undefined }), bad_private_key: JSON.stringify({ ...account, private_key: account.private_key.slice(0, 300) }) };
   for (const [reason, raw] of Object.entries(bad)) assert.deepEqual(fcm.readFcmAccount(raw), { problem: reason });
 });
 

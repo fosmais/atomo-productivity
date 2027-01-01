@@ -398,6 +398,8 @@ export const EN: Record<string, string> = {
   "Link copiado ✓": "Link copied ✓",
   "Ver em Combinados": "See in Group plans",
   "Tá combinado": "It's a plan",
+  "Há uma nova versão da MYRYRA.": "There's a new version of MYRYRA.",
+  "Este cartão é da versão nova. Toque para atualizar o MYRYRA e peça de novo.": "This card is from the new version. Tap to update MYRYRA and ask again.",
   "Jantar sexta às 20h, italiano": "Dinner Friday at 8pm, Italian",
   "Me ensina juros compostos": "Teach me compound interest",
   "Toda segunda 8h, me lembre da academia": "Every Monday at 8am, remind me about the gym",

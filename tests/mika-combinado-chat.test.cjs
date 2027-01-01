@@ -127,3 +127,11 @@ test("conversa: antes da agenda, nunca no WhatsApp, e tarefa pedida continua tar
   const { helpFor } = load("src/lib/whatsapp/brain.ts");
   assert.match(helpFor("Telegram"), /churrasco com a turma/); assert.doesNotMatch(helpFor("WhatsApp"), /churrasco/);
 });
+
+test("pedido real de 31/12: 'sábado ou 16 às 13h' são dois dias, os dois às 13h", () => {
+  assert.deepEqual([days(make("Marca um churrasco com a turma, sábado ou 16 às 13h")), make("Marca um churrasco com a turma, sábado ou 16 às 13h").guessed], [["2027-01-02T13:00", "2027-01-16T13:00"], false]);
+  assert.deepEqual(days(make("pizza com a galera dia 9 às 20h ou 16 às 19h ou 23")), ["2027-01-09T20:00", "2027-01-16T19:00", "2027-01-23T19:00"]);
+  for (const s of ["jantar com a turma sábado às 19h ou 20h", "churrasco com a turma sábado, 10 ou 12 pessoas"]) assert.ok(d.daysIn(s, NOW).length <= 1, s);
+  const r = d.toDeal({ route: "deal", deal_title: "Churrasco", deal_options: [{ date: "2027-01-02", time: null }, { date: "2027-01-16", time: "13:00" }] }, [u("tira o domingo e coloca o sábado 16")], NOW);
+  assert.deepEqual([days(r), r.guessed], [["2027-01-02T13:00", "2027-01-16T13:00"], false]);
+});

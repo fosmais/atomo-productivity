@@ -66,6 +66,13 @@ export function daysIn(text: string, nowMs: number): Found[] {
     else if (g.rel) add(iso(base + (g.rel === "hoje" ? 0 : g.rel === "amanha" ? 1 : 2) * day), m);
     else if (g.fds) { add(weekday(6), m); add(nextWeek || dow !== 6 ? weekday(0) : iso(base + 8 * day), m); }
   }
+  // "sábado ou 16 às 13h": a loose number right after "ou" is a day too, never an hour, a price or people.
+  for (let k = 0; k < found.length && found.length < 12; k++) {
+    const tail = /^\s*(?:(?:as\s+)?\d{1,2}(?:\s*h\d{0,2}|:\d{2}))?\s*\bou\s+(?:o\s+|no\s+)?(\d{1,2})(?!\d|\s*(?:h\b|h\d|:|\/|de\s|da\s|horas|pessoas|reais))/.exec(t.slice(found[k].end));
+    if (!tail) continue;
+    const end = found[k].end + tail[0].length, date = upcoming(+tail[1], null, today);
+    if (date && !found.some(f => f.index < end && f.end > end - tail[1].length)) found.push({ date, index: end - tail[1].length, end });
+  }
   const times: { time: string; index: number }[] = [];
   for (const m of t.matchAll(TIME)) {
     let h = m[7] ? 12 : Number(m[1] ?? m[5]);
@@ -76,7 +83,7 @@ export function daysIn(text: string, nowMs: number): Found[] {
   return found.map(f => {
     const nextDay = Math.min(...found.filter(x => x.index > f.index).map(x => x.index), Infinity);
     const own = times.find(x => x.index >= f.end && x.index < nextDay);
-    return { date: f.date, index: f.index, time: own?.time ?? times.find(x => x.index >= f.end)?.time ?? times[0]?.time ?? null };
+    return { date: f.date, index: f.index, time: own?.time ?? times.find(x => x.index >= f.end)?.time ?? times.at(-1)?.time ?? null };
   });
 }
 
@@ -134,7 +141,10 @@ export function toDeal(p: Record<string, unknown>, turns: Turn[], nowMs: number)
   const model = (Array.isArray(p.deal_options) ? p.deal_options : []).filter((i): i is Record<string, unknown> => !!i && typeof i === "object")
     .map(i => ({ date: typeof i.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(i.date) && iso(noon(i.date) || 0) === i.date ? i.date : "", time: typeof i.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(i.time) ? i.time : null })).filter(i => i.date);
   // What the person just said wins; the model only answers for edits ("tira o domingo") and for earlier messages.
-  const days: { date: string; time: string | null }[] = said.length && (asked || (said.length >= model.length && !EDIT.test(plain(last)))) ? said : model;
+  const picked: { date: string; time: string | null }[] = said.length && (asked || (said.length >= model.length && !EDIT.test(plain(last)))) ? said : model;
+  // One hour said for all of them, even when the model puts it on a single day.
+  const hours = [...new Set(picked.filter(d => d.date >= todayIn(nowMs)).map(d => d.time).filter(Boolean))];
+  const days = picked.map(d => ({ ...d, time: d.time ?? (hours.length === 1 ? hours[0] : null) }));
   const hour = guessHour(title);
   const options = [...new Set(days.map(d => `${d.date}T${d.time ?? hour}:00-03:00`))]
     .filter(o => { const ms = Date.parse(o); return ms > nowMs && ms <= nowMs + 365 * day; }).sort().slice(0, DEAL.options);

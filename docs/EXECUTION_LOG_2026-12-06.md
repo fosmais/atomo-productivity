@@ -777,3 +777,19 @@ Nenhuma política de MFA, RLS ou backend foi relaxada.
 - WhatsApp fica de fora: o canal só cuida de agenda, tarefas e missões.
 - Migração 20261231200000_deal_create_for.sql: função só do servidor; a que o app usa passa a chamá-la. Ordem: migração → site.
 - Testado: 708 testes, SQL local completo. NÃO testado: envio real pelo Telegram.
+
+## 263. Publicação #265 (Tá combinado no Telegram) (2026-12-31)
+- Autorizado pelo dono. Migração deal_create_for aplicada (função do servidor fechada para anon e authenticated). Produção: dpl_B2kKnGVKpfrgTptqhXuDa7RQC2XD (18ade8d). Rollback: dpl_5QtpPdiugZwQdnAWQjaRxSpqtTNV (a migração pode ficar). Falta: teste real no Telegram e no chat do app.
+
+## 264. Revisão das propostas antigas (2026-12-31, nada publicado)
+- #83, #90 e #91: corrigem telas nativas que o app não usa desde que passou a mostrar o site (App.tsx só abre a WebView). Podem ser fechadas.
+- #94: retrato do banco de 06/12; 49 migrações depois está desatualizado. Pode ser fechada.
+- #178 (teste grátis de 7 dias): juntada com a versão atual, 718 testes. Desligada por padrão (BILLING_TRIAL_ENABLED). Tabela e função já existem em PROD, sem uso e fechadas para anon/authenticated. Falta o teste ponta a ponta no sandbox do Asaas.
+- Alertas do GitHub são do ramo main, que não vai ao ar; o ramo de produção tem 0 vulnerabilidades (npm audit).
+
+## 265. Testes reais do dono e correções — PR (2026-12-31, NÃO publicado)
+- Telegram: Tá combinado confirmado de verdade às 17h52 (resumo + convite).
+- Avisos no app: 503 às 17h52, fcm_key_unusable not_json: o valor de FIREBASE_SERVICE_ACCOUNT na Vercel não é o conteúdo do arquivo da chave. O dono precisa colar de novo. O motivo agora diz que tipo de texto foi colado (nunca o valor).
+- Cartão vazio no chat do app: a página estava aberta desde a madrugada. O aviso "Há uma nova versão" nunca aparecia porque o Next apaga data-dpl-id ao iniciar. A versão agora vem do layout do servidor; ao voltar depois de 10 minutos fora, a página recarrega sozinha se nada estiver escrito nem aberto. Cartão desconhecido convida a atualizar.
+- Datas: "sábado ou 16 às 13h" vira 02/01 e 16/01, os dois às 13h.
+- Propostas #83, #90, #91 e #94 fechadas com autorização do dono.
