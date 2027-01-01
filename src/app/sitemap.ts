@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...DREAMS.map(d => ({ url: `${BASE}/sonhos/${d.slug}`, changeFrequency: "monthly" as const, priority: 0.8 })),
     { url: `${BASE}/planos`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${BASE}/privacidade`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/tina/privacidade`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/termos`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/reembolso`, changeFrequency: "yearly", priority: 0.3 },
   ];
